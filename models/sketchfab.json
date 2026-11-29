@@ -198,8 +198,7 @@
     },
     "weapon_ak47": {
       "query": "ak-47",
-      "uid": "06262bdca3b44bd8b432ee4c69317f8c",
-      "maxMB": 20,
+      "uid": "b27f9003622a4c7499bfd8d2a06dc47b",
       "fallback": [
         "ak-47",
         "akm"
