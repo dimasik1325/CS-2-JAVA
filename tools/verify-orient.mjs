@@ -14,8 +14,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIR = path.join(ROOT, 'models');
 const cfgs = {
-  weapon_revolver: { axis: 'y', up: 'z' },
-  weapon_glock: { axis: 'x', up: 'y' },
+  weapon_revolver: { axis: 'x', up: 'y' },
+  weapon_glock: {},
 };
 const loader = new GLTFLoader();
 
