@@ -2,7 +2,8 @@
 — weapon_ak47.glb: spec/gloss не найден
 — weapon_awp.glb: spec/gloss не найден
 — weapon_axe.glb: spec/gloss не найден
-spec/gloss → PBR: weapon_barrett.glb (материалов: 15)
+  ! gltf-transform упал для weapon_barrett.glb: start offset of Uint32Array should be a multiple of 4
+✗ weapon_barrett.glb: после обработки в weapon_barrett.glb остался spec/gloss (spec/gloss остался после обработки)
 — weapon_bat.glb: spec/gloss не найден
 — weapon_chainsaw.glb: spec/gloss не найден
 — weapon_dbarrel.glb: spec/gloss не найден
