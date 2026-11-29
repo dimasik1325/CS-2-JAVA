@@ -122,14 +122,14 @@
     },
     "weapon_glock": {
       "query": "glock 17",
-      "uid": "",
+      "uid": "92b24fc00fc2437d8d082c49635a2324",
       "fallback": [
         "pistol"
       ]
     },
     "weapon_deagle": {
       "query": "desert eagle",
-      "uid": "b81da261345f4462b2c4412352162287",
+      "uid": "577374c350394be1879c0ab7865f7e0b",
       "fallback": [
         "pistol"
       ]
@@ -155,7 +155,7 @@
     },
     "weapon_mp5": {
       "query": "mp5",
-      "uid": ""
+      "uid": "fad0226e1dcf4af180f707a5509d3a4e"
     },
     "weapon_p90": {
       "query": "p90",
@@ -198,7 +198,7 @@
     },
     "weapon_ak47": {
       "query": "ak-47",
-      "uid": "b27f9003622a4c7499bfd8d2a06dc47b",
+      "uid": "be9742018bc74683a685bfac71d0b7ea",
       "fallback": [
         "ak-47",
         "akm"
@@ -206,7 +206,7 @@
     },
     "weapon_m4a1": {
       "query": "m4a1",
-      "uid": ""
+      "uid": "1b858701dd7142d9b82bbe3fd121a97b"
     },
     "weapon_awp": {
       "query": "awp sniper",
