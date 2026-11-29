@@ -4,11 +4,11 @@
 // расширение). Перевод в PBR MetallicRoughness восстанавливает раскрашиваемую геометрию.
 //
 // Стратегия — двойная, для максимальной надёжности:
-//   1. Приоритет: gltf-transform (производит корректный, читаемый GLB).
-//   2. Фолбэк: прямой разбор GLB (детерминированный, без зависимостей от
-//      quirks gltf-transform) — используется, если gltf-transform выбросил ошибку.
-// После обработки модель перечитается: если spec/gloss остался — выбрасываем ошибку,
-// чтобы CI (check-models) явно увидел проблему, а не прошёл «наlinter» мимо.
+//   1. Приоритет: прямой разбор GLB (детерминированный, без зависимостей от
+//      quirks gltf-transform). Проверялся на введённых spec/gloss моделях.
+//   2. Фолбэк: gltf-transform (производит корректный GLB), если прямой разбор падает.
+// После обработки модель перечитается прямой разбором: если spec/gloss остался —
+// выбрасываем ошибку, чтобы CI (check-models) явно увидел проблему.
 
 import fs from 'fs';
 import path from 'path';
@@ -17,7 +17,91 @@ import { fileURLToPath } from 'url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SPEC_GLOSS = 'KHR_materials_pbrSpecularGlossiness';
 
-// ---------- подход 1: gltf-transform ----------
+// ---------- прямой разбор GLB ----------
+function glbParse(buf) {
+  if (buf.length < 12) throw new Error('GLB короче header');
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('не GLB (плохой magic)');
+  let json = null;
+  let bin = null;
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const len = dv.getUint32(off, true);
+    const type = dv.getUint32(off + 4, true);
+    const data = buf.subarray(off + 8, off + 8 + len);
+    if (type === 0x4e4f534a) {
+      json = JSON.parse(new TextDecoder().decode(data));
+    } else if (type === 0x004e4942) {
+      bin = data.slice();
+    }
+    off += 8 + len;
+    off = (off + 3) & ~3;
+  }
+  return { json, bin };
+}
+
+function serializeGlb(json, bin) {
+  const jb = new TextEncoder().encode(JSON.stringify(json));
+  const jp = (4 - (jb.length % 4)) % 4;
+  // подсчёт полной длины с учётом 4-байтной граничной выравнивания BIN-чанка
+  let total = 12 + 8 + jb.length + jp;
+  if (bin.length) {
+    const binOff = total;
+    const align = (4 - (binOff % 4)) % 4;
+    total += align + 8 + bin.length;
+  }
+  const out = new Uint8Array(total);
+  const dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546c67, true); // 'glTF'
+  dv.setUint32(4, 2, true);          // version
+  dv.setUint32(8, total, true);      // length
+  let p = 12;
+  dv.setUint32(p, jb.length, true); dv.setUint32(p + 4, 0x4e4f534a, true); p += 8;
+  out.set(jb, p); p += jb.length;
+  for (let i = 0; i < jp; i++) out[p++] = 0x20;
+  if (bin.length) {
+    p += (4 - (p % 4)) % 4; // выравнивание BIN на 4 байта
+    dv.setUint32(p, bin.length, true); dv.setUint32(p + 4, 0x004e4942, true); p += 8;
+    out.set(bin, p);
+  }
+  return out;
+}
+
+// Подход 1: прямой разбор GLB
+function convertViaRaw(file) {
+  const buf = fs.readFileSync(file);
+  const { json, bin } = glbParse(buf);
+  if (!json) throw new Error('нет JSON-чанка');
+  let n = 0;
+  if (json.materials) {
+    for (const mat of json.materials) {
+      const sg = mat.extensions && mat.extensions[SPEC_GLOSS];
+      if (!sg) continue;
+      const pbr = mat.pbrMetallicRoughness || (mat.pbrMetallicRoughness = {});
+      const d = sg.diffuseFactor || [1, 1, 1, 1];
+      pbr.baseColorFactor = d;
+      pbr.metallicFactor = 0;
+      pbr.roughnessFactor = Math.min(1, Math.max(0.35, 1 - (sg.glossinessFactor ?? 1) * 0.6));
+      if (sg.diffuseTexture) {
+        pbr.baseColorTexture = { texCoord: sg.diffuseTexture.texCoord ?? 0 };
+      }
+      delete mat.extensions[SPEC_GLOSS];
+      if (mat.extensions && Object.keys(mat.extensions).length === 0) delete mat.extensions;
+      n++;
+    }
+  }
+  if (json.extensionsUsed) {
+    json.extensionsUsed = json.extensionsUsed.filter((e) => e !== SPEC_GLOSS);
+    if (json.extensionsUsed.length === 0) delete json.extensionsUsed;
+  }
+  if (n) {
+    const out = serializeGlb(json, bin || new Uint8Array(0));
+    fs.writeFileSync(file, out);
+  }
+  return n;
+}
+
+// Подход 2: gltf-transform (фолбэк)
 async function convertViaTransform(file) {
   const { NodeIO } = await import('@gltf-transform/core');
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
@@ -56,88 +140,13 @@ async function convertViaTransform(file) {
   const extUsed = root.listExtensionsUsed().find((e) => e.extensionName === SPEC_GLOSS);
   if (extUsed) { try { extUsed.dispose(); } catch (_) {} }
   for (const t of root.listTextures()) if (t.listParents().length === 0) t.dispose();
-  try { await io.write(file, doc); }
-  catch (_) { await io.write(file, doc, { compress: false }); }
+  // без компрессии — убираем переменную
+  try { await io.write(file, doc, { compress: false }); }
+  catch (_) { await io.write(file, doc, { compress: false, draco: false, meshopt: false }); }
   return n;
 }
 
-// ---------- подход 2: прямой разбор GLB (фолбэк) ----------
-function glbParse(buf) {
-  if (buf.length < 12) throw new Error('GLB короче header');
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('не GLB (плохой magic)');
-  let json = null; let bin = null;
-  let off = 12;
-  while (off + 8 <= buf.length) {
-    const len = dv.getUint32(off, true);
-    const type = dv.getUint32(off + 4, true);
-    const data = buf.subarray(off + 8, off + 8 + len);
-    if (type === 0x4e4f534a) {
-      json = JSON.parse(new TextDecoder().decode(data));
-    } else if (type === 0x004e4942) {
-      bin = data.slice();
-    }
-    off += 8 + len;
-    off = (off + 3) & ~3;
-  }
-  return { json, bin };
-}
-
-function convertViaRaw(file) {
-  const buf = fs.readFileSync(file);
-  const { json, bin } = glbParse(buf);
-  if (!json) throw new Error('нет JSON-чанка');
-  let n = 0;
-  if (json.materials) {
-    for (const mat of json.materials) {
-      const sg = mat.extensions && mat.extensions[SPEC_GLOSS];
-      if (!sg) continue;
-      const pbr = mat.pbrMetallicRoughness || (mat.pbrMetallicRoughness = {});
-      const d = sg.diffuseFactor || [1, 1, 1, 1];
-      pbr.baseColorFactor = d;
-      pbr.metallicFactor = 0;
-      pbr.roughnessFactor = Math.min(1, Math.max(0.35, 1 - (sg.glossinessFactor ?? 1) * 0.6));
-      if (sg.diffuseTexture) {
-        pbr.baseColorTexture = { texCoord: sg.diffuseTexture.texCoord ?? 0 };
-      }
-      delete mat.extensions[SPEC_GLOSS];
-      if (mat.extensions && Object.keys(mat.extensions).length === 0) delete mat.extensions;
-      n++;
-    }
-  }
-  if (json.extensionsUsed) {
-    json.extensionsUsed = json.extensionsUsed.filter((e) => e !== SPEC_GLOSS);
-    if (json.extensionsUsed.length === 0) delete json.extensionsUsed;
-  }
-  if (n) {
-    const out = serializeGlb(json, bin || new Uint8Array(0));
-    fs.writeFileSync(file, out);
-  }
-  return n;
-}
-
-function serializeGlb(json, bin) {
-  const jb = new TextEncoder().encode(JSON.stringify(json));
-  const jp = (4 - (jb.length % 4)) % 4;
-  const total = 12 + 8 + jb.length + jp + 8 + (bin.length ? bin.length : 0);
-  const out = new Uint8Array(total);
-  const dv = new DataView(out.buffer);
-  dv.setUint32(0, 0x46546c67, true); // 'glTF'
-  dv.setUint32(4, 2, true);          // version
-  dv.setUint32(8, total, true);      // length
-  let p = 12;
-  dv.setUint32(p, jb.length, true); dv.setUint32(p + 4, 0x4e4f534a, true); p += 8;
-  out.set(jb, p); p += jb.length;
-  for (let i = 0; i < jp; i++) out[p++] = 0x20;
-  if (bin.length) {
-    p = (p + 3) & ~3; // BIN-чанк на 4-байтной границе
-    dv.setUint32(p, bin.length, true); dv.setUint32(p + 4, 0x004e4942, true); p += 8;
-    out.set(bin, p);
-  }
-  return out;
-}
-
-// ---------- проверка результата (прямой разбор GLB, без gltf-transform) ----------
+// Проверка результата (прямой разбор GLB)
 function verifyClean(file) {
   const buf = fs.readFileSync(file);
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -164,34 +173,36 @@ function verifyClean(file) {
 
 async function convertFile(file) {
   let n = 0;
-  // Подход 1: gltf-transform
-  let transformErr = null;
+  let rawErr = null;
+
+  // Подход 1: прямой разбор (приоритет)
   try {
-    n = await convertViaTransform(file);
+    n = convertViaRaw(file);
   } catch (e) {
-    transformErr = e;
-    console.warn(`  ! gltf-transform упал для ${path.basename(file)}: ${e.message}; фолбэк прямого разбора`);
+    rawErr = e;
+    console.warn(`  ! прямой разбор упал для ${path.basename(file)}: ${e.message}; фолбэк gltf-transform`);
   }
-  // Проверка: если после transform spec/gloss остался (или transform упал),
-  // пробуем подход 2 (прямой разбор GLB), а затем проверяем снова.
+
+  // Проверка: если после raw spec/gloss остался (или raw упал), пробуем gltf-transform
   let clean = false;
-  if (n && transformErr === null) {
+  if (rawErr === null && n > 0) {
     try { clean = verifyClean(file); } catch (e) {
-      console.warn(`  ! verify упал для ${path.basename(file)}: ${e.message}; фолбэк прямого разбора`);
+      console.warn(`  ! verify упал для ${path.basename(file)}: ${e.message}; фолбэк gltf-transform`);
     }
   }
+
   if (!clean) {
-    // Фолббек: прямой разбор GLB (детерминированный)
     try {
-      const n2 = convertViaRaw(file);
+      const n2 = await convertViaTransform(file);
       if (n2) n = n2;
       clean = verifyClean(file);
     } catch (e2) {
-      console.warn(`  ! прямой разбор упал для ${path.basename(file)}: ${e2.message}`);
+      console.warn(`  ! gltf-transform упал для ${path.basename(file)}: ${e2.message}`);
     }
   }
+
   if (!clean) {
-    const cause = transformErr ? transformErr.message : 'spec/gloss остался после обработки';
+    const cause = rawErr ? rawErr.message : 'spec/gloss остался после обработки';
     throw new Error(`после обработки в ${path.basename(file)} остался spec/gloss (${cause})`);
   }
   return n;
