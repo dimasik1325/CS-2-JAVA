@@ -46,6 +46,17 @@ function createWindow() {
   Menu.setApplicationMenu(null);
   win.loadURL('app://game/src/index.html');
   win.once('ready-to-show', () => win.show());
+  // самопроверка для CI: ZS_SMOKE=1 — загрузить игру, проверить состояние и выйти
+  if (process.env.ZS_SMOKE) {
+    const logs = [];
+    win.webContents.on('console-message', (...args) => { const e = args[0]; logs.push(e && e.message ? e.message : String(args[2])); });
+    win.webContents.on('did-finish-load', () => setTimeout(async () => {
+      let res = 'no-result';
+      try { res = await win.webContents.executeJavaScript('JSON.stringify({state: G.state, zombies: G.zombies.length, renderer: !!G.renderer})'); } catch (e) { res = 'ERROR ' + e.message; }
+      fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
+      app.exit(0);
+    }, 15000));
+  }
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
     if (input.type === 'keyDown' && input.key === 'F12' && input.control && input.shift) win.webContents.toggleDevTools();
