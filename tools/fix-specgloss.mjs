@@ -137,31 +137,62 @@ function serializeGlb(json, bin) {
   return out;
 }
 
-// ---------- проверка результата ----------
-async function verifyClean(file) {
-  const { NodeIO } = await import('@gltf-transform/core');
-  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
-  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
-  const doc = await io.read(file); // если файл потребовал/коррумпирован — выбросим
-  for (const mat of doc.getRoot().listMaterials()) {
-    if (mat.getExtension(SPEC_GLOSS)) return false;
+// ---------- проверка результата (прямой разбор GLB, без gltf-transform) ----------
+function verifyClean(file) {
+  const buf = fs.readFileSync(file);
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (dv.getUint32(0, true) !== 0x46546c67) return true; // не GLB — пускаем
+  let json = null;
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const len = dv.getUint32(off, true);
+    const type = dv.getUint32(off + 4, true);
+    if (type === 0x4e4f534a) {
+      json = JSON.parse(new TextDecoder().decode(buf.subarray(off + 8, off + 8 + len)));
+    }
+    off += 8 + len;
+    off = (off + 3) & ~3;
+  }
+  if (!json) return true;
+  if (json.materials) {
+    for (const mat of json.materials) {
+      if (mat.extensions && mat.extensions[SPEC_GLOSS]) return false;
+    }
   }
   return true;
 }
 
 async function convertFile(file) {
   let n = 0;
-  // подход 1
+  // Подход 1: gltf-transform
+  let transformErr = null;
   try {
     n = await convertViaTransform(file);
   } catch (e) {
+    transformErr = e;
     console.warn(`  ! gltf-transform упал для ${path.basename(file)}: ${e.message}; фолбэк прямого разбора`);
-    try { n = convertViaRaw(file); }
-    catch (e2) { throw new Error(`оба подхода не сработали: ${e.message} / ${e2.message}`); }
   }
-  if (!n) return 0;
-  if (!(await verifyClean(file))) {
-    throw new Error(`после обработки в ${path.basename(file)} остался spec/gloss`);
+  // Проверка: если после transform spec/gloss остался (или transform упал),
+  // пробуем подход 2 (прямой разбор GLB), а затем проверяем снова.
+  let clean = false;
+  if (n && transformErr === null) {
+    try { clean = verifyClean(file); } catch (e) {
+      console.warn(`  ! verify упал для ${path.basename(file)}: ${e.message}; фолбэк прямого разбора`);
+    }
+  }
+  if (!clean) {
+    // Фолббек: прямой разбор GLB (детерминированный)
+    try {
+      const n2 = convertViaRaw(file);
+      if (n2) n = n2;
+      clean = verifyClean(file);
+    } catch (e2) {
+      console.warn(`  ! прямой разбор упал для ${path.basename(file)}: ${e2.message}`);
+    }
+  }
+  if (!clean) {
+    const cause = transformErr ? transformErr.message : 'spec/gloss остался после обработки';
+    throw new Error(`после обработки в ${path.basename(file)} остался spec/gloss (${cause})`);
   }
   return n;
 }

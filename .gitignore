@@ -4,3 +4,4 @@ dist/
 .sketchfab-tmp/
 RELEASE.md
 smoke.txt
+models/_diag.json
