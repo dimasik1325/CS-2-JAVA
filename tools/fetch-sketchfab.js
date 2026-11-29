@@ -103,7 +103,7 @@ async function main() {
         used.add(info.uid);
         credits[name] = {
           uid: info.uid, name: info.name, author: info.user?.displayName, authorUrl: info.user?.profileUrl,
-          url: `https://sketchfab.com/3d-models/${info.slug || 'model'}-${info.uid}`, license: info.license?.label,
+          url: `https://sketchfab.com/3d-models/${info.slug || 'model'}-${info.uid}`.replace('/3d-models/model-', '/models/'), license: info.license?.label,
           sizeKB: Math.round(fs.statSync(out).size / 1024),
         };
         fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));

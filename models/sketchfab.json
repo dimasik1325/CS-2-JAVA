@@ -19,7 +19,7 @@
     },
     "zombie_bloater": {
       "query": "fat zombie",
-      "uid": ""
+      "uid": "131688807ad444609ed9b2ed572dc4aa"
     },
     "zombie_armored": {
       "query": "soldier zombie",
@@ -35,7 +35,7 @@
     },
     "zombie_screamer": {
       "query": "zombie scream",
-      "uid": ""
+      "uid": "6afb32851a044c5da1109b42d55f2b4c"
     },
     "zombie_toxic": {
       "query": "zombie hazmat",
@@ -49,7 +49,7 @@
   "weapons": {
     "weapon_knife": {
       "query": "combat knife",
-      "uid": ""
+      "uid": "e1b75164b5084df8a32303c491d61f0b"
     },
     "weapon_bat": {
       "query": "baseball bat nails",
@@ -65,7 +65,7 @@
     },
     "weapon_axe": {
       "query": "fire axe",
-      "uid": "",
+      "uid": "b9d83055bb3b467c88496299c27ceae0",
       "front": "wide"
     },
     "weapon_katana": {
@@ -92,7 +92,7 @@
     },
     "weapon_uzi": {
       "query": "uzi",
-      "uid": "",
+      "uid": "d9f0070b3c924caf8fe47e41881389f0",
       "fallback": [
         "smg"
       ]
@@ -114,7 +114,7 @@
     },
     "weapon_dbarrel": {
       "query": "double barrel shotgun",
-      "uid": ""
+      "uid": "6f083a5d1c7d4fdebefb5daa8ac5af15"
     },
     "weapon_aa12": {
       "query": "aa-12 shotgun",
