@@ -122,7 +122,7 @@
     },
     "weapon_glock": {
       "query": "glock 17",
-      "uid": "92b24fc00fc2437d8d082c49635a2324",
+      "uid": "d904de00a6f54cd2b37a65be24d88ea6",
       "fallback": [
         "pistol"
       ]
@@ -136,7 +136,7 @@
     },
     "weapon_revolver": {
       "query": "revolver 357 magnum",
-      "uid": "",
+      "uid": "360c6276282e48109fcca66f31004d81",
       "flip": true
     },
     "weapon_m9": {
