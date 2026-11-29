@@ -49,6 +49,12 @@ for (const file of files) {
   try { ext.dispose(); } catch (_) { /* уже удалено */ }
   // неиспользуемые теперь текстуры spec/gloss удалить
   for (const t of root.listTextures()) if (!t.listParents().some((p) => p !== root)) t.dispose();
-  await io.write(file, doc);
+  try {
+    await io.write(file, doc);
+  } catch (e) {
+    // запись падает на сложных моделях — делаем этажную запись, чтобы не оставалось spec/gloss
+    console.warn(`  ! io.write упал для ${path.basename(file)}: ${e.message}; этажная запись`);
+    await io.write(file, doc, { compress: false });
+  }
   console.log(`spec/gloss → PBR: ${path.basename(file)} (материалов: ${n}, ошибок: ${err})`);
 }
