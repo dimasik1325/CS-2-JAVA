@@ -38,11 +38,11 @@
 | zombie_nurse | [Esta Nurse](https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8) | [Vasian-Digital3D](https://sketchfab.com/Vasian-Digital3D) | CC Attribution |
 | zombie_burning | [Zombie: The Burnt](https://sketchfab.com/models/263514e15f3c4ef792796399876ca8a8) | [CatBYTE Studio](https://sketchfab.com/K3NMA) | CC Attribution |
 | zombie_butcher | [Butcher](https://sketchfab.com/models/8d76c3ade3bf46218c782f983b0b0596) | [Artise1](https://sketchfab.com/Artise1) | CC Attribution |
-| weapon_sledgehammer | [Sledge Hammer Low-poly](https://sketchfab.com/models/a5bbd2c999da44fca4b3081bc9f83940) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
+| weapon_sledgehammer | [Sledge Hammer](https://sketchfab.com/models/1ba18e262c054f8687502f2ef98da9c3) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
 | weapon_chainsaw | [Chainsaw scan Medpoly](https://sketchfab.com/models/750d9599050c47b2a8ec094af66210b4) | [sixonetwo](https://sketchfab.com/evan4129) | Free Standard |
 | weapon_m9 | [Beretta M9](https://sketchfab.com/models/d1200d9aa28f466484f7d3fdd7724e76) | [emran.bayati](https://sketchfab.com/emran.bayati) | CC Attribution |
 | weapon_vector | [KRSV VECTOR](https://sketchfab.com/models/609166faf8e5416f957c88e0af657e09) | [h1ggs](https://sketchfab.com/h1ggs) | CC Attribution |
 | weapon_spas12 | [The Franchi SPAS-12](https://sketchfab.com/models/dfb4e1671b5b49e7b8a54cd120fc4d9f) | [Ecler](https://sketchfab.com/ecler) | CC Attribution |
 | weapon_scar | [Low-Poly FN SCAR H](https://sketchfab.com/models/c52bc2a8ddaa47caa34e94d69ff72d96) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_barrett | [Pixel Anti-Material Rifle](https://sketchfab.com/models/aaec27d6e1764681b4c2d6182235ec84) | [Firewarden3D](https://sketchfab.com/Firewarden) | CC Attribution |
-| weapon_m32 | [XM148 Grenade launcher](https://sketchfab.com/models/bd41a09301f04127b873dc3db3829885) | [Ovidiu Barat](https://sketchfab.com/OvidiuBarat) | CC Attribution |
+| weapon_barrett | [Low-Poly Barrett M82A1](https://sketchfab.com/models/9c7027e5a64e40e9ae927adb0872b6d8) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_m32 | [Grenade launcher - Milkor MGL](https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41) | [Valo](https://sketchfab.com/Valo__) | CC Attribution |

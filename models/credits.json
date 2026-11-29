@@ -324,13 +324,13 @@
     "sizeKB": 487
   },
   "weapon_sledgehammer": {
-    "uid": "a5bbd2c999da44fca4b3081bc9f83940",
-    "name": "Sledge Hammer Low-poly",
+    "uid": "1ba18e262c054f8687502f2ef98da9c3",
+    "name": "Sledge Hammer",
     "author": "MaX3Dd",
     "authorUrl": "https://sketchfab.com/MaX3Dd",
-    "url": "https://sketchfab.com/models/a5bbd2c999da44fca4b3081bc9f83940",
+    "url": "https://sketchfab.com/models/1ba18e262c054f8687502f2ef98da9c3",
     "license": "CC Attribution",
-    "sizeKB": 112
+    "sizeKB": 74
   },
   "weapon_chainsaw": {
     "uid": "750d9599050c47b2a8ec094af66210b4",
@@ -378,21 +378,21 @@
     "sizeKB": 982
   },
   "weapon_barrett": {
-    "uid": "aaec27d6e1764681b4c2d6182235ec84",
-    "name": "Pixel Anti-Material Rifle",
-    "author": "Firewarden3D",
-    "authorUrl": "https://sketchfab.com/Firewarden",
-    "url": "https://sketchfab.com/models/aaec27d6e1764681b4c2d6182235ec84",
+    "uid": "9c7027e5a64e40e9ae927adb0872b6d8",
+    "name": "Low-Poly Barrett M82A1",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/9c7027e5a64e40e9ae927adb0872b6d8",
     "license": "CC Attribution",
-    "sizeKB": 40
+    "sizeKB": 315
   },
   "weapon_m32": {
-    "uid": "bd41a09301f04127b873dc3db3829885",
-    "name": "XM148 Grenade launcher",
-    "author": "Ovidiu Barat",
-    "authorUrl": "https://sketchfab.com/OvidiuBarat",
-    "url": "https://sketchfab.com/models/bd41a09301f04127b873dc3db3829885",
+    "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
+    "name": "Grenade launcher - Milkor MGL",
+    "author": "Valo",
+    "authorUrl": "https://sketchfab.com/Valo__",
+    "url": "https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41",
     "license": "CC Attribution",
-    "sizeKB": 462
+    "sizeKB": 742
   }
 }
