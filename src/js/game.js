@@ -438,7 +438,7 @@ function flameShot(w, dmg, muzzle) {
     if (ang > 0.32 + z.radius / Math.max(1, dist)) continue;
     if (!G.lineOfSight(origin, z.pos)) continue;
     z.damage(dmg, G, { fire: true, weapon: w, dir: d, knock: 0.05 });
-    z.burn = 3.5; z.burnDps = w.burn * upgradeMult(save.upgrades[w.id]);
+    if (!z.def.fireImmune) z.burn = 3.5; z.burnDps = w.burn * upgradeMult(save.upgrades[w.id]);
     G.lastFireWeapon = w;
     if (Math.random() < 0.2) hud.hitmarker(false);
   }
@@ -474,7 +474,7 @@ function applyMelee(w) {
     cands.push({ z, dist });
   }
   cands.sort((a, b) => a.dist - b.dist);
-  const maxT = { katana: 4, axe: 2, machete: 2, bat: 2, knife: 1 }[w.id] || 1;
+  const maxT = { katana: 4, axe: 2, machete: 2, bat: 2, knife: 1, sledgehammer: 4, chainsaw: 3 }[w.id] || 1;
   let any = false;
   for (const c of cands.slice(0, maxT)) {
     const isHead = rh && rh.object.userData.zombie === c.z && (rh.object.userData.part === 'head' || (rh.object.userData.part === 'auto' && rh.point.y - c.z.pos.y > c.z.height * 0.82));
@@ -775,9 +775,59 @@ function dropPickup(kind, pos, scatter = 0.3) {
   const m = buildPickup(kind);
   m.position.set(pos.x + (Math.random() - 0.5) * scatter, 0, pos.z + (Math.random() - 0.5) * scatter);
   scene.add(m);
-  G.pickups.push({ mesh: m, kind, life: 30, t: Math.random() * 6 });
+  G.pickups.push({ mesh: m, kind, life: 45, t: Math.random() * 6 });
 }
+const PICKUP_NAMES = { ammo: 'патроны', health: 'аптечку (+30 HP)', money: 'деньги', grenade: 'гранату', armor: 'броню (+50)' };
+// можно ли сейчас подобрать предмет (null — можно, иначе причина)
+function pickupBlock(kind) {
+  if (kind === 'ammo') {
+    for (const id of save.loadout) {
+      const w = WEAPON_MAP[id];
+      if (w && w.cat !== 'melee' && W.inv[id] && W.inv[id].reserve < w.reserve) return null;
+    }
+    return 'патроны полные';
+  }
+  if (kind === 'health') return player.hp < player.maxHp ? null : 'здоровье полное';
+  if (kind === 'grenade') return save.supplies.grenades < 8 ? null : 'максимум гранат';
+  if (kind === 'armor') return player.armor < 100 ? null : 'броня полная';
+  return null;
+}
+function collectPickup(p) {
+  if (p.kind === 'ammo') {
+    for (const id of save.loadout) {
+      const w = WEAPON_MAP[id];
+      if (!w || w.cat === 'melee' || !W.inv[id]) continue;
+      const st = W.inv[id];
+      if (st.reserve < w.reserve) st.reserve = Math.min(w.reserve, st.reserve + Math.ceil(w.reserve * 0.3));
+    }
+    hud.notify('+ Боеприпасы', '#ffcc33'); audio.pickup('ammo');
+  } else if (p.kind === 'health') {
+    player.hp = Math.min(player.maxHp, player.hp + 30); hud.notify('+30 HP', '#66ff66'); audio.pickup('health');
+  } else if (p.kind === 'money') {
+    const v = Math.round((40 + Math.random() * 80 + G.wave * 10) * G.diff.money); addMoney(v); hud.notify(`+$${v}`, '#ffcc33'); audio.pickup('money');
+  } else if (p.kind === 'grenade') {
+    save.supplies.grenades++; hud.notify('+1 Граната', '#aaff66'); audio.pickup('ammo');
+  } else if (p.kind === 'armor') {
+    player.armor = Math.min(100, player.armor + 50); hud.notify('+50 Броня', '#66aaff'); audio.pickup('health');
+  }
+}
+const PICK_RANGE = 1.9;
+let usePromptKey = '';
+function setUsePrompt(html, dim) {
+  const key = html + (dim ? '1' : '');
+  if (key === usePromptKey) return;
+  usePromptKey = key;
+  const el = document.getElementById('usePrompt');
+  if (!el) return;
+  el.classList.toggle('hidden', !html);
+  el.classList.toggle('dim', !!dim);
+  el.innerHTML = html;
+}
+// Предметы НЕ притягиваются к игроку и НЕ подбираются сами — только клавишей E
 function updatePickups(dt) {
+  let best = null, bestScore = Infinity;
+  const fwd = cameraDir(_v1, 0);
+  const fl = Math.hypot(fwd.x, fwd.z) || 1;
   for (let i = G.pickups.length - 1; i >= 0; i--) {
     const p = G.pickups[i];
     p.life -= dt; p.t += dt;
@@ -785,33 +835,28 @@ function updatePickups(dt) {
     m.rotation.y += dt * 2;
     m.position.y = 0.15 + Math.sin(p.t * 3) * 0.1;
     m.visible = p.life > 5 || Math.sin(p.t * 20) > 0;
-    const dx = player.pos.x - m.position.x, dz = player.pos.z - m.position.z;
+    if (p.life <= 0) { scene.remove(m); G.pickups.splice(i, 1); continue; }
+    const dx = m.position.x - player.pos.x, dz = m.position.z - player.pos.z;
     const d = Math.hypot(dx, dz);
-    if (d < 3.5 && player.feet < 1.5) { m.position.x += (dx / d) * dt * 6; m.position.z += (dz / d) * dt * 6; }
-    if (d < 1.2 && player.feet < 1.8 && !G.playerDead) {
-      let ok = true;
-      if (p.kind === 'ammo') {
-        let any = false;
-        for (const id of save.loadout) {
-          const w = WEAPON_MAP[id];
-          if (!w || w.cat === 'melee' || !W.inv[id]) continue;
-          const st = W.inv[id];
-          if (st.reserve < w.reserve) { st.reserve = Math.min(w.reserve, st.reserve + Math.ceil(w.reserve * 0.3)); any = true; }
-        }
-        ok = any; if (ok) { hud.notify('+ Боеприпасы', '#ffcc33'); audio.pickup('ammo'); }
-      } else if (p.kind === 'health') {
-        ok = player.hp < player.maxHp; if (ok) { player.hp = Math.min(player.maxHp, player.hp + 30); hud.notify('+30 HP', '#66ff66'); audio.pickup('health'); }
-      } else if (p.kind === 'money') {
-        const v = Math.round((40 + Math.random() * 80 + G.wave * 10) * G.diff.money); addMoney(v); hud.notify(`+$${v}`, '#ffcc33'); audio.pickup('money');
-      } else if (p.kind === 'grenade') {
-        ok = save.supplies.grenades < 8; if (ok) { save.supplies.grenades++; hud.notify('+1 Граната', '#aaff66'); audio.pickup('ammo'); }
-      } else if (p.kind === 'armor') {
-        ok = player.armor < 100; if (ok) { player.armor = Math.min(100, player.armor + 50); hud.notify('+50 Броня', '#66aaff'); audio.pickup('health'); }
-      }
-      if (ok) { scene.remove(m); G.pickups.splice(i, 1); continue; }
-    }
-    if (p.life <= 0) { scene.remove(m); G.pickups.splice(i, 1); }
+    if (d > PICK_RANGE || player.feet > 1.8 || G.playerDead) continue;
+    // предпочитаем предмет, на который смотрит игрок
+    const facing = d > 0.01 ? (dx * fwd.x + dz * fwd.z) / (d * fl) : 1;
+    const score = d - facing * 0.8;
+    if (score < bestScore) { bestScore = score; best = p; }
   }
+  if (best) {
+    const block = pickupBlock(best.kind);
+    if (G.useRequested && !block) {
+      collectPickup(best);
+      scene.remove(best.mesh);
+      G.pickups.splice(G.pickups.indexOf(best), 1);
+      setUsePrompt('');
+    } else {
+      if (G.useRequested && block) hud.notify(block[0].toUpperCase() + block.slice(1), '#f66');
+      setUsePrompt(`<kbd>E</kbd>Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`, !!block);
+    }
+  } else setUsePrompt('');
+  G.useRequested = false;
 }
 
 // ======================= ДВИЖЕНИЕ ИГРОКА =======================
@@ -1100,7 +1145,7 @@ function clearEntities() {
   for (const z of G.zombies) z.dispose(G);
   G.zombies.length = 0;
   for (const p of G.pickups) scene.remove(p.mesh);
-  G.pickups.length = 0;
+  G.pickups.length = 0; setUsePrompt("");
   for (const p of G.projectiles) scene.remove(p.mesh);
   G.projectiles.length = 0;
   G.hazards.length = 0;
@@ -1273,6 +1318,7 @@ window.addEventListener('keydown', (e) => {
     if (/^Digit[1-4]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
     if (e.code === 'KeyQ') selectSlot(W.lastSlot);
     if (e.code === 'KeyR') startReload();
+    if (e.code === 'KeyE') G.useRequested = true;
     if (e.code === 'KeyG') throwGrenade();
     if (e.code === 'KeyV' && W.quick < 0 && W.swing < 0 && W.def?.cat !== 'melee') meleeAttack(WEAPON_MAP.knife, true);
     if (e.code === 'KeyH') {
@@ -1334,6 +1380,7 @@ G.modelReport = () => {
   return modelInfo;
 };
 G.debugSpawn = (type, x, z) => { const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G); zb.spawnT = 0; zb.mesh.position.y = 0; G.zombies.push(zb); return zb; };
+G.debugDrop = (kind, x, z) => dropPickup(kind, { x, z }, 0);
 G.notifySaveReset = () => { ui.updateMenuStats(); };
 
 // ======================= ГЛАВНЫЙ ЦИКЛ =======================

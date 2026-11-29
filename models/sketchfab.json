@@ -42,6 +42,29 @@
       "query": "zombie hazmat",
       "uid": ""
     },
+    "zombie_police": {
+      "query": "zombie police",
+      "uid": "86e3d6cf08084e69985ed2df1744e372",
+      "procedural": true
+    },
+    "zombie_skeleton": {
+      "query": "skeleton walk",
+      "uid": "a3f7b44275cf4c489ad62c535268ac16"
+    },
+    "zombie_nurse": {
+      "query": "nurse",
+      "uid": "b079df9ccd45408ab08ff318d20861b8",
+      "procedural": true
+    },
+    "zombie_burning": {
+      "query": "burnt zombie",
+      "uid": "263514e15f3c4ef792796399876ca8a8"
+    },
+    "zombie_butcher": {
+      "query": "butcher",
+      "uid": "8d76c3ade3bf46218c782f983b0b0596",
+      "procedural": true
+    },
     "zombie_boss": {
       "query": "zombie mutant monster",
       "uid": "d2f9be4f379a410f8c88745921bde6a0"
@@ -74,6 +97,21 @@
       "query": "katana",
       "uid": ""
     },
+    "weapon_sledgehammer": {
+      "query": "sledgehammer",
+      "uid": "a5bbd2c999da44fca4b3081bc9f83940",
+      "front": "wide",
+      "isolate": false
+    },
+    "weapon_chainsaw": {
+      "query": "chainsaw",
+      "uid": "",
+      "fallback": [
+        "chain saw"
+      ],
+      "front": "wide",
+      "isolate": false
+    },
     "weapon_glock": {
       "query": "glock 17",
       "uid": "",
@@ -90,7 +128,15 @@
     },
     "weapon_revolver": {
       "query": "revolver 357 magnum",
-      "uid": ""
+      "uid": "",
+      "flip": true
+    },
+    "weapon_m9": {
+      "query": "beretta m9",
+      "uid": "d1200d9aa28f466484f7d3fdd7724e76",
+      "fallback": [
+        "pistol"
+      ]
     },
     "weapon_uzi": {
       "query": "uzi",
@@ -110,6 +156,14 @@
         "smg"
       ]
     },
+    "weapon_vector": {
+      "query": "kriss vector",
+      "uid": "609166faf8e5416f957c88e0af657e09",
+      "fallback": [
+        "smg"
+      ],
+      "maxMB": 40
+    },
     "weapon_pump": {
       "query": "remington 870 shotgun",
       "uid": ""
@@ -123,6 +177,14 @@
       "uid": "",
       "fallback": [
         "automatic shotgun"
+      ]
+    },
+    "weapon_spas12": {
+      "query": "spas-12",
+      "uid": "",
+      "fallback": [
+        "spas 12",
+        "combat shotgun"
       ]
     },
     "weapon_ak47": {
@@ -140,6 +202,22 @@
         "sniper rifle"
       ]
     },
+    "weapon_scar": {
+      "query": "scar-h",
+      "uid": "",
+      "fallback": [
+        "fn scar",
+        "scar rifle"
+      ]
+    },
+    "weapon_barrett": {
+      "query": "barrett m82",
+      "uid": "",
+      "fallback": [
+        "barrett",
+        ".50 sniper rifle"
+      ]
+    },
     "weapon_minigun": {
       "query": "minigun",
       "uid": "",
@@ -151,6 +229,13 @@
       "query": "rpg-7",
       "uid": "",
       "front": "wide"
+    },
+    "weapon_m32": {
+      "query": "m32 grenade launcher",
+      "uid": "",
+      "fallback": [
+        "grenade launcher"
+      ]
     },
     "weapon_flamethrower": {
       "query": "flamethrower",

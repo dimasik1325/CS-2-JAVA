@@ -1,4 +1,4 @@
-// Арсенал: 20 видов оружия (5 ближнего боя + 15 огнестрельного/тяжёлого)
+// Арсенал: 28 видов оружия (7 ближнего боя + 21 огнестрельное/тяжёлое)
 // dmg — урон за попадание (за дробину), rate — выстрелов/ударов в секунду
 // spread — разброс (рад), pellets — количество дробин, pierce — сколько целей пробивает
 
@@ -25,6 +25,10 @@ export const WEAPONS = [
     desc: 'Тяжёлый топор. Медленный, но раскалывает черепа с одного удара.', color: 0xc0262b },
   { id: 'katana', name: 'Катана', cat: 'melee', price: 3800, dmg: 120, rate: 2.3, range: 3.1, arc: 1.6, knock: 1.5,
     desc: 'Острейший клинок. Широкий режущий удар задевает несколько целей.', color: 0xe6edf3 },
+  { id: 'sledgehammer', name: 'Кувалда', cat: 'melee', price: 3000, dmg: 190, rate: 0.75, range: 2.9, arc: 1.3, knock: 7,
+    desc: 'Тяжеленная кувалда. Сносит толпу и отбрасывает зомби далеко назад.', color: 0x5a5f66 },
+  { id: 'chainsaw', name: 'Бензопила', cat: 'melee', price: 5200, dmg: 34, rate: 8, range: 2.5, arc: 1.2, knock: 0.6,
+    desc: 'Держите кнопку — пила режет без остановки, задевая до трёх зомби.', color: 0xd9861a },
 
   // ------------------ ПИСТОЛЕТЫ (3) ------------------
   { id: 'glock', name: 'Glock-17', cat: 'pistol', price: 0, dmg: 24, rate: 6.5, auto: false, mag: 17, reserve: 136, reload: 1.3,
@@ -37,7 +41,11 @@ export const WEAPONS = [
     spread: 0.006, range: 110, recoil: 0.06, pierce: 3, headMult: 3, ammoPrice: 100, sound: S(1300, 0.4, 100, 1.15, { tail: 0.5 }),
     desc: 'Магнум. Медленный, но каждый выстрел — смертелен.', color: 0x6d7178 },
 
-  // ------------------ ПИСТОЛЕТЫ-ПУЛЕМЁТЫ (3) ------------------
+  { id: 'm9', name: 'Beretta M9', cat: 'pistol', price: 700, dmg: 30, rate: 7, auto: false, mag: 15, reserve: 120, reload: 1.3,
+    spread: 0.01, range: 85, recoil: 0.016, ammoPrice: 60, sound: S(2500, 0.18, 170, 0.8),
+    desc: 'Армейский пистолет. Мощнее Glock, быстрая перезарядка.', color: 0x1f2124 },
+
+  // ------------------ ПИСТОЛЕТЫ-ПУЛЕМЁТЫ (4) ------------------
   { id: 'uzi', name: 'UZI', cat: 'smg', price: 1800, dmg: 17, rate: 15, auto: true, mag: 32, reserve: 256, reload: 1.5,
     spread: 0.035, range: 60, recoil: 0.012, ammoPrice: 80, sound: S(3000, 0.12, 200, 0.7),
     desc: 'Компактный ПП с бешеной скорострельностью.', color: 0x222428 },
@@ -47,8 +55,11 @@ export const WEAPONS = [
   { id: 'p90', name: 'P90', cat: 'smg', price: 3900, dmg: 22, rate: 15.5, auto: true, mag: 50, reserve: 300, reload: 2.0,
     spread: 0.024, range: 75, recoil: 0.009, ammoPrice: 110, sound: S(2900, 0.13, 190, 0.75),
     desc: 'Магазин на 50 патронов. Идеален против толп.', color: 0x3a3f2c },
+  { id: 'vector', name: 'KRISS Vector', cat: 'smg', price: 4800, dmg: 24, rate: 18, auto: true, mag: 33, reserve: 264, reload: 1.8,
+    spread: 0.018, range: 70, recoil: 0.007, ammoPrice: 120, sound: S(2800, 0.12, 190, 0.75),
+    desc: 'Почти нет отдачи и огромная скорострельность.', color: 0x2b2b2b },
 
-  // ------------------ ДРОБОВИКИ (3) ------------------
+  // ------------------ ДРОБОВИКИ (4) ------------------
   { id: 'pump', name: 'Remington 870', cat: 'shotgun', price: 2500, dmg: 18, pellets: 9, rate: 1.25, auto: false, mag: 6, reserve: 48, reload: 2.4,
     spread: 0.075, range: 35, recoil: 0.07, knock: 2, ammoPrice: 100, sound: S(900, 0.45, 90, 1.25, { tail: 0.5, mech: 0.35 }),
     desc: 'Помповое ружьё. Разносит зомби в клочья вблизи.', color: 0x4a3324 },
@@ -58,8 +69,11 @@ export const WEAPONS = [
   { id: 'aa12', name: 'AA-12', cat: 'shotgun', price: 6500, dmg: 15, pellets: 8, rate: 5, auto: true, mag: 20, reserve: 100, reload: 2.8,
     spread: 0.085, range: 32, recoil: 0.05, knock: 1.5, ammoPrice: 160, sound: S(950, 0.35, 95, 1.15, { tail: 0.4 }),
     desc: 'Автоматический дробовик. Абсолютное опустошение.', color: 0x2e3330 },
+  { id: 'spas12', name: 'SPAS-12', cat: 'shotgun', price: 4200, dmg: 19, pellets: 10, rate: 2.2, auto: false, mag: 8, reserve: 64, reload: 2.6,
+    spread: 0.07, range: 36, recoil: 0.07, knock: 2.2, ammoPrice: 120, sound: S(880, 0.45, 90, 1.25, { tail: 0.5, mech: 0.3 }),
+    desc: 'Полуавтоматический боевой дробовик на 8 патронов.', color: 0x26282a },
 
-  // ------------------ ВИНТОВКИ (3) ------------------
+  // ------------------ ВИНТОВКИ (5) ------------------
   { id: 'ak47', name: 'AK-47', cat: 'rifle', price: 4000, dmg: 36, rate: 10, auto: true, mag: 30, reserve: 210, reload: 2.3,
     spread: 0.022, range: 110, recoil: 0.018, pierce: 2, ammoPrice: 120, sound: S(1900, 0.25, 140, 0.95, { tail: 0.3 }),
     desc: 'Калашников. Мощный, надёжный, пробивает насквозь.', color: 0x6b3e1e },
@@ -70,14 +84,24 @@ export const WEAPONS = [
     spread: 0.0, hipSpread: 0.06, range: 250, recoil: 0.12, pierce: 6, headMult: 3, zoom: 18, scope: true, ammoPrice: 200,
     sound: S(1100, 0.6, 80, 1.4, { tail: 0.9, mech: 0.5 }),
     desc: 'Снайперская винтовка. Прицел ×4, пробивает 6 целей.', color: 0x3d4a2e },
+  { id: 'scar', name: 'FN SCAR-H', cat: 'rifle', price: 5600, dmg: 46, rate: 9, auto: true, mag: 20, reserve: 180, reload: 2.2,
+    spread: 0.016, range: 130, recoil: 0.02, pierce: 3, ammoPrice: 140, zoom: 50, sound: S(1700, 0.26, 130, 1.0, { tail: 0.35 }),
+    desc: 'Боевая винтовка калибра 7.62. Пробивает троих.', color: 0x8a7a5a },
+  { id: 'barrett', name: 'Barrett M82', cat: 'rifle', price: 10500, dmg: 520, rate: 1.1, auto: false, mag: 10, reserve: 40, reload: 3.6,
+    spread: 0.0, hipSpread: 0.08, range: 300, recoil: 0.16, pierce: 10, headMult: 3, zoom: 15, scope: true, ammoPrice: 300,
+    sound: S(900, 0.7, 70, 1.5, { tail: 1.0 }),
+    desc: 'Крупнокалиберная снайперская винтовка .50 BMG. Прошивает 10 зомби.', color: 0x3a3a34 },
 
-  // ------------------ ТЯЖЁЛОЕ (3) ------------------
+  // ------------------ ТЯЖЁЛОЕ (4) ------------------
   { id: 'minigun', name: 'Миниган M134', cat: 'heavy', price: 13000, dmg: 24, rate: 26, auto: true, mag: 250, reserve: 750, reload: 4.5,
     spread: 0.04, range: 90, recoil: 0.006, spinup: 0.55, moveMult: 0.7, ammoPrice: 350, sound: S(2000, 0.12, 130, 0.65),
     desc: 'Шестиствольная смерть. Нужна раскрутка стволов.', color: 0x404448 },
   { id: 'rpg', name: 'РПГ-7', cat: 'heavy', price: 11000, dmg: 380, rate: 0.9, auto: false, mag: 1, reserve: 10, reload: 2.6,
     projectile: 'rocket', radius: 7, range: 200, recoil: 0.1, ammoPrice: 400, sound: S(700, 0.5, 70, 1.1),
     desc: 'Реактивный гранатомёт. Взрыв уничтожает целые орды.', color: 0x4b5a32 },
+  { id: 'm32', name: 'Гранатомёт M32', cat: 'heavy', price: 9500, dmg: 230, rate: 1.7, auto: false, mag: 6, reserve: 30, reload: 3.4,
+    projectile: 'rocket', radius: 5, range: 150, recoil: 0.07, ammoPrice: 320, sound: S(600, 0.35, 80, 0.9),
+    desc: 'Барабанный гранатомёт: шесть взрывов подряд.', color: 0x3f4433 },
   { id: 'flamethrower', name: 'Огнемёт', cat: 'heavy', price: 9000, dmg: 9, rate: 20, auto: true, mag: 120, reserve: 360, reload: 3.0,
     projectile: 'flame', range: 11, recoil: 0.0, burn: 12, ammoPrice: 250,
     desc: 'Поджигает всё на пути. Горящие зомби получают урон со временем.', color: 0xa33a1b },
@@ -87,7 +111,8 @@ export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
 
 // длина .glb модели в руках (в метрах вида от первого лица)
 const VM_LEN = { knife: 0.32, bat: 0.8, machete: 0.6, axe: 0.75, katana: 0.95, glock: 0.24, deagle: 0.3, revolver: 0.32,
-  uzi: 0.36, mp5: 0.6, p90: 0.55, pump: 0.95, dbarrel: 0.95, aa12: 0.9, ak47: 0.9, m4a1: 0.88, awp: 1.15, minigun: 1.0, rpg: 1.0, flamethrower: 0.85 };
+  uzi: 0.36, mp5: 0.6, p90: 0.55, pump: 0.95, dbarrel: 0.95, aa12: 0.9, ak47: 0.9, m4a1: 0.88, awp: 1.15, minigun: 1.0, rpg: 1.0, flamethrower: 0.85,
+  sledgehammer: 0.85, chainsaw: 0.85, m9: 0.25, vector: 0.5, spas12: 0.95, scar: 0.92, barrett: 1.3, m32: 0.75 };
 for (const w of WEAPONS) w.vmLen = VM_LEN[w.id] || 0.6;
 
 // улучшение урона: +12% за уровень, максимум 5 уровней

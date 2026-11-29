@@ -35,6 +35,21 @@ export const ZOMBIE_TYPES = {
   toxic:    { id: 'toxic', name: 'Токсик', hp: 160, speed: 1.8, dmg: 10, reward: 150, score: 260, minWave: 9, weight: 2,
               skin: 0x4f8a4a, cloth: 0x2d4a2a, pants: 0x1f331d, eyes: 0x33ff66, radius: 0.42, attackRange: 1.4, attackRate: 1, pitch: 0.8,
               tint: 0x44ff66, aura: { radius: 2.8, dps: 7 }, desc: 'Окружён ядовитым облаком. Оставляет лужи яда при смерти.' },
+  police:   { id: 'police', name: 'Полицейский', hp: 220, speed: 2.1, dmg: 16, reward: 150, score: 260, minWave: 4, weight: 3,
+              skin: 0x7a8a6a, cloth: 0x1f2a44, pants: 0x1a2236, radius: 0.42, attackRange: 1.4, attackRate: 1.2, pitch: 0.95, armor: 0.55,
+              desc: 'Зомби-полицейский в бронежилете. Корпус держит пули — бейте в голову.' },
+  skeleton: { id: 'skeleton', name: 'Скелет', hp: 75, speed: 3.9, dmg: 10, reward: 90, score: 170, minWave: 5, weight: 4,
+              skin: 0xd8d2c0, cloth: 0xc8c2b0, pants: 0xb8b2a0, eyes: 0xff3322, radius: 0.36, attackRange: 1.35, attackRate: 1.7, pitch: 1.5, build: { w: 0.8, h: 1.0 },
+              meleeWeak: 1.8, desc: 'Быстрый и костлявый. Холодное оружие ломает кости вдвое сильнее.' },
+  nurse:    { id: 'nurse', name: 'Медсестра', hp: 140, speed: 1.9, dmg: 9, reward: 200, score: 320, minWave: 7, weight: 2,
+              skin: 0xa8b098, cloth: 0xe8e8e8, pants: 0xd8d8d8, eyes: 0x33ffcc, radius: 0.38, attackRange: 1.3, attackRate: 1.1, pitch: 1.35,
+              heal: { cd: 5, radius: 9, amount: 0.3 }, desc: 'Лечит всех зомби вокруг себя. Убейте её первой!' },
+  burning:  { id: 'burning', name: 'Горящий', hp: 170, speed: 2.5, dmg: 14, reward: 180, score: 300, minWave: 8, weight: 2,
+              skin: 0x3a2a20, cloth: 0x2a1a10, pants: 0x1a1008, eyes: 0xffaa00, radius: 0.4, attackRange: 1.4, attackRate: 1.2, pitch: 0.85,
+              tint: 0xff7a22, fireImmune: true, aura: { radius: 2.4, dps: 9, color: 0xff6611 }, desc: 'Охвачен пламенем: обжигает рядом и не боится огнемёта.' },
+  butcher:  { id: 'butcher', name: 'Мясник', hp: 1500, speed: 1.6, dmg: 38, reward: 600, score: 900, minWave: 10, weight: 1,
+              skin: 0x8a6a5a, cloth: 0x5a2020, pants: 0x2a2a2a, eyes: 0xff2200, radius: 0.95, attackRange: 2.4, attackRate: 0.65, pitch: 0.5, build: { w: 1.8, h: 1.5 },
+              knock: 10, charge: { cd: 7, min: 6, max: 22, dur: 1.2, mult: 3.5 }, desc: 'Огромный мясник. Разбегается и сносит всё на пути.' },
   boss:     { id: 'boss', name: 'Мутант-Титан', hp: 6000, speed: 2.0, dmg: 45, reward: 2500, score: 5000, minWave: 999, weight: 0,
               skin: 0x6a3a3a, cloth: 0x2a1515, pants: 0x1a0f0f, eyes: 0xff1100, radius: 1.3, attackRange: 3.2, attackRate: 0.6, pitch: 0.4, build: { w: 2.4, h: 2.2 }, headScale: 1.6,
               tint: 0xff5533, knock: 14, boss: true, desc: 'Босс каждые 5 волн. Удар по земле и рывок.' },
@@ -42,6 +57,7 @@ export const ZOMBIE_TYPES = {
 
 const _v = new THREE.Vector3();
 const _d = new THREE.Vector3();
+const _d2 = new THREE.Vector3();
 
 let uid = 0;
 export class Zombie {
@@ -89,12 +105,14 @@ export class Zombie {
   damage(amount, G, opts = {}) {
     if (this.dead) return false;
     let dmg = amount;
+    if (opts.fire && this.def.fireImmune) return false;
+    if (this.def.meleeWeak && opts.weapon?.cat === 'melee') dmg *= this.def.meleeWeak;
     if (opts.part === 'head') dmg *= opts.headMult ?? 2;
     else if (this.def.armor && !opts.explosive && !opts.fire) dmg *= this.def.armor;
     this.hp -= dmg;
     if (!opts.fire) this.flash = 0.1;
     if (opts.dir && !this.def.boss) {
-      const k = (opts.knock ?? 0.5) / (this.def.id === 'brute' ? 4 : 1);
+      const k = (opts.knock ?? 0.5) / (this.def.id === 'brute' || this.def.id === 'butcher' ? 4 : 1);
       this.knock.x += opts.dir.x * k;
       this.knock.z += opts.dir.z * k;
     }
@@ -232,8 +250,35 @@ export class Zombie {
       if (dist > 8) wantMove = true;
     }
     if (def.aura) {
-      if (Math.random() < 0.35 * G.settings.particles) G.effects.glow.emit(p.x + (Math.random() - 0.5) * 3, 0.2 + Math.random(), p.z + (Math.random() - 0.5) * 3, 0, 0.5, 0, 0.8, 0.2, 0x33ff55, -0.2, 0.5);
+      if (Math.random() < 0.35 * G.settings.particles) G.effects.glow.emit(p.x + (Math.random() - 0.5) * 3, 0.2 + Math.random(), p.z + (Math.random() - 0.5) * 3, 0, 0.5, 0, 0.8, 0.2, def.aura.color ?? 0x33ff55, -0.2, 0.5);
+      if (def.fireImmune && Math.random() < 0.5 * G.settings.particles) G.effects.fire(_v.set(p.x + (Math.random() - 0.5) * 0.6, this.height * (0.2 + Math.random() * 0.7), p.z + (Math.random() - 0.5) * 0.6), _d2.set(0, 1.6, 0), 0.2);
       if (dist < def.aura.radius && !G.playerDead) G.damagePlayer(def.aura.dps * G.diff.zDmg * dt, null, true);
+    }
+    if (def.heal && this.specialCd <= 0) {
+      this.specialCd = def.heal.cd;
+      let n = 0;
+      for (const z of G.zombies) {
+        if (z.dead || z === this || z.hp >= z.maxHp || z.pos.distanceTo(p) > def.heal.radius) continue;
+        z.hp = Math.min(z.maxHp, z.hp + z.maxHp * def.heal.amount); n++;
+        G.effects.addCloud(z.pos, 0.6, 0.6, 0x33ffcc);
+      }
+      if (n) { G.effects.addCloud(p, 1.5, 1, 0x33ffcc); if (dist < 20) G.hud.notify(`Медсестра вылечила зомби: ${n}`, '#33ffcc'); }
+    }
+    if (def.charge && !G.playerDead) {
+      if (this.charge > 0) {
+        this.charge -= dt;
+        speed = this.speed * def.charge.mult;
+        moveDir = this.chargeDir;
+        wantMove = true;
+        if (Math.random() < 0.4) G.effects.smoke(p.clone().setY(0.2), 1);
+        if (dist < 2.3 && this.attackCd <= 0) { this.attackCd = 1.2; G.damagePlayer(this.dmg * 1.2, p, false, def.knock * 1.3); G.shake(0.5); this.charge = 0; }
+      } else if (this.specialCd <= 0 && dist > def.charge.min && dist < def.charge.max && G.lineOfSight(p, pl)) {
+        this.specialCd = def.charge.cd;
+        this.charge = def.charge.dur;
+        this.chargeDir = toP.clone();
+        audio.roar(p);
+        G.hud.notify('МЯСНИК РАЗБЕГАЕТСЯ!', '#ff5533');
+      }
     }
     if (def.boss && !G.playerDead) {
       if (this.charge > 0) {

@@ -54,10 +54,17 @@ export const ui = {
       return kind === 'zombie' ? '🧟 ' + (ZOMBIE_TYPES[id]?.name || id) : '🔫 ' + (WEAPON_MAP[id]?.name || id);
     };
     const rows = Object.entries(credits).map(([k, c]) => `<tr><td>${esc(label(k))}</td><td>«${esc(c.name)}»</td><td>${esc(c.author)}</td><td>${esc(c.license)}</td></tr>`).join('');
-    el.innerHTML = `<p><b>Zombies Shooter</b> — игра на three.js + Electron. Звуки и музыка генерируются процедурно.</p>` +
-      (rows ? `<p>3D-модели с <b>sketchfab.com</b> (лицензии Creative Commons, ссылки — в models/CREDITS.md):</p>
-        <div class="credits-table"><table><tr><th>В игре</th><th>Модель</th><th>Автор</th><th>Лицензия</th></tr>${rows}</table></div>`
-      : `<p>Модели Sketchfab не загружены — используются встроенные модели.</p>`);
+    el.innerHTML = `
+      <div class="credits-hero">
+        <div class="credits-game">ZOMBIES <span>SHOOTER</span></div>
+        <div class="credits-role">Создатель игры</div>
+        <div class="credits-creator">Alkodimasik</div>
+        <div class="credits-line">Идея, геймдизайн, разработка</div>
+      </div>
+      <div class="credits-thanks">Спасибо, что играете!</div>` +
+      (rows ? `<details class="credits-models"><summary>3D-модели (sketchfab.com, лицензии Creative Commons)</summary>
+        <div class="credits-table"><table><tr><th>В игре</th><th>Модель</th><th>Автор</th><th>Лицензия</th></tr>${rows}</table></div></details>`
+      : '');
   },
   back() {
     if (this.stack.length <= 1) return;
