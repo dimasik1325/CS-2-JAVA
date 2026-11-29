@@ -1,0 +1,2525 @@
+{
+  "weapon_aa12.glb": {
+    "sizeKB": 603,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 9,
+    "materials": [
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9577051495
+        }
+      },
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9577051495
+        }
+      },
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "weapon_ak47.glb": {
+    "sizeKB": 1024,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0.6432914494,
+          "roughnessFactor": 0.26865823609999995
+        }
+      }
+    ]
+  },
+  "weapon_awp.glb": {
+    "sizeKB": 810,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 19,
+    "materials": [
+      {
+        "name": "Material.003",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9883852808495387
+        }
+      },
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9975207372692674
+        }
+      },
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9961120144434424
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9967198000804067
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9951947793590721
+        }
+      },
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9943217513386168
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.995487256817978
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9916348920568531
+        }
+      },
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9631769554420857
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9624428439363008
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9799499179536888
+        }
+      },
+      {
+        "name": "Material.026",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.024",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8211145618000169
+        }
+      },
+      {
+        "name": "Material.023",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.022",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.021",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.020",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.019",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.018",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "weapon_axe.glb": {
+    "sizeKB": 103,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_barrett.glb": {
+    "sizeKB": 314,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 15,
+    "materials": [
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.011",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.4
+        }
+      },
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.4
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.4
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.003",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.013",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.015",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.016",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.014",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.012",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "weapon_bat.glb": {
+    "sizeKB": 514,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_chainsaw.glb": {
+    "sizeKB": 517,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Chainsaw",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0.40157100817363856,
+          "roughnessFactor": 0.26666747936755614
+        }
+      }
+    ]
+  },
+  "weapon_dbarrel.glb": {
+    "sizeKB": 1016,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "12gauge",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "stoeger_outback",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_deagle.glb": {
+    "sizeKB": 760,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "initialShadingGroup",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.15901471983711674
+        }
+      }
+    ]
+  },
+  "weapon_flamethrower.glb": {
+    "sizeKB": 1126,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "arms",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "flamer",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_glock.glb": {
+    "sizeKB": 175,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 11,
+    "materials": [
+      {
+        "name": "Material.003",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.2605722226962977,
+          "roughnessFactor": 0.9887287049050956
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.654
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.654
+        }
+      },
+      {
+        "name": "Material.013",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.654
+        }
+      },
+      {
+        "name": "Material.015",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9887287049050956
+        }
+      },
+      {
+        "name": "Material.016",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6540941839060843
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.5043824895466348,
+          "roughnessFactor": 0.9927834715819437
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.2544769660250393,
+          "roughnessFactor": 0.9887287049050956
+        }
+      },
+      {
+        "name": "Material.017",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.5931416171935
+        }
+      },
+      {
+        "name": "Material.020",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "roughnessFactor": 0.8225359326980513
+        }
+      },
+      {
+        "name": "Material.023",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "roughnessFactor": 0.9228749121514503
+        }
+      }
+    ]
+  },
+  "weapon_katana.glb": {
+    "sizeKB": 284,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 5,
+    "materials": [
+      {
+        "name": "Dtails",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "roughnessFactor": 0
+        }
+      },
+      {
+        "name": "Garde",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.2822027439,
+          "roughnessFactor": 0.8431783537
+        }
+      },
+      {
+        "name": "Manche",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.1602515244,
+          "roughnessFactor": 0.501714939
+        }
+      },
+      {
+        "name": "Lame",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "roughnessFactor": 0.33365091459999996
+        }
+      },
+      {
+        "name": "Light",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false
+        }
+      }
+    ]
+  },
+  "weapon_knife.glb": {
+    "sizeKB": 452,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Thief_Dagger_LP",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_m32.glb": {
+    "sizeKB": 742,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 4,
+    "materials": [
+      {
+        "name": "DarkPlastic",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.047238239202252806,
+          "roughnessFactor": 0.9066694298496909
+        }
+      },
+      {
+        "name": "DarkSteel",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.9310504565347246,
+          "roughnessFactor": 0.38247735612146627
+        }
+      },
+      {
+        "name": "PlasticDesert",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8335263497945898
+        }
+      },
+      {
+        "name": "Detail",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0.9737172532335336,
+          "roughnessFactor": 0.565335056259219
+        }
+      }
+    ]
+  },
+  "weapon_m4a1.glb": {
+    "sizeKB": 1440,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 11,
+    "materials": [
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.994381745
+        }
+      },
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.994956817
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9974100743
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9927235202
+        }
+      },
+      {
+        "name": "Material.011",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9921561201
+        }
+      },
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8211145618000169
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8211145618
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8211145618
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9905325776
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9973208999
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9930540126
+        }
+      }
+    ]
+  },
+  "weapon_m9.glb": {
+    "sizeKB": 653,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "BerettaM9",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_machete.glb": {
+    "sizeKB": 174,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Kukri",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_minigun.glb": {
+    "sizeKB": 1770,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 15,
+    "materials": [
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.99658861
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9942825531
+        }
+      },
+      {
+        "name": "Material.003",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9979834736
+        }
+      },
+      {
+        "name": "Material.012",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9947701501
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "roughnessFactor": 0
+        }
+      },
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9878965888907094
+        }
+      },
+      {
+        "name": "Material.013",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9851295062
+        }
+      },
+      {
+        "name": "Material.014",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9985756023
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9955330517
+        }
+      },
+      {
+        "name": "Material.011",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9938915104
+        }
+      },
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9931436566
+        }
+      },
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9631769554
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9624428439
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.979949918
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9906211106
+        }
+      }
+    ]
+  },
+  "weapon_mp5.glb": {
+    "sizeKB": 790,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 8,
+    "materials": [
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8211145618000169
+        }
+      },
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9964234316306688
+        }
+      }
+    ]
+  },
+  "weapon_p90.glb": {
+    "sizeKB": 748,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 16,
+    "materials": [
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.014",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9577051495
+        }
+      },
+      {
+        "name": "Material.011",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "sights",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.012",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.013",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.020",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.019",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.018",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.017",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.016",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "weapon_pump.glb": {
+    "sizeKB": 360,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_revolver.glb": {
+    "sizeKB": 514,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 3,
+    "materials": [
+      {
+        "name": "material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Scope",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Handle",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_rpg.glb": {
+    "sizeKB": 1020,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 6,
+    "materials": [
+      {
+        "name": "black_metal",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false
+        }
+      },
+      {
+        "name": "plastek",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "wood",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "with_metal",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "bast",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "rocket",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_scar.glb": {
+    "sizeKB": 982,
+    "extensionsUsed": [
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 9,
+    "materials": [
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9577051495
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.004",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.010",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "weapon_sledgehammer.glb": {
+    "sizeKB": 74,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "SledgeHammer",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_spas12.glb": {
+    "sizeKB": 909,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "Mat_1.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Mat_2.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "weapon_uzi.glb": {
+    "sizeKB": 664,
+    "extensionsUsed": [],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 10,
+    "materials": [
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9902006543
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9925980113
+        }
+      },
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.992943126
+        }
+      },
+      {
+        "name": "Material.021",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9916603832
+        }
+      },
+      {
+        "name": "Material.015",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9961759213
+        }
+      },
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9803039568
+        }
+      },
+      {
+        "name": "Material.029",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9912819510872845
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9839222908
+        }
+      },
+      {
+        "name": "Material.034",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9697918933
+        }
+      },
+      {
+        "name": "Material.033",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9764304112
+        }
+      }
+    ]
+  },
+  "weapon_vector.glb": {
+    "sizeKB": 911,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "KSVR",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "zombie_armored.glb": {
+    "sizeKB": 1729,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 5,
+    "materials": [
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6
+        }
+      },
+      {
+        "name": "Undead_Gear",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.9137360232
+        }
+      },
+      {
+        "name": "Undead_Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.3
+        }
+      },
+      {
+        "name": "Undead_Sword",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.5
+        }
+      }
+    ]
+  },
+  "zombie_bloater.glb": {
+    "sizeKB": 3469,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 5,
+    "materials": [
+      {
+        "name": "Body.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.32487673414814217
+        }
+      },
+      {
+        "name": "hands.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.8731154483871323
+        }
+      },
+      {
+        "name": "head_1.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Sphere.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8731154483871323
+        }
+      },
+      {
+        "name": "Sphere_1.001",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0
+        }
+      }
+    ]
+  },
+  "zombie_boss.glb": {
+    "sizeKB": 898,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Scene_-_Root",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "zombie_brute.glb": {
+    "sizeKB": 242,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "material_0",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "zombie_burning.glb": {
+    "sizeKB": 1616,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 3,
+    "materials": [
+      {
+        "name": "teethMaterial.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.6
+        }
+      },
+      {
+        "name": "Eye_brown.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6
+        }
+      },
+      {
+        "name": "old_caucasian_male.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.5809832317
+        }
+      }
+    ]
+  },
+  "zombie_butcher.glb": {
+    "sizeKB": 467,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "07_-_Default",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6
+        }
+      },
+      {
+        "name": "Knife",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6
+        }
+      }
+    ]
+  },
+  "zombie_crawler.glb": {
+    "sizeKB": 1055,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "ZombieGirl_Material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9365577241935662
+        }
+      }
+    ]
+  },
+  "zombie_leaper.glb": {
+    "sizeKB": 1137,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "zombie_nurse.glb": {
+    "sizeKB": 1445,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "Esta_Nurse_MI_1",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.45373279395952837
+        }
+      },
+      {
+        "name": "Esta_Hair_MI_1",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.6
+        }
+      }
+    ]
+  },
+  "zombie_police.glb": {
+    "sizeKB": 1509,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "glass_hair_M",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9365577241935662
+        }
+      },
+      {
+        "name": "body_M",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.9643237865499183
+        }
+      }
+    ]
+  },
+  "zombie_runner.glb": {
+    "sizeKB": 114,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_unlit"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Material",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_unlit"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "zombie_screamer.glb": {
+    "sizeKB": 201,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_unlit"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_unlit"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "zombie_skeleton.glb": {
+    "sizeKB": 1394,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 4,
+    "materials": [
+      {
+        "name": "body",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "cloth",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "helmet",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "sword",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "zombie_spitter.glb": {
+    "sizeKB": 1992,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 1,
+    "materials": [
+      {
+        "name": "Material_1",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      }
+    ]
+  },
+  "zombie_toxic.glb": {
+    "sizeKB": 1604,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 2,
+    "materials": [
+      {
+        "name": "HazMatSuit",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.7594819247371313
+        }
+      },
+      {
+        "name": "ZombieHead",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  },
+  "zombie_walker.glb": {
+    "sizeKB": 1840,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 4,
+    "materials": [
+      {
+        "name": "Body",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Hair",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Bottom",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "material",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      }
+    ]
+  }
+}
