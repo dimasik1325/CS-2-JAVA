@@ -18,17 +18,17 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [Glock-17](https://sketchfab.com/3d-models/model-aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
-| weapon_deagle | [Low-Poly Desert Eagle](https://sketchfab.com/models/b81da261345f4462b2c4412352162287) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_glock | [G-17](https://sketchfab.com/models/92b24fc00fc2437d8d082c49635a2324) | [HXRLS](https://sketchfab.com/hxrls) | CC Attribution |
+| weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
 | weapon_revolver | [Absolute 357](https://sketchfab.com/3d-models/model-0bada928716d44a08fd70ea8323013f2) | [Frostoise](https://sketchfab.com/Frostoise) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_mp5 | [Low-Poly HK MP5SD](https://sketchfab.com/3d-models/model-a79689d37bb547c4a1ab6628f60dd05f) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_mp5 | [HK MP5 SMG](https://sketchfab.com/models/fad0226e1dcf4af180f707a5509d3a4e) | [Daniel Zamary](https://sketchfab.com/dani-zzz) | CC Attribution |
 | weapon_p90 | [Low-Poly FN P90](https://sketchfab.com/3d-models/model-96b61ebbbf154843b621ebf7f48647fc) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_pump | [Remington 870 Shotgun](https://sketchfab.com/3d-models/model-6db0ad4764d14eee8f063eea3600071b) | [Andrei Milin](https://sketchfab.com/milinam2002) | CC Attribution |
 | weapon_dbarrel | [Stoeger Condor Outback O/U Shotgun](https://sketchfab.com/models/6f083a5d1c7d4fdebefb5daa8ac5af15) | [8sianDude](https://sketchfab.com/haoliu95) | CC Attribution |
 | weapon_aa12 | [Low-Poly AA-12](https://sketchfab.com/3d-models/model-9e5d30e1cbc3472485f95d860de383b7) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_ak47 | [Low-Poly AK-74](https://sketchfab.com/models/b27f9003622a4c7499bfd8d2a06dc47b) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_m4a1 | [Low-Poly M4a1](https://sketchfab.com/3d-models/model-8cab1cbeb82c4396a154f9fc8771417b) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_ak47 | [AK-47 | With Detachable Mag](https://sketchfab.com/models/be9742018bc74683a685bfac71d0b7ea) | [BlenderGuy](https://sketchfab.com/blender_guy_) | CC Attribution |
+| weapon_m4a1 | [Assault rifle M4A1](https://sketchfab.com/models/1b858701dd7142d9b82bbe3fd121a97b) | [bobeer](https://sketchfab.com/bobeer) | CC Attribution |
 | weapon_awp | [Low-Poly L118A1](https://sketchfab.com/3d-models/model-5e2f001d6e6245bcacf2b1e2de8892f4) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_minigun | [Low-Poly M134 Minigun](https://sketchfab.com/3d-models/model-eed0c95de51b4895a48c5729582732cc) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_rpg | [RPG 7 ( Free Model )](https://sketchfab.com/3d-models/model-99c0af8a1803490a86edc48cd3bfc700) | [javadbayat](https://sketchfab.com/javadbayat) | CC Attribution |

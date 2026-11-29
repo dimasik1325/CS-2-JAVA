@@ -160,23 +160,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/3d-models/model-aeb171380b2b490c80aa04b4ee1a9366",
+    "uid": "92b24fc00fc2437d8d082c49635a2324",
+    "name": "G-17",
+    "author": "HXRLS",
+    "authorUrl": "https://sketchfab.com/hxrls",
+    "url": "https://sketchfab.com/models/92b24fc00fc2437d8d082c49635a2324",
     "license": "CC Attribution",
-    "sizeKB": 175,
+    "sizeKB": 1798,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
-    "uid": "b81da261345f4462b2c4412352162287",
-    "name": "Low-Poly Desert Eagle",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/models/b81da261345f4462b2c4412352162287",
+    "uid": "577374c350394be1879c0ab7865f7e0b",
+    "name": "Desert Eagle - 50AE",
+    "author": "CurtoG",
+    "authorUrl": "https://sketchfab.com/CurtoG",
+    "url": "https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b",
     "license": "CC Attribution",
-    "sizeKB": 612,
+    "sizeKB": 3228,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_revolver": {
@@ -200,13 +200,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mp5": {
-    "uid": "a79689d37bb547c4a1ab6628f60dd05f",
-    "name": "Low-Poly HK MP5SD",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/3d-models/model-a79689d37bb547c4a1ab6628f60dd05f",
+    "uid": "fad0226e1dcf4af180f707a5509d3a4e",
+    "name": "HK MP5 SMG",
+    "author": "Daniel Zamary",
+    "authorUrl": "https://sketchfab.com/dani-zzz",
+    "url": "https://sketchfab.com/models/fad0226e1dcf4af180f707a5509d3a4e",
     "license": "CC Attribution",
-    "sizeKB": 790,
+    "sizeKB": 1998,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_p90": {
@@ -250,23 +250,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_ak47": {
-    "uid": "b27f9003622a4c7499bfd8d2a06dc47b",
-    "name": "Low-Poly AK-74",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/models/b27f9003622a4c7499bfd8d2a06dc47b",
+    "uid": "be9742018bc74683a685bfac71d0b7ea",
+    "name": "AK-47 | With Detachable Mag",
+    "author": "BlenderGuy",
+    "authorUrl": "https://sketchfab.com/blender_guy_",
+    "url": "https://sketchfab.com/models/be9742018bc74683a685bfac71d0b7ea",
     "license": "CC Attribution",
-    "sizeKB": 809,
+    "sizeKB": 1445,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m4a1": {
-    "uid": "8cab1cbeb82c4396a154f9fc8771417b",
-    "name": "Low-Poly M4a1",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/3d-models/model-8cab1cbeb82c4396a154f9fc8771417b",
+    "uid": "1b858701dd7142d9b82bbe3fd121a97b",
+    "name": "Assault rifle M4A1",
+    "author": "bobeer",
+    "authorUrl": "https://sketchfab.com/bobeer",
+    "url": "https://sketchfab.com/models/1b858701dd7142d9b82bbe3fd121a97b",
     "license": "CC Attribution",
-    "sizeKB": 1440,
+    "sizeKB": 3458,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_awp": {
