@@ -1,0 +1,49 @@
+{
+  "name": "zombies-shooter",
+  "productName": "Zombies Shooter",
+  "version": "1.0.0",
+  "description": "Zombies Shooter — 3D FPS про выживание против волн зомби",
+  "main": "main.js",
+  "author": "dimasik1325",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "web": "node tools/serve.js",
+    "libs": "node tools/copy-libs.js",
+    "dist": "node tools/copy-libs.js && electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0",
+    "three": "^0.187.0"
+  },
+  "build": {
+    "appId": "com.dimasik1325.zombiesshooter",
+    "productName": "Zombies Shooter",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "models/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/img/icon.png"
+    },
+    "portable": {
+      "artifactName": "ZombiesShooter.exe"
+    }
+  }
+}

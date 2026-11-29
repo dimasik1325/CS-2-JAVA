@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zombies Shooter</title>
+  <link rel="icon" href="img/icon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three/build/three.module.js",
+        "three/addons/": "./lib/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ===================== ЗАСТАВКА ===================== -->
+  <div id="splash" class="screen">
+    <div class="splash-stage" id="splash1">
+      <div class="studio-mark"><div class="studio-icon">☣</div></div>
+      <div class="studio-name">DIMASIK1325 STUDIO</div>
+      <div class="studio-sub">представляет</div>
+    </div>
+    <div class="splash-stage" id="splash2">
+      <div class="studio-sub">в игре используются</div>
+      <div class="tech">THREE.JS · WEB AUDIO · ELECTRON</div>
+    </div>
+    <div class="splash-stage" id="splash3">
+      <img class="splash-logo" src="img/icon.png" alt="" onerror="this.style.display='none'" />
+      <h1 class="title-big">ZOMBIES<span>SHOOTER</span></h1>
+      <div class="blood-line"></div>
+      <div class="splash-tag">Выживи. Любой ценой.</div>
+    </div>
+    <div class="skip-hint">Нажмите любую клавишу, чтобы пропустить</div>
+  </div>
+
+  <!-- ===================== ГЛАВНОЕ МЕНЮ ===================== -->
+  <div id="menu" class="screen hidden">
+    <div class="menu-vignette"></div>
+    <div class="menu-left">
+      <h1 class="logo">ZOMBIES<span>SHOOTER</span></h1>
+      <div class="menu-buttons">
+        <button class="mbtn primary" data-action="play">▶ Играть</button>
+        <button class="mbtn" data-action="shop">🛒 Магазин оружия</button>
+        <button class="mbtn" data-action="bestiary">☠ Бестиарий</button>
+        <button class="mbtn" data-action="settings">⚙ Настройки</button>
+        <button class="mbtn" data-action="graphics">🖥 Графика</button>
+        <button class="mbtn" data-action="controls">⌨ Управление</button>
+        <button class="mbtn" data-action="exit">⏻ Выход</button>
+      </div>
+    </div>
+    <div class="menu-stats" id="menuStats"></div>
+    <div class="version">v1.0.0 · Zombies Shooter</div>
+  </div>
+
+  <!-- выбор сложности -->
+  <div id="difficulty" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>Выберите сложность</h2>
+      <div class="diff-grid" id="diffGrid"></div>
+      <div class="panel-footer"><button class="btn" data-back>Назад</button></div>
+    </div>
+  </div>
+
+  <!-- настройки -->
+  <div id="settings" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>Настройки</h2>
+      <div class="form" id="settingsForm"></div>
+      <div class="panel-footer">
+        <button class="btn" id="resetProgress">Сбросить прогресс</button>
+        <button class="btn" id="resetSettings">По умолчанию</button>
+        <button class="btn primary" data-back>Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- графика -->
+  <div id="graphics" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>Настройки графики</h2>
+      <div class="presets" id="presetRow"></div>
+      <div class="form" id="graphicsForm"></div>
+      <div class="panel-footer">
+        <span class="hint" id="gfxHint"></span>
+        <button class="btn primary" data-back>Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- управление -->
+  <div id="controls" class="screen panel-screen hidden">
+    <div class="panel">
+      <h2>Управление</h2>
+      <div class="controls-grid">
+        <div><kbd>W A S D</kbd> Движение</div>
+        <div><kbd>Мышь</kbd> Обзор</div>
+        <div><kbd>ЛКМ</kbd> Стрельба / удар</div>
+        <div><kbd>ПКМ</kbd> Прицеливание</div>
+        <div><kbd>Shift</kbd> Бег</div>
+        <div><kbd>Пробел</kbd> Прыжок</div>
+        <div><kbd>Ctrl / C</kbd> Присесть</div>
+        <div><kbd>R</kbd> Перезарядка</div>
+        <div><kbd>1 2 3 4</kbd> Выбор оружия</div>
+        <div><kbd>Колесо</kbd> Смена оружия</div>
+        <div><kbd>Q</kbd> Прошлое оружие</div>
+        <div><kbd>V</kbd> Быстрый удар ножом</div>
+        <div><kbd>G</kbd> Граната</div>
+        <div><kbd>H</kbd> Аптечка</div>
+        <div><kbd>B</kbd> Магазин (между волнами)</div>
+        <div><kbd>Enter</kbd> Начать волну сразу</div>
+        <div><kbd>Esc</kbd> Пауза</div>
+        <div><kbd>F11</kbd> Полный экран</div>
+      </div>
+      <p class="tip">Совет: выстрел в голову наносит двойной урон. Красные бочки взрываются! На ящики и машины можно запрыгнуть.</p>
+      <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
+    </div>
+  </div>
+
+  <!-- бестиарий -->
+  <div id="bestiary" class="screen panel-screen hidden">
+    <div class="panel wide">
+      <h2>Бестиарий — виды зомби</h2>
+      <div class="bestiary-grid" id="bestiaryGrid"></div>
+      <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
+    </div>
+  </div>
+
+  <!-- ===================== МАГАЗИН ===================== -->
+  <div id="shop" class="screen panel-screen hidden">
+    <div class="shop">
+      <div class="shop-top">
+        <h2>Оружейная</h2>
+        <div class="loadout" id="loadout"></div>
+        <div class="wallet" id="wallet"></div>
+      </div>
+      <div class="shop-tabs" id="shopTabs"></div>
+      <div class="shop-body">
+        <div class="shop-list" id="shopList"></div>
+        <div class="shop-detail" id="shopDetail">
+          <canvas id="previewCanvas" width="460" height="220"></canvas>
+          <div id="detailInfo"></div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span class="hint" id="shopHint"></span>
+        <button class="btn primary" data-back id="shopBack">Назад</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ПАУЗА ===================== -->
+  <div id="pause" class="screen panel-screen hidden">
+    <div class="panel narrow">
+      <h2>Пауза</h2>
+      <div class="menu-buttons center">
+        <button class="mbtn primary" data-action="resume">▶ Продолжить</button>
+        <button class="mbtn" data-action="settings">⚙ Настройки</button>
+        <button class="mbtn" data-action="graphics">🖥 Графика</button>
+        <button class="mbtn" data-action="controls">⌨ Управление</button>
+        <button class="mbtn" data-action="quitToMenu">⌂ В главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== КОНЕЦ ИГРЫ ===================== -->
+  <div id="gameover" class="screen panel-screen hidden">
+    <div class="panel narrow">
+      <h2 class="dead-title">ВЫ ПОГИБЛИ</h2>
+      <div class="go-stats" id="goStats"></div>
+      <div class="menu-buttons center">
+        <button class="mbtn primary" data-action="retry">↻ Ещё раз</button>
+        <button class="mbtn" data-action="shop">🛒 Магазин</button>
+        <button class="mbtn" data-action="quitToMenu">⌂ Главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div id="damageOverlay"></div>
+    <div id="lowHp"></div>
+    <div id="scope"><div class="scope-ring"></div></div>
+    <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><b></b></div>
+    <div id="hitmarker"></div>
+    <div id="dmgDirs"></div>
+    <div class="hud-tl">
+      <div class="wave" id="hudWave">ВОЛНА 1</div>
+      <div class="zleft" id="hudLeft"></div>
+      <div class="score" id="hudScore"></div>
+    </div>
+    <div class="hud-tr">
+      <canvas id="radar" width="160" height="160"></canvas>
+      <div class="money" id="hudMoney"></div>
+      <div class="killfeed" id="killfeed"></div>
+    </div>
+    <div class="boss-bar hidden" id="bossBar"><div class="boss-name">МУТАНТ-ТИТАН</div><div class="bar"><div id="bossFill"></div></div></div>
+    <div class="notify" id="notify"></div>
+    <div class="center-msg" id="centerMsg"></div>
+    <div class="hud-bl">
+      <div class="bar-row"><span>❤</span><div class="bar hp"><div id="hpFill"></div></div><b id="hpText">100</b></div>
+      <div class="bar-row"><span>🛡</span><div class="bar ar"><div id="arFill"></div></div><b id="arText">0</b></div>
+      <div class="bar-row small"><span>⚡</span><div class="bar st"><div id="stFill"></div></div></div>
+      <div class="items"><span id="hudMed">✚ 0</span><span id="hudGren">● 0</span></div>
+    </div>
+    <div class="hud-br">
+      <div class="slots" id="hudSlots"></div>
+      <div class="wname" id="hudWeapon"></div>
+      <div class="ammo"><span id="hudMag">0</span><small id="hudReserve">/ 0</small></div>
+      <div class="reload-bar hidden" id="reloadBar"><div id="reloadFill"></div></div>
+    </div>
+    <div class="intermission hidden" id="intermission"></div>
+    <div class="fps hidden" id="fps"></div>
+  </div>
+
+  <div id="loading" class="screen"><div class="loader"></div></div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

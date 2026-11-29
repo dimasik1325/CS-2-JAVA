@@ -1,0 +1,51 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build portable EXE
+        run: npm run dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZombiesShooter-windows
+          path: dist/ZombiesShooter.exe
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Zombies Shooter v1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            🧟 **Zombies Shooter** — 3D-шутер про выживание против волн зомби.
+
+            **Скачать:** `ZombiesShooter.exe` (ниже, в Assets) — портативная версия, установка не нужна, просто запустите.
+
+            Windows 10/11 x64. Если SmartScreen предупредит — «Подробнее» → «Выполнить в любом случае» (файл не подписан цифровой подписью).
+          files: dist/ZombiesShooter.exe

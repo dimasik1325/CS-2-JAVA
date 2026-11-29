@@ -1,0 +1,1415 @@
+// ZOMBIES SHOOTER — главный модуль игры
+import * as THREE from 'three';
+import { settings, saveSettings, save, persist, DIFFICULTY } from './settings.js';
+import { audio } from './audio.js';
+import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
+import { buildWorld, HALF } from './world.js';
+import { Effects } from './effects.js';
+import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, boxGeo } from './models.js';
+import { ui, shop, hud } from './ui.js';
+
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ======================= ГЛОБАЛЬНОЕ СОСТОЯНИЕ =======================
+const G = {
+  state: 'loading',
+  settings,
+  scene: new THREE.Scene(),
+  camera: new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.05, 400),
+  zombies: [],
+  pickups: [],
+  projectiles: [],
+  hazards: [],
+  wave: 1,
+  diff: DIFFICULTY.normal,
+  diffKey: 'normal',
+  inGame: false,
+  playerDead: true,
+  hud,
+  stats: null,
+};
+window.G = G;
+const scene = G.scene;
+const camera = G.camera;
+camera.rotation.order = 'YXZ';
+scene.add(camera);
+
+// сцена для оружия в руках (рисуется поверх, без клиппинга в стены)
+const viewScene = new THREE.Scene();
+const viewCamera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.01, 10);
+viewScene.add(new THREE.HemisphereLight(0xc8d4ff, 0x302020, 1.6));
+const vdl = new THREE.DirectionalLight(0xffffff, 1.6); vdl.position.set(1, 2, 1); viewScene.add(vdl);
+const viewFlashLight = new THREE.PointLight(0xffaa44, 0, 3, 2); viewScene.add(viewFlashLight);
+const viewHolder = new THREE.Group(); viewScene.add(viewHolder);
+const muzzleLight = new THREE.PointLight(0xffb060, 0, 14, 2); scene.add(muzzleLight);
+
+let renderer;
+function createRenderer() {
+  const old = $('game');
+  let canvas = old;
+  if (renderer) {
+    renderer.dispose();
+    renderer.forceContextLoss?.();
+    canvas = document.createElement('canvas'); canvas.id = 'game';
+    old.replaceWith(canvas);
+  }
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.antialias, powerPreference: 'high-performance' });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
+  renderer.shadowMap.enabled = settings.shadows;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15 * settings.brightness;
+  renderer.autoClear = false;
+  canvas.addEventListener('click', onCanvasClick);
+  G.renderer = renderer;
+}
+
+// ======================= МИР =======================
+let world, effects;
+function buildLevel() {
+  if (world) {
+    scene.remove(world.group);
+    world.group.traverse((o) => { if (o.geometry && !o.geometry.parameters?.cached) o.geometry.dispose?.(); });
+    // убрать свет/небо, добавленные напрямую в сцену
+    for (const o of [...scene.children]) if (o !== camera && o !== muzzleLight && !o.userData.keep) scene.remove(o);
+  }
+  if (effects) { scene.remove(effects.solid.mesh, effects.glow.mesh); }
+  world = buildWorld(scene, { dynLights: settings.dynLights });
+  world.builtWithLights = settings.dynLights;
+  G.world = world;
+  effects = new Effects(scene, settings);
+  effects.builtParticles = settings.particles;
+  G.effects = effects;
+  applyShadowSettings();
+  scene.fog = new THREE.Fog(0x070a12, 8, settings.viewDist);
+  camera.far = settings.viewDist + 260;
+  camera.updateProjectionMatrix();
+  flow.dist = new Int16Array(world.N * world.N);
+  flow.queue = new Int32Array(world.N * world.N);
+  flow.t = 0;
+}
+
+function applyShadowSettings() {
+  if (!world) return;
+  renderer.shadowMap.enabled = settings.shadows;
+  world.moonLight.castShadow = settings.shadows;
+  const sz = +settings.shadowRes;
+  if (world.moonLight.shadow.mapSize.x !== sz) {
+    world.moonLight.shadow.mapSize.set(sz, sz);
+    if (world.moonLight.shadow.map) { world.moonLight.shadow.map.dispose(); world.moonLight.shadow.map = null; }
+  }
+  scene.traverse((o) => { if (o.material) { const m = Array.isArray(o.material) ? o.material : [o.material]; m.forEach((x) => (x.needsUpdate = true)); } });
+}
+
+G.applySettings = (key) => {
+  const all = key === 'all';
+  if (all || /Vol$/.test(key)) audio.applyVolumes();
+  if (all || key === 'antialias') { if (renderer && renderer.getContext().getContextAttributes().antialias !== settings.antialias) { createRenderer(); applyShadowSettings(); } }
+  if (all || key === 'resScale') renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
+  if (all || key === 'shadows' || key === 'shadowRes') applyShadowSettings();
+  if (all || key === 'viewDist') { if (scene.fog) scene.fog.far = settings.viewDist; camera.far = settings.viewDist + 260; camera.updateProjectionMatrix(); }
+  if (all || key === 'brightness') renderer.toneMappingExposure = 1.15 * settings.brightness;
+  if (all || key === 'showFps') $('fps').classList.toggle('hidden', !settings.showFps);
+  if (all || key === 'crosshairColor') $('crosshair').style.setProperty('--c', settings.crosshairColor);
+  if (key === 'fullscreen') setFullscreen(settings.fullscreen);
+};
+
+function setFullscreen(v) {
+  if (window.native?.setFullscreen) { window.native.setFullscreen(v); return; }
+  try {
+    if (v && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    if (!v && document.fullscreenElement) document.exitFullscreen?.();
+  } catch (e) { /* ignore */ }
+}
+
+// ======================= ПОИСК ПУТИ (поле потока) =======================
+const flow = { dist: null, queue: null, t: 0 };
+function computeFlow() {
+  const N = world.N, grid = world.grid, dist = flow.dist, q = flow.queue;
+  dist.fill(-1);
+  const px = clamp(Math.floor(player.pos.x + HALF), 0, N - 1), pz = clamp(Math.floor(player.pos.z + HALF), 0, N - 1);
+  let head = 0, tail = 0;
+  const start = pz * N + px;
+  dist[start] = 0; q[tail++] = start;
+  while (head < tail) {
+    const c = q[head++];
+    const cx = c % N, cz = (c / N) | 0, d = dist[c] + 1;
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue;
+      const nx = cx + dx, nz = cz + dz;
+      if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+      const n = nz * N + nx;
+      if (dist[n] !== -1 || grid[n]) continue;
+      if (dx && dz && (grid[cz * N + nx] || grid[nz * N + cx])) continue;
+      dist[n] = d; q[tail++] = n;
+    }
+  }
+}
+const _flowV = new THREE.Vector3();
+G.flowDir = (p, toP, d) => {
+  if (d < 3 || !flow.dist) return toP;
+  const N = world.N;
+  const cx = clamp(Math.floor(p.x + HALF), 0, N - 1), cz = clamp(Math.floor(p.z + HALF), 0, N - 1);
+  let cur = flow.dist[cz * N + cx];
+  if (cur < 0) cur = 32767;
+  let best = cur, bx = 0, bz = 0;
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+    if (!dx && !dz) continue;
+    const nx = cx + dx, nz = cz + dz;
+    if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+    const v = flow.dist[nz * N + nx];
+    if (v >= 0 && v < best) { best = v; bx = dx; bz = dz; }
+  }
+  if (best === cur) return toP;
+  _flowV.set(cx + bx + 0.5 - HALF - p.x, 0, cz + bz + 0.5 - HALF - p.z).normalize();
+  if (cur < 4) _flowV.lerp(toP, 0.5).normalize();
+  return _flowV;
+};
+G.lineOfSight = (a, b) => {
+  const N = world.N;
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const len = Math.hypot(dx, dz);
+  const steps = Math.floor(len / 0.7);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const x = Math.floor(a.x + dx * t + HALF), z = Math.floor(a.z + dz * t + HALF);
+    if (x < 0 || z < 0 || x >= N || z >= N) return false;
+    if (world.grid[z * N + x]) {
+      // разрешаем видеть поверх низких препятствий
+      const c = world.colliders.find((c) => !c.dead && a.x + dx * t >= c.minX - 0.5 && a.x + dx * t <= c.maxX + 0.5 && a.z + dz * t >= c.minZ - 0.5 && a.z + dz * t <= c.maxZ + 0.5);
+      if (!c || c.h > 1.3) return false;
+    }
+  }
+  return true;
+};
+
+// ======================= ИГРОК =======================
+const player = {
+  pos: new THREE.Vector3(0, 1.7, 0), vel: new THREE.Vector3(), yaw: 0, pitch: 0,
+  hp: 100, maxHp: 100, armor: 0, stamina: 100, onGround: true, crouch: false, eye: 1.7, feet: 0, radius: 0.4, bob: 0,
+  hurtSoundCd: 0, heartCd: 0,
+};
+G.player = player;
+const keys = new Set();
+const mouse = { left: false, right: false, dx: 0, dy: 0 };
+let shakeTrauma = 0;
+G.shake = (a) => { if (settings.cameraShake) shakeTrauma = Math.min(1, shakeTrauma + a); };
+
+// ======================= ОРУЖИЕ =======================
+const W = {
+  slot: 0, lastSlot: 0, def: null, inv: {}, cd: 0, reload: 0, reloadTotal: 0, reloadStage: 0, switching: 0,
+  ads: 0, spin: 0, bloom: 0, kick: 0, swing: -1, swingDur: 0.3, pendingMelee: null, firedThisPress: false,
+  flashT: 0, view: null, quick: -1, swayX: 0, swayY: 0,
+};
+G.W = W;
+
+const flashTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,220,1)'); gr.addColorStop(0.3, 'rgba(255,190,80,0.9)'); gr.addColorStop(1, 'rgba(255,100,0,0)');
+  g.fillStyle = gr; g.beginPath();
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = i % 2 ? 12 : 32; g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); }
+  g.fill();
+  return new THREE.CanvasTexture(c);
+})();
+const flashMat = new THREE.MeshBasicMaterial({ map: flashTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+function buildViewmodel() {
+  viewHolder.clear();
+  const w = W.def;
+  if (!w) return;
+  const cm = customModels['weapon_' + w.id];
+  const vm = cm ? cloneCustomWeapon(cm, w.cat === 'melee' ? 0.6 : 0.75) : buildWeapon(w);
+  const pivot = new THREE.Group();
+  pivot.add(vm.group);
+  // руки
+  const sleeve = new THREE.MeshStandardMaterial({ color: 0x2d3324, roughness: 0.9 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xc89878, roughness: 0.8 });
+  const hand = new THREE.Mesh(boxGeo(0.075, 0.085, 0.1), skin); hand.position.set(0.005, -0.06, 0.04); pivot.add(hand);
+  const arm = new THREE.Mesh(boxGeo(0.09, 0.09, 0.5), sleeve); arm.position.set(0.03, -0.1, 0.32); arm.rotation.x = 0.15; pivot.add(arm);
+  if (w.cat !== 'melee' && w.cat !== 'pistol') {
+    const lh = new THREE.Mesh(boxGeo(0.075, 0.08, 0.1), skin); lh.position.set(-0.01, -0.03, -0.26); pivot.add(lh);
+    const la = new THREE.Mesh(boxGeo(0.085, 0.085, 0.5), sleeve); la.position.set(-0.17, -0.1, -0.05); la.rotation.y = -0.9; pivot.add(la);
+  }
+  // вспышка выстрела
+  const fl = new THREE.Group();
+  const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), flashMat); fl.add(p1);
+  const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.32), flashMat); p2.rotation.y = Math.PI / 2; p2.position.z = -0.1; fl.add(p2);
+  fl.position.copy(vm.muzzle.position); fl.visible = false;
+  vm.group.add(fl);
+  W.flash = fl;
+  W.spinner = vm.spinner;
+  W.muzzleLocal = vm.muzzle.position.clone();
+  pivot.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+  viewHolder.add(pivot);
+  W.view = pivot;
+}
+
+function initInventory() {
+  W.inv = {};
+  for (const id of save.loadout) if (id) addToInventory(id);
+}
+function addToInventory(id) {
+  const w = WEAPON_MAP[id];
+  if (!w || W.inv[id]) return;
+  W.inv[id] = { mag: w.mag || 0, reserve: w.reserve || 0 };
+}
+G.refillAmmo = () => {
+  for (const id of save.loadout) {
+    if (!id) continue;
+    addToInventory(id);
+    const w = WEAPON_MAP[id];
+    if (w.cat !== 'melee') { W.inv[id].reserve = w.reserve; }
+  }
+};
+G.onLoadoutChanged = () => {
+  if (!G.inGame) return;
+  for (const id of save.loadout) if (id) addToInventory(id);
+  if (!save.loadout[W.slot]) { const i = save.loadout.findIndex(Boolean); selectSlot(i, true); }
+  else if (save.loadout[W.slot] !== W.def?.id) selectSlot(W.slot, true);
+};
+
+function selectSlot(i, force = false) {
+  const id = save.loadout[i];
+  if (!id || (!force && i === W.slot && W.def)) return;
+  if (i !== W.slot) W.lastSlot = W.slot;
+  W.slot = i;
+  W.def = WEAPON_MAP[id];
+  addToInventory(id);
+  W.switching = 0.35; W.reload = 0; W.spin = 0; W.swing = -1; W.pendingMelee = null;
+  audio.stopLoop('flame'); audio.stopLoop('spin');
+  audio.switchWeapon();
+  buildViewmodel();
+}
+function cycleWeapon(dir) {
+  for (let k = 1; k <= 4; k++) {
+    const i = (W.slot + dir * k + 8) % 4;
+    if (save.loadout[i]) { selectSlot(i); return; }
+  }
+}
+
+function startReload() {
+  const w = W.def;
+  if (!w || w.cat === 'melee' || W.reload > 0) return;
+  const st = W.inv[w.id];
+  if (st.mag >= w.mag || st.reserve <= 0) return;
+  W.reload = W.reloadTotal = w.reload;
+  W.reloadStage = 0;
+  W.spin = 0;
+  audio.stopLoop('flame');
+}
+
+const ray = new THREE.Raycaster();
+const _dir = new THREE.Vector3();
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+let zombieMeshes = [];
+let rayTargets = [];
+
+function muzzleWorld(out) {
+  // приблизительная позиция ствола в мировых координатах
+  const ads = W.ads;
+  out.set(lerp(0.22, 0, ads), lerp(-0.18, -0.08, ads), -0.7);
+  return camera.localToWorld(out);
+}
+
+function cameraDir(out, spread = 0) {
+  out.set(0, 0, -1);
+  if (spread > 0) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * spread;
+    out.x += Math.cos(a) * r; out.y += Math.sin(a) * r;
+  }
+  return out.normalize().applyQuaternion(camera.quaternion);
+}
+
+function currentSpread(w) {
+  let s = w.spread || 0;
+  if (w.hipSpread && W.ads < 0.85) s = w.hipSpread;
+  s *= 1 - W.ads * 0.6;
+  const sp = Math.hypot(player.vel.x, player.vel.z);
+  if (sp > 1) s *= 1 + Math.min(1, sp / 6) * 0.8;
+  if (!player.onGround) s *= 2.2;
+  if (player.crouch) s *= 0.7;
+  return s + W.bloom;
+}
+
+function hitZombie(z, dmg, part, point, dir, w, extra = {}) {
+  const head = part === 'head';
+  const killed = z.damage(dmg, G, { part, headMult: w.headMult ?? (w.cat === 'melee' ? 1.6 : 2), dir, knock: w.knock ?? 0.4, weapon: w, ...extra });
+  effects.blood(point, dir, head ? 1.6 : 0.8, z.def.id === 'spitter' || z.def.id === 'toxic' ? 0x4a8a10 : 0x8a0a0a);
+  if (head) { effects.blood(point, null, 1); audio.headshot(); } else audio.hitmarker();
+  hud.hitmarker(head);
+  G.stats.hits++;
+  return killed;
+}
+
+function hitscan(origin, dir, range, dmg, w) {
+  ray.set(origin, dir); ray.far = range;
+  const hits = ray.intersectObjects(rayTargets, false);
+  let pierce = w.pierce || 1;
+  const hitSet = new Set();
+  let end = null;
+  for (const h of hits) {
+    const ud = h.object.userData;
+    if (ud.part !== undefined) {
+      const z = ud.zombie;
+      if (!z || z.dead || hitSet.has(z)) continue;
+      hitSet.add(z);
+      let part = ud.part;
+      if (part === 'auto') part = h.point.y - z.pos.y > z.height * 0.82 ? 'head' : 'body';
+      const fall = w.cat === 'shotgun' ? clamp(1 - (h.distance / w.range) * 0.7, 0.3, 1) : 1;
+      hitZombie(z, dmg * fall, part, h.point, dir, w);
+      if (--pierce <= 0) { end = h.point; break; }
+      continue;
+    }
+    if (ud.barrel) { damageBarrel(ud.barrel, dmg); effects.sparks(h.point); end = h.point; break; }
+    end = h.point;
+    effects.sparks(h.point, null);
+    break;
+  }
+  return end || _v2.copy(origin).addScaledVector(dir, range);
+}
+
+function fireOnce() {
+  const w = W.def;
+  const st = W.inv[w.id];
+  if (st.mag <= 0) {
+    audio.empty(); W.firedThisPress = true; W.cd = 0.3;
+    if (st.reserve > 0) startReload();
+    return false;
+  }
+  st.mag--;
+  G.stats.shots++;
+  const mult = upgradeMult(save.upgrades[w.id]);
+  const dmg = w.dmg * mult;
+  const origin = camera.getWorldPosition(_v1).clone();
+  const muzzle = muzzleWorld(new THREE.Vector3());
+  if (w.projectile === 'rocket') {
+    const d = cameraDir(new THREE.Vector3(), 0.003);
+    spawnRocket(origin.clone().addScaledVector(d, 0.8), d, dmg, w);
+    audio.rocket(player.pos);
+    audio.shot(w.sound, null);
+  } else if (w.projectile === 'flame') {
+    flameShot(w, dmg, muzzle);
+  } else {
+    const spread = currentSpread(w);
+    const pellets = w.pellets || 1;
+    for (let i = 0; i < pellets; i++) {
+      const d = cameraDir(_dir, spread);
+      const end = hitscan(origin, d, w.range, dmg, w);
+      if (pellets === 1 || i % 3 === 0) if (Math.random() < (w.cat === 'smg' || w.cat === 'heavy' ? 0.5 : 0.9)) effects.tracer(muzzle, end);
+    }
+    audio.shot(w.sound, null);
+  }
+  // отдача
+  if (w.projectile !== 'flame') {
+    const r = (w.recoil || 0) * (1 - W.ads * 0.4) * (player.crouch ? 0.75 : 1);
+    player.pitch += r * (0.7 + Math.random() * 0.5);
+    player.yaw += (Math.random() - 0.5) * r * 0.6;
+    W.kick = Math.min(1, W.kick + 0.25 + r * 5);
+    W.bloom = Math.min(0.08, W.bloom + r * 0.35);
+    W.flashT = 0.05;
+    if (w.cat === 'shotgun' || w.id === 'rpg' || w.id === 'awp') G.shake(0.15);
+  }
+  if (st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 250);
+  return true;
+}
+
+function flameShot(w, dmg, muzzle) {
+  const d = cameraDir(new THREE.Vector3(), 0);
+  for (let i = 0; i < 3; i++) {
+    const v = d.clone().multiplyScalar(11 + Math.random() * 5);
+    v.x += (Math.random() - 0.5) * 2.5; v.y += (Math.random() - 0.5) * 2 + 0.6; v.z += (Math.random() - 0.5) * 2.5;
+    effects.fire(muzzle, v, 0.18 + Math.random() * 0.25);
+  }
+  const origin = player.pos;
+  for (const z of G.zombies) {
+    if (z.dead || z.spawnT > 0) continue;
+    _v2.set(z.pos.x - origin.x, z.pos.y + z.height * 0.5 - origin.y, z.pos.z - origin.z);
+    const dist = _v2.length();
+    if (dist > w.range + z.radius) continue;
+    const ang = _v2.normalize().angleTo(d);
+    if (ang > 0.32 + z.radius / Math.max(1, dist)) continue;
+    if (!G.lineOfSight(origin, z.pos)) continue;
+    z.damage(dmg, G, { fire: true, weapon: w, dir: d, knock: 0.05 });
+    z.burn = 3.5; z.burnDps = w.burn * upgradeMult(save.upgrades[w.id]);
+    G.lastFireWeapon = w;
+    if (Math.random() < 0.2) hud.hitmarker(false);
+  }
+  for (const b of world.barrels) {
+    if (!b.alive) continue;
+    const dist = Math.hypot(b.x - origin.x, b.z - origin.z);
+    if (dist < w.range && _v2.set(b.x - origin.x, 0.6 - origin.y, b.z - origin.z).normalize().angleTo(d) < 0.3) damageBarrel(b, dmg * 0.5);
+  }
+}
+
+function meleeAttack(w, quick = false) {
+  W.cd = quick ? 0.5 : 1 / w.rate;
+  if (quick) { W.quick = 0; } else { W.swing = 0; W.swingDur = Math.min(0.4, 0.85 / w.rate); }
+  audio.melee(null);
+  W.pendingMelee = { t: (quick ? 0.4 : W.swingDur) * 0.35, w };
+}
+function applyMelee(w) {
+  const mult = upgradeMult(save.upgrades[w.id]);
+  const fwd = cameraDir(new THREE.Vector3(), 0);
+  const fx = fwd.x, fz = fwd.z, fl = Math.hypot(fx, fz) || 1;
+  // попадание в голову — по лучу
+  ray.set(camera.getWorldPosition(_v1), fwd); ray.far = w.range + 0.6;
+  const rh = ray.intersectObjects(zombieMeshes, false)[0];
+  const cands = [];
+  for (const z of G.zombies) {
+    if (z.dead || z.spawnT > 0) continue;
+    const dx = z.pos.x - player.pos.x, dz = z.pos.z - player.pos.z;
+    const dist = Math.hypot(dx, dz) - z.radius;
+    if (dist > w.range) continue;
+    if (Math.abs(z.pos.y + z.height * 0.5 - player.pos.y) > 2.2) continue;
+    const dot = (dx * fx + dz * fz) / (Math.hypot(dx, dz) * fl || 1);
+    if (Math.acos(clamp(dot, -1, 1)) > w.arc / 2 + 0.15 && dist > 0.4) continue;
+    cands.push({ z, dist });
+  }
+  cands.sort((a, b) => a.dist - b.dist);
+  const maxT = { katana: 4, axe: 2, machete: 2, bat: 2, knife: 1 }[w.id] || 1;
+  let any = false;
+  for (const c of cands.slice(0, maxT)) {
+    const isHead = rh && rh.object.userData.zombie === c.z && (rh.object.userData.part === 'head' || (rh.object.userData.part === 'auto' && rh.point.y - c.z.pos.y > c.z.height * 0.82));
+    const point = rh && rh.object.userData.zombie === c.z ? rh.point : c.z.pos.clone().setY(c.z.pos.y + c.z.height * 0.65);
+    hitZombie(c.z, w.dmg * mult, isHead ? 'head' : 'body', point, _v2.set(fx / fl, 0, fz / fl).clone(), w);
+    any = true;
+  }
+  for (const b of world.barrels) if (b.alive && Math.hypot(b.x - player.pos.x, b.z - player.pos.z) < w.range + 0.4) { damageBarrel(b, w.dmg); any = true; }
+  if (any) { audio.meleeHit(null, w.dmg > 100); G.shake(0.12); }
+}
+
+// ======================= СНАРЯДЫ И ВЗРЫВЫ =======================
+const rocketGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.5, 8); rocketGeo.rotateX(Math.PI / 2);
+const rocketMat = new THREE.MeshStandardMaterial({ color: 0x5d6b3a });
+const grenadeGeo = new THREE.SphereGeometry(0.1, 10, 8);
+const grenadeMat = new THREE.MeshStandardMaterial({ color: 0x3d4a2a, roughness: 0.6 });
+const acidGeo = new THREE.SphereGeometry(0.16, 8, 6);
+const acidMat = new THREE.MeshBasicMaterial({ color: 0x88ff22 });
+
+function spawnRocket(pos, dir, dmg, w) {
+  const m = new THREE.Mesh(rocketGeo, rocketMat);
+  m.position.copy(pos); m.lookAt(pos.clone().add(dir));
+  scene.add(m);
+  G.projectiles.push({ type: 'rocket', mesh: m, vel: dir.clone().multiplyScalar(42), life: 5, dmg, radius: w.radius, w });
+}
+function throwGrenade() {
+  if (save.supplies.grenades <= 0) { hud.notify('Нет гранат! Купите в магазине', '#f66'); return; }
+  save.supplies.grenades--;
+  const d = cameraDir(new THREE.Vector3(), 0);
+  const m = new THREE.Mesh(grenadeGeo, grenadeMat);
+  m.position.copy(camera.getWorldPosition(new THREE.Vector3())).addScaledVector(d, 0.6);
+  scene.add(m);
+  const vel = d.multiplyScalar(17); vel.y += 4;
+  vel.add(_v1.set(player.vel.x, 0, player.vel.z).multiplyScalar(0.5));
+  G.projectiles.push({ type: 'grenade', mesh: m, vel, life: 2.3, dmg: 260, radius: 6.5 });
+  audio.grenadeThrow();
+}
+G.spawnAcid = (from, vel, dmg) => {
+  const m = new THREE.Mesh(acidGeo, acidMat);
+  m.position.copy(from); scene.add(m);
+  G.projectiles.push({ type: 'acid', mesh: m, vel, life: 4, dmg });
+};
+
+function pointInCollider(p) {
+  for (const c of world.colliders) {
+    if (c.dead) continue;
+    if (p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ && p.y < c.h) return c;
+  }
+  return null;
+}
+
+function updateProjectiles(dt) {
+  for (let i = G.projectiles.length - 1; i >= 0; i--) {
+    const pr = G.projectiles[i];
+    const m = pr.mesh;
+    pr.life -= dt;
+    const prev = m.position.clone();
+    let boom = pr.life <= 0;
+    if (pr.type === 'rocket') {
+      m.position.addScaledVector(pr.vel, dt);
+      effects.fire(m.position, _v1.set((Math.random() - 0.5), (Math.random() - 0.5), (Math.random() - 0.5)), 0.15);
+      if (Math.random() < 0.7) effects.smoke(m.position, 1);
+      if (m.position.y < 0.1 || pointInCollider(m.position) || Math.abs(m.position.x) > HALF || Math.abs(m.position.z) > HALF) boom = true;
+      for (const z of G.zombies) {
+        if (z.dead) continue;
+        if (Math.hypot(z.pos.x - m.position.x, z.pos.z - m.position.z) < z.radius + 0.3 && m.position.y > z.pos.y && m.position.y < z.pos.y + z.height) { boom = true; break; }
+      }
+      if (boom) explode(m.position.clone(), pr.radius, pr.dmg, { weapon: pr.w, playerDmg: 35 });
+    } else if (pr.type === 'grenade') {
+      pr.vel.y -= 20 * dt;
+      m.position.addScaledVector(pr.vel, dt);
+      if (m.position.y < 0.1) {
+        m.position.y = 0.1;
+        if (Math.abs(pr.vel.y) > 1.5) audio.bounce(m.position);
+        pr.vel.y *= -0.45; pr.vel.x *= 0.7; pr.vel.z *= 0.7;
+      }
+      const c = pointInCollider(m.position);
+      if (c) {
+        // отскок от стенки
+        const fromX = prev.x <= c.minX || prev.x >= c.maxX;
+        if (prev.y >= c.h) { m.position.y = c.h + 0.1; pr.vel.y *= -0.4; pr.vel.x *= 0.7; pr.vel.z *= 0.7; }
+        else { m.position.copy(prev); if (fromX) pr.vel.x *= -0.5; else pr.vel.z *= -0.5; }
+        audio.bounce(m.position);
+      }
+      m.rotation.x += dt * 8;
+      if (pr.life < 0.6 && Math.random() < 0.5) effects.glow.emit(m.position.x, m.position.y + 0.1, m.position.z, 0, 1, 0, 0.15, 0.05, 0xff2222, 0);
+      if (boom) explode(m.position.clone(), pr.radius, pr.dmg, { weapon: { name: 'Граната' }, playerDmg: 50 });
+    } else if (pr.type === 'acid') {
+      pr.vel.y -= 9.8 * dt;
+      m.position.addScaledVector(pr.vel, dt);
+      effects.acid(m.position, 0.5);
+      const dp = m.position.distanceTo(_v1.set(player.pos.x, player.pos.y - 0.5, player.pos.z));
+      if (dp < 0.9) { G.damagePlayer(pr.dmg, m.position); boom = true; }
+      else if (m.position.y < 0.05 || pointInCollider(m.position)) {
+        boom = true;
+        G.hazards.push({ pos: m.position.clone().setY(0), radius: 1.6, dps: 9 * G.diff.zDmg, life: 4 });
+        effects.addCloud(m.position.clone().setY(0), 1.4, 4, 0x88ff22);
+      }
+      if (boom) { effects.acid(m.position, 8); audio.splat(m.position, 0.4); }
+    }
+    if (boom) { scene.remove(m); G.projectiles.splice(i, 1); }
+  }
+}
+
+function explode(pos, radius, dmg, opts = {}) {
+  effects.explosion(pos, radius);
+  if (opts.color) for (let i = 0; i < effects.n(30); i++) effects.glow.emit(pos.x, pos.y, pos.z, (Math.random() - 0.5) * 12, Math.random() * 8, (Math.random() - 0.5) * 12, 0.6, 0.25, opts.color, 4, 2);
+  audio.explosion(pos, radius > 6 ? 1.2 : 0.9);
+  const pd = player.pos.distanceTo(pos);
+  G.shake(clamp(1.2 - pd / (radius * 3), 0, 0.9));
+  const w = opts.weapon || { name: 'Взрыв' };
+  for (const z of G.zombies) {
+    if (z.dead || z.spawnT > 0) continue;
+    const d = Math.hypot(z.pos.x - pos.x, z.pos.z - pos.z) - z.radius;
+    if (d > radius) continue;
+    const k = 1 - clamp(d / radius, 0, 1) * 0.7;
+    const dir = _v1.set(z.pos.x - pos.x, 0, z.pos.z - pos.z).normalize().clone();
+    if (opts.source === 'zombie') z.damage(dmg * k, G, { explosive: true, dir, knock: 6, weapon: { name: 'Взрыв зомби' }, noReward: false });
+    else { const killed = z.damage(dmg * k, G, { explosive: true, dir, knock: 6, weapon: w }); if (!killed) hud.hitmarker(false); }
+  }
+  for (const b of world.barrels) {
+    if (!b.alive) continue;
+    if (Math.hypot(b.x - pos.x, b.z - pos.z) < radius) setTimeout(() => damageBarrel(b, 999), 120 + Math.random() * 150);
+  }
+  if (pd < radius + 0.5 && !G.playerDead) {
+    const k = 1 - clamp(pd / (radius + 0.5), 0, 1);
+    G.damagePlayer((opts.playerDmg ?? dmg * 0.3) * k, pos, false, 6 * k);
+  }
+}
+G.explode = explode;
+
+function damageBarrel(b, dmg) {
+  if (!b.alive) return;
+  b.hp -= dmg;
+  if (b.hp <= 0) {
+    b.alive = false;
+    world.group.remove(b.group);
+    b.collider.dead = true;
+    const idx = world.rayMeshes.indexOf(b.mesh); if (idx >= 0) world.rayMeshes.splice(idx, 1);
+    world.markGrid();
+    explode(new THREE.Vector3(b.x, 0.8, b.z), 6.5, 280, { weapon: { name: 'Взрывная бочка' }, playerDmg: 55 });
+  }
+}
+
+// ======================= ИГРОК: УРОН =======================
+G.damagePlayer = (amount, srcPos, silent = false, knock = 0) => {
+  if (G.playerDead || !G.inGame || amount <= 0) return;
+  let a = amount;
+  if (player.armor > 0) {
+    const absorbed = Math.min(player.armor, a * 0.6);
+    player.armor -= absorbed; a -= absorbed;
+  }
+  player.hp -= a;
+  G.stats.damageTaken += a;
+  hud.dmgFlash = Math.min(0.9, hud.dmgFlash + (silent ? 0.02 : 0.25 + a / 60));
+  if (!silent) {
+    if (player.hurtSoundCd <= 0) { audio.playerHurt(); player.hurtSoundCd = 0.3; }
+    G.shake(0.12 + a / 100);
+    if (srcPos) {
+      const dx = srcPos.x - player.pos.x, dz = srcPos.z - player.pos.z;
+      const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+      const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+      hud.damageDir(Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz));
+      if (knock) {
+        const l = Math.hypot(dx, dz) || 1;
+        player.vel.x -= (dx / l) * knock; player.vel.z -= (dz / l) * knock;
+        player.vel.y += knock * 0.3; player.onGround = false;
+      }
+    }
+  } else if (player.hurtSoundCd <= 0) { player.hurtSoundCd = 1.2; audio.playerHurt(); }
+  if (player.hp <= 0) killPlayer();
+};
+
+function killPlayer() {
+  player.hp = 0;
+  G.playerDead = true;
+  G.state = 'dead';
+  G.deadT = 0;
+  audio.stopAllLoops();
+  audio.roar(player.pos);
+  hud.center('ВЫ ПОГИБЛИ', `Волна ${G.wave}`);
+}
+
+// ======================= ВОЛНЫ =======================
+const waveState = { toSpawn: 0, spawnT: 0, intermission: 0, active: false, bossPending: false, bossT: 0 };
+function startWave(n) {
+  G.wave = n;
+  const boss = n % 5 === 0;
+  let count = Math.round((5 + n * 3 + n * n * 0.12) * G.diff.count);
+  if (boss) count = Math.round(count * 0.6);
+  waveState.toSpawn = count;
+  waveState.spawnT = 1.5;
+  waveState.active = true;
+  waveState.intermission = 0;
+  waveState.bossPending = boss;
+  waveState.bossT = 4;
+  waveState.total = count + (boss ? 1 : 0);
+  $('intermission').classList.add('hidden');
+  hud.center(`ВОЛНА ${n}`, boss ? '⚠ ПРИБЛИЖАЕТСЯ БОСС ⚠' : 'Они идут…');
+  audio.waveStart();
+  audio.music?.play(boss ? 'boss' : 'game');
+}
+function endWave() {
+  waveState.active = false;
+  waveState.intermission = 25;
+  const bonus = Math.round((200 + G.wave * 120) * G.diff.money);
+  addMoney(bonus);
+  G.stats.waves = G.wave;
+  hud.center('ВОЛНА ПРОЙДЕНА', `Бонус +$${bonus}`);
+  audio.waveClear();
+  audio.music?.play('game');
+  if (G.wave > save.best.wave) save.best.wave = G.wave;
+  persist();
+  $('bossBar').classList.add('hidden');
+}
+function spawnZombie(type) {
+  const pts = world.spawnPoints;
+  let best = null;
+  for (let i = 0; i < 12; i++) {
+    const p = pts[Math.floor(Math.random() * pts.length)];
+    const d = p.distanceTo(_v1.set(player.pos.x, 0, player.pos.z));
+    if (d > 22 && d < 75) { best = p; break; }
+    if (!best || d > best.distanceTo(_v1)) best = p;
+  }
+  const pos = best.clone();
+  pos.x += (Math.random() - 0.5) * 2; pos.z += (Math.random() - 0.5) * 2;
+  const z = new Zombie(type, pos, G);
+  G.zombies.push(z);
+  return z;
+}
+function updateWaves(dt) {
+  if (waveState.active) {
+    const alive = G.zombies.filter((z) => !z.dead).length;
+    if (waveState.toSpawn > 0 && alive < settings.maxZombies) {
+      waveState.spawnT -= dt;
+      if (waveState.spawnT <= 0) {
+        waveState.spawnT = Math.max(0.25, 1.3 - G.wave * 0.06) * (0.6 + Math.random() * 0.8);
+        spawnZombie(pickZombieType(G.wave));
+        waveState.toSpawn--;
+      }
+    }
+    if (waveState.bossPending) {
+      waveState.bossT -= dt;
+      if (waveState.bossT <= 0) {
+        waveState.bossPending = false;
+        const b = spawnZombie('boss');
+        G.boss = b;
+        audio.roar(b.pos);
+        hud.notify('☠ МУТАНТ-ТИТАН ПОЯВИЛСЯ ☠', '#ff3333');
+        $('bossBar').classList.remove('hidden');
+      }
+    }
+    if (waveState.toSpawn <= 0 && !waveState.bossPending && alive === 0) endWave();
+  } else if (waveState.intermission > 0) {
+    waveState.intermission -= dt;
+    const el = $('intermission');
+    el.classList.remove('hidden');
+    el.innerHTML = `<div class="t">Следующая волна (${G.wave + 1}) через ${Math.ceil(waveState.intermission)} с</div>
+      <div class="k"><kbd>B</kbd> Магазин оружия &nbsp;&nbsp; <kbd>Enter</kbd> Начать сейчас</div>`;
+    if (waveState.intermission <= 0) startWave(G.wave + 1);
+  }
+}
+
+function addMoney(v) {
+  v = Math.round(v);
+  save.money += v;
+  G.stats.money += v;
+  hud.moneyPopup(v);
+}
+
+G.onZombieKilled = (z, opts) => {
+  if (!G.inGame) return;
+  const head = opts.part === 'head';
+  if (!opts.self) {
+    G.stats.kills++;
+    if (head) G.stats.headshots++;
+    save.totalKills++;
+    const score = Math.round(z.def.score * (head ? 1.5 : 1) * (1 + G.wave * 0.05));
+    G.stats.score += score;
+    addMoney(z.def.reward * G.diff.money * (head ? 1.5 : 1));
+    hud.kill(opts.weapon?.name || 'Огонь', z.def.name, head);
+    // выпадение предметов
+    const r = Math.random();
+    if (z.def.boss) {
+      for (let i = 0; i < 6; i++) dropPickup(['money', 'ammo', 'health'][i % 3], z.pos, 2);
+      hud.center('БОСС ПОВЕРЖЕН!', `+$${Math.round(z.def.reward * G.diff.money)}`);
+      $('bossBar').classList.add('hidden');
+      G.boss = null;
+    } else if (r < 0.12) dropPickup('ammo', z.pos);
+    else if (r < 0.19) dropPickup('health', z.pos);
+    else if (r < 0.36) dropPickup('money', z.pos);
+    else if (r < 0.385) dropPickup('grenade', z.pos);
+    else if (r < 0.395) dropPickup('armor', z.pos);
+  }
+};
+
+function dropPickup(kind, pos, scatter = 0.3) {
+  const m = buildPickup(kind);
+  m.position.set(pos.x + (Math.random() - 0.5) * scatter, 0, pos.z + (Math.random() - 0.5) * scatter);
+  scene.add(m);
+  G.pickups.push({ mesh: m, kind, life: 30, t: Math.random() * 6 });
+}
+function updatePickups(dt) {
+  for (let i = G.pickups.length - 1; i >= 0; i--) {
+    const p = G.pickups[i];
+    p.life -= dt; p.t += dt;
+    const m = p.mesh;
+    m.rotation.y += dt * 2;
+    m.position.y = 0.15 + Math.sin(p.t * 3) * 0.1;
+    m.visible = p.life > 5 || Math.sin(p.t * 20) > 0;
+    const dx = player.pos.x - m.position.x, dz = player.pos.z - m.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d < 3.5 && player.feet < 1.5) { m.position.x += (dx / d) * dt * 6; m.position.z += (dz / d) * dt * 6; }
+    if (d < 1.2 && player.feet < 1.8 && !G.playerDead) {
+      let ok = true;
+      if (p.kind === 'ammo') {
+        let any = false;
+        for (const id of save.loadout) {
+          const w = WEAPON_MAP[id];
+          if (!w || w.cat === 'melee' || !W.inv[id]) continue;
+          const st = W.inv[id];
+          if (st.reserve < w.reserve) { st.reserve = Math.min(w.reserve, st.reserve + Math.ceil(w.reserve * 0.3)); any = true; }
+        }
+        ok = any; if (ok) { hud.notify('+ Боеприпасы', '#ffcc33'); audio.pickup('ammo'); }
+      } else if (p.kind === 'health') {
+        ok = player.hp < player.maxHp; if (ok) { player.hp = Math.min(player.maxHp, player.hp + 30); hud.notify('+30 HP', '#66ff66'); audio.pickup('health'); }
+      } else if (p.kind === 'money') {
+        const v = Math.round((40 + Math.random() * 80 + G.wave * 10) * G.diff.money); addMoney(v); hud.notify(`+$${v}`, '#ffcc33'); audio.pickup('money');
+      } else if (p.kind === 'grenade') {
+        ok = save.supplies.grenades < 8; if (ok) { save.supplies.grenades++; hud.notify('+1 Граната', '#aaff66'); audio.pickup('ammo'); }
+      } else if (p.kind === 'armor') {
+        ok = player.armor < 100; if (ok) { player.armor = Math.min(100, player.armor + 50); hud.notify('+50 Броня', '#66aaff'); audio.pickup('health'); }
+      }
+      if (ok) { scene.remove(m); G.pickups.splice(i, 1); continue; }
+    }
+    if (p.life <= 0) { scene.remove(m); G.pickups.splice(i, 1); }
+  }
+}
+
+// ======================= ДВИЖЕНИЕ ИГРОКА =======================
+function updatePlayer(dt) {
+  const w = W.def;
+  // обзор
+  const zoomK = camera.fov / settings.fov;
+  const sens = 0.0021 * settings.sensitivity * zoomK;
+  player.yaw -= mouse.dx * sens;
+  player.pitch -= mouse.dy * sens * (settings.invertY ? -1 : 1);
+  W.swayX = lerp(W.swayX, clamp(mouse.dx * 0.002, -0.06, 0.06), Math.min(1, dt * 10));
+  W.swayY = lerp(W.swayY, clamp(mouse.dy * 0.002, -0.06, 0.06), Math.min(1, dt * 10));
+  mouse.dx = mouse.dy = 0;
+  player.pitch = clamp(player.pitch, -1.55, 1.55);
+
+  // ввод
+  let ix = 0, iz = 0;
+  if (keys.has('KeyW')) iz -= 1;
+  if (keys.has('KeyS')) iz += 1;
+  if (keys.has('KeyA')) ix -= 1;
+  if (keys.has('KeyD')) ix += 1;
+  const moving = ix || iz;
+  player.crouch = keys.has('ControlLeft') || keys.has('KeyC');
+  const wantSprint = keys.has('ShiftLeft') && iz < 0 && !player.crouch && W.ads < 0.3;
+  const sprint = wantSprint && player.stamina > 1;
+  if (sprint && moving) player.stamina = Math.max(0, player.stamina - 22 * dt);
+  else player.stamina = Math.min(100, player.stamina + (moving ? 12 : 20) * dt);
+  let speed = 5.2;
+  if (sprint) speed = 8.2;
+  if (player.crouch) speed = 2.6;
+  speed *= 1 - W.ads * 0.4;
+  if (w?.moveMult) speed *= w.moveMult;
+  if (w?.cat === 'melee') speed *= 1.08;
+  G.sprinting = sprint && moving;
+
+  const s = Math.sin(player.yaw), c = Math.cos(player.yaw);
+  let wx = ix * c + iz * s, wz = -ix * s + iz * c;
+  const wl = Math.hypot(wx, wz);
+  if (wl > 0) { wx /= wl; wz /= wl; }
+  const accel = player.onGround ? 12 : 2.5;
+  player.vel.x = lerp(player.vel.x, wx * speed, Math.min(1, accel * dt));
+  player.vel.z = lerp(player.vel.z, wz * speed, Math.min(1, accel * dt));
+
+  if (keys.has('Space') && player.onGround) { player.vel.y = 7.2; player.onGround = false; }
+  player.vel.y -= 22 * dt;
+
+  // перемещение с коллизиями
+  player.feet += player.vel.y * dt;
+  const p = player.pos;
+  p.x += player.vel.x * dt;
+  p.z += player.vel.z * dt;
+  const r = player.radius;
+  let ground = 0;
+  for (const col of world.colliders) {
+    if (col.dead) continue;
+    if (p.x + r <= col.minX || p.x - r >= col.maxX || p.z + r <= col.minZ || p.z - r >= col.maxZ) continue;
+    if (player.feet >= col.h - 0.05) { ground = Math.max(ground, col.h); continue; }
+    if (col.h - player.feet < 0.45 && player.onGround) { ground = Math.max(ground, col.h); player.feet = col.h; continue; }
+    const ox1 = p.x + r - col.minX, ox2 = col.maxX - (p.x - r);
+    const oz1 = p.z + r - col.minZ, oz2 = col.maxZ - (p.z - r);
+    const mx = Math.min(ox1, ox2), mz = Math.min(oz1, oz2);
+    if (mx < mz) { p.x += ox1 < ox2 ? -ox1 : ox2; player.vel.x = 0; }
+    else { p.z += oz1 < oz2 ? -oz1 : oz2; player.vel.z = 0; }
+  }
+  p.x = clamp(p.x, -HALF + r, HALF - r);
+  p.z = clamp(p.z, -HALF + r, HALF - r);
+  if (player.feet <= ground) {
+    if (!player.onGround && player.vel.y < -12) { G.damagePlayer((-player.vel.y - 12) * 4, null, true); }
+    if (!player.onGround && player.vel.y < -4) G.shake(0.06);
+    player.feet = ground; player.vel.y = 0; player.onGround = true;
+  } else if (player.feet > ground + 0.05) player.onGround = false;
+
+  // высота глаз + покачивание
+  player.eye = lerp(player.eye, player.crouch ? 1.05 : 1.7, Math.min(1, dt * 12));
+  const hs = Math.hypot(player.vel.x, player.vel.z);
+  if (player.onGround && hs > 0.5) player.bob += dt * hs * 1.6;
+  const bobY = player.onGround ? Math.sin(player.bob * 2) * 0.035 * Math.min(1, hs / 5) : 0;
+  p.y = player.feet + player.eye;
+
+  // аптечка / регенерация брони нет; урон от ядовитых луж
+  for (let i = G.hazards.length - 1; i >= 0; i--) {
+    const h = G.hazards[i];
+    h.life -= dt;
+    if (h.life <= 0) { G.hazards.splice(i, 1); continue; }
+    if (player.feet < 0.6 && Math.hypot(p.x - h.pos.x, p.z - h.pos.z) < h.radius) G.damagePlayer(h.dps * dt, null, true);
+  }
+  player.hurtSoundCd -= dt;
+  if (player.hp < 30 && !G.playerDead) {
+    player.heartCd -= dt;
+    if (player.heartCd <= 0) { audio.heartbeat(); player.heartCd = 0.9; }
+  }
+
+  // камера
+  shakeTrauma = Math.max(0, shakeTrauma - dt * 1.5);
+  const sh = shakeTrauma * shakeTrauma;
+  const t = performance.now() / 1000;
+  camera.position.set(p.x, p.y + bobY, p.z);
+  camera.rotation.set(
+    player.pitch + sh * 0.08 * Math.sin(t * 37),
+    player.yaw + sh * 0.08 * Math.sin(t * 29 + 1),
+    sh * 0.06 * Math.sin(t * 41 + 2) + (keys.has('KeyA') ? 0.008 : 0) - (keys.has('KeyD') ? 0.008 : 0),
+  );
+  audio.listener.x = p.x; audio.listener.z = p.z; audio.listener.yaw = player.yaw;
+}
+
+// ======================= ОБНОВЛЕНИЕ ОРУЖИЯ =======================
+function updateWeapon(dt) {
+  const w = W.def;
+  if (!w) return;
+  const st = W.inv[w.id];
+  W.switching = Math.max(0, W.switching - dt);
+  W.bloom = Math.max(0, W.bloom - dt * 0.12);
+  W.kick = Math.max(0, W.kick - dt * 7);
+  W.flashT -= dt;
+
+  // прицеливание
+  const wantAds = mouse.right && w.cat !== 'melee' && W.reload <= 0 && !G.sprinting;
+  W.ads = clamp(W.ads + (wantAds ? dt * 7 : -dt * 8), 0, 1);
+
+  // перезарядка
+  if (W.reload > 0) {
+    W.reload -= dt;
+    const prog = 1 - W.reload / W.reloadTotal;
+    if (W.reloadStage === 0 && prog > 0.15) { audio.reload(0); W.reloadStage = 1; }
+    if (W.reloadStage === 1 && prog > 0.55) { audio.reload(1); W.reloadStage = 2; }
+    if (W.reloadStage === 2 && prog > 0.88) { audio.reload(2); W.reloadStage = 3; }
+    if (W.reload <= 0) {
+      const take = Math.min(w.mag - st.mag, st.reserve);
+      st.mag += take; st.reserve -= take;
+      W.reload = 0;
+    }
+  }
+
+  // ближний бой
+  if (W.pendingMelee) {
+    W.pendingMelee.t -= dt;
+    if (W.pendingMelee.t <= 0) { applyMelee(W.pendingMelee.w); W.pendingMelee = null; }
+  }
+  if (W.swing >= 0) { W.swing += dt / W.swingDur; if (W.swing >= 1) W.swing = -1; }
+  if (W.quick >= 0) { W.quick += dt / 0.4; if (W.quick >= 1) W.quick = -1; }
+
+  // стрельба
+  W.cd -= dt;
+  const canAct = W.switching <= 0 && W.reload <= 0 && W.quick < 0 && !G.sprinting;
+  if (w.spinup) {
+    if (mouse.left && W.reload <= 0) { W.spin = Math.min(w.spinup, W.spin + dt); audio.startLoop('spin', 'spin'); }
+    else { W.spin = Math.max(0, W.spin - dt * 0.7); if (W.spin <= 0) audio.stopLoop('spin'); }
+    if (W.spinner) W.spinner.rotation.z += dt * (W.spin / w.spinup) * 40;
+  }
+  let firing = false;
+  if (mouse.left && canAct) {
+    if (w.cat === 'melee') {
+      if (W.cd <= 0) meleeAttack(w);
+    } else if (!w.spinup || W.spin >= w.spinup) {
+      if (w.auto || !W.firedThisPress) {
+        let guard = 0;
+        while (W.cd <= 0 && guard++ < 4) {
+          if (!fireOnce()) break;
+          firing = true;
+          W.cd += 1 / w.rate;
+          if (!w.auto) { W.firedThisPress = true; break; }
+        }
+      }
+    }
+  }
+  if (W.cd < 0) W.cd = 0;
+  if (w.projectile === 'flame') {
+    if (firing || (mouse.left && canAct && st.mag > 0)) audio.startLoop('flame', 'flame');
+    else audio.stopLoop('flame');
+  }
+
+  // FOV
+  const targetFov = W.ads > 0 && (w.zoom || w.cat !== 'melee') ? lerp(settings.fov, w.zoom || settings.fov * 0.78, W.ads) : settings.fov;
+  const sprintFov = G.sprinting ? 6 : 0;
+  camera.fov = lerp(camera.fov, targetFov + sprintFov, Math.min(1, dt * 14));
+  camera.updateProjectionMatrix();
+
+  // ---- анимация оружия в руках ----
+  const v = W.view;
+  if (!v) return;
+  const scoped = w.scope && W.ads > 0.85;
+  $('scope').style.display = scoped ? 'block' : 'none';
+  v.visible = !scoped;
+  const melee = w.cat === 'melee';
+  const hip = melee ? [0.3, -0.32, -0.5] : [0.24, -0.24, -0.5];
+  const adsP = [0, -0.15 + (w.cat === 'pistol' ? -0.02 : 0) - (W.muzzleLocal?.y || 0), -0.38];
+  const hs = Math.hypot(player.vel.x, player.vel.z);
+  const bob = player.onGround ? Math.min(1, hs / 5) : 0;
+  const bx = Math.sin(player.bob) * 0.015 * bob * (1 - W.ads * 0.8);
+  const by = Math.abs(Math.cos(player.bob)) * 0.015 * bob * (1 - W.ads * 0.8);
+  let px = lerp(hip[0], adsP[0], W.ads) + bx - W.swayX * 0.5;
+  let py = lerp(hip[1], adsP[1], W.ads) - by + W.swayY * 0.5;
+  let pz = lerp(hip[2], adsP[2], W.ads) + W.kick * 0.07;
+  let rx = W.kick * 0.12 + (melee ? 0.35 : 0), ry = W.swayX * 1.5, rz = 0;
+  if (melee && w.id !== 'knife') { rx = 0.75; rz = -0.35; }
+  // переключение
+  if (W.switching > 0) { const k = W.switching / 0.35; py -= k * 0.35; rx -= k * 0.8; }
+  // перезарядка
+  if (W.reload > 0) {
+    const prog = 1 - W.reload / W.reloadTotal;
+    const k = Math.sin(prog * Math.PI);
+    py -= k * 0.12; rx -= k * 0.5; rz += k * 0.4;
+  }
+  // бег
+  if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
+  // удар
+  if (W.swing >= 0) {
+    const t = W.swing;
+    const k = t < 0.35 ? t / 0.35 : 1 - (t - 0.35) / 0.65;
+    if (w.id === 'knife') { pz -= k * 0.25; px -= k * 0.08; rx -= k * 0.3; }
+    else { px -= k * 0.45; py += Math.sin(t * Math.PI) * 0.1; ry += k * 1.4; rz += k * 1.2; rx -= k * 0.5; }
+  }
+  if (W.quick >= 0) { const k = Math.sin(W.quick * Math.PI); pz -= k * 0.3; px -= k * 0.15; rx -= k * 0.4; }
+  v.position.set(px, py, pz);
+  v.rotation.set(rx, ry, rz);
+  if (W.flash) {
+    const on = W.flashT > 0;
+    W.flash.visible = on;
+    if (on) { W.flash.rotation.z = Math.random() * 6; W.flash.scale.setScalar(0.8 + Math.random() * 0.6); }
+    viewFlashLight.intensity = on ? 4 : 0;
+    viewFlashLight.position.set(px, py + 0.05, pz - 0.5);
+    muzzleLight.intensity = on ? 12 : 0;
+    muzzleLight.position.copy(camera.position);
+  }
+}
+
+// ======================= HUD =======================
+let radarT = 0;
+function updateHud(dt) {
+  const e = hud.el;
+  const w = W.def;
+  hud.set('wave', e.wave, G.wave ? `ВОЛНА ${G.wave}` : 'ПОДГОТОВКА');
+  const alive = G.zombies.filter((z) => !z.dead).length;
+  hud.set('left', e.left, waveState.active ? `Зомби осталось: ${alive + waveState.toSpawn + (waveState.bossPending ? 1 : 0)}` : 'Передышка');
+  hud.set('score', e.score, `Очки: ${G.stats.score.toLocaleString('ru-RU')} · Убийств: ${G.stats.kills}`);
+  if (hud.moneyPlusT > 0) { hud.moneyPlusT -= dt; if (hud.moneyPlusT <= 0) hud.moneyPlus = 0; }
+  hud.set('money', e.money, `$${save.money.toLocaleString('ru-RU')}` + (hud.moneyPlus ? `<span class="plus">+${hud.moneyPlus}</span>` : ''), 'innerHTML');
+  hud.set('hp', e.hp.style, `${(player.hp / player.maxHp) * 100}%`, 'width');
+  hud.set('hpT', e.hpT, Math.ceil(player.hp));
+  hud.set('ar', e.ar.style, `${player.armor}%`, 'width');
+  hud.set('arT', e.arT, Math.ceil(player.armor));
+  hud.set('st', e.st.style, `${player.stamina}%`, 'width');
+  hud.set('med', e.med, `✚ ${save.supplies.medkits} [H]`);
+  hud.set('gren', e.gren, `● ${save.supplies.grenades} [G]`);
+  if (w) {
+    const st = W.inv[w.id];
+    hud.set('wn', e.weapon, w.name + (save.upgrades[w.id] ? ` +${save.upgrades[w.id]}` : ''));
+    if (w.cat === 'melee') { hud.set('mag', e.mag, '∞'); hud.set('res', e.reserve, ''); }
+    else { hud.set('mag', e.mag, st.mag); hud.set('res', e.reserve, `/ ${st.reserve}`); }
+    e.mag.parentElement.classList.toggle('low', w.cat !== 'melee' && st.mag <= Math.ceil(w.mag * 0.25));
+    const slots = save.loadout.map((id, i) => `<div class="${i === W.slot ? 'on' : ''}">${i + 1} ${id ? WEAPON_MAP[id].name : '—'}</div>`).join('');
+    hud.set('slots', e.slots, slots, 'innerHTML');
+    e.reloadBar.classList.toggle('hidden', W.reload <= 0);
+    if (W.reload > 0) e.reloadFill.style.width = `${(1 - W.reload / W.reloadTotal) * 100}%`;
+    // прицел
+    const spread = w.cat === 'melee' ? 0 : currentSpread(w);
+    const gap = w.cat === 'melee' ? 3 : 5 + spread * 500 + W.kick * 8;
+    e.cross.style.setProperty('--gap', `${gap}px`);
+    e.cross.style.opacity = (W.ads > 0.6 && w.cat !== 'pistol' && w.cat !== 'shotgun') || G.sprinting ? '0' : '1';
+  }
+  hud.dmgFlash = Math.max(0, hud.dmgFlash - dt * 1.5);
+  e.dmg.style.opacity = hud.dmgFlash;
+  e.low.style.opacity = player.hp < 35 ? (0.5 + Math.sin(performance.now() / 200) * 0.3) * (1 - player.hp / 35) + 0.2 : 0;
+  if (G.boss && !G.boss.dead) e.bossFill.style.width = `${(G.boss.hp / G.boss.maxHp) * 100}%`;
+  radarT -= dt;
+  if (radarT <= 0) { radarT = 1 / 20; hud.radar(player.pos, player.yaw, G.zombies, G.pickups); }
+}
+
+// ======================= УПРАВЛЕНИЕ СОСТОЯНИЯМИ =======================
+function lockPointer() {
+  const c = $('game');
+  try {
+    const p = c.requestPointerLock();
+    if (p && p.catch) p.catch(() => { if (G.state === 'playing') pauseGame(); });
+  } catch (e) { /* ignore */ }
+}
+function onCanvasClick() {
+  if (G.state === 'playing' && document.pointerLockElement !== $('game')) lockPointer();
+}
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === $('game');
+  if (!locked && G.state === 'playing') pauseGame();
+});
+
+function clearEntities() {
+  for (const z of G.zombies) z.dispose(G);
+  G.zombies.length = 0;
+  for (const p of G.pickups) scene.remove(p.mesh);
+  G.pickups.length = 0;
+  for (const p of G.projectiles) scene.remove(p.mesh);
+  G.projectiles.length = 0;
+  G.hazards.length = 0;
+  effects.clear();
+  G.boss = null;
+}
+
+G.startGame = (diffKey) => {
+  audio.init();
+  G.diffKey = diffKey;
+  G.diff = DIFFICULTY[diffKey];
+  clearEntities();
+  // пересобрать уровень (восстановить бочки, применить свет/частицы)
+  buildLevel();
+  G.inGame = true;
+  G.playerDead = false;
+  G.wave = 0;
+  G.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, score: 0, money: 0, waves: 0, damageTaken: 0, time: 0 };
+  Object.assign(player, { hp: 100, armor: save.supplies.armor ? 100 : 0, stamina: 100, feet: 0, yaw: 0, pitch: 0, onGround: true, eye: 1.7, bob: 0 });
+  save.supplies.armor = 0;
+  player.pos.set(0, 1.7, 0); player.vel.set(0, 0, 0);
+  if (!save.loadout.some(Boolean)) save.loadout[0] = 'knife';
+  initInventory();
+  W.slot = -1; W.def = null;
+  const first = save.loadout.findIndex((id) => id && WEAPON_MAP[id].cat !== 'melee');
+  selectSlot(first >= 0 ? first : save.loadout.findIndex(Boolean), true);
+  W.ads = 0; W.cd = 0;
+  Object.assign(waveState, { toSpawn: 0, active: false, intermission: 6, bossPending: false });
+  ui.showBase(null);
+  $('hud').classList.remove('hidden');
+  $('bossBar').classList.add('hidden');
+  hud.center('ВЫЖИВИ', 'Первая волна через несколько секунд');
+  audio.music?.play('game');
+  G.state = 'playing';
+  camera.fov = settings.fov;
+  lockPointer();
+};
+
+function pauseGame() {
+  if (G.state !== 'playing') return;
+  G.state = 'paused';
+  audio.stopAllLoops();
+  mouse.left = mouse.right = false;
+  ui.showBase('pause');
+}
+G.resume = () => {
+  ui.showBase(null);
+  G.state = 'playing';
+  lockPointer();
+};
+function openGameShop() {
+  G.state = 'shop';
+  audio.stopAllLoops();
+  mouse.left = mouse.right = false;
+  document.exitPointerLock?.();
+  ui.showBase(null);
+  ui.stack = ['__game'];
+  ui.open('shop');
+}
+G.onUiBack = (closed, cur) => {
+  if (cur === '__game') { ui.stack = []; G.state = 'playing'; lockPointer(); }
+};
+G.toMenu = () => {
+  if (G.inGame && G.stats) finalizeRun();
+  G.inGame = false;
+  G.playerDead = true;
+  clearEntities();
+  audio.stopAllLoops();
+  document.exitPointerLock?.();
+  $('hud').classList.add('hidden');
+  enterMenu();
+};
+function finalizeRun() {
+  if (G.stats.score > save.best.score) save.best.score = G.stats.score;
+  if (G.stats.kills > save.best.kills) save.best.kills = G.stats.kills;
+  persist();
+}
+function showGameOver() {
+  G.state = 'gameover';
+  const rec = G.stats.score > save.best.score;
+  finalizeRun();
+  document.exitPointerLock?.();
+  audio.music?.play('gameover');
+  const acc = G.stats.shots ? Math.round((G.stats.hits / G.stats.shots) * 100) : 0;
+  const m = Math.floor(G.stats.time / 60), s = Math.floor(G.stats.time % 60);
+  $('goStats').innerHTML = `
+    <span>Сложность</span><b>${G.diff.name}</b>
+    <span>Достигнута волна</span><b>${G.wave}</b>
+    <span>Убито зомби</span><b>${G.stats.kills}</b>
+    <span>Выстрелов в голову</span><b>${G.stats.headshots}</b>
+    <span>Точность</span><b>${acc}%</b>
+    <span>Время выживания</span><b>${m}:${String(s).padStart(2, '0')}</b>
+    <span>Заработано денег</span><b>$${G.stats.money.toLocaleString('ru-RU')}</b>
+    <span>Очки</span><b>${G.stats.score.toLocaleString('ru-RU')}</b>
+    ${rec ? '<div class="rec">★ НОВЫЙ РЕКОРД! ★</div>' : ''}`;
+  $('hud').classList.add('hidden');
+  ui.showBase('gameover');
+}
+
+// ======================= МЕНЮ (фоновая сцена) =======================
+let menuT = 0;
+function enterMenu() {
+  G.state = 'menu';
+  G.inGame = false;
+  G.playerDead = true;
+  G.wave = 1;
+  G.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, score: 0, money: 0 };
+  ui.showBase('menu');
+  audio.music?.play('menu');
+  // зомби, бродящие на фоне
+  for (let i = 0; i < 10; i++) {
+    const types = ['walker', 'walker', 'runner', 'crawler', 'brute', 'spitter', 'bloater', 'armored'];
+    spawnZombie(types[i % types.length]).spawnT = 0;
+  }
+  for (const z of G.zombies) z.mesh.position.y = 0;
+}
+function updateMenu(dt) {
+  menuT += dt;
+  const a = menuT * 0.04;
+  camera.position.set(Math.cos(a) * 26, 7 + Math.sin(menuT * 0.2) * 1.5, Math.sin(a) * 26);
+  camera.fov = 60; camera.updateProjectionMatrix();
+  camera.lookAt(0, 2, 0);
+  // цель для зомби — бродячая точка
+  player.pos.set(Math.cos(menuT * 0.1) * 12, 1.7, Math.sin(menuT * 0.13) * 12);
+  player.feet = 0;
+  audio.listener.x = camera.position.x; audio.listener.z = camera.position.z;
+  audio.listener.yaw = Math.atan2(-(0 - camera.position.x), -(0 - camera.position.z));
+  for (let i = G.zombies.length - 1; i >= 0; i--) {
+    const z = G.zombies[i];
+    if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); }
+  }
+  flow.t -= dt;
+  if (flow.t <= 0) { flow.t = 1; computeFlow(); }
+}
+
+// ======================= ЗАСТАВКА =======================
+function runSplash() {
+  G.state = 'splash';
+  const sp = $('splash');
+  sp.classList.remove('hidden');
+  const timers = [];
+  const stage = (id, cls, at) => timers.push(setTimeout(() => { $(id).classList.add(cls); }, at));
+  stage('splash1', 'show', 200);
+  stage('splash2', 'show', 2900);
+  stage('splash3', 'show-hold', 5600);
+  timers.push(setTimeout(() => audio.splashHit(), 5600));
+  timers.push(setTimeout(finish, 9800));
+  let done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    timers.forEach(clearTimeout);
+    sp.style.transition = 'opacity 0.8s'; sp.style.opacity = '0';
+    setTimeout(() => sp.classList.add('hidden'), 800);
+    enterMenu();
+  }
+  const skip = () => { audio.init(); if (G.state === 'splash' && performance.now() - startT > 400) finish(); };
+  const startT = performance.now();
+  sp.addEventListener('click', skip);
+  window.addEventListener('keydown', function k() { skip(); if (done) window.removeEventListener('keydown', k); });
+}
+
+// ======================= ВВОД =======================
+window.addEventListener('keydown', (e) => {
+  audio.init();
+  if (e.code === 'Tab') e.preventDefault();
+  if (G.state === 'playing') {
+    keys.add(e.code);
+    if (e.repeat) return;
+    if (/^Digit[1-4]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
+    if (e.code === 'KeyQ') selectSlot(W.lastSlot);
+    if (e.code === 'KeyR') startReload();
+    if (e.code === 'KeyG') throwGrenade();
+    if (e.code === 'KeyV' && W.quick < 0 && W.swing < 0 && W.def?.cat !== 'melee') meleeAttack(WEAPON_MAP.knife, true);
+    if (e.code === 'KeyH') {
+      if (save.supplies.medkits > 0 && player.hp < player.maxHp) { save.supplies.medkits--; player.hp = Math.min(player.maxHp, player.hp + 60); audio.pickup('health'); hud.notify('+60 HP', '#66ff66'); }
+      else if (save.supplies.medkits <= 0) hud.notify('Нет аптечек', '#f66');
+    }
+    if (e.code === 'KeyB') {
+      if (!waveState.active && waveState.intermission > 0) openGameShop();
+      else hud.notify('Магазин доступен только между волнами', '#ffaa33');
+    }
+    if (e.code === 'Enter' && !waveState.active && waveState.intermission > 0) waveState.intermission = 0.01;
+    if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  } else if (e.code === 'Escape') {
+    if (G.state === 'paused' && ui.stack.length === 1) G.resume();
+    else if (ui.stack.length > 1) ui.back();
+  }
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('blur', () => { keys.clear(); mouse.left = mouse.right = false; });
+window.addEventListener('mousemove', (e) => {
+  if (G.state === 'playing' && document.pointerLockElement) { mouse.dx += e.movementX; mouse.dy += e.movementY; }
+});
+window.addEventListener('mousedown', (e) => {
+  audio.init();
+  if (G.state !== 'playing' || !document.pointerLockElement) return;
+  if (e.button === 0) { mouse.left = true; W.firedThisPress = false; }
+  if (e.button === 2) mouse.right = true;
+});
+window.addEventListener('mouseup', (e) => {
+  if (e.button === 0) { mouse.left = false; W.firedThisPress = false; }
+  if (e.button === 2) mouse.right = false;
+});
+window.addEventListener('wheel', (e) => { if (G.state === 'playing') cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = viewCamera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix(); viewCamera.updateProjectionMatrix();
+});
+
+// кнопки меню
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-action]');
+  if (!b) return;
+  audio.init();
+  const a = b.dataset.action;
+  switch (a) {
+    case 'play': ui.open('difficulty'); break;
+    case 'shop': case 'bestiary': case 'settings': case 'graphics': case 'controls': ui.open(a); break;
+    case 'exit': if (window.native?.quit) window.native.quit(); else window.close(); break;
+    case 'resume': G.resume(); break;
+    case 'quitToMenu': G.toMenu(); break;
+    case 'retry': G.startGame(G.diffKey); break;
+  }
+});
+G.debugSpawn = (type, x, z) => { const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G); zb.spawnT = 0; zb.mesh.position.y = 0; G.zombies.push(zb); return zb; };
+G.notifySaveReset = () => { ui.updateMenuStats(); };
+
+// ======================= ГЛАВНЫЙ ЦИКЛ =======================
+let last = performance.now();
+let fpsAcc = 0, fpsFrames = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  fpsAcc += dt; fpsFrames++;
+  if (fpsAcc > 0.5) { $('fps').textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`; fpsAcc = 0; fpsFrames = 0; }
+
+  if (G.state === 'playing' || G.state === 'dead') {
+    G.stats.time += G.state === 'playing' ? dt : 0;
+    zombieMeshes = [];
+    for (const z of G.zombies) if (!z.dead && z.spawnT <= 0) for (const m of z.model.hit) zombieMeshes.push(m);
+    rayTargets = zombieMeshes.concat(world.rayMeshes);
+    if (G.state === 'playing') {
+      updatePlayer(dt);
+      updateWeapon(dt);
+      updateWaves(dt);
+    } else {
+      // камера падает
+      G.deadT += dt;
+      player.eye = lerp(player.eye, 0.25, Math.min(1, dt * 3));
+      camera.position.y = player.feet + player.eye;
+      camera.rotation.z = lerp(camera.rotation.z, 1.2, Math.min(1, dt * 2));
+      viewHolder.position.y = lerp(viewHolder.position.y, -1, dt * 3);
+      if (G.deadT > 3) { showGameOver(); viewHolder.position.y = 0; }
+    }
+    flow.t -= dt;
+    if (flow.t <= 0) { flow.t = 0.35; computeFlow(); }
+    for (let i = G.zombies.length - 1; i >= 0; i--) {
+      const z = G.zombies[i];
+      if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); }
+    }
+    updateProjectiles(dt);
+    updatePickups(dt);
+    updateHud(dt);
+    world.update(dt);
+    effects.update(dt);
+  } else if (G.state === 'menu' || G.state === 'splash') {
+    if (G.state === 'menu') updateMenu(dt); else { camera.position.set(0, 6, 26); camera.lookAt(0, 2, 0); }
+    world.update(dt);
+    effects.update(dt);
+  } else if (G.state === 'gameover') {
+    for (let i = G.zombies.length - 1; i >= 0; i--) { const z = G.zombies[i]; if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); } }
+    world.update(dt);
+    effects.update(dt);
+  }
+
+  // тени следуют за камерой
+  if (world) {
+    const ml = world.moonLight;
+    const cx = Math.round(camera.position.x / 4) * 4, cz = Math.round(camera.position.z / 4) * 4;
+    ml.position.set(cx - 40, 70, cz - 50); ml.target.position.set(cx, 0, cz); ml.target.updateMatrixWorld();
+  }
+
+  renderer.clear();
+  renderer.render(scene, camera);
+  if (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop') {
+    renderer.clearDepth();
+    renderer.render(viewScene, viewCamera);
+  }
+}
+
+// ======================= ЗАПУСК =======================
+async function boot() {
+  createRenderer();
+  G.applySettings('all');
+  hud.init();
+  ui.init(G);
+  buildLevel();
+  audio.init();
+  try {
+    const ids = [...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t), ...WEAPONS.map((w) => 'weapon_' + w.id)];
+    const loaded = await Promise.race([loadCustomModels(ids), new Promise((r) => setTimeout(() => r([]), 8000))]);
+    if (loaded.length) console.log('Пользовательские модели:', loaded);
+  } catch (e) { console.warn(e); }
+  if (settings.fullscreen && window.native) setFullscreen(true);
+  $('loading').classList.add('hidden');
+  requestAnimationFrame((t) => { last = t; loop(t); });
+  runSplash();
+}
+boot();

@@ -1,0 +1,110 @@
+// Арсенал: 20 видов оружия (5 ближнего боя + 15 огнестрельного/тяжёлого)
+// dmg — урон за попадание (за дробину), rate — выстрелов/ударов в секунду
+// spread — разброс (рад), pellets — количество дробин, pierce — сколько целей пробивает
+
+export const CATEGORIES = {
+  melee:   'Ближний бой',
+  pistol:  'Пистолеты',
+  smg:     'Пистолеты-пулемёты',
+  shotgun: 'Дробовики',
+  rifle:   'Винтовки',
+  heavy:   'Тяжёлое',
+};
+
+const S = (f, d, p, v = 1, extra = {}) => ({ f, d, p, v, ...extra }); // параметры звука выстрела
+
+export const WEAPONS = [
+  // ------------------ БЛИЖНИЙ БОЙ (5) ------------------
+  { id: 'knife', name: 'Боевой нож', cat: 'melee', price: 0, dmg: 40, rate: 2.6, range: 2.3, arc: 0.9, knock: 1,
+    desc: 'Надёжный армейский нож. Быстрые удары, всегда под рукой.', color: 0x9aa3ad },
+  { id: 'bat', name: 'Бита с гвоздями', cat: 'melee', price: 600, dmg: 65, rate: 1.5, range: 2.7, arc: 1.2, knock: 4,
+    desc: 'Деревянная бита, утыканная гвоздями. Отбрасывает зомби.', color: 0x8b5a2b },
+  { id: 'machete', name: 'Мачете', cat: 'melee', price: 1300, dmg: 80, rate: 1.9, range: 2.6, arc: 1.1, knock: 1.5,
+    desc: 'Широкое лезвие для расчистки пути сквозь толпу.', color: 0xb8c2cc },
+  { id: 'axe', name: 'Пожарный топор', cat: 'melee', price: 2200, dmg: 150, rate: 1.0, range: 2.9, arc: 1.0, knock: 3,
+    desc: 'Тяжёлый топор. Медленный, но раскалывает черепа с одного удара.', color: 0xc0262b },
+  { id: 'katana', name: 'Катана', cat: 'melee', price: 3800, dmg: 120, rate: 2.3, range: 3.1, arc: 1.6, knock: 1.5,
+    desc: 'Острейший клинок. Широкий режущий удар задевает несколько целей.', color: 0xe6edf3 },
+
+  // ------------------ ПИСТОЛЕТЫ (3) ------------------
+  { id: 'glock', name: 'Glock-17', cat: 'pistol', price: 0, dmg: 24, rate: 6.5, auto: false, mag: 17, reserve: 136, reload: 1.3,
+    spread: 0.012, range: 80, recoil: 0.015, ammoPrice: 60, sound: S(2600, 0.18, 180, 0.8),
+    desc: 'Стандартный пистолет. Точный и с большим магазином.', color: 0x2b2d31 },
+  { id: 'deagle', name: 'Desert Eagle', cat: 'pistol', price: 1600, dmg: 78, rate: 2.6, auto: false, mag: 7, reserve: 56, reload: 1.6,
+    spread: 0.01, range: 100, recoil: 0.05, pierce: 2, headMult: 2.5, ammoPrice: 90, sound: S(1500, 0.35, 120, 1.1, { tail: 0.4 }),
+    desc: 'Мощный калибр .50 AE. Пробивает двоих зомби насквозь.', color: 0xb0b4ba },
+  { id: 'revolver', name: 'Revolver .357', cat: 'pistol', price: 2400, dmg: 105, rate: 1.9, auto: false, mag: 6, reserve: 48, reload: 2.2,
+    spread: 0.006, range: 110, recoil: 0.06, pierce: 3, headMult: 3, ammoPrice: 100, sound: S(1300, 0.4, 100, 1.15, { tail: 0.5 }),
+    desc: 'Магнум. Медленный, но каждый выстрел — смертелен.', color: 0x6d7178 },
+
+  // ------------------ ПИСТОЛЕТЫ-ПУЛЕМЁТЫ (3) ------------------
+  { id: 'uzi', name: 'UZI', cat: 'smg', price: 1800, dmg: 17, rate: 15, auto: true, mag: 32, reserve: 256, reload: 1.5,
+    spread: 0.035, range: 60, recoil: 0.012, ammoPrice: 80, sound: S(3000, 0.12, 200, 0.7),
+    desc: 'Компактный ПП с бешеной скорострельностью.', color: 0x222428 },
+  { id: 'mp5', name: 'MP5', cat: 'smg', price: 2700, dmg: 21, rate: 13, auto: true, mag: 30, reserve: 240, reload: 1.7,
+    spread: 0.02, range: 75, recoil: 0.01, ammoPrice: 90, sound: S(2700, 0.14, 180, 0.75),
+    desc: 'Легенда спецназа. Отличная точность для ПП.', color: 0x1d1f22 },
+  { id: 'p90', name: 'P90', cat: 'smg', price: 3900, dmg: 22, rate: 15.5, auto: true, mag: 50, reserve: 300, reload: 2.0,
+    spread: 0.024, range: 75, recoil: 0.009, ammoPrice: 110, sound: S(2900, 0.13, 190, 0.75),
+    desc: 'Магазин на 50 патронов. Идеален против толп.', color: 0x3a3f2c },
+
+  // ------------------ ДРОБОВИКИ (3) ------------------
+  { id: 'pump', name: 'Remington 870', cat: 'shotgun', price: 2500, dmg: 18, pellets: 9, rate: 1.25, auto: false, mag: 6, reserve: 48, reload: 2.4,
+    spread: 0.075, range: 35, recoil: 0.07, knock: 2, ammoPrice: 100, sound: S(900, 0.45, 90, 1.25, { tail: 0.5, mech: 0.35 }),
+    desc: 'Помповое ружьё. Разносит зомби в клочья вблизи.', color: 0x4a3324 },
+  { id: 'dbarrel', name: 'Двустволка', cat: 'shotgun', price: 2000, dmg: 20, pellets: 11, rate: 4, auto: false, mag: 2, reserve: 40, reload: 2.0,
+    spread: 0.09, range: 30, recoil: 0.09, knock: 3, ammoPrice: 80, sound: S(800, 0.5, 80, 1.35, { tail: 0.6 }),
+    desc: 'Два ствола — два громких аргумента.', color: 0x5c3b22 },
+  { id: 'aa12', name: 'AA-12', cat: 'shotgun', price: 6500, dmg: 15, pellets: 8, rate: 5, auto: true, mag: 20, reserve: 100, reload: 2.8,
+    spread: 0.085, range: 32, recoil: 0.05, knock: 1.5, ammoPrice: 160, sound: S(950, 0.35, 95, 1.15, { tail: 0.4 }),
+    desc: 'Автоматический дробовик. Абсолютное опустошение.', color: 0x2e3330 },
+
+  // ------------------ ВИНТОВКИ (3) ------------------
+  { id: 'ak47', name: 'AK-47', cat: 'rifle', price: 4000, dmg: 36, rate: 10, auto: true, mag: 30, reserve: 210, reload: 2.3,
+    spread: 0.022, range: 110, recoil: 0.018, pierce: 2, ammoPrice: 120, sound: S(1900, 0.25, 140, 0.95, { tail: 0.3 }),
+    desc: 'Калашников. Мощный, надёжный, пробивает насквозь.', color: 0x6b3e1e },
+  { id: 'm4a1', name: 'M4A1', cat: 'rifle', price: 4600, dmg: 31, rate: 12, auto: true, mag: 30, reserve: 240, reload: 2.0,
+    spread: 0.014, range: 120, recoil: 0.013, ammoPrice: 120, zoom: 50, sound: S(2200, 0.22, 150, 0.9, { tail: 0.3 }),
+    desc: 'Точная штурмовая винтовка с коллиматором.', color: 0x2a2c2f },
+  { id: 'awp', name: 'AWP', cat: 'rifle', price: 7500, dmg: 300, rate: 0.85, auto: false, mag: 5, reserve: 30, reload: 3.2,
+    spread: 0.0, hipSpread: 0.06, range: 250, recoil: 0.12, pierce: 6, headMult: 3, zoom: 18, scope: true, ammoPrice: 200,
+    sound: S(1100, 0.6, 80, 1.4, { tail: 0.9, mech: 0.5 }),
+    desc: 'Снайперская винтовка. Прицел ×4, пробивает 6 целей.', color: 0x3d4a2e },
+
+  // ------------------ ТЯЖЁЛОЕ (3) ------------------
+  { id: 'minigun', name: 'Миниган M134', cat: 'heavy', price: 13000, dmg: 24, rate: 26, auto: true, mag: 250, reserve: 750, reload: 4.5,
+    spread: 0.04, range: 90, recoil: 0.006, spinup: 0.55, moveMult: 0.7, ammoPrice: 350, sound: S(2000, 0.12, 130, 0.65),
+    desc: 'Шестиствольная смерть. Нужна раскрутка стволов.', color: 0x404448 },
+  { id: 'rpg', name: 'РПГ-7', cat: 'heavy', price: 11000, dmg: 380, rate: 0.9, auto: false, mag: 1, reserve: 10, reload: 2.6,
+    projectile: 'rocket', radius: 7, range: 200, recoil: 0.1, ammoPrice: 400, sound: S(700, 0.5, 70, 1.1),
+    desc: 'Реактивный гранатомёт. Взрыв уничтожает целые орды.', color: 0x4b5a32 },
+  { id: 'flamethrower', name: 'Огнемёт', cat: 'heavy', price: 9000, dmg: 9, rate: 20, auto: true, mag: 120, reserve: 360, reload: 3.0,
+    projectile: 'flame', range: 11, recoil: 0.0, burn: 12, ammoPrice: 250,
+    desc: 'Поджигает всё на пути. Горящие зомби получают урон со временем.', color: 0xa33a1b },
+];
+
+export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
+
+// улучшение урона: +12% за уровень, максимум 5 уровней
+export const UPGRADE_MAX = 5;
+export function upgradeCost(w, level) { return Math.round((300 + w.price * 0.35) * (level + 1) / 50) * 50; }
+export function upgradeMult(level) { return 1 + 0.12 * (level || 0); }
+
+// нормализованные характеристики для шкал магазина
+export function statBars(w) {
+  const dps = w.dmg * (w.pellets || 1) * w.rate;
+  return {
+    damage: Math.min(1, (w.projectile === 'rocket' ? 380 : w.dmg * (w.pellets || 1)) / 220),
+    rate: Math.min(1, w.rate / 20),
+    accuracy: w.cat === 'melee' ? 1 : w.projectile ? 0.5 : Math.max(0.05, 1 - (w.spread || 0) / 0.1),
+    range: Math.min(1, (w.range || 3) / 150),
+    dps: Math.min(1, dps / 600),
+  };
+}
+
+export const SUPPLIES = [
+  { id: 'medkit', name: 'Аптечка', price: 400, desc: 'Восстанавливает 60 HP. Клавиша H.', max: 5 },
+  { id: 'armor', name: 'Бронежилет', price: 900, desc: '100 единиц брони, поглощает 60% урона.', max: 1 },
+  { id: 'grenade', name: 'Граната (x2)', price: 500, desc: 'Осколочная граната. Клавиша G.', max: 8 },
+  { id: 'ammo', name: 'Ящик боеприпасов', price: 700, desc: 'Пополняет патроны всем оружиям из снаряжения.', max: 99 },
+];

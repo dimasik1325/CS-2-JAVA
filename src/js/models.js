@@ -1,0 +1,401 @@
+// Процедурные 3D-модели (зомби, оружие, пикапы) + загрузка пользовательских .glb моделей
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const geoCache = new Map();
+export function boxGeo(w, h, d) {
+  const k = `b${w}_${h}_${d}`;
+  if (!geoCache.has(k)) geoCache.set(k, new THREE.BoxGeometry(w, h, d));
+  return geoCache.get(k);
+}
+export function cylGeo(rt, rb, h, seg = 12) {
+  const k = `c${rt}_${rb}_${h}_${seg}`;
+  if (!geoCache.has(k)) geoCache.set(k, new THREE.CylinderGeometry(rt, rb, h, seg));
+  return geoCache.get(k);
+}
+function sphGeo(r, seg = 12) {
+  const k = `s${r}_${seg}`;
+  if (!geoCache.has(k)) geoCache.set(k, new THREE.SphereGeometry(r, seg, Math.max(6, seg >> 1)));
+  return geoCache.get(k);
+}
+const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, ...opts });
+
+function part(geo, material, x, y, z, parent) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = false;
+  parent.add(m);
+  return m;
+}
+
+// ======================= ЗОМБИ =======================
+export function buildZombie(def) {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); // всё тело (для анимации смерти)
+  root.add(body);
+  const skin = mat(def.skin);
+  const cloth = mat(def.cloth);
+  const pants = mat(def.pants ?? 0x2d3340);
+  const blood = mat(0x5a0a0a, { roughness: 0.4 });
+  const eye = new THREE.MeshBasicMaterial({ color: def.eyes ?? 0xffdd33 });
+  const mats = [skin, cloth, pants, blood];
+  const parts = {};
+  const hit = [];
+  const tag = (m, p) => { m.userData.part = p; hit.push(m); return m; };
+  const s = def.build || {};
+  const W = s.w ?? 1, H = s.h ?? 1;
+
+  if (def.id === 'crawler') {
+    // ползун — туловище горизонтально
+    const torso = tag(part(boxGeo(0.46, 0.26, 0.7), cloth, 0, 0.32, 0.05, body), 'body');
+    parts.torso = torso;
+    const headG = new THREE.Group(); headG.position.set(0, 0.42, 0.52); body.add(headG);
+    tag(part(boxGeo(0.3, 0.3, 0.3), skin, 0, 0, 0.05, headG), 'head');
+    part(boxGeo(0.06, 0.04, 0.02), eye, -0.07, 0.03, 0.21, headG);
+    part(boxGeo(0.06, 0.04, 0.02), eye, 0.07, 0.03, 0.21, headG);
+    parts.head = headG;
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(sx * 0.28, 0.4, 0.3); body.add(arm);
+      tag(part(boxGeo(0.12, 0.12, 0.6), skin, 0, -0.1, 0.25, arm), 'body');
+      parts[sx < 0 ? 'armL' : 'armR'] = arm;
+      const leg = new THREE.Group(); leg.position.set(sx * 0.12, 0.3, -0.3); body.add(leg);
+      tag(part(boxGeo(0.15, 0.15, 0.55), pants, 0, -0.12, -0.25, leg), 'body');
+      parts[sx < 0 ? 'legL' : 'legR'] = leg;
+    }
+    part(boxGeo(0.2, 0.05, 0.2), blood, 0.1, 0.46, 0.0, body);
+    return { root, body, parts, hit, mats, height: 0.6 };
+  }
+
+  const legH = 0.85 * H, torsoH = 0.7 * H, hipY = legH;
+  // ноги
+  for (const sx of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(sx * 0.13 * W, hipY, 0); body.add(leg);
+    tag(part(boxGeo(0.19 * W, legH, 0.21 * W), pants, 0, -legH / 2, 0, leg), 'body');
+    part(boxGeo(0.2 * W, 0.08, 0.3 * W), mat(0x1a1a1a), 0, -legH + 0.04, 0.04, leg);
+    parts[sx < 0 ? 'legL' : 'legR'] = leg;
+  }
+  // торс
+  const torsoG = new THREE.Group(); torsoG.position.y = hipY; body.add(torsoG);
+  parts.torso = torsoG;
+  const belly = def.id === 'bloater';
+  if (belly) {
+    const b = tag(part(sphGeo(0.48 * W, 14), mat(0x7c8f3a, { emissive: 0x2a3a00, emissiveIntensity: 0.6 }), 0, torsoH * 0.45, 0.08, torsoG), 'body');
+    b.scale.set(1, 1.05, 0.95);
+    mats.push(b.material);
+    for (let i = 0; i < 6; i++) {
+      const p = part(sphGeo(0.07, 8), mat(0xa8d040, { emissive: 0x88ff00, emissiveIntensity: 0.8 }), (Math.random() - 0.5) * 0.6, torsoH * 0.45 + (Math.random() - 0.5) * 0.5, 0.45, torsoG);
+      mats.push(p.material);
+    }
+  } else {
+    tag(part(boxGeo(0.52 * W, torsoH, 0.3 * W), cloth, 0, torsoH / 2, 0, torsoG), 'body');
+    // кровавые пятна / рваная одежда
+    for (let i = 0; i < 3; i++) {
+      part(boxGeo(0.12 + Math.random() * 0.12, 0.1 + Math.random() * 0.12, 0.02), blood,
+        (Math.random() - 0.5) * 0.35 * W, torsoH * (0.2 + Math.random() * 0.7), 0.16 * W, torsoG);
+    }
+  }
+  if (def.id === 'armored') {
+    const vest = mat(0x2f3a2a, { roughness: 0.6, metalness: 0.3 });
+    mats.push(vest);
+    part(boxGeo(0.58 * W, torsoH * 0.75, 0.38 * W), vest, 0, torsoH * 0.55, 0, torsoG);
+    for (const sx of [-1, 1]) part(boxGeo(0.12, 0.1, 0.05), mat(0x3b4733), sx * 0.15, torsoH * 0.45, 0.2 * W, torsoG);
+  }
+  if (def.id === 'boss') {
+    const spike = mat(0xd9d2c0, { roughness: 0.5 });
+    mats.push(spike);
+    for (let i = 0; i < 7; i++) {
+      const c = part(cylGeo(0, 0.06, 0.35, 6), spike, (i - 3) * 0.12, torsoH * (0.55 + Math.abs(i - 3) * -0.05), -0.18, torsoG);
+      c.rotation.x = -0.9;
+    }
+    const glow = part(sphGeo(0.12, 10), new THREE.MeshBasicMaterial({ color: 0xff2200 }), 0, torsoH * 0.6, 0.17, torsoG);
+    glow.scale.z = 0.4;
+  }
+  if (def.id === 'toxic') {
+    const tank = part(cylGeo(0.12, 0.12, 0.45, 10), mat(0x4caf50, { emissive: 0x1b5e20, emissiveIntensity: 1 }), 0, torsoH * 0.55, -0.24 * W, torsoG);
+    mats.push(tank.material);
+  }
+  // голова
+  const headG = new THREE.Group(); headG.position.y = torsoH; torsoG.add(headG);
+  parts.head = headG;
+  const hs = (def.headScale ?? 1);
+  const head = tag(part(boxGeo(0.32 * hs, 0.34 * hs, 0.32 * hs), skin, 0, 0.2 * hs, 0, headG), 'head');
+  part(boxGeo(0.07 * hs, 0.045 * hs, 0.02), eye, -0.075 * hs, 0.24 * hs, 0.165 * hs, headG);
+  part(boxGeo(0.07 * hs, 0.045 * hs, 0.02), eye, 0.075 * hs, 0.24 * hs, 0.165 * hs, headG);
+  part(boxGeo(0.16 * hs, 0.05 * hs, 0.02), blood, 0, 0.1 * hs, 0.165 * hs, headG); // рот
+  if (def.id === 'armored') {
+    const helm = mat(0x39432f, { roughness: 0.5, metalness: 0.4 });
+    mats.push(helm);
+    part(boxGeo(0.38, 0.14, 0.38), helm, 0, 0.38, 0, headG).userData.part = 'helmet';
+  }
+  if (def.id === 'spitter') {
+    part(boxGeo(0.2, 0.12, 0.08), new THREE.MeshBasicMaterial({ color: 0x9cff3a }), 0, 0.1, 0.18, headG);
+  }
+  if (def.id === 'screamer') {
+    head.scale.set(0.9, 1.25, 0.9);
+    part(boxGeo(0.14, 0.16, 0.03), new THREE.MeshBasicMaterial({ color: 0x110000 }), 0, 0.08, 0.17, headG);
+  }
+  // руки
+  const armLen = (def.armLen ?? 0.72) * H;
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(sx * (0.33 * W + (belly ? 0.12 : 0)), torsoH * 0.92, 0); torsoG.add(arm);
+    tag(part(boxGeo(0.14 * W, armLen, 0.14 * W), skin, 0, -armLen / 2, 0, arm), 'body');
+    part(boxGeo(0.16 * W, armLen * 0.4, 0.16 * W), cloth, 0, -armLen * 0.18, 0, arm);
+    if (def.id === 'boss' || def.id === 'brute') {
+      part(boxGeo(0.22 * W, 0.2, 0.22 * W), skin, 0, -armLen, 0.02, arm); // кулаки
+    }
+    parts[sx < 0 ? 'armL' : 'armR'] = arm;
+  }
+  return { root, body, parts, hit, mats, height: hipY + torsoH + 0.38 * hs };
+}
+
+// ======================= ОРУЖИЕ (вид от первого лица) =======================
+export function buildWeapon(w) {
+  const g = new THREE.Group();
+  const metal = mat(w.color ?? 0x2b2d31, { roughness: 0.45, metalness: 0.6 });
+  const dark = mat(0x151619, { roughness: 0.5, metalness: 0.5 });
+  const wood = mat(0x7a4a26, { roughness: 0.75 });
+  const grip = mat(0x1c1c1c, { roughness: 0.9 });
+  const muzzle = new THREE.Object3D();
+  g.add(muzzle);
+  const P = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz);
+    g.add(mesh); return mesh;
+  };
+  const barrel = (r, len, z, y = 0, m = dark, x = 0) => P(cylGeo(r, r, len, 10), m, x, y, z, Math.PI / 2);
+  let spinner = null;
+
+  switch (w.id) {
+    case 'knife':
+      P(boxGeo(0.035, 0.03, 0.13), grip, 0, 0, 0.05);
+      P(boxGeo(0.07, 0.035, 0.015), dark, 0, 0, -0.02);
+      P(boxGeo(0.012, 0.045, 0.24), metal, 0, 0.005, -0.15);
+      break;
+    case 'bat': {
+      P(cylGeo(0.022, 0.022, 0.25, 8), grip, 0, 0, 0.1, Math.PI / 2);
+      P(cylGeo(0.055, 0.025, 0.6, 10), wood, 0, 0, -0.3, Math.PI / 2);
+      const nail = mat(0x999999, { metalness: 0.8, roughness: 0.3 });
+      for (let i = 0; i < 10; i++) {
+        const a = Math.random() * Math.PI * 2, z = -0.35 - Math.random() * 0.22;
+        P(cylGeo(0.004, 0.004, 0.14, 4), nail, Math.cos(a) * 0.05, Math.sin(a) * 0.05, z, 0, 0, a + Math.PI / 2);
+      }
+      break;
+    }
+    case 'machete':
+      P(boxGeo(0.035, 0.035, 0.15), grip, 0, 0, 0.06);
+      P(boxGeo(0.012, 0.075, 0.5), metal, 0, 0.012, -0.27);
+      break;
+    case 'axe':
+      P(boxGeo(0.035, 0.035, 0.75), wood, 0, 0, -0.2);
+      P(boxGeo(0.02, 0.16, 0.12), metal, 0, 0.06, -0.52);
+      P(boxGeo(0.03, 0.05, 0.06), dark, 0, -0.04, -0.52);
+      break;
+    case 'katana':
+      P(boxGeo(0.032, 0.032, 0.22), mat(0x220c0c), 0, 0, 0.08);
+      P(cylGeo(0.05, 0.05, 0.012, 12), mat(0xb08d3c, { metalness: 0.8, roughness: 0.3 }), 0, 0, -0.04, Math.PI / 2);
+      P(boxGeo(0.01, 0.035, 0.75), metal, 0, 0.005, -0.42);
+      break;
+    case 'glock':
+    case 'deagle': {
+      const k = w.id === 'deagle' ? 1.25 : 1;
+      P(boxGeo(0.045 * k, 0.05 * k, 0.2 * k), metal, 0, 0.03 * k, -0.05 * k);
+      P(boxGeo(0.042 * k, 0.12 * k, 0.055 * k), grip, 0, -0.05 * k, 0.03 * k, 0.25);
+      P(boxGeo(0.01, 0.015, 0.01), dark, 0, 0.065 * k, -0.13 * k);
+      muzzle.position.set(0, 0.03 * k, -0.17 * k);
+      break;
+    }
+    case 'revolver':
+      barrel(0.014, 0.2, -0.15, 0.04, metal);
+      P(cylGeo(0.035, 0.035, 0.06, 8), metal, 0, 0.03, -0.03, Math.PI / 2);
+      P(boxGeo(0.035, 0.05, 0.08), metal, 0, 0.035, 0.03);
+      P(boxGeo(0.035, 0.11, 0.05), wood, 0, -0.04, 0.06, 0.35);
+      muzzle.position.set(0, 0.04, -0.26);
+      break;
+    case 'uzi':
+      P(boxGeo(0.06, 0.08, 0.24), metal, 0, 0.02, -0.05);
+      P(boxGeo(0.04, 0.16, 0.045), grip, 0, -0.08, -0.02);
+      barrel(0.012, 0.06, -0.2, 0.03);
+      muzzle.position.set(0, 0.03, -0.23);
+      break;
+    case 'mp5':
+      P(boxGeo(0.055, 0.08, 0.32), metal, 0, 0.02, -0.06);
+      P(boxGeo(0.035, 0.14, 0.045), dark, 0, -0.08, -0.08, -0.25);
+      P(boxGeo(0.04, 0.1, 0.045), grip, 0, -0.06, 0.06, 0.3);
+      P(boxGeo(0.03, 0.06, 0.2), dark, 0, 0.0, 0.18);
+      barrel(0.016, 0.12, -0.27, 0.025);
+      muzzle.position.set(0, 0.025, -0.33);
+      break;
+    case 'p90':
+      P(boxGeo(0.065, 0.1, 0.45), metal, 0, 0.0, -0.05);
+      P(boxGeo(0.05, 0.03, 0.3), mat(0x222222, { transparent: true, opacity: 0.7 }), 0, 0.065, -0.08);
+      barrel(0.012, 0.06, -0.3, 0.01);
+      muzzle.position.set(0, 0.01, -0.33);
+      break;
+    case 'pump':
+    case 'dbarrel':
+    case 'aa12': {
+      const dbl = w.id === 'dbarrel';
+      if (dbl) { barrel(0.02, 0.62, -0.32, 0.03, dark, -0.021); barrel(0.02, 0.62, -0.32, 0.03, dark, 0.021); }
+      else barrel(0.022, 0.6, -0.3, 0.04);
+      if (w.id === 'pump') P(cylGeo(0.03, 0.03, 0.18, 10), wood, 0, 0.0, -0.32, Math.PI / 2);
+      if (w.id === 'aa12') { P(boxGeo(0.07, 0.12, 0.42), metal, 0, 0.01, -0.12); P(boxGeo(0.06, 0.16, 0.12), dark, 0, -0.12, -0.08); }
+      else P(boxGeo(0.06, 0.07, 0.18), dbl ? wood : metal, 0, 0.02, 0.02);
+      P(boxGeo(0.05, 0.09, 0.3), w.id === 'aa12' ? dark : wood, 0, -0.03, 0.22, 0.12);
+      muzzle.position.set(0, 0.04, -0.62);
+      break;
+    }
+    case 'ak47':
+    case 'm4a1': {
+      const ak = w.id === 'ak47';
+      P(boxGeo(0.06, 0.09, 0.42), ak ? dark : metal, 0, 0.02, -0.06);
+      barrel(0.013, 0.32, -0.42, 0.04);
+      P(boxGeo(0.055, 0.06, 0.2), ak ? wood : dark, 0, 0.0, -0.3);
+      const m = P(boxGeo(0.04, 0.18, 0.07), ak ? mat(0x8a5a2b) : dark, 0, -0.1, -0.08, ak ? -0.35 : -0.12);
+      m.position.z = -0.1;
+      P(boxGeo(0.04, 0.12, 0.05), grip, 0, -0.08, 0.08, 0.3);
+      P(boxGeo(0.05, 0.08, 0.26), ak ? wood : dark, 0, -0.01, 0.28);
+      if (!ak) { P(boxGeo(0.04, 0.05, 0.08), dark, 0, 0.09, -0.04); P(boxGeo(0.03, 0.03, 0.005), new THREE.MeshBasicMaterial({ color: 0xff3333 }), 0, 0.1, -0.08); }
+      muzzle.position.set(0, 0.04, -0.6);
+      break;
+    }
+    case 'awp':
+      P(boxGeo(0.07, 0.1, 0.5), metal, 0, 0.0, -0.05);
+      barrel(0.015, 0.55, -0.55, 0.03);
+      P(cylGeo(0.035, 0.035, 0.32, 12), dark, 0, 0.11, -0.08, Math.PI / 2);
+      P(boxGeo(0.06, 0.12, 0.3), metal, 0, -0.03, 0.3);
+      P(boxGeo(0.04, 0.1, 0.06), dark, 0, -0.1, -0.02);
+      muzzle.position.set(0, 0.03, -0.83);
+      break;
+    case 'minigun': {
+      P(boxGeo(0.16, 0.16, 0.3), metal, 0, -0.02, 0.05);
+      P(boxGeo(0.04, 0.12, 0.05), grip, 0, 0.14, 0.02);
+      spinner = new THREE.Group(); spinner.position.z = -0.25; g.add(spinner);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const b = new THREE.Mesh(cylGeo(0.014, 0.014, 0.6, 8), dark);
+        b.rotation.x = Math.PI / 2; b.position.set(Math.cos(a) * 0.045, Math.sin(a) * 0.045, -0.2);
+        spinner.add(b);
+      }
+      const ring = new THREE.Mesh(cylGeo(0.07, 0.07, 0.03, 12), metal); ring.rotation.x = Math.PI / 2; ring.position.z = -0.4; spinner.add(ring);
+      P(cylGeo(0.06, 0.06, 0.2, 12), dark, 0.1, -0.1, 0.1, Math.PI / 2);
+      muzzle.position.set(0, 0, -0.78);
+      break;
+    }
+    case 'rpg':
+      P(cylGeo(0.045, 0.045, 0.9, 12), metal, 0, 0.04, 0.0, Math.PI / 2);
+      P(cylGeo(0.0, 0.07, 0.18, 12), mat(0x5d6b3a), 0, 0.04, -0.54, -Math.PI / 2);
+      P(cylGeo(0.07, 0.04, 0.08, 12), mat(0x5d6b3a), 0, 0.04, -0.41, Math.PI / 2);
+      P(boxGeo(0.035, 0.12, 0.05), grip, 0, -0.06, -0.05, 0.2);
+      P(boxGeo(0.035, 0.12, 0.05), grip, 0, -0.06, 0.15, 0.2);
+      P(cylGeo(0.06, 0.05, 0.12, 12), dark, 0, 0.04, 0.5, Math.PI / 2);
+      muzzle.position.set(0, 0.04, -0.6);
+      break;
+    case 'flamethrower':
+      P(cylGeo(0.07, 0.07, 0.35, 14), mat(0xb03a1f, { metalness: 0.4, roughness: 0.4 }), 0, -0.04, 0.05, Math.PI / 2);
+      P(cylGeo(0.02, 0.025, 0.45, 10), dark, 0, 0.05, -0.3, Math.PI / 2);
+      P(boxGeo(0.04, 0.12, 0.05), grip, 0, -0.03, -0.18, 0.2);
+      P(sphGeo(0.012, 6), new THREE.MeshBasicMaterial({ color: 0x66aaff }), 0, 0.03, -0.53);
+      muzzle.position.set(0, 0.05, -0.55);
+      break;
+    default:
+      P(boxGeo(0.06, 0.08, 0.4), metal, 0, 0, -0.1);
+      muzzle.position.set(0, 0, -0.32);
+  }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  return { group: g, muzzle, spinner };
+}
+
+// ======================= ПИКАПЫ =======================
+export function buildPickup(kind) {
+  const g = new THREE.Group();
+  if (kind === 'ammo') {
+    part(boxGeo(0.45, 0.25, 0.3), mat(0x4b5320), 0, 0.15, 0, g);
+    part(boxGeo(0.47, 0.06, 0.32), mat(0xd4a017, { emissive: 0x553300 }), 0, 0.2, 0, g);
+  } else if (kind === 'health') {
+    part(boxGeo(0.4, 0.3, 0.25), mat(0xeeeeee), 0, 0.18, 0, g);
+    part(boxGeo(0.25, 0.07, 0.27), new THREE.MeshBasicMaterial({ color: 0xff2222 }), 0, 0.18, 0, g);
+    part(boxGeo(0.07, 0.22, 0.27), new THREE.MeshBasicMaterial({ color: 0xff2222 }), 0, 0.18, 0, g);
+  } else if (kind === 'money') {
+    for (let i = 0; i < 3; i++) part(cylGeo(0.12, 0.12, 0.04, 14), mat(0xffd700, { metalness: 0.9, roughness: 0.25, emissive: 0x664400 }), (i - 1) * 0.08, 0.12 + i * 0.05, 0, g);
+  } else if (kind === 'armor') {
+    part(boxGeo(0.4, 0.45, 0.15), mat(0x3a4a5a, { metalness: 0.3 }), 0, 0.3, 0, g);
+  } else if (kind === 'grenade') {
+    part(sphGeo(0.12, 10), mat(0x3d4a2a), 0, 0.15, 0, g);
+  }
+  return g;
+}
+
+// ======================= ПОЛЬЗОВАТЕЛЬСКИЕ .GLB МОДЕЛИ =======================
+// Положите файлы в папку models/ (рядом с игрой или рядом с .exe):
+//   zombie_walker.glb, zombie_runner.glb, ... zombie_boss.glb, weapon_ak47.glb и т.д.
+export const customModels = {};
+export async function loadCustomModels(ids) {
+  const loader = new GLTFLoader();
+  const sources = [];
+  // 1) папка рядом с .exe (Electron)
+  try {
+    if (window.native?.externalModels) {
+      const ext = await window.native.externalModels();
+      if (ext?.dir) for (const f of ext.files) sources.push({ name: f.replace(/\.glb$/i, ''), url: ext.dir + '/' + f });
+    }
+  } catch (e) { /* ignore */ }
+  // 2) встроенная папка models/ (список в models/manifest.json)
+  try {
+    const r = await fetch('../models/manifest.json');
+    if (r.ok) {
+      const list = await r.json();
+      for (const f of list) if (!sources.find((s) => s.name === f.replace(/\.glb$/i, ''))) sources.push({ name: f.replace(/\.glb$/i, ''), url: '../models/' + f });
+    }
+  } catch (e) { /* нет манифеста */ }
+  await Promise.all(sources.filter((s) => ids.includes(s.name)).map((s) => new Promise((res) => {
+    loader.load(s.url, (gltf) => { customModels[s.name] = gltf; console.log('GLB загружен:', s.name); res(); }, undefined, (err) => { console.warn('GLB ошибка', s.name, err); res(); });
+  })));
+  return Object.keys(customModels);
+}
+
+// клон GLB-зомби, масштабированный под нужную высоту
+export function cloneCustomZombie(gltf, height) {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const model = SkeletonUtils.clone(gltf.scene);
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const k = height / Math.max(0.01, size.y);
+  model.scale.setScalar(k);
+  model.position.y = -box.min.y * k;
+  body.add(model);
+  const hit = [], mats = [];
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.material = o.material.clone();
+      mats.push(o.material);
+      o.userData.part = 'auto';
+      hit.push(o);
+    }
+  });
+  let mixer = null;
+  if (gltf.animations?.length) {
+    mixer = new THREE.AnimationMixer(model);
+    const clip = gltf.animations.find((a) => /walk|run|move/i.test(a.name)) || gltf.animations[0];
+    mixer.clipAction(clip).play();
+  }
+  return { root, body, parts: {}, hit, mats, height, mixer, custom: true };
+}
+
+export function cloneCustomWeapon(gltf, length = 0.6) {
+  const g = new THREE.Group();
+  const model = gltf.scene.clone(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const size = box.getSize(new THREE.Vector3());
+  const longest = Math.max(size.x, size.y, size.z);
+  model.scale.setScalar(length / Math.max(0.001, longest));
+  const c = box.getCenter(new THREE.Vector3()).multiplyScalar(length / longest);
+  model.position.sub(c);
+  if (size.x > size.z) model.rotation.y = Math.PI / 2; // повернуть стволом вперёд
+  g.add(model);
+  const muzzle = new THREE.Object3D(); muzzle.position.set(0, 0, -length / 2); g.add(muzzle);
+  return { group: g, muzzle, spinner: null };
+}

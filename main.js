@@ -1,0 +1,82 @@
+// Electron main process — Zombies Shooter
+const { app, BrowserWindow, ipcMain, Menu, protocol } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+
+// собственная схема app:// — нужна, чтобы fetch/ES-модули/загрузка .glb работали так же, как в браузере
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+]);
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+  '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.ico': 'image/x-icon', '.svg': 'image/svg+xml',
+};
+
+// Папка "models" рядом с .exe — сюда можно положить свои .glb модели (например, с Sketchfab)
+function externalModelsDir() {
+  const base = process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(app.getPath('exe'));
+  const dir = path.join(base, 'models');
+  return fs.existsSync(dir) ? dir : null;
+}
+
+let win;
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1280,
+    height: 720,
+    minWidth: 960,
+    minHeight: 540,
+    backgroundColor: '#000000',
+    title: 'Zombies Shooter',
+    icon: path.join(__dirname, 'src', 'img', 'icon.png'),
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+    },
+  });
+  Menu.setApplicationMenu(null);
+  win.loadURL('app://game/src/index.html');
+  win.once('ready-to-show', () => win.show());
+  win.webContents.on('before-input-event', (e, input) => {
+    if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (input.type === 'keyDown' && input.key === 'F12' && input.control && input.shift) win.webContents.toggleDevTools();
+  });
+}
+
+ipcMain.handle('set-fullscreen', (_e, v) => { if (win) win.setFullScreen(!!v); return true; });
+ipcMain.handle('is-fullscreen', () => (win ? win.isFullScreen() : false));
+ipcMain.handle('quit', () => app.quit());
+ipcMain.handle('external-models', () => {
+  const dir = externalModelsDir();
+  if (!dir) return { dir: null, files: [] };
+  const files = fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith('.glb'));
+  return { dir: 'app://ext', files };
+});
+
+app.whenReady().then(() => {
+  protocol.handle('app', async (req) => {
+    const u = new URL(req.url);
+    const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+    const baseDir = u.host === 'ext' ? externalModelsDir() : __dirname;
+    if (!baseDir) return new Response('Not found', { status: 404 });
+    const file = path.normalize(path.join(baseDir, rel));
+    if (!file.startsWith(path.normalize(baseDir))) return new Response('Forbidden', { status: 403 });
+    try {
+      const data = await fs.promises.readFile(file);
+      return new Response(data, { headers: { 'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' } });
+    } catch (e) {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+  createWindow();
+});
+app.on('window-all-closed', () => app.quit());

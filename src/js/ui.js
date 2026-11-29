@@ -1,0 +1,451 @@
+// Интерфейс: экраны меню, настройки, графика, магазин, бестиарий, HUD
+import * as THREE from 'three';
+import { settings, saveSettings, resetSettings, applyPreset, GRAPHICS_PRESETS, DIFFICULTY, save, persist, resetSave } from './settings.js';
+import { WEAPONS, WEAPON_MAP, CATEGORIES, statBars, upgradeCost, upgradeMult, UPGRADE_MAX, SUPPLIES } from './weapons.js';
+import { ZOMBIE_TYPES } from './zombies.js';
+import { buildWeapon, buildZombie, customModels, cloneCustomWeapon } from './models.js';
+import { audio } from './audio.js';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.floor(n).toLocaleString('ru-RU');
+
+export const ui = {
+  G: null,
+  stack: [],
+  init(G) {
+    this.G = G;
+    // звуки наведения/кликов для всех кнопок
+    document.addEventListener('mouseover', (e) => { if (e.target.closest('button, .wcard, .diff-card, .lslot')) audio.uiHover(); });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, .wcard, .diff-card')) audio.uiClick();
+      if (e.target.closest('[data-back]')) this.back();
+    });
+    this.buildSettings();
+    this.buildGraphics();
+    this.buildDifficulty();
+    this.buildBestiary();
+    shop.init(G);
+  },
+
+  // ---------- навигация ----------
+  showBase(id) {
+    for (const el of document.querySelectorAll('.screen')) if (el.id !== 'splash' && el.id !== 'loading') el.classList.add('hidden');
+    this.stack = [id];
+    if (id) $(id).classList.remove('hidden');
+    if (id === 'menu') this.updateMenuStats();
+  },
+  open(id) {
+    const cur = this.stack[this.stack.length - 1];
+    if (cur && cur !== 'menu' && $(cur)) $(cur).classList.add('hidden');
+    this.stack.push(id);
+    $(id).classList.remove('hidden');
+    if (id === 'shop') shop.open();
+    if (id === 'graphics') this.refreshGraphics();
+    if (id === 'settings') this.refreshSettings();
+  },
+  back() {
+    if (this.stack.length <= 1) return;
+    const id = this.stack.pop();
+    $(id).classList.add('hidden');
+    if (id === 'shop') shop.close();
+    const cur = this.stack[this.stack.length - 1];
+    if (cur && $(cur)) $(cur).classList.remove('hidden');
+    if (cur === 'menu') this.updateMenuStats();
+    this.G.onUiBack?.(id, cur);
+  },
+  top() { return this.stack[this.stack.length - 1]; },
+
+  updateMenuStats() {
+    $('menuStats').innerHTML = `
+      Деньги: <b>$${fmt(save.money)}</b><br>
+      Оружия открыто: <b>${save.owned.length} / ${WEAPONS.length}</b><br>
+      Рекорд волн: <b>${save.best.wave}</b><br>
+      Рекорд очков: <b>${fmt(save.best.score)}</b><br>
+      Всего убито зомби: <b>${fmt(save.totalKills)}</b>`;
+  },
+
+  // ---------- построитель форм ----------
+  _row(form, item) {
+    if (item.section) {
+      const s = document.createElement('div'); s.className = 'row section'; s.textContent = item.section; form.appendChild(s); return;
+    }
+    const row = document.createElement('div'); row.className = 'row';
+    const label = document.createElement('label'); label.textContent = item.label;
+    const val = document.createElement('span'); val.className = 'val';
+    let input;
+    const fmtv = item.fmt || ((v) => (typeof v === 'number' ? (item.pct ? Math.round(v * 100) + '%' : v) : ''));
+    if (item.type === 'range') {
+      input = document.createElement('input'); input.type = 'range';
+      input.min = item.min; input.max = item.max; input.step = item.step;
+      input.addEventListener('input', () => { this._set(item, parseFloat(input.value)); val.textContent = fmtv(settings[item.key]); });
+    } else if (item.type === 'check') {
+      input = document.createElement('input'); input.type = 'checkbox';
+      input.addEventListener('change', () => { this._set(item, input.checked); val.textContent = input.checked ? 'Вкл' : 'Выкл'; });
+    } else if (item.type === 'select') {
+      input = document.createElement('select');
+      for (const [v, t] of item.options) { const o = document.createElement('option'); o.value = v; o.textContent = t; input.appendChild(o); }
+      input.addEventListener('change', () => { this._set(item, isNaN(+input.value) ? input.value : +input.value); });
+    } else if (item.type === 'color') {
+      input = document.createElement('input'); input.type = 'color';
+      input.addEventListener('input', () => this._set(item, input.value));
+    }
+    row.append(label, input, val);
+    form.appendChild(row);
+    item.refresh = () => {
+      const v = settings[item.key];
+      if (item.type === 'check') { input.checked = !!v; val.textContent = v ? 'Вкл' : 'Выкл'; }
+      else { input.value = v; val.textContent = item.type === 'range' ? fmtv(v) : ''; }
+    };
+    item.refresh();
+  },
+  _set(item, v) {
+    settings[item.key] = v;
+    if (item.gfx) { settings.quality = 'custom'; this.refreshPresets(); }
+    saveSettings();
+    this.G.applySettings(item.key);
+  },
+
+  buildSettings() {
+    this.settingsItems = [
+      { section: 'Звук' },
+      { key: 'masterVol', label: 'Общая громкость', type: 'range', min: 0, max: 1, step: 0.01, pct: true },
+      { key: 'musicVol', label: 'Музыка', type: 'range', min: 0, max: 1, step: 0.01, pct: true },
+      { key: 'sfxVol', label: 'Звуковые эффекты', type: 'range', min: 0, max: 1, step: 0.01, pct: true },
+      { section: 'Управление' },
+      { key: 'sensitivity', label: 'Чувствительность мыши', type: 'range', min: 0.1, max: 3, step: 0.05, fmt: (v) => v.toFixed(2) },
+      { key: 'invertY', label: 'Инвертировать ось Y', type: 'check' },
+      { key: 'fov', label: 'Поле зрения (FOV)', type: 'range', min: 60, max: 110, step: 1, fmt: (v) => v + '°' },
+      { section: 'Игра' },
+      { key: 'crosshairColor', label: 'Цвет прицела', type: 'color' },
+      { key: 'showHitmarkers', label: 'Маркеры попаданий', type: 'check' },
+      { key: 'cameraShake', label: 'Тряска камеры', type: 'check' },
+    ];
+    const form = $('settingsForm');
+    for (const it of this.settingsItems) this._row(form, it);
+    $('resetSettings').onclick = () => { resetSettings(); this.refreshSettings(); this.refreshGraphics(); this.G.applySettings('all'); };
+    $('resetProgress').onclick = () => {
+      if (confirm('Сбросить весь прогресс (деньги, оружие, рекорды)?')) { resetSave(); this.G.notifySaveReset?.(); }
+    };
+  },
+  refreshSettings() { for (const it of this.settingsItems) it.refresh?.(); },
+
+  buildGraphics() {
+    const names = { low: 'Низкие', medium: 'Средние', high: 'Высокие', ultra: 'Ультра' };
+    const row = $('presetRow');
+    for (const k of Object.keys(GRAPHICS_PRESETS)) {
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = names[k]; b.dataset.preset = k;
+      b.onclick = () => { applyPreset(k); saveSettings(); this.refreshGraphics(); this.G.applySettings('all'); };
+      row.appendChild(b);
+    }
+    this.gfxItems = [
+      { section: 'Изображение' },
+      { key: 'resScale', label: 'Масштаб разрешения', type: 'range', min: 0.5, max: 1.5, step: 0.05, pct: true, gfx: true },
+      { key: 'antialias', label: 'Сглаживание (MSAA)', type: 'check', gfx: true },
+      { key: 'brightness', label: 'Яркость', type: 'range', min: 0.5, max: 2, step: 0.05, pct: true },
+      { key: 'fullscreen', label: 'Полноэкранный режим', type: 'check' },
+      { key: 'showFps', label: 'Показывать FPS', type: 'check' },
+      { section: 'Освещение и тени' },
+      { key: 'shadows', label: 'Тени', type: 'check', gfx: true },
+      { key: 'shadowRes', label: 'Качество теней', type: 'select', options: [[512, 'Низкое (512)'], [1024, 'Среднее (1024)'], [2048, 'Высокое (2048)'], [4096, 'Ультра (4096)']], gfx: true },
+      { key: 'dynLights', label: 'Динамический свет (фонари, огонь)', type: 'check', gfx: true },
+      { section: 'Эффекты и мир' },
+      { key: 'viewDist', label: 'Дальность прорисовки', type: 'range', min: 50, max: 200, step: 5, fmt: (v) => v + ' м', gfx: true },
+      { key: 'particles', label: 'Количество частиц', type: 'range', min: 0.2, max: 2, step: 0.05, pct: true, gfx: true },
+      { key: 'bloodDecals', label: 'Следы крови', type: 'check', gfx: true },
+      { key: 'maxZombies', label: 'Макс. зомби одновременно', type: 'range', min: 12, max: 45, step: 1, gfx: true },
+    ];
+    const form = $('graphicsForm');
+    for (const it of this.gfxItems) this._row(form, it);
+    $('gfxHint').textContent = 'Динамический свет и частицы применяются при следующем запуске игры.';
+  },
+  refreshPresets() {
+    for (const b of $('presetRow').children) b.classList.toggle('active', b.dataset.preset === settings.quality);
+  },
+  refreshGraphics() { for (const it of this.gfxItems) it.refresh?.(); this.refreshPresets(); },
+
+  buildDifficulty() {
+    const icons = { easy: '☠', normal: '☠☠', hard: '☠☠☠', nightmare: '☠☠☠☠' };
+    const grid = $('diffGrid');
+    for (const [k, d] of Object.entries(DIFFICULTY)) {
+      const c = document.createElement('div'); c.className = 'diff-card';
+      c.innerHTML = `<div class="skull">${icons[k]}</div><div class="dn">${d.name}</div>
+        <div class="dd">Здоровье зомби: ${Math.round(d.zHp * 100)}%<br>Урон зомби: ${Math.round(d.zDmg * 100)}%<br>Кол-во: ${Math.round(d.count * 100)}%<br>Награда: ${Math.round(d.money * 100)}%</div>`;
+      c.onclick = () => this.G.startGame(k);
+      grid.appendChild(c);
+    }
+  },
+
+  buildBestiary() {
+    const grid = $('bestiaryGrid');
+    for (const z of Object.values(ZOMBIE_TYPES)) {
+      const c = document.createElement('div'); c.className = 'beast';
+      const col = '#' + z.skin.toString(16).padStart(6, '0');
+      c.innerHTML = `<h3><span class="sw" style="background:${col}"></span>${z.name}</h3>
+        <p>${z.desc}</p>
+        <div class="st"><span>HP <b>${z.hp}</b></span><span>Скорость <b>${z.speed}</b></span><span>Урон <b>${z.dmg || '—'}</b></span><span>Награда <b>$${z.reward}</b></span>
+        <span>С волны <b>${z.boss ? '5, 10, 15…' : z.minWave}</b></span></div>`;
+      grid.appendChild(c);
+    }
+  },
+};
+
+// ======================= МАГАЗИН =======================
+export const shop = {
+  tab: 'all',
+  selected: 'glock',
+  init(G) {
+    this.G = G;
+    const tabs = { all: 'Всё оружие', ...CATEGORIES, supplies: 'Снаряжение' };
+    const el = $('shopTabs');
+    for (const [k, t] of Object.entries(tabs)) {
+      const b = document.createElement('button'); b.textContent = t; b.dataset.tab = k;
+      b.onclick = () => { this.tab = k; this.render(); };
+      el.appendChild(b);
+    }
+    // 3D-превью
+    const canvas = $('previewCanvas');
+    this.renderer = null;
+    this.canvas = canvas;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(30, canvas.width / canvas.height, 0.01, 50);
+    this.camera.position.set(0, 0.15, 2.2);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x332222, 1.4));
+    const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(2, 3, 2); this.scene.add(d);
+    const r = new THREE.DirectionalLight(0xff4444, 1.5); r.position.set(-2, 0, -2); this.scene.add(r);
+    this.holder = new THREE.Group(); this.scene.add(this.holder);
+  },
+  open() {
+    if (!this.renderer) {
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+      this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      this.renderer.setSize(this.canvas.clientWidth || 460, 200, false);
+      this.camera.aspect = (this.canvas.clientWidth || 460) / 200; this.camera.updateProjectionMatrix();
+    }
+    $('shopHint').textContent = this.G.inGame ? 'Покупки применяются сразу. Закройте магазин, чтобы продолжить бой.' : 'Купленное оружие поставьте в один из 4 слотов снаряжения.';
+    this.render();
+    this.running = true;
+    const loop = () => {
+      if (!this.running) return;
+      this.holder.rotation.y += 0.01;
+      this.renderer.render(this.scene, this.camera);
+      requestAnimationFrame(loop);
+    };
+    loop();
+  },
+  close() { this.running = false; persist(); this.G.onShopClosed?.(); },
+
+  render() {
+    for (const b of $('shopTabs').children) b.classList.toggle('active', b.dataset.tab === this.tab);
+    $('wallet').textContent = '$' + fmt(save.money);
+    // снаряжение (4 слота)
+    const lo = $('loadout'); lo.innerHTML = '';
+    save.loadout.forEach((id, i) => {
+      const s = document.createElement('div'); s.className = 'lslot' + (id ? ' filled' : '');
+      s.innerHTML = `<i>${i + 1}</i>Слот ${i + 1}<b>${id ? WEAPON_MAP[id].name : '— пусто —'}</b>`;
+      s.title = 'Нажмите, чтобы очистить слот';
+      s.onclick = () => {
+        if (!id) return;
+        if (save.loadout.filter(Boolean).length <= 1) return this.hint('Должно остаться хотя бы одно оружие');
+        save.loadout[i] = null; persist(); this.G.onLoadoutChanged?.(); this.render();
+      };
+      lo.appendChild(s);
+    });
+    const list = $('shopList'); list.innerHTML = '';
+    if (this.tab === 'supplies') { this.renderSupplies(list); return; }
+    for (const w of WEAPONS) {
+      if (this.tab !== 'all' && w.cat !== this.tab) continue;
+      const owned = save.owned.includes(w.id);
+      const lvl = save.upgrades[w.id] || 0;
+      const c = document.createElement('div');
+      c.className = 'wcard' + (this.selected === w.id ? ' sel' : '') + (owned ? '' : ' locked');
+      c.innerHTML = `<div class="wc">${CATEGORIES[w.cat]}</div><div class="wn">${w.name}</div>
+        ${owned ? `<span class="owned">✔ КУПЛЕНО${save.loadout.includes(w.id) ? ' · В СЛОТЕ ' + (save.loadout.indexOf(w.id) + 1) : ''}</span>` : `<span class="wp">$${fmt(w.price)}</span>`}
+        ${lvl ? `<span class="lv">УР. ${lvl}</span>` : ''}`;
+      c.onclick = () => { this.selected = w.id; this.render(); };
+      list.appendChild(c);
+    }
+    this.renderDetail();
+  },
+
+  renderDetail() {
+    const w = WEAPON_MAP[this.selected];
+    if (!w) return;
+    // 3D модель
+    this.holder.clear();
+    const cm = customModels['weapon_' + w.id];
+    const m = cm ? cloneCustomWeapon(cm, 0.9) : buildWeapon(w);
+    const box = new THREE.Box3().setFromObject(m.group);
+    const size = box.getSize(new THREE.Vector3());
+    const k = 1.9 / Math.max(size.x, size.y, size.z);
+    m.group.scale.setScalar(k);
+    m.group.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-k));
+    const pivot = new THREE.Group(); pivot.add(m.group); pivot.rotation.y = Math.PI / 2;
+    this.holder.add(pivot);
+
+    const owned = save.owned.includes(w.id);
+    const lvl = save.upgrades[w.id] || 0;
+    const sb = statBars(w);
+    const mult = upgradeMult(lvl);
+    const dmgTxt = w.projectile === 'rocket' ? Math.round(w.dmg * mult) + ' (взрыв)' : w.pellets ? `${Math.round(w.dmg * mult)}×${w.pellets}` : Math.round(w.dmg * mult);
+    const stat = (n, v, t) => `<div class="stat"><span>${n}</span><div class="sb"><i style="width:${Math.round(v * 100)}%"></i></div><span>${t}</span></div>`;
+    let html = `<div class="cat">${CATEGORIES[w.cat]}</div><h3>${w.name}</h3><p>${w.desc}</p>
+      ${stat('Урон', Math.min(1, sb.damage * mult), dmgTxt)}
+      ${stat('Скорострельность', sb.rate, w.rate + '/с')}
+      ${w.cat !== 'melee' ? stat('Точность', sb.accuracy, Math.round(sb.accuracy * 100) + '%') : stat('Дальность', Math.min(1, w.range / 3.2), w.range + ' м')}
+      ${w.cat !== 'melee' ? stat('Магазин', Math.min(1, w.mag / 100), w.mag + ' / ' + w.reserve) : ''}
+      ${w.cat !== 'melee' ? stat('Перезарядка', Math.max(0.05, 1 - w.reload / 5), w.reload + ' с') : ''}
+      ${stat('Урон в секунду', Math.min(1, sb.dps * mult), Math.round(w.dmg * (w.pellets || 1) * w.rate * mult))}
+      <div class="actions">`;
+    if (!owned) {
+      html += `<button class="btn gold" id="buyBtn" ${save.money < w.price ? 'disabled' : ''}>Купить за $${fmt(w.price)}</button>`;
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const inSlot = save.loadout[i] === w.id;
+        html += `<button class="btn small ${inSlot ? 'primary' : ''}" data-slot="${i}">${inSlot ? '✔ ' : ''}Слот ${i + 1}</button>`;
+      }
+      if (lvl < UPGRADE_MAX) {
+        const cost = upgradeCost(w, lvl);
+        html += `<button class="btn gold small" id="upBtn" ${save.money < cost ? 'disabled' : ''}>Улучшить урон (ур. ${lvl}→${lvl + 1}) $${fmt(cost)}</button>`;
+      } else html += `<span style="color:#6cf;font-size:13px;align-self:center">Максимальный уровень улучшения</span>`;
+    }
+    html += '</div>';
+    $('detailInfo').innerHTML = html;
+    const buy = $('buyBtn');
+    if (buy) buy.onclick = () => {
+      if (save.money < w.price) return audio.denied();
+      save.money -= w.price; save.owned.push(w.id);
+      const free = save.loadout.indexOf(null);
+      if (free >= 0) save.loadout[free] = w.id;
+      audio.buy(); persist(); this.G.onLoadoutChanged?.(); this.hint(`Куплено: ${w.name}` + (free >= 0 ? ` (слот ${free + 1})` : ''));
+      this.render();
+    };
+    const up = $('upBtn');
+    if (up) up.onclick = () => {
+      const cost = upgradeCost(w, lvl);
+      if (save.money < cost) return audio.denied();
+      save.money -= cost; save.upgrades[w.id] = lvl + 1; audio.buy(); persist(); this.render();
+    };
+    for (const b of $('detailInfo').querySelectorAll('[data-slot]')) {
+      b.onclick = () => {
+        const i = +b.dataset.slot;
+        const prev = save.loadout.indexOf(w.id);
+        if (prev >= 0) save.loadout[prev] = save.loadout[i];
+        save.loadout[i] = w.id;
+        persist(); this.G.onLoadoutChanged?.(); this.render();
+      };
+    }
+  },
+
+  renderSupplies(list) {
+    this.holder.clear();
+    $('detailInfo').innerHTML = `<h3>Снаряжение</h3><p>Расходники помогают пережить поздние волны. Аптечки и гранаты сохраняются между забегами.</p>`;
+    const G = this.G;
+    for (const s of SUPPLIES) {
+      const have = s.id === 'medkit' ? save.supplies.medkits : s.id === 'grenade' ? save.supplies.grenades : s.id === 'armor' ? (G.inGame ? Math.round(G.player.armor) : (save.supplies.armor ? 100 : 0)) : '';
+      const c = document.createElement('div'); c.className = 'supply';
+      c.innerHTML = `<h4>${s.name}</h4><p>${s.desc}</p><div class="have">${s.id === 'ammo' ? (G.inGame ? 'Применяется сразу' : 'Только во время игры') : 'Есть: ' + have}</div>
+        <button class="btn gold small" style="margin-top:8px">Купить $${fmt(s.price)}</button>`;
+      c.querySelector('button').onclick = () => this.buySupply(s);
+      list.appendChild(c);
+    }
+  },
+  buySupply(s) {
+    const G = this.G;
+    if (save.money < s.price) return audio.denied();
+    if (s.id === 'medkit') { if (save.supplies.medkits >= s.max) return this.hint('Максимум аптечек'); save.supplies.medkits++; }
+    else if (s.id === 'grenade') { if (save.supplies.grenades >= s.max) return this.hint('Максимум гранат'); save.supplies.grenades = Math.min(s.max, save.supplies.grenades + 2); }
+    else if (s.id === 'armor') {
+      if (G.inGame) { if (G.player.armor >= 100) return this.hint('Броня уже полная'); G.player.armor = 100; }
+      else { if (save.supplies.armor) return this.hint('Бронежилет уже куплен'); save.supplies.armor = 1; }
+    } else if (s.id === 'ammo') {
+      if (!G.inGame) return this.hint('Боеприпасы можно купить только во время игры');
+      G.refillAmmo();
+    }
+    save.money -= s.price; audio.buy(); persist(); this.render();
+  },
+  hint(t) { $('shopHint').textContent = t; },
+};
+
+// ======================= HUD =======================
+export const hud = {
+  init() {
+    this.el = {
+      wave: $('hudWave'), left: $('hudLeft'), score: $('hudScore'), money: $('hudMoney'), hp: $('hpFill'), hpT: $('hpText'), ar: $('arFill'), arT: $('arText'),
+      st: $('stFill'), med: $('hudMed'), gren: $('hudGren'), slots: $('hudSlots'), weapon: $('hudWeapon'), mag: $('hudMag'), reserve: $('hudReserve'),
+      reloadBar: $('reloadBar'), reloadFill: $('reloadFill'), cross: $('crosshair'), hit: $('hitmarker'), dmg: $('damageOverlay'), low: $('lowHp'),
+      killfeed: $('killfeed'), notify: $('notify'), center: $('centerMsg'), boss: $('bossBar'), bossFill: $('bossFill'), inter: $('intermission'),
+      fps: $('fps'), scope: $('scope'), dirs: $('dmgDirs'), radar: $('radar'),
+    };
+    this.radarCtx = this.el.radar.getContext('2d');
+    this.dmgFlash = 0;
+    this.cache = {};
+  },
+  set(key, el, value, prop = 'textContent') {
+    if (this.cache[key] === value) return;
+    this.cache[key] = value;
+    el[prop] = value;
+  },
+  hitmarker(head) {
+    if (!settings.showHitmarkers) return;
+    const h = this.el.hit;
+    h.classList.remove('show', 'head'); void h.offsetWidth;
+    h.classList.add('show'); if (head) h.classList.add('head');
+  },
+  notify(text, color = '#fff') {
+    const d = document.createElement('div'); d.textContent = text; d.style.color = color;
+    this.el.notify.appendChild(d);
+    setTimeout(() => d.remove(), 3000);
+    while (this.el.notify.children.length > 4) this.el.notify.firstChild.remove();
+  },
+  kill(weaponName, zombieName, head) {
+    const d = document.createElement('div');
+    d.innerHTML = `${weaponName} ➜ ${zombieName}${head ? ' <span class="hs">✹ В ГОЛОВУ</span>' : ''}`;
+    this.el.killfeed.appendChild(d);
+    setTimeout(() => d.remove(), 4000);
+    while (this.el.killfeed.children.length > 6) this.el.killfeed.firstChild.remove();
+  },
+  center(text, sub = '') {
+    const c = this.el.center;
+    c.innerHTML = text + (sub ? `<small>${sub}</small>` : '');
+    c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+  },
+  damageDir(angle) {
+    const d = document.createElement('div'); d.className = 'dmgdir';
+    d.style.transform = `rotate(${angle}rad)`;
+    d.style.transition = 'opacity 1s'; this.el.dirs.appendChild(d);
+    requestAnimationFrame(() => { d.style.opacity = '0'; });
+    setTimeout(() => d.remove(), 1000);
+  },
+  moneyPopup(amount) {
+    this.moneyPlus = (this.moneyPlus || 0) + amount;
+    this.moneyPlusT = 1.5;
+  },
+  radar(player, yaw, zombies, pickups) {
+    const ctx = this.radarCtx, W = 160, R = 78, range = 45;
+    ctx.clearRect(0, 0, W, W);
+    ctx.save();
+    ctx.translate(W / 2, W / 2);
+    ctx.strokeStyle = 'rgba(60,255,120,0.15)';
+    for (const r of [R / 3, (R * 2) / 3]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.moveTo(0, -R); ctx.lineTo(0, R); ctx.stroke();
+    const sweep = (performance.now() / 1000) % (Math.PI * 2) * 2;
+    ctx.fillStyle = 'rgba(60,255,120,0.08)';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, sweep, sweep + 0.5); ctx.fill();
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const plot = (x, z, color, size) => {
+      const dx = x - player.x, dz = z - player.z;
+      // поворот так, чтобы направление взгляда было вверх
+      const rx = dx * c - dz * s;
+      const ry = dx * s + dz * c;
+      let px = (rx / range) * R, py = (ry / range) * R;
+      const len = Math.hypot(px, py);
+      if (len > R - 3) { px *= (R - 3) / len; py *= (R - 3) / len; size *= 0.7; }
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, size, 0, 7); ctx.fill();
+    };
+    for (const p of pickups) plot(p.mesh.position.x, p.mesh.position.z, '#ffcc33', 2);
+    for (const z of zombies) if (!z.dead) plot(z.pos.x, z.pos.z, z.def.boss ? '#ff00ff' : '#ff3333', z.def.boss ? 6 : 3);
+    ctx.fillStyle = '#3dff7a';
+    ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  },
+};
