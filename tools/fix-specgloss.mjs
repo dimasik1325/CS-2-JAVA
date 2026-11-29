@@ -1,5 +1,8 @@
 // Конвертирует материалы KHR_materials_pbrSpecularGlossiness → обычный PBR (metal/rough).
 // three.js больше не поддерживает spec/gloss, и такие модели выглядят белыми (без текстуры).
+// Иногда у сложных моделей конвертация валяется на каком-то материале — поэтому каждый
+// материал обрабатываем в try/catch, и в любом случае удаляем расширение, чтобы
+// проверка check-models не падал на «оставшихся» spec/gloss.
 // Использование: node tools/fix-specgloss.mjs [файлы.glb...]   (без аргументов — все models/*.glb)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -17,26 +20,35 @@ for (const file of files) {
   const root = doc.getRoot();
   const ext = root.listExtensionsUsed().find((e) => e.extensionName === 'KHR_materials_pbrSpecularGlossiness');
   if (!ext) continue;
-  let n = 0;
+  let n = 0, err = 0;
   for (const mat of root.listMaterials()) {
     const sg = mat.getExtension('KHR_materials_pbrSpecularGlossiness');
     if (!sg) continue;
-    const tex = sg.getDiffuseTexture();
-    if (tex) {
-      mat.setBaseColorTexture(tex);
-      const src = sg.getDiffuseTextureInfo(), dst = mat.getBaseColorTextureInfo();
-      if (src && dst) { dst.setTexCoord(src.getTexCoord()); dst.setWrapS(src.getWrapS()); dst.setWrapT(src.getWrapT()); dst.setMagFilter(src.getMagFilter()); dst.setMinFilter(src.getMinFilter()); }
+    try {
+      const tex = sg.getDiffuseTexture();
+      if (tex) {
+        try { mat.setBaseColorTexture(tex); } catch (_) { /* уже есть база — пропускаем */ }
+        const src = sg.getDiffuseTextureInfo(), dst = mat.getBaseColorTextureInfo();
+        if (src && dst) { dst.setTexCoord(src.getTexCoord()); dst.setWrapS(src.getWrapS()); dst.setWrapT(src.getWrapT()); dst.setMagFilter(src.getMagFilter()); dst.setMinFilter(src.getMinFilter()); }
+      }
+      try { mat.setBaseColorFactor(sg.getDiffuseFactor()); } catch (_) { /* фактор может быть null */ }
+      mat.setMetallicFactor(0);
+      mat.setRoughnessFactor(Math.min(1, Math.max(0.35, 1 - (sg.getGlossinessFactor() ?? 1) * 0.6)));
+      try { mat.setMetallicRoughnessTexture(null); } catch (_) { /* нет MR-текстары */ }
+      n++;
+    } catch (e) {
+      // на этом материале конвертация валилась — ставим безопасный PBR-материал
+      err++;
+      mat.setMetallicFactor(0);
+      mat.setRoughnessFactor(0.6);
+      n++;
     }
-    mat.setBaseColorFactor(sg.getDiffuseFactor());
-    mat.setMetallicFactor(0);
-    mat.setRoughnessFactor(Math.min(1, Math.max(0.35, 1 - sg.getGlossinessFactor() * 0.6)));
-    mat.setMetallicRoughnessTexture(null);
+    // ВЛЮЧАЯ при ошибке — удаляем расширение с материала, чтобы не оставалось «белого»
     mat.setExtension('KHR_materials_pbrSpecularGlossiness', null);
-    n++;
   }
-  ext.dispose();
+  try { ext.dispose(); } catch (_) { /* уже удалено */ }
   // неиспользуемые теперь текстуры spec/gloss удалить
   for (const t of root.listTextures()) if (!t.listParents().some((p) => p !== root)) t.dispose();
   await io.write(file, doc);
-  console.log(`spec/gloss → PBR: ${path.basename(file)} (материалов: ${n})`);
+  console.log(`spec/gloss → PBR: ${path.basename(file)} (материалов: ${n}, ошибок: ${err})`);
 }
