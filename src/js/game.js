@@ -1209,13 +1209,17 @@ function updateWeapon(dt) {
   if (W.reload > 0 && vmc) {
     const o = reloadPose(w, vmc);
     px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
-    // перезарядка должна быть ВИДНО: оружие опускаем и сдвигаем к центру,
-    // иначе руки и магазин находятся внизу-справа и скрыты за самим оружием
-    const k = clamp(W.reload / Math.max(0.05, W.reloadTotal), 0, 1);
-    const dip = 1 - _sm(0.86, 1, k); // убрать ближе к концу, чтобы видно «завершение»
-    px += lerp(0.05, 0.16, dip) * (w.cat === 'pistol' ? 0.5 : 1);
-    py -= lerp(0.03, 0.14, dip) * (w.cat === 'pistol' ? 0.4 : 1);
-    rx -= lerp(0.1, 0.3, dip) * (w.cat === 'pistol' ? 0.5 : 1);
+    // перезарядка ДОЛЖНА быть видна: подхватываем оружие к центру и вверх,
+    // приближаем и наклоняем вперёд — тогда видно магазин/окно зарядки и руки.
+    // (без этого оружие остаётся внизу-справа, в углу, и руки скрыты за ним)
+    const u = clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1);
+    const k = _sm(0.04, 0.16, u) * (1 - _sm(0.9, 1, u));
+    const f = w.cat === 'pistol' ? 0.8 : 1;
+    px -= 0.12 * k * f;  // чуть к центру — остаёмся справа, но не в углу
+    py += 0.24 * k * f;  // вверх — в видимую среднюю зону экрана
+    pz += 0.12 * k * f;  // ближе — крупнее, детали видны
+    rx -= 0.5 * k * f;   // наклон вперёд — видна нижняя часть (магазин/окно/ствол)
+    ry += 0.1 * k * f;   // чуть повернуть к камере
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -1269,7 +1273,7 @@ function reloadPose(w, vmc) {
     const tOut = sh.phase === 'end' ? _sm(0, sh.end, sh.t) : 0;
     const tilt = tIn * (1 - tOut);
     const rev = w.id === 'revolver' || w.id === 'm32';
-    o.rz += tilt * (rev ? 0.9 : 0.75); o.rx += tilt * (rev ? 0.5 : 0.3); o.px -= tilt * 0.1; o.py -= tilt * 0.05;
+    o.rz += tilt * (rev ? 0.9 : 0.75); o.rx -= tilt * 0.45; o.px -= tilt * 0.05; o.py += tilt * 0.03;
     lh.visible = true;
     if (sh.phase === 'load') {
       // рука: пояс → окно заряжания → толкает патрон → обратно
@@ -1308,7 +1312,7 @@ function reloadPose(w, vmc) {
   }
   if (kind === 'rocket') {
     // ракета вставляется с дульной части
-    o.rx += tilt * 0.5; o.py -= tilt * 0.1; o.px -= tilt * 0.08;
+    o.rx -= tilt * 0.4; o.py += tilt * 0.05; o.px -= tilt * 0.04;
     const front = _ka.copy(vmc.muzzleLocal).add(_kb.set(0, 0.0, -0.28));
     const mz = vmc.muzzleLocal;
     pathAt([[0, R], [0.18, BELT], [0.34, BELT], [0.48, front], [0.6, mz], [0.72, R], [1, R]], u, lh.position);
@@ -1319,7 +1323,7 @@ function reloadPose(w, vmc) {
   // магазинные виды
   const heavy = kind === 'box' || kind === 'tank';
   // переключаем оружие к игроку: окно магазина/затвора должно быть видно
-  o.rz += tilt * (heavy ? 0.4 : 0.85); o.rx += tilt * 0.45; o.px -= tilt * 0.12; o.py -= tilt * (heavy ? 0.1 : 0.06);
+  o.rz += tilt * (heavy ? 0.4 : 0.85); o.rx -= tilt * 0.55; o.px -= tilt * 0.06; o.py += tilt * 0.04;
   o.py -= _pulse(0.18, 0.3, u) * 0.025; // магазин вынут
   o.py += _pulse(0.6, 0.7, u) * 0.035; o.rx += _pulse(0.6, 0.7, u) * 0.1; // магазин вставлен
   const D = _ka.copy(M).add(_kb.set(0, -0.2, 0.05));
