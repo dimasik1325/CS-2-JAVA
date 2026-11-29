@@ -12,8 +12,8 @@
     "zombie_crawler": {
       "query": "zombie crawl",
       "uid": "",
-      "darken": 0.78,
-      "darkenSat": 0.85
+      "darken": 0.86,
+      "darkenSat": 0.9
     },
     "zombie_spitter": {
       "query": "zombie female",
@@ -60,8 +60,8 @@
       "query": "nurse",
       "uid": "b079df9ccd45408ab08ff318d20861b8",
       "procedural": true,
-      "darken": 0.85,
-      "darkenSat": 0.9
+      "darken": 0.92,
+      "darkenSat": 0.95
     },
     "zombie_burning": {
       "query": "burnt zombie",
@@ -71,8 +71,8 @@
       "query": "butcher",
       "uid": "8d76c3ade3bf46218c782f983b0b0596",
       "procedural": true,
-      "darken": 0.6,
-      "darkenSat": 0.8
+      "darken": 0.75,
+      "darkenSat": 0.85
     },
     "zombie_boss": {
       "query": "zombie mutant monster",

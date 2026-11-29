@@ -242,12 +242,12 @@ function makeViewmodel(w) {
   const pivot = new THREE.Group();
   pivot.add(vm.group);
   // правая рука
-  const hand = new THREE.Mesh(boxGeo(0.075, 0.085, 0.1), vmSkin); hand.position.set(0.005, -0.06, 0.04); pivot.add(hand);
+  const hand = new THREE.Mesh(boxGeo(0.085, 0.095, 0.12), vmSkin); hand.position.set(0.005, -0.07, 0.05); pivot.add(hand);
   const arm = new THREE.Mesh(boxGeo(0.09, 0.09, 0.5), vmSleeve); arm.position.set(0.03, -0.1, 0.32); arm.rotation.x = 0.15; pivot.add(arm);
   // левая рука — отдельная группа, двигается при перезарядке
   const twoHanded = w.cat !== 'melee' && w.cat !== 'pistol';
   const lh = new THREE.Group();
-  const lhand = new THREE.Mesh(boxGeo(0.075, 0.08, 0.1), vmSkin); lh.add(lhand);
+  const lhand = new THREE.Mesh(boxGeo(0.085, 0.09, 0.12), vmSkin); lh.add(lhand);
   const larm = new THREE.Mesh(boxGeo(0.085, 0.085, 0.5), vmSleeve); larm.position.set(-0.16, -0.07, 0.21); larm.rotation.y = -0.9; lh.add(larm);
   const rest = twoHanded ? new THREE.Vector3(-0.01, -0.03, -0.26) : new THREE.Vector3(-0.22, -0.42, 0.12);
   lh.position.copy(rest); lh.visible = twoHanded;
@@ -258,23 +258,23 @@ function makeViewmodel(w) {
   if (w.cat !== 'melee') {
     if (kind === 'shell' || kind === 'break') {
       item = new THREE.Group();
-      const shellGeo = w.id === 'revolver' ? cylGeoVM(0.009, 0.035) : w.id === 'm32' ? cylGeoVM(0.022, 0.06) : cylGeoVM(0.012, 0.06);
+      const shellGeo = w.id === 'revolver' ? cylGeoVM(0.011, 0.05) : w.id === 'm32' ? cylGeoVM(0.026, 0.085) : cylGeoVM(0.015, 0.085);
       const sh = new THREE.Mesh(shellGeo, w.id === 'revolver' ? vmBrassMat : vmShellMat); sh.rotation.x = Math.PI / 2; item.add(sh);
-      if (kind === 'break') { const s2 = sh.clone(); s2.position.x = 0.03; item.add(s2); }
-      item.position.set(0.01, 0.05, -0.02);
+      if (kind === 'break') { const s2 = sh.clone(); s2.position.x = 0.04; item.add(s2); }
+      item.position.set(0.01, 0.06, -0.02);
     } else if (kind === 'rocket') {
       item = new THREE.Group();
-      const body = new THREE.Mesh(cylGeoVM(0.04, 0.3), vmRocketMat); body.rotation.x = Math.PI / 2; item.add(body);
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 10), vmRocketMat); tip.rotation.x = -Math.PI / 2; tip.position.z = -0.21; item.add(tip);
-      item.position.set(0, 0.06, -0.1);
+      const body = new THREE.Mesh(cylGeoVM(0.05, 0.42), vmRocketMat); body.rotation.x = Math.PI / 2; item.add(body);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 10), vmRocketMat); tip.rotation.x = -Math.PI / 2; tip.position.z = -0.31; item.add(tip);
+      item.position.set(0, 0.07, -0.1);
     } else if (kind === 'tank') {
-      item = new THREE.Mesh(cylGeoVM(0.06, 0.2), vmTankMat); item.position.set(0, 0.09, 0);
+      item = new THREE.Mesh(cylGeoVM(0.075, 0.26), vmTankMat); item.position.set(0, 0.1, 0);
     } else if (kind === 'box') {
-      item = new THREE.Mesh(boxGeo(0.14, 0.11, 0.12), new THREE.MeshStandardMaterial({ color: 0x3d4a2a, roughness: 0.8 })); item.position.set(0, 0.08, 0);
+      item = new THREE.Mesh(boxGeo(0.17, 0.13, 0.15), new THREE.MeshStandardMaterial({ color: 0x3d4a2a, roughness: 0.8 })); item.position.set(0, 0.09, 0);
     } else {
       const pistol = w.cat === 'pistol';
-      item = new THREE.Mesh(boxGeo(pistol ? 0.03 : 0.045, pistol ? 0.11 : 0.16, pistol ? 0.05 : 0.08), vmMagMat);
-      item.position.set(0, pistol ? 0.07 : 0.1, 0);
+      item = new THREE.Mesh(boxGeo(pistol ? 0.038 : 0.055, pistol ? 0.14 : 0.2, pistol ? 0.06 : 0.1), vmMagMat);
+      item.position.set(0, pistol ? 0.08 : 0.12, 0);
       if (!pistol && (w.id === 'ak47' || w.id === 'scar')) item.rotation.x = 0.25;
     }
     item.visible = false;
@@ -1209,6 +1209,13 @@ function updateWeapon(dt) {
   if (W.reload > 0 && vmc) {
     const o = reloadPose(w, vmc);
     px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
+    // перезарядка должна быть ВИДНО: оружие опускаем и сдвигаем к центру,
+    // иначе руки и магазин находятся внизу-справа и скрыты за самим оружием
+    const k = clamp(W.reload / Math.max(0.05, W.reloadTotal), 0, 1);
+    const dip = 1 - _sm(0.86, 1, k); // убрать ближе к концу, чтобы видно «завершение»
+    px += lerp(0.05, 0.16, dip) * (w.cat === 'pistol' ? 0.5 : 1);
+    py -= lerp(0.03, 0.14, dip) * (w.cat === 'pistol' ? 0.4 : 1);
+    rx -= lerp(0.1, 0.3, dip) * (w.cat === 'pistol' ? 0.5 : 1);
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -1262,7 +1269,7 @@ function reloadPose(w, vmc) {
     const tOut = sh.phase === 'end' ? _sm(0, sh.end, sh.t) : 0;
     const tilt = tIn * (1 - tOut);
     const rev = w.id === 'revolver' || w.id === 'm32';
-    o.rz += tilt * (rev ? 0.75 : 0.5); o.rx += tilt * (rev ? 0.35 : 0.14); o.px -= tilt * 0.06; o.py -= tilt * 0.02;
+    o.rz += tilt * (rev ? 0.9 : 0.75); o.rx += tilt * (rev ? 0.5 : 0.3); o.px -= tilt * 0.1; o.py -= tilt * 0.05;
     lh.visible = true;
     if (sh.phase === 'load') {
       // рука: пояс → окно заряжания → толкает патрон → обратно
@@ -1291,7 +1298,7 @@ function reloadPose(w, vmc) {
   lh.visible = vmc.twoHanded || (u > 0.02 && u < 0.97);
   if (kind === 'break') {
     // переломить: стволы вниз, вынуть гильзы, вставить два патрона, закрыть
-    o.rx -= tilt * 0.55; o.py -= tilt * 0.04; o.rz += tilt * 0.15;
+    o.rx -= tilt * 0.8; o.py -= tilt * 0.08; o.rz += tilt * 0.25;
     o.py -= _pulse(0.26, 0.36, u) * 0.03; // выброс гильз
     o.rx += _pulse(0.76, 0.86, u) * 0.25; // защёлкнуть
     _ka.copy(vmc.port).add(_kb.set(0, 0.02, 0.02));
@@ -1301,7 +1308,7 @@ function reloadPose(w, vmc) {
   }
   if (kind === 'rocket') {
     // ракета вставляется с дульной части
-    o.rx += tilt * 0.35; o.py -= tilt * 0.06; o.px -= tilt * 0.04;
+    o.rx += tilt * 0.5; o.py -= tilt * 0.1; o.px -= tilt * 0.08;
     const front = _ka.copy(vmc.muzzleLocal).add(_kb.set(0, 0.0, -0.28));
     const mz = vmc.muzzleLocal;
     pathAt([[0, R], [0.18, BELT], [0.34, BELT], [0.48, front], [0.6, mz], [0.72, R], [1, R]], u, lh.position);
@@ -1311,12 +1318,13 @@ function reloadPose(w, vmc) {
   }
   // магазинные виды
   const heavy = kind === 'box' || kind === 'tank';
-  o.rz += tilt * (heavy ? 0.3 : 0.55); o.rx += tilt * 0.16; o.px -= tilt * 0.05; o.py -= tilt * (heavy ? 0.07 : 0.03);
+  // переключаем оружие к игроку: окно магазина/затвора должно быть видно
+  o.rz += tilt * (heavy ? 0.4 : 0.85); o.rx += tilt * 0.45; o.px -= tilt * 0.12; o.py -= tilt * (heavy ? 0.1 : 0.06);
   o.py -= _pulse(0.18, 0.3, u) * 0.025; // магазин вынут
   o.py += _pulse(0.6, 0.7, u) * 0.035; o.rx += _pulse(0.6, 0.7, u) * 0.1; // магазин вставлен
-  const D = _ka.copy(M).add(_kb.set(0, -0.14, 0.03));
+  const D = _ka.copy(M).add(_kb.set(0, -0.2, 0.05));
   const bolt = kind === 'boltmag' || (W.reloadEmpty && kind === 'mag');
-  const keys = [[0, R], [0.14, M], [0.26, D.clone()], [0.4, BELT], [0.48, BELT], [0.6, D.clone()], [0.68, M]];
+  const keys = [[0, R], [0.14, M], [0.26, D.clone()], [0.42, BELT], [0.52, BELT], [0.62, D.clone()], [0.7, M]];
   if (bolt) {
     // затвор/затворная рама: рука к правому боку, рывок назад
     const B0 = w.cat === 'pistol' ? new THREE.Vector3(0.0, 0.03, 0.06) : new THREE.Vector3(0.07, 0.0, Math.max(-0.08, vmc.muzzleLocal.z * 0.1));
@@ -1325,8 +1333,26 @@ function reloadPose(w, vmc) {
     o.pz += _pulse(0.8, 0.9, u) * 0.03; o.ry -= _pulse(0.72, 0.92, u) * 0.22; o.rz -= _pulse(0.72, 0.92, u) * 0.18;
   } else keys.push([0.86, R], [1, R]);
   pathAt(keys, u, lh.position);
-  if (vmc.item) vmc.item.visible = (u > 0.2 && u < 0.38) || (u > 0.44 && u < 0.67);
+  if (vmc.item) vmc.item.visible = (u > 0.16 && u < 0.42) || (u > 0.46 && u < 0.72);
   return o;
+}
+
+// название фазы перезарядки для индикатора
+function reloadStageName(kind, empty) {
+  if (W.shell) {
+    if (W.shell.phase === 'start') return empty ? 'ОТКРЫТЬ' : 'ПРИГОТОВКА';
+    if (W.shell.phase === 'load') return 'ВКЛАДЫВАЮ ПАТРОН';
+    return empty ? 'ЗАКРЫВАЮ' : 'ГОТОВО';
+  }
+  const u = 1 - W.reload / W.reloadTotal;
+  const prof = RELOAD_EVENTS[kind] || RELOAD_EVENTS.mag;
+  for (const [t, ev] of prof.ev) {
+    if (u < t) {
+      return { cloth: 'ВЫДВИЖУ', magout: 'ВЫНИМАЮ', magin: 'ВСТАВЛЯЮ', open: 'ОТКРЫВАЮ', close: 'ЗАКРЫВАЮ',
+        shell: 'ВКЛАДЫВАЮ', bolt: 'ПЕРЕДЁРГИВАЮ', slide: 'ПЕРЕДЁРГИВАЮ', rocket: 'ВСТАВЛЯЮ РАКЕТУ', pump: 'ПЕРЕДЁРГИВАЮ' }[ev] || 'ПЕРЕЗАРЯЖАЮ';
+    }
+  }
+  return 'ГОТОВО';
 }
 
 // ======================= HUD =======================
@@ -1356,7 +1382,10 @@ function updateHud(dt) {
     const slots = save.loadout.map((id, i) => `<div class="${i === W.slot ? 'on' : ''}">${i + 1} ${id ? WEAPON_MAP[id].name : '—'}</div>`).join('');
     hud.set('slots', e.slots, slots, 'innerHTML');
     e.reloadBar.classList.toggle('hidden', W.reload <= 0);
-    if (W.reload > 0) e.reloadFill.style.width = `${(1 - W.reload / W.reloadTotal) * 100}%`;
+    if (W.reload > 0) {
+      e.reloadFill.style.width = `${(1 - W.reload / W.reloadTotal) * 100}%`;
+      e.reloadStage.textContent = reloadStageName(W.rk, W.reloadEmpty);
+    }
     // прицел
     const spread = w.cat === 'melee' ? 0 : currentSpread(w);
     const gap = w.cat === 'melee' ? 3 : 5 + spread * 500 + W.kick * 8;

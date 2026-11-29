@@ -395,7 +395,7 @@ export const hud = {
     this.el = {
       wave: $('hudWave'), left: $('hudLeft'), score: $('hudScore'), money: $('hudMoney'), hp: $('hpFill'), hpT: $('hpText'), ar: $('arFill'), arT: $('arText'),
       st: $('stFill'), med: $('hudMed'), gren: $('hudGren'), slots: $('hudSlots'), weapon: $('hudWeapon'), mag: $('hudMag'), reserve: $('hudReserve'),
-      reloadBar: $('reloadBar'), reloadFill: $('reloadFill'), cross: $('crosshair'), hit: $('hitmarker'), dmg: $('damageOverlay'), low: $('lowHp'),
+      reloadBar: $('reloadBar'), reloadFill: $('reloadFill'), reloadStage: $('reloadStage'), cross: $('crosshair'), hit: $('hitmarker'), dmg: $('damageOverlay'), low: $('lowHp'),
       killfeed: $('killfeed'), notify: $('notify'), center: $('centerMsg'), boss: $('bossBar'), bossFill: $('bossFill'), inter: $('intermission'),
       fps: $('fps'), scope: $('scope'), dirs: $('dmgDirs'), radar: $('radar'),
     };

@@ -199,8 +199,9 @@ kbd { display: inline-block; min-width: 110px; background: #222; border: 1px sol
 .ammo { font-family: Impact, sans-serif; }
 .ammo span { font-size: 56px; } .ammo small { font-size: 24px; color: #aaa; margin-left: 4px; }
 .ammo.low span { color: #f33; }
-.reload-bar { width: 200px; height: 5px; background: rgba(0,0,0,0.6); margin-left: auto; }
-.reload-bar div { height: 100%; background: #fc3; width: 0; }
+.reload-bar { width: 240px; height: 12px; background: rgba(0,0,0,0.65); margin-left: auto; border-radius: 3px; border: 1px solid rgba(255,255,255,0.12); position: relative; }
+.reload-bar div { height: 100%; background: linear-gradient(90deg, #f80, #fc3); width: 0; border-radius: 2px; }
+.reload-bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; letter-spacing: 1px; }
 .boss-bar { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: 520px; text-align: center; }
 .boss-bar .boss-name { font-family: Impact, sans-serif; letter-spacing: 4px; color: #f33; font-size: 20px; }
 .boss-bar .bar { height: 14px; border-color: #600; }
