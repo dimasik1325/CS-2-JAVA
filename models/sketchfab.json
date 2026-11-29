@@ -129,7 +129,7 @@
     },
     "weapon_deagle": {
       "query": "desert eagle",
-      "uid": "b81da261345f4462b2c4412352162287",
+      "uid": "32838f1430494894911b077ab281b6a7",
       "fallback": [
         "pistol"
       ]
@@ -198,7 +198,7 @@
     },
     "weapon_ak47": {
       "query": "ak-47",
-      "uid": "b27f9003622a4c7499bfd8d2a06dc47b",
+      "uid": "46a36e92379341d495fdcd7750a7ebc3",
       "fallback": [
         "ak-47",
         "akm"
