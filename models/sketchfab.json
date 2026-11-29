@@ -220,7 +220,8 @@
       "fallback": [
         "barrett",
         "sniper rifle"
-      ]
+      ],
+      "color": "#34362f"
     },
     "weapon_minigun": {
       "query": "minigun",
@@ -239,7 +240,8 @@
       "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
       "fallback": [
         "grenade launcher"
-      ]
+      ],
+      "flip": true
     },
     "weapon_flamethrower": {
       "query": "flamethrower",

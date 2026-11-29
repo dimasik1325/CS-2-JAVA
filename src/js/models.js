@@ -715,7 +715,12 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const off = cfg.offset || [0, 0, 0];
   holder.position.set(-c.x + off[0], -box.max.y + (melee ? 0.03 : 0.06) + off[1], -c.z - (melee ? length * 0.35 : length * 0.18) + off[2]);
   if (melee) holder.position.y = -c.y + off[1];
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = false; o.frustumCulled = false;
+    // оружие без текстуры (белое) — окрасить цветом из sketchfab.json
+    if (cfg.color) for (const m of [].concat(o.material)) if (m && !m.map && m.color && !m.userData.recolored) { m.color.lerp(new THREE.Color(cfg.color), cfg.colorMix ?? 0.85); m.userData.recolored = true; }
+  });
   const muzzle = new THREE.Object3D();
   muzzle.position.set(holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
   g.add(muzzle);
