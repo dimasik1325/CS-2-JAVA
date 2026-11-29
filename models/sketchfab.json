@@ -3,7 +3,9 @@
   "zombies": {
     "zombie_walker": {
       "query": "zombie walk",
-      "uid": "165fd9342c364216bfdd8c2f1102223c"
+      "uid": "165fd9342c364216bfdd8c2f1102223c",
+      "color": "#7a8f62",
+      "colorMix": 0.6
     },
     "zombie_runner": {
       "query": "zombie run",
@@ -45,11 +47,13 @@
     "zombie_police": {
       "query": "zombie police",
       "uid": "86e3d6cf08084e69985ed2df1744e372",
-      "procedural": true
+      "procedural": true,
+      "color": "#2f4170"
     },
     "zombie_skeleton": {
       "query": "skeleton walk",
-      "uid": "a3f7b44275cf4c489ad62c535268ac16"
+      "uid": "a3f7b44275cf4c489ad62c535268ac16",
+      "procedural": true
     },
     "zombie_nurse": {
       "query": "nurse",
@@ -99,7 +103,7 @@
     },
     "weapon_sledgehammer": {
       "query": "sledgehammer",
-      "uid": "a5bbd2c999da44fca4b3081bc9f83940",
+      "uid": "1ba18e262c054f8687502f2ef98da9c3",
       "front": "wide",
       "isolate": false
     },
@@ -109,7 +113,6 @@
       "fallback": [
         "chain saw"
       ],
-      "front": "wide",
       "isolate": false
     },
     "weapon_glock": {
@@ -162,7 +165,8 @@
       "fallback": [
         "smg"
       ],
-      "maxMB": 40
+      "maxMB": 40,
+      "flip": true
     },
     "weapon_pump": {
       "query": "remington 870 shotgun",
@@ -212,10 +216,10 @@
     },
     "weapon_barrett": {
       "query": "barrett m82",
-      "uid": "",
+      "uid": "9c7027e5a64e40e9ae927adb0872b6d8",
       "fallback": [
         "barrett",
-        ".50 sniper rifle"
+        "sniper rifle"
       ]
     },
     "weapon_minigun": {
@@ -231,8 +235,8 @@
       "front": "wide"
     },
     "weapon_m32": {
-      "query": "m32 grenade launcher",
-      "uid": "",
+      "query": "milkor mgl",
+      "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
       "fallback": [
         "grenade launcher"
       ]

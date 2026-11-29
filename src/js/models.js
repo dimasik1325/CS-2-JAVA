@@ -618,6 +618,8 @@ export function cloneCustomZombie(gltf, height, name, def) {
       o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
       for (const m of [].concat(o.material)) {
         mats.push(m);
+        // модели без текстуры (белые) — окрашиваем цветом из sketchfab.json (color/colorMix)
+        if (cfg.color && !m.map && m.color) m.color.lerp(new THREE.Color(cfg.color), cfg.colorMix ?? 0.75);
         if (def?.tint && m.color) m.color.lerp(new THREE.Color(def.tint), 0.35);
       }
     }
