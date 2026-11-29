@@ -27,17 +27,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Кэш моделей Sketchfab
-        uses: actions/cache@v4
-        with:
-          path: |
-            models/*.glb
-            models/credits.json
-          key: sketchfab-${{ hashFiles('models/sketchfab.json', 'tools/fetch-sketchfab.js') }}
-          restore-keys: sketchfab-
+      # Модели лежат в репозитории, поэтому кэш не нужен: скрипт пропускает
+      # уже скачанные модели, а возврат старого кэша мог бы «откатить» пост-обработку.
 
       - name: Скачать .glb модели с Sketchfab
         run: node tools/fetch-sketchfab.js
+
+      - name: Проверка моделей (не должно остаться белых spec/gloss)
+        run: node tools/check-models.mjs
 
       - name: Список моделей
         shell: bash

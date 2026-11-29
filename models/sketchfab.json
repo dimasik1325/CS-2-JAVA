@@ -11,7 +11,9 @@
     },
     "zombie_crawler": {
       "query": "zombie crawl",
-      "uid": ""
+      "uid": "",
+      "darken": 0.78,
+      "darkenSat": 0.85
     },
     "zombie_spitter": {
       "query": "zombie female",
