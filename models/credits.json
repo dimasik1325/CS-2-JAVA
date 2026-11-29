@@ -160,23 +160,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "415cd71f76c24d1b914f367ba9d5fcf4",
-    "name": "Animated Pistol",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/415cd71f76c24d1b914f367ba9d5fcf4",
+    "uid": "92b24fc00fc2437d8d082c49635a2324",
+    "name": "G-17",
+    "author": "HXRLS",
+    "authorUrl": "https://sketchfab.com/hxrls",
+    "url": "https://sketchfab.com/models/92b24fc00fc2437d8d082c49635a2324",
     "license": "CC Attribution",
-    "sizeKB": 1438,
+    "sizeKB": 1798,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
-    "uid": "643b9d61ff49407b84ead78eaf815252",
-    "name": "Animated Magnum",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/643b9d61ff49407b84ead78eaf815252",
+    "uid": "577374c350394be1879c0ab7865f7e0b",
+    "name": "Desert Eagle - 50AE",
+    "author": "CurtoG",
+    "authorUrl": "https://sketchfab.com/CurtoG",
+    "url": "https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b",
     "license": "CC Attribution",
-    "sizeKB": 2705,
+    "sizeKB": 3228,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_revolver": {
@@ -190,23 +190,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_uzi": {
-    "uid": "15c8e4a315da4683976ad67b35f7e965",
-    "name": "Animated PP-19-01",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/15c8e4a315da4683976ad67b35f7e965",
+    "uid": "d9f0070b3c924caf8fe47e41881389f0",
+    "name": "Low-Poly IMI Uzi",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0",
     "license": "CC Attribution",
-    "sizeKB": 2194,
+    "sizeKB": 664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mp5": {
-    "uid": "19278d5f4a334f4abf320bc303ff9be1",
-    "name": "Animated MP5",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/19278d5f4a334f4abf320bc303ff9be1",
+    "uid": "fad0226e1dcf4af180f707a5509d3a4e",
+    "name": "HK MP5 SMG",
+    "author": "Daniel Zamary",
+    "authorUrl": "https://sketchfab.com/dani-zzz",
+    "url": "https://sketchfab.com/models/fad0226e1dcf4af180f707a5509d3a4e",
     "license": "CC Attribution",
-    "sizeKB": 2716,
+    "sizeKB": 1998,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_p90": {
@@ -230,13 +230,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_dbarrel": {
-    "uid": "e048ba220f9e49c29a3e808cddc22a0a",
-    "name": "Animated Shotgun",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a",
+    "uid": "6f083a5d1c7d4fdebefb5daa8ac5af15",
+    "name": "Stoeger Condor Outback O/U Shotgun",
+    "author": "8sianDude",
+    "authorUrl": "https://sketchfab.com/haoliu95",
+    "url": "https://sketchfab.com/models/6f083a5d1c7d4fdebefb5daa8ac5af15",
     "license": "CC Attribution",
-    "sizeKB": 2041,
+    "sizeKB": 1016,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_aa12": {
@@ -250,23 +250,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_ak47": {
-    "uid": "46a12c6d46fe488191d4b08db97d2d2e",
-    "name": "Animated Assault Rifle",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/46a12c6d46fe488191d4b08db97d2d2e",
-    "license": "CC Attribution-NonCommercial",
-    "sizeKB": 3300,
+    "uid": "be9742018bc74683a685bfac71d0b7ea",
+    "name": "AK-47 | With Detachable Mag",
+    "author": "BlenderGuy",
+    "authorUrl": "https://sketchfab.com/blender_guy_",
+    "url": "https://sketchfab.com/models/be9742018bc74683a685bfac71d0b7ea",
+    "license": "CC Attribution",
+    "sizeKB": 1445,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m4a1": {
-    "uid": "a82fbbb731724390bc88d38940b8b01c",
-    "name": "Animated FPS M4A4",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/a82fbbb731724390bc88d38940b8b01c",
+    "uid": "1b858701dd7142d9b82bbe3fd121a97b",
+    "name": "Assault rifle M4A1",
+    "author": "bobeer",
+    "authorUrl": "https://sketchfab.com/bobeer",
+    "url": "https://sketchfab.com/models/1b858701dd7142d9b82bbe3fd121a97b",
     "license": "CC Attribution",
-    "sizeKB": 4417,
+    "sizeKB": 3458,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_awp": {
@@ -380,23 +380,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m9": {
-    "uid": "b2bea3f4e63f4347b76132e6ced21f20",
-    "name": "Animated pistol",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/b2bea3f4e63f4347b76132e6ced21f20",
-    "license": "CC Attribution-NonCommercial",
-    "sizeKB": 3510,
+    "uid": "d1200d9aa28f466484f7d3fdd7724e76",
+    "name": "Beretta M9",
+    "author": "emran.bayati",
+    "authorUrl": "https://sketchfab.com/emran.bayati",
+    "url": "https://sketchfab.com/models/d1200d9aa28f466484f7d3fdd7724e76",
+    "license": "CC Attribution",
+    "sizeKB": 653,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_vector": {
-    "uid": "54530c888cfd4ae7aab3c3852b229c7e",
-    "name": "Kriss Vector Animated( Free)",
-    "author": "BarcodeGames",
-    "authorUrl": "https://sketchfab.com/barcodegames",
-    "url": "https://sketchfab.com/models/54530c888cfd4ae7aab3c3852b229c7e",
+    "uid": "609166faf8e5416f957c88e0af657e09",
+    "name": "KRSV VECTOR",
+    "author": "h1ggs",
+    "authorUrl": "https://sketchfab.com/h1ggs",
+    "url": "https://sketchfab.com/models/609166faf8e5416f957c88e0af657e09",
     "license": "CC Attribution",
-    "sizeKB": 763,
+    "sizeKB": 911,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_spas12": {
@@ -420,23 +420,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_barrett": {
-    "uid": "aaec27d6e1764681b4c2d6182235ec84",
-    "name": "Pixel Anti-Material Rifle",
-    "author": "Firewarden3D",
-    "authorUrl": "https://sketchfab.com/Firewarden",
-    "url": "https://sketchfab.com/models/aaec27d6e1764681b4c2d6182235ec84",
+    "uid": "9c7027e5a64e40e9ae927adb0872b6d8",
+    "name": "Low-Poly Barrett M82A1",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/9c7027e5a64e40e9ae927adb0872b6d8",
     "license": "CC Attribution",
-    "sizeKB": 40,
+    "sizeKB": 315,
     "pp": "{\"c\":\"#34362f\",\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m32": {
-    "uid": "ea54d16860c14dffaede1e50a4f19a36",
-    "name": "Grenade-launcher M79",
-    "author": "balaganila",
-    "authorUrl": "https://sketchfab.com/balaganila",
-    "url": "https://sketchfab.com/models/ea54d16860c14dffaede1e50a4f19a36",
+    "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
+    "name": "Grenade launcher - Milkor MGL",
+    "author": "Valo",
+    "authorUrl": "https://sketchfab.com/Valo__",
+    "url": "https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41",
     "license": "CC Attribution",
-    "sizeKB": 517,
+    "sizeKB": 742,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }

@@ -18,17 +18,17 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [Animated Pistol](https://sketchfab.com/models/415cd71f76c24d1b914f367ba9d5fcf4) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_deagle | [Animated Magnum](https://sketchfab.com/models/643b9d61ff49407b84ead78eaf815252) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_glock | [G-17](https://sketchfab.com/models/92b24fc00fc2437d8d082c49635a2324) | [HXRLS](https://sketchfab.com/hxrls) | CC Attribution |
+| weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
 | weapon_revolver | [AnimatedPistol](https://sketchfab.com/models/e0bbe625b9504ed59db273c310e1cce7) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_uzi | [Animated PP-19-01](https://sketchfab.com/models/15c8e4a315da4683976ad67b35f7e965) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_mp5 | [Animated MP5](https://sketchfab.com/models/19278d5f4a334f4abf320bc303ff9be1) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_mp5 | [HK MP5 SMG](https://sketchfab.com/models/fad0226e1dcf4af180f707a5509d3a4e) | [Daniel Zamary](https://sketchfab.com/dani-zzz) | CC Attribution |
 | weapon_p90 | [SMG_90](https://sketchfab.com/models/3b5371ff0db24407ab592997e5038ad3) | [TORI106](https://sketchfab.com/TORI106) | CC Attribution |
 | weapon_pump | [Animated Shotgun](https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_dbarrel | [Animated Shotgun](https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_dbarrel | [Stoeger Condor Outback O/U Shotgun](https://sketchfab.com/models/6f083a5d1c7d4fdebefb5daa8ac5af15) | [8sianDude](https://sketchfab.com/haoliu95) | CC Attribution |
 | weapon_aa12 | [Animated Shotgun](https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_ak47 | [Animated Assault Rifle](https://sketchfab.com/models/46a12c6d46fe488191d4b08db97d2d2e) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution-NonCommercial |
-| weapon_m4a1 | [Animated FPS M4A4](https://sketchfab.com/models/a82fbbb731724390bc88d38940b8b01c) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_ak47 | [AK-47 | With Detachable Mag](https://sketchfab.com/models/be9742018bc74683a685bfac71d0b7ea) | [BlenderGuy](https://sketchfab.com/blender_guy_) | CC Attribution |
+| weapon_m4a1 | [Assault rifle M4A1](https://sketchfab.com/models/1b858701dd7142d9b82bbe3fd121a97b) | [bobeer](https://sketchfab.com/bobeer) | CC Attribution |
 | weapon_awp | [Animated Rifle](https://sketchfab.com/models/fabbdb28933b4209a49405a6d7842490) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
 | weapon_minigun | [Animated Rifle](https://sketchfab.com/models/1cfaabe4c0bd4db189d4768ead272e8a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
 | weapon_rpg | [Grenade-launcher M79](https://sketchfab.com/models/ea54d16860c14dffaede1e50a4f19a36) | [balaganila](https://sketchfab.com/balaganila) | CC Attribution |
@@ -40,9 +40,9 @@
 | zombie_butcher | [Butcher](https://sketchfab.com/models/8d76c3ade3bf46218c782f983b0b0596) | [Artise1](https://sketchfab.com/Artise1) | CC Attribution |
 | weapon_sledgehammer | [Sledge Hammer](https://sketchfab.com/models/1ba18e262c054f8687502f2ef98da9c3) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
 | weapon_chainsaw | [Chainsaw scan Medpoly](https://sketchfab.com/models/750d9599050c47b2a8ec094af66210b4) | [sixonetwo](https://sketchfab.com/evan4129) | Free Standard |
-| weapon_m9 | [Animated pistol](https://sketchfab.com/models/b2bea3f4e63f4347b76132e6ced21f20) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution-NonCommercial |
-| weapon_vector | [Kriss Vector Animated( Free)](https://sketchfab.com/models/54530c888cfd4ae7aab3c3852b229c7e) | [BarcodeGames](https://sketchfab.com/barcodegames) | CC Attribution |
+| weapon_m9 | [Beretta M9](https://sketchfab.com/models/d1200d9aa28f466484f7d3fdd7724e76) | [emran.bayati](https://sketchfab.com/emran.bayati) | CC Attribution |
+| weapon_vector | [KRSV VECTOR](https://sketchfab.com/models/609166faf8e5416f957c88e0af657e09) | [h1ggs](https://sketchfab.com/h1ggs) | CC Attribution |
 | weapon_spas12 | [Animated Shotgun](https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
 | weapon_scar | [Animated Scar](https://sketchfab.com/models/5e64d6245bba4a819b9fef578c34b3fe) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_barrett | [Pixel Anti-Material Rifle](https://sketchfab.com/models/aaec27d6e1764681b4c2d6182235ec84) | [Firewarden3D](https://sketchfab.com/Firewarden) | CC Attribution |
-| weapon_m32 | [Grenade-launcher M79](https://sketchfab.com/models/ea54d16860c14dffaede1e50a4f19a36) | [balaganila](https://sketchfab.com/balaganila) | CC Attribution |
+| weapon_barrett | [Low-Poly Barrett M82A1](https://sketchfab.com/models/9c7027e5a64e40e9ae927adb0872b6d8) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_m32 | [Grenade launcher - Milkor MGL](https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41) | [Valo](https://sketchfab.com/Valo__) | CC Attribution |
