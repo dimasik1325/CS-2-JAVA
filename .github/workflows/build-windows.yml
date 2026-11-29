@@ -72,6 +72,7 @@ jobs:
           $env:ZS_SMOKE = "$PWD\smoke.txt"
           Start-Process -FilePath "dist\win-unpacked\Zombies Shooter.exe" -Wait -ArgumentList "--use-angle=swiftshader"
           Get-Content smoke.txt
+          Get-Content smoke.txt | Where-Object { $_ -match '^MODEL' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=model::$t" }
           if (-not (Select-String -Path smoke.txt -Pattern '"renderer":true' -Quiet)) { throw "Smoke test failed" }
 
       - name: Upload artifact

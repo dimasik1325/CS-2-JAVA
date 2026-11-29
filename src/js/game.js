@@ -6,7 +6,7 @@ import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
-import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, boxGeo } from './models.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, boxGeo } from './models.js';
 import { ui, shop, hud } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1327,6 +1327,11 @@ document.addEventListener('click', (e) => {
     case 'retry': G.startGame(G.diffKey); break;
   }
 });
+G.modelReport = () => {
+  for (const w of WEAPONS) { const cm = customModels['weapon_' + w.id]; if (cm) try { cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee'); } catch (e) { modelInfo['weapon_' + w.id].error = e.message; } }
+  for (const t of Object.keys(ZOMBIE_TYPES)) { const cm = customModels['zombie_' + t]; if (cm) try { const m = cloneCustomZombie(cm, 1.85, 'zombie_' + t, ZOMBIE_TYPES[t]); m.mixer?.update(0.5); } catch (e) { modelInfo['zombie_' + t].error = e.message; } }
+  return modelInfo;
+};
 G.debugSpawn = (type, x, z) => { const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G); zb.spawnT = 0; zb.mesh.position.y = 0; G.zombies.push(zb); return zb; };
 G.notifySaveReset = () => { ui.updateMenuStats(); };
 

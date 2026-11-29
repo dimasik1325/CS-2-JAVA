@@ -332,6 +332,7 @@ export function buildPickup(kind) {
 //   zombie_walker.glb … zombie_boss.glb, weapon_ak47.glb и т.д.
 export const customModels = {};
 export const modelCfg = {};
+export const modelInfo = {}; // диагностика (для CI smoke-теста)
 const _bv = new THREE.Vector3();
 
 export async function loadCustomModels(ids) {
@@ -370,7 +371,7 @@ export async function loadCustomModels(ids) {
 }
 
 // убрать «root motion» (смещение тела вперёд внутри анимации), чтобы зомби шли на месте, а двигала их игра
-function inPlace(clip) {
+function inPlace(clip, info) {
   for (const tr of clip.tracks) {
     if (!tr.name.endsWith('.position')) continue;
     const t = tr.times, v = tr.values, n = t.length;
@@ -379,6 +380,7 @@ function inPlace(clip) {
     for (let a = 0; a < 3; a++) {
       const d = v[(n - 1) * 3 + a] - v[a];
       if (Math.abs(d) < 1e-4) continue;
+      if (info) info.push(tr.name.split('.')[0].slice(0, 20) + ':' + 'xyz'[a] + '=' + d.toFixed(2));
       for (let i = 0; i < n; i++) v[i * 3 + a] -= d * ((t[i] - T0) / T);
     }
   }
@@ -394,8 +396,16 @@ function prepareGltf(gltf, name) {
       for (const m of ms) { if (m && m.transparent && m.opacity > 0.95) m.transparent = false; if (m) m.side = THREE.FrontSide; }
     }
   });
+  const info = modelInfo[name] = {};
+  const bb = new THREE.Box3().setFromObject(gltf.scene);
+  info.size = bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toPrecision(3));
+  let meshes = 0, tris = 0;
+  gltf.scene.traverse((o) => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  info.meshes = meshes; info.tris = Math.round(tris);
+  info.anims = gltf.animations.map((a) => a.name + '(' + a.duration.toFixed(1) + 's)');
   if (name.startsWith('zombie_')) {
-    for (const c of gltf.animations) inPlace(c);
+    info.rootMotion = [];
+    for (const c of gltf.animations) inPlace(c, info.rootMotion);
     const find = (re) => gltf.animations.find((a) => re.test(a.name));
     gltf.userData.clips = {
       walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|death|die|attack/i.test(a.name)) || gltf.animations[0] || null,
@@ -403,6 +413,7 @@ function prepareGltf(gltf, name) {
       attack: find(/attack|punch|bite|hit/i) || null,
       death: find(/death|die|dying|dead/i) || null,
     };
+    info.clips = Object.fromEntries(Object.entries(gltf.userData.clips).map(([k, c]) => [k, c?.name ?? null]));
   }
 }
 
@@ -500,6 +511,7 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   let frontIsHigh = cfg.front === 'wide' ? sHi.area > sLo.area : sHi.area < sLo.area;
   if (cfg.flip) frontIsHigh = !frontIsHigh;
   const V = size[others[0]] >= size[others[1]] ? others[0] : others[1];
+  if (modelInfo[name]) modelInfo[name].orient = { L, V, lo: +sLo.area.toPrecision(2), hi: +sHi.area.toPrecision(2), frontIsHigh };
   const front = frontIsHigh ? sHi : sLo;
   const frontV = (front.ext[V][0] + front.ext[V][1]) / 2;
   let upSign = frontV >= (min[V] + max[V]) / 2 ? 1 : -1;
