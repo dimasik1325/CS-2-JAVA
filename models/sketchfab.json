@@ -123,6 +123,8 @@
     "weapon_glock": {
       "query": "glock 17",
       "uid": "d904de00a6f54cd2b37a65be24d88ea6",
+      "axis": "x",
+      "up": "y",
       "fallback": [
         "pistol"
       ]
@@ -137,7 +139,8 @@
     "weapon_revolver": {
       "query": "revolver 357 magnum",
       "uid": "360c6276282e48109fcca66f31004d81",
-      "flip": true
+      "axis": "y",
+      "up": "z"
     },
     "weapon_m9": {
       "query": "beretta m9",
