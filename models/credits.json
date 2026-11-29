@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
+    "uid": "95e526076c4743fc96245100f8227273",
+    "name": "Ps1 pistol (Glock 17)",
+    "author": "FRANGOZO1",
+    "authorUrl": "https://sketchfab.com/FRANGOZO1",
+    "url": "https://sketchfab.com/models/95e526076c4743fc96245100f8227273",
     "license": "CC Attribution",
-    "sizeKB": 175,
+    "sizeKB": 55,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
