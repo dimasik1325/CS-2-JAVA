@@ -41,12 +41,13 @@
 
 ## 3D-модели (.glb, Sketchfab)
 Все 11 видов зомби и 20 видов оружия берутся как `.glb` модели с [Sketchfab](https://sketchfab.com/) (бесплатные, лицензии Creative Commons).
-Модели скачивает при сборке GitHub Actions скриптом `tools/fetch-sketchfab.js`, сжимает текстуры (WebP) и встраивает в `.exe`.
+Модели уже лежат в папке [`models/`](models/) (≈29 МБ, текстуры сжаты в WebP) и встраиваются в `.exe`. Их скачал GitHub Actions скриптом `tools/fetch-sketchfab.js`.
+У моделей без анимации ходьбы ноги и руки анимируются процедурно по скелету, у оружия автоматически определяется ориентация (ствол вперёд) и убираются лишние предметы (магазины, патроны, копии).
 Список моделей задаётся в [`models/sketchfab.json`](models/sketchfab.json) (uid модели или поисковый запрос), авторы перечислены
 в игре (меню → «★ Авторы») и в описании релиза.
 
-Для загрузки нужен API-токен Sketchfab: https://sketchfab.com/settings/password → **API Token**, добавить его в
-репозиторий как секрет `SKETCHFAB_API_TOKEN` (Settings → Secrets and variables → Actions). Без токена используются встроенные модели.
+Для замены/обновления моделей нужен API-токен Sketchfab: https://sketchfab.com/settings/password → **API Token**, добавить его в
+репозиторий как секрет `SKETCHFAB_API_TOKEN` (Settings → Secrets and variables → Actions). Без токена используются уже скачанные модели (или встроенные процедурные).
 
 Локально: `SKETCHFAB_API_TOKEN=xxxx node tools/fetch-sketchfab.js` (флаги `--force`, `--only zombie_boss,weapon_ak47`).
 Свои модели можно положить в папку `models` рядом с `.exe` — см. [models/README.md](models/README.md).

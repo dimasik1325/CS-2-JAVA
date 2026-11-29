@@ -136,6 +136,7 @@ export class Zombie {
       if (!this.dead && ac.walk) ac.walk.timeScale = Math.max(0.35, Math.min(2.2, this.vel.length() / Math.max(0.5, this.def.speed * 0.8)));
       this.model.mixer.update(dt);
     }
+    if (this.model.proc && !this.dead) this.model.proc.update(dt, Math.max(0.3, Math.min(2.5, this.vel.length() / 1.7)));
 
     // мигание при попадании / горение
     if (this.flash > 0 || this.burn > 0 || this.tinted) {

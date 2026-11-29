@@ -31,7 +31,8 @@
     },
     "zombie_leaper": {
       "query": "ghoul",
-      "uid": "f37f43b23fd541df8a2926571acfce70"
+      "uid": "f37f43b23fd541df8a2926571acfce70",
+      "procedural": true
     },
     "zombie_screamer": {
       "query": "zombie scream",
@@ -57,7 +58,8 @@
       "fallback": [
         "baseball bat"
       ],
-      "front": "wide"
+      "front": "wide",
+      "isolate": false
     },
     "weapon_machete": {
       "query": "machete",
@@ -147,7 +149,8 @@
     },
     "weapon_rpg": {
       "query": "rpg-7",
-      "uid": ""
+      "uid": "",
+      "front": "wide"
     },
     "weapon_flamethrower": {
       "query": "flamethrower",

@@ -9,6 +9,7 @@ const files = [
   'examples/jsm/loaders/GLTFLoader.js',
   'examples/jsm/utils/BufferGeometryUtils.js',
   'examples/jsm/utils/SkeletonUtils.js',
+  'examples/jsm/environments/RoomEnvironment.js',
   'LICENSE',
 ];
 for (const f of files) {

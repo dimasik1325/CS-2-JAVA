@@ -333,6 +333,8 @@ export function buildPickup(kind) {
 export const customModels = {};
 export const modelCfg = {};
 export const modelInfo = {}; // диагностика (для CI smoke-теста)
+let envMap = null; // карта окружения для PBR-материалов моделей (иначе металл выглядит чёрным)
+export function setModelEnvMap(tex) { envMap = tex; }
 const _bv = new THREE.Vector3();
 
 export async function loadCustomModels(ids) {
@@ -386,6 +388,75 @@ function inPlace(clip, info) {
   }
 }
 
+// Оставить в модели только основной объект: связная компонента (по треугольникам и соседним вокселям)
+// с наибольшим размером. Убирает лишние копии оружия, магазины и патроны, лежащие рядом на витринных моделях.
+function isolateMainObject(scene) {
+  scene.updateMatrixWorld(true);
+  const meshes = [];
+  scene.traverse((o) => { if (o.isMesh && o.geometry?.attributes?.position) meshes.push(o); });
+  let total = 0;
+  for (const m of meshes) total += m.geometry.attributes.position.count;
+  if (!meshes.length || total > 400000) return 0;
+  const world = meshes.map((m) => {
+    if (m.isSkinnedMesh) m.skeleton.update();
+    const n = m.geometry.attributes.position.count, arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { m.getVertexPosition(i, _bv).applyMatrix4(m.matrixWorld); arr[i * 3] = _bv.x; arr[i * 3 + 1] = _bv.y; arr[i * 3 + 2] = _bv.z; }
+    return arr;
+  });
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (const arr of world) for (let i = 0; i < arr.length; i += 3) for (let a = 0; a < 3; a++) { const v = arr[i + a]; if (v < min[a]) min[a] = v; if (v > max[a]) max[a] = v; }
+  const cell = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 100 || 1;
+  const keyOf = (x, y, z) => (Math.floor((x - min[0]) / cell) * 128 + Math.floor((y - min[1]) / cell)) * 128 + Math.floor((z - min[2]) / cell);
+  const parent = new Map();
+  const find = (k) => { let r = k; while (parent.get(r) !== r) r = parent.get(r); while (parent.get(k) !== r) { const n = parent.get(k); parent.set(k, r); k = n; } return r; };
+  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); };
+  const vkeys = world.map((arr) => { const k = new Int32Array(arr.length / 3); for (let i = 0; i < k.length; i++) { k[i] = keyOf(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]); if (!parent.has(k[i])) parent.set(k[i], k[i]); } return k; });
+  const tri = (m) => { const g = m.geometry; return g.index ? g.index.array : null; };
+  meshes.forEach((m, mi) => {
+    const idx = tri(m), keys = vkeys[mi], n = idx ? idx.length : keys.length;
+    for (let t = 0; t + 2 < n; t += 3) {
+      const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
+      union(keys[a], keys[b]); union(keys[a], keys[c]);
+    }
+  });
+  // соседние занятые воксели (26-соседство) — детали, которые касаются друг друга
+  for (const k of [...parent.keys()]) {
+    const z = k % 128, y = Math.floor(k / 128) % 128, x = Math.floor(k / 16384);
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      if (!dx && !dy && !dz) continue;
+      const nx = x + dx, ny = y + dy, nz = z + dz;
+      if (nx < 0 || ny < 0 || nz < 0) continue;
+      const nk = (nx * 128 + ny) * 128 + nz;
+      if (parent.has(nk)) union(k, nk);
+    }
+  }
+  // размер компонент
+  const comp = new Map();
+  for (const k of parent.keys()) {
+    const r = find(k), z = k % 128, y = Math.floor(k / 128) % 128, x = Math.floor(k / 16384);
+    let c = comp.get(r); if (!c) comp.set(r, c = { lo: [x, y, z], hi: [x, y, z], n: 0 });
+    c.n++; c.lo = [Math.min(c.lo[0], x), Math.min(c.lo[1], y), Math.min(c.lo[2], z)]; c.hi = [Math.max(c.hi[0], x), Math.max(c.hi[1], y), Math.max(c.hi[2], z)];
+  }
+  if (comp.size < 2) return 0;
+  let best = null, bestScore = -1;
+  for (const [r, c] of comp) { const d = Math.hypot(c.hi[0] - c.lo[0], c.hi[1] - c.lo[1], c.hi[2] - c.lo[2]); const sc = d * 1000 + c.n * 0.001; if (sc > bestScore) { bestScore = sc; best = r; } }
+  let removed = 0;
+  const done = new Set();
+  meshes.forEach((m, mi) => {
+    const g = m.geometry; if (done.has(g)) return; done.add(g);
+    const idx = tri(m), keys = vkeys[mi], n = idx ? idx.length : keys.length, out = [];
+    for (let t = 0; t + 2 < n; t += 3) {
+      const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
+      if (find(keys[a]) === best) out.push(a, b, c); else removed++;
+    }
+    if (out.length === n) return;
+    if (!out.length) { m.visible = false; return; }
+    g.setIndex(out); g.computeBoundingBox(); g.computeBoundingSphere();
+    if (m.isSkinnedMesh) { m.boundingBox = null; m.boundingSphere = null; }
+  });
+  return removed;
+}
+
 function prepareGltf(gltf, name) {
   gltf.scene.traverse((o) => {
     if (o.isMesh) {
@@ -393,7 +464,11 @@ function prepareGltf(gltf, name) {
       o.receiveShadow = false;
       if (o.isSkinnedMesh) o.frustumCulled = false;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of ms) { if (m && m.transparent && m.opacity > 0.95) m.transparent = false; if (m) m.side = THREE.FrontSide; }
+      for (const m of ms) {
+        if (!m) continue;
+        if (m.transparent && m.opacity > 0.95) m.transparent = false;
+        if (envMap && 'envMap' in m && !m.envMap) { m.envMap = envMap; m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : 0.35; }
+      }
     }
   });
   const info = modelInfo[name] = {};
@@ -403,18 +478,100 @@ function prepareGltf(gltf, name) {
   gltf.scene.traverse((o) => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
   info.meshes = meshes; info.tris = Math.round(tris);
   info.anims = gltf.animations.map((a) => a.name + '(' + a.duration.toFixed(1) + 's)');
+  if (name.startsWith('weapon_') && modelCfg[name]?.isolate !== false) {
+    try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
+  }
   if (name.startsWith('zombie_')) {
     info.rootMotion = [];
     for (const c of gltf.animations) inPlace(c, info.rootMotion);
     const find = (re) => gltf.animations.find((a) => re.test(a.name));
     gltf.userData.clips = {
-      walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|death|die|attack/i.test(a.name)) || gltf.animations[0] || null,
+      walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|death|die|attack|punch|bite|hit|slash|swing|claw|strike|scream|skill|spotted|pose/i.test(a.name)) || null,
       run: find(/run|sprint/i) || null,
-      attack: find(/attack|punch|bite|hit/i) || null,
+      attack: find(/attack|punch|bite|hit|slash|swing|claw|strike/i) || null,
       death: find(/death|die|dying|dead/i) || null,
     };
+    gltf.userData.limbs = findLimbs(gltf.scene);
+    info.limbs = gltf.userData.limbs ? Object.keys(gltf.userData.limbs).join(',') : null;
     info.clips = Object.fromEntries(Object.entries(gltf.userData.clips).map(([k, c]) => [k, c?.name ?? null]));
   }
+}
+
+// ---------- процедурная ходьба по скелету (для моделей без анимации ходьбы) ----------
+const tokens = (n) => n.replace(/mixamorig:?/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
+function sideOf(n) { const t = tokens(n); if (t.includes('left') || t.includes('l')) return 'L'; if (t.includes('right') || t.includes('r')) return 'R'; return null; }
+function findLimbs(scene) {
+  const depth = (o) => { let d = 0; while (o.parent) { d++; o = o.parent; } return d; };
+  const best = {};
+  scene.traverse((o) => {
+    if (!o.isBone) return;
+    const n = o.name, t = tokens(n);
+    if (/ik|pole|ctrl|target|end|finger|thumb|index|toe|twist/i.test(n)) return;
+    const kind = t.some((x) => x === 'foot' || x === 'ankle') ? 'leg' : t.some((x) => x === 'hand' || x === 'wrist') ? 'arm' : null;
+    if (!kind) return;
+    const side = sideOf(n); if (!side) return;
+    const lower = o.parent, upper = lower?.parent;
+    if (!lower?.isBone || !upper?.isBone || /ik|pole|ctrl|target/i.test(lower.name + upper.name)) return;
+    const key = kind + side, d = depth(o);
+    if (!best[key] || d < best[key].d) best[key] = { d, names: [upper.name, lower.name] };
+  });
+  if (!best.legL || !best.legR) return null;
+  return Object.fromEntries(Object.entries(best).map(([k, v]) => [k, v.names]));
+}
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _ax = new THREE.Vector3();
+function swing(bone, base, axis, angle) {
+  bone.parent.getWorldQuaternion(_q1);
+  _q2.setFromAxisAngle(axis, angle);
+  _q3.copy(_q1).invert().multiply(_q2).multiply(_q1);
+  bone.quaternion.copy(_q3).multiply(base);
+}
+function setupProcWalk(model, limbs, root) {
+  const P = {};
+  for (const k of ['legL', 'legR', 'armL', 'armR']) {
+    const l = limbs[k]; if (!l) continue;
+    const a = model.getObjectByName(l[0]), b = model.getObjectByName(l[1]);
+    if (a && b) P[k] = { a, b, a0: a.quaternion.clone(), b0: b.quaternion.clone() };
+  }
+  if (!P.legL || !P.legR) return null;
+  root.updateMatrixWorld(true);
+  // руки вытянуты вперёд — классическая поза зомби (из любой исходной позы: T, A, опущенные)
+  for (const k of ['armL', 'armR']) {
+    const L = P[k]; if (!L) continue;
+    const pa = L.a.getWorldPosition(new THREE.Vector3()), pb = L.b.getWorldPosition(new THREE.Vector3());
+    const cur = pb.sub(pa).normalize();
+    const target = new THREE.Vector3(k === 'armL' ? 0.15 : -0.15, -0.2, 1).normalize();
+    const qw = new THREE.Quaternion().setFromUnitVectors(cur, target);
+    const qp = L.a.parent.getWorldQuaternion(new THREE.Quaternion());
+    L.a.quaternion.premultiply(qp.clone().invert().multiply(qw).multiply(qp));
+    L.a0.copy(L.a.quaternion);
+    root.updateMatrixWorld(true);
+    // предплечье — продолжает плечо
+    const pc = L.b.getWorldPosition(new THREE.Vector3()), hand = L.b.children.find((c) => c.isBone);
+    if (hand) {
+      const ph = hand.getWorldPosition(new THREE.Vector3());
+      const cur2 = ph.sub(pc).normalize();
+      const qw2 = new THREE.Quaternion().setFromUnitVectors(cur2, target);
+      const qp2 = L.b.parent.getWorldQuaternion(new THREE.Quaternion());
+      L.b.quaternion.premultiply(qp2.clone().invert().multiply(qw2).multiply(qp2));
+      L.b0.copy(L.b.quaternion);
+    }
+  }
+  const proc = {
+    phase: Math.random() * 6,
+    update(dt, k) {
+      proc.phase += dt * 5.5 * k;
+      const s = Math.sin(proc.phase), c = Math.cos(proc.phase);
+      root.getWorldQuaternion(_q1); _ax.set(1, 0, 0).applyQuaternion(_q1);
+      const ax = _ax.clone();
+      swing(P.legL.a, P.legL.a0, ax, -s * 0.45);
+      swing(P.legR.a, P.legR.a0, ax, s * 0.45);
+      swing(P.legL.b, P.legL.b0, ax, Math.max(0, c) * 0.75);
+      swing(P.legR.b, P.legR.b0, ax, Math.max(0, -c) * 0.75);
+      if (P.armL) swing(P.armL.a, P.armL.a0, ax, s * 0.12 - 0.05);
+      if (P.armR) swing(P.armR.a, P.armR.a0, ax, -s * 0.12 - 0.05);
+    },
+  };
+  return proc;
 }
 
 // клон GLB-зомби, масштабированный под нужную высоту + невидимые хитбоксы (быстрый и точный рейкаст)
@@ -427,13 +584,34 @@ export function cloneCustomZombie(gltf, height, name, def) {
   const model = SkeletonUtils.clone(gltf.scene);
   holder.add(model);
   holder.rotation.set(cfg.rotX || 0, cfg.rotY || 0, cfg.rotZ || 0);
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.boundingBox = null; o.boundingSphere = null; } });
+  // анимации
+  const clips = gltf.userData.clips || {};
+  let mixer = null, proc = null; const actions = {};
+  const limbs = gltf.userData.limbs;
+  if (limbs && (cfg.procedural || !clips.walk)) proc = setupProcWalk(model, limbs, root);
+  const walkClip = proc ? null : (clips.walk || clips.attack || gltf.animations[0] || null);
+  if (walkClip) {
+    mixer = new THREE.AnimationMixer(model);
+    actions.walk = mixer.clipAction(walkClip);
+    if (clips.attack && clips.attack !== walkClip) actions.attack = mixer.clipAction(clips.attack);
+    if (clips.death) actions.death = mixer.clipAction(clips.death);
+    actions.walk.play();
+    mixer.update(0);
+    if (actions.attack) { actions.attack.setLoop(THREE.LoopOnce, 1); actions.attack.clampWhenFinished = false; }
+    if (actions.death) { actions.death.setLoop(THREE.LoopOnce, 1); actions.death.clampWhenFinished = true; }
+  }
+  if (proc) proc.update(0, 0);
+  // габариты — по позе первого кадра анимации
   holder.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(holder);
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.boundingBox = null; o.boundingSphere = null; } });
   const size = box.getSize(new THREE.Vector3());
   const k = (height / Math.max(0.01, size.y)) * (cfg.scale || 1);
   holder.scale.setScalar(k);
   const c = box.getCenter(new THREE.Vector3());
   holder.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+  if (actions.walk) actions.walk.time = Math.random() * walkClip.duration;
   const mats = [];
   model.traverse((o) => {
     if (o.isMesh) {
@@ -457,18 +635,14 @@ export function cloneCustomZombie(gltf, height, name, def) {
   if (crawl) { bodyBox.scale.set(w, H * 0.8, Math.max(0.8, size.z * k * 0.8)); headBox.position.set(0, H * 0.7, size.z * k * 0.4); }
   bodyBox.userData.part = 'body'; headBox.userData.part = 'head';
   body.add(bodyBox, headBox); hit.push(headBox, bodyBox);
-  // анимации
-  let mixer = null; const actions = {};
-  const clips = gltf.userData.clips || {};
-  if (clips.walk) {
-    mixer = new THREE.AnimationMixer(model);
-    for (const key of ['walk', 'run', 'attack', 'death']) if (clips[key]) actions[key] = mixer.clipAction(clips[key]);
-    actions.walk.play();
-    actions.walk.time = Math.random() * clips.walk.duration;
-    if (actions.attack) { actions.attack.setLoop(THREE.LoopOnce, 1); actions.attack.clampWhenFinished = false; }
-    if (actions.death) { actions.death.setLoop(THREE.LoopOnce, 1); actions.death.clampWhenFinished = true; }
-  }
-  return { root, body, parts: {}, hit, mats, height: H, mixer, actions, custom: true };
+  return { root, body, parts: {}, hit, mats, height: H, mixer, actions, proc, custom: true };
+}
+
+function visibleBox(root) {
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3(), b = new THREE.Box3();
+  root.traverse((o) => { if (o.isMesh && o.visible) { b.setFromObject(o); box.union(b); } });
+  return box;
 }
 
 // ориентация оружия: длинная ось → вперёд (-Z), ствол — у узкого конца, верх — по положению ствола
@@ -476,23 +650,26 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const cfg = modelCfg[name] || {};
   const g = new THREE.Group();
   const holder = new THREE.Group(); g.add(holder);
-  const model = gltf.scene.clone(true);
+  const model = SkeletonUtils.clone(gltf.scene);
   holder.add(model);
   model.updateMatrixWorld(true);
+  model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
   // собрать вершины
   const pts = [];
   model.traverse((o) => {
-    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    const ix = o.geometry.index;
     const pa = o.geometry.attributes.position;
-    const step = Math.max(1, Math.floor(pa.count / 4000));
-    for (let i = 0; i < pa.count; i += step) pts.push(_bv.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone());
+    const cnt = ix ? ix.count : pa.count;
+    const step = Math.max(1, Math.floor(cnt / 4000));
+    for (let j = 0; j < cnt; j += step) pts.push(o.getVertexPosition(ix ? ix.getX(j) : j, _bv).applyMatrix4(o.matrixWorld).clone());
   });
   if (!pts.length) return { group: g, muzzle: new THREE.Object3D(), spinner: null };
   const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   for (const p of pts) { min.min(p); max.max(p); }
   const size = new THREE.Vector3().subVectors(max, min);
   const ax = ['x', 'y', 'z'];
-  const L = ax.reduce((a, b) => (size[b] > size[a] ? b : a));
+  const L = cfg.axis || ax.reduce((a, b) => (size[b] > size[a] ? b : a));
   const others = ax.filter((a) => a !== L);
   const len = size[L];
   // поперечное сечение у концов
@@ -510,7 +687,7 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   // огнестрел и клинки: вперёд — узкий конец (ствол / острие); бита, топор: вперёд — широкий конец (front: "wide")
   let frontIsHigh = cfg.front === 'wide' ? sHi.area > sLo.area : sHi.area < sLo.area;
   if (cfg.flip) frontIsHigh = !frontIsHigh;
-  const V = size[others[0]] >= size[others[1]] ? others[0] : others[1];
+  const V = cfg.up && cfg.up !== L ? cfg.up : (size[others[0]] >= size[others[1]] ? others[0] : others[1]);
   if (modelInfo[name]) modelInfo[name].orient = { L, V, lo: +sLo.area.toPrecision(2), hi: +sHi.area.toPrecision(2), frontIsHigh };
   const front = frontIsHigh ? sHi : sLo;
   const frontV = (front.ext[V][0] + front.ext[V][1]) / 2;
@@ -530,7 +707,7 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const k = (length / len) * (cfg.scale || 1);
   holder.scale.setScalar(k);
   holder.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(holder);
+  const box = visibleBox(holder);
   const c = box.getCenter(new THREE.Vector3());
   // хват — примерно на 30% от задней части, верх оружия чуть выше руки
   const off = cfg.offset || [0, 0, 0];

@@ -6,7 +6,8 @@ import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
-import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, boxGeo } from './models.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, setModelEnvMap, boxGeo } from './models.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ui, shop, hud } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1409,6 +1410,7 @@ async function boot() {
   audio.init();
   try {
     const ids = [...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t), ...WEAPONS.map((w) => 'weapon_' + w.id)];
+    try { const pm = new THREE.PMREMGenerator(renderer); setModelEnvMap(pm.fromScene(new RoomEnvironment(), 0.04).texture); pm.dispose(); } catch (e) { console.warn(e); }
     const loaded = await Promise.race([loadCustomModels(ids), new Promise((r) => setTimeout(() => r([]), 8000))]);
     if (loaded.length) console.log('Пользовательские модели:', loaded);
   } catch (e) { console.warn(e); }
