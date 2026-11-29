@@ -19,7 +19,7 @@
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
 | weapon_glock | [Glock-17](https://sketchfab.com/3d-models/model-aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
-| weapon_deagle | [desert eagle  (FREE MODEL)](https://sketchfab.com/3d-models/model-32838f1430494894911b077ab281b6a7) | [javadbayat](https://sketchfab.com/javadbayat) | CC Attribution |
+| weapon_deagle | [Low-Poly Desert Eagle](https://sketchfab.com/models/b81da261345f4462b2c4412352162287) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_revolver | [Absolute 357](https://sketchfab.com/3d-models/model-0bada928716d44a08fd70ea8323013f2) | [Frostoise](https://sketchfab.com/Frostoise) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_mp5 | [Low-Poly HK MP5SD](https://sketchfab.com/3d-models/model-a79689d37bb547c4a1ab6628f60dd05f) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
@@ -27,7 +27,7 @@
 | weapon_pump | [Remington 870 Shotgun](https://sketchfab.com/3d-models/model-6db0ad4764d14eee8f063eea3600071b) | [Andrei Milin](https://sketchfab.com/milinam2002) | CC Attribution |
 | weapon_dbarrel | [Stoeger Condor Outback O/U Shotgun](https://sketchfab.com/models/6f083a5d1c7d4fdebefb5daa8ac5af15) | [8sianDude](https://sketchfab.com/haoliu95) | CC Attribution |
 | weapon_aa12 | [Low-Poly AA-12](https://sketchfab.com/3d-models/model-9e5d30e1cbc3472485f95d860de383b7) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_ak47 | [AK-47 (Assault rifle)](https://sketchfab.com/3d-models/model-46a36e92379341d495fdcd7750a7ebc3) | [quick_loop](https://sketchfab.com/so_O) | CC Attribution |
+| weapon_ak47 | [Low-Poly AK-74](https://sketchfab.com/models/b27f9003622a4c7499bfd8d2a06dc47b) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_m4a1 | [Low-Poly M4a1](https://sketchfab.com/3d-models/model-8cab1cbeb82c4396a154f9fc8771417b) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_awp | [Low-Poly L118A1](https://sketchfab.com/3d-models/model-5e2f001d6e6245bcacf2b1e2de8892f4) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_minigun | [Low-Poly M134 Minigun](https://sketchfab.com/3d-models/model-eed0c95de51b4895a48c5729582732cc) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |

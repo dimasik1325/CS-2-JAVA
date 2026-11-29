@@ -170,13 +170,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
-    "uid": "32838f1430494894911b077ab281b6a7",
-    "name": "desert eagle  (FREE MODEL)",
-    "author": "javadbayat",
-    "authorUrl": "https://sketchfab.com/javadbayat",
-    "url": "https://sketchfab.com/3d-models/model-32838f1430494894911b077ab281b6a7",
+    "uid": "b81da261345f4462b2c4412352162287",
+    "name": "Low-Poly Desert Eagle",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/b81da261345f4462b2c4412352162287",
     "license": "CC Attribution",
-    "sizeKB": 760,
+    "sizeKB": 612,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_revolver": {
@@ -250,13 +250,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_ak47": {
-    "uid": "46a36e92379341d495fdcd7750a7ebc3",
-    "name": "AK-47 (Assault rifle)",
-    "author": "quick_loop",
-    "authorUrl": "https://sketchfab.com/so_O",
-    "url": "https://sketchfab.com/3d-models/model-46a36e92379341d495fdcd7750a7ebc3",
+    "uid": "b27f9003622a4c7499bfd8d2a06dc47b",
+    "name": "Low-Poly AK-74",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/b27f9003622a4c7499bfd8d2a06dc47b",
     "license": "CC Attribution",
-    "sizeKB": 1024,
+    "sizeKB": 809,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m4a1": {
