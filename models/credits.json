@@ -27,7 +27,7 @@
     "url": "https://sketchfab.com/3d-models/model-92e32f2303fa4a339590c243fd6c505a",
     "license": "CC Attribution",
     "sizeKB": 1095,
-    "pp": "{\"c\":null,\"m\":null,\"d\":0.78,\"s\":0.85}"
+    "pp": "{\"c\":null,\"m\":null,\"d\":0.86,\"s\":0.9}"
   },
   "zombie_spitter": {
     "uid": "f59d17be392f4494a5b85d927df48ffd",
@@ -337,7 +337,7 @@
     "url": "https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8",
     "license": "CC Attribution",
     "sizeKB": 1455,
-    "pp": "{\"c\":null,\"m\":null,\"d\":0.85,\"s\":0.9}"
+    "pp": "{\"c\":null,\"m\":null,\"d\":0.92,\"s\":0.95}"
   },
   "zombie_burning": {
     "uid": "263514e15f3c4ef792796399876ca8a8",
@@ -357,7 +357,7 @@
     "url": "https://sketchfab.com/models/8d76c3ade3bf46218c782f983b0b0596",
     "license": "CC Attribution",
     "sizeKB": 487,
-    "pp": "{\"c\":null,\"m\":null,\"d\":0.6,\"s\":0.8}"
+    "pp": "{\"c\":null,\"m\":null,\"d\":0.75,\"s\":0.85}"
   },
   "weapon_sledgehammer": {
     "uid": "1ba18e262c054f8687502f2ef98da9c3",
