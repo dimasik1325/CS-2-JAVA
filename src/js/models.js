@@ -602,10 +602,27 @@ export function cloneCustomZombie(gltf, height, name, def) {
     if (actions.death) { actions.death.setLoop(THREE.LoopOnce, 1); actions.death.clampWhenFinished = true; }
   }
   if (proc) proc.update(0, 0);
-  // габариты — по позе первого кадра анимации
-  holder.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(holder);
-  model.traverse((o) => { if (o.isSkinnedMesh) { o.boundingBox = null; o.boundingSphere = null; } });
+  // габариты — по позе первого кадра анимации. Считаются один раз на тип (дорогой обход скелета),
+  // затем берутся из кэша — так появление зомби не вызывает подлагиваний.
+  const cacheKey = name + '|' + height;
+  const cache = (gltf.userData.boxCache ||= {});
+  let cached = cache[cacheKey];
+  if (!cached) {
+    holder.updateMatrixWorld(true);
+    const bx = new THREE.Box3().setFromObject(holder);
+    const spheres = [];
+    model.traverse((o) => {
+      if (o.isSkinnedMesh) {
+        o.boundingBox = null; o.boundingSphere = null;
+        o.computeBoundingSphere();
+        const sph = o.boundingSphere.clone(); sph.radius *= 1.6; spheres.push(sph);
+      }
+    });
+    cached = cache[cacheKey] = { box: bx, spheres };
+  }
+  let si = 0;
+  model.traverse((o) => { if (o.isSkinnedMesh) { o.boundingBox = null; const sph = cached.spheres[si++]; o.boundingSphere = sph ? sph.clone() : null; } });
+  const box = cached.box;
   const size = box.getSize(new THREE.Vector3());
   const k = (height / Math.max(0.01, size.y)) * (cfg.scale || 1);
   holder.scale.setScalar(k);
@@ -629,11 +646,13 @@ export function cloneCustomZombie(gltf, height, name, def) {
   const crawl = def?.id === 'crawler' && (size.z * k > H * 1.2 || cfg.crawl);
   const w = Math.max(0.35, Math.min(size.x, size.z) * k * 0.7) * (def?.build?.w || 1);
   const hit = [];
+  // хитбоксы с запасом: у игрока камера на высоте ~1.7 м, а выстрел по горизонту
+  // должен бить в тело зомби на расстоянии, а не пролетать над ним
   const bodyBox = new THREE.Mesh(boxGeo(1, 1, 1), hitMat);
-  bodyBox.scale.set(w, H * 0.8, w * 0.8); bodyBox.position.y = H * 0.4;
+  bodyBox.scale.set(w * 1.2, H * 0.98, w * 0.9); bodyBox.position.y = H * 0.49;
   const headBox = new THREE.Mesh(boxGeo(1, 1, 1), hitMat);
-  const hs = Math.max(0.25, H * 0.17);
-  headBox.scale.set(hs, hs * 1.15, hs); headBox.position.y = H * 0.9;
+  const hs = Math.max(0.32, H * 0.2);
+  headBox.scale.set(hs, hs * 1.15, hs); headBox.position.y = H * 0.93;
   if (crawl) { bodyBox.scale.set(w, H * 0.8, Math.max(0.8, size.z * k * 0.8)); headBox.position.set(0, H * 0.7, size.z * k * 0.4); }
   bodyBox.userData.part = 'body'; headBox.userData.part = 'head';
   body.add(bodyBox, headBox); hit.push(headBox, bodyBox);

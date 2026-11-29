@@ -61,7 +61,7 @@ function createRenderer() {
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
   renderer.shadowMap.enabled = settings.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15 * settings.brightness;
   renderer.autoClear = false;
@@ -79,8 +79,8 @@ function buildLevel() {
     for (const o of [...scene.children]) if (o !== camera && o !== muzzleLight && !o.userData.keep) scene.remove(o);
   }
   if (effects) { scene.remove(effects.solid.mesh, effects.glow.mesh); }
-  world = buildWorld(scene, { dynLights: settings.dynLights });
-  world.builtWithLights = settings.dynLights;
+  world = buildWorld(scene, { dynLights: settings.dynLights, lightCount: lightCountFor() });
+  world.builtWithLights = `${settings.dynLights}${lightCountFor()}`;
   G.world = world;
   effects = new Effects(scene, settings);
   effects.builtParticles = settings.particles;
@@ -92,6 +92,10 @@ function buildLevel() {
   flow.dist = new Int16Array(world.N * world.N);
   flow.queue = new Int32Array(world.N * world.N);
   flow.t = 0;
+}
+
+function lightCountFor() {
+  return settings.quality === 'ultra' ? 8 : settings.quality === 'medium' ? 4 : settings.quality === 'low' ? 3 : 6;
 }
 
 function applyShadowSettings() {
@@ -112,6 +116,10 @@ G.applySettings = (key) => {
   if (all || key === 'antialias') { if (renderer && renderer.getContext().getContextAttributes().antialias !== settings.antialias) { createRenderer(); applyShadowSettings(); } }
   if (all || key === 'resScale') renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
   if (all || key === 'shadows' || key === 'shadowRes') applyShadowSettings();
+  if ((all || key === 'dynLights' || key === 'quality') && world && world.builtWithLights !== `${settings.dynLights}${lightCountFor()}`) {
+    world.setDynLights(settings.dynLights ? lightCountFor() : 0);
+    world.builtWithLights = `${settings.dynLights}${lightCountFor()}`;
+  }
   if (all || key === 'viewDist') { if (scene.fog) scene.fog.far = settings.viewDist; camera.far = settings.viewDist + 260; camera.updateProjectionMatrix(); }
   if (all || key === 'brightness') renderer.toneMappingExposure = 1.15 * settings.brightness;
   if (all || key === 'showFps') $('fps').classList.toggle('hidden', !settings.showFps);
@@ -128,13 +136,14 @@ function setFullscreen(v) {
 }
 
 // ======================= ПОИСК ПУТИ (поле потока) =======================
-const flow = { dist: null, queue: null, t: 0 };
+const flow = { dist: null, queue: null, t: 0, cell: -1, age: 0 };
 function computeFlow() {
   const N = world.N, grid = world.grid, dist = flow.dist, q = flow.queue;
-  dist.fill(-1);
   const px = clamp(Math.floor(player.pos.x + HALF), 0, N - 1), pz = clamp(Math.floor(player.pos.z + HALF), 0, N - 1);
+  dist.fill(-1);
   let head = 0, tail = 0;
   const start = pz * N + px;
+  flow.cell = start; flow.age = 0;
   dist[start] = 0; q[tail++] = start;
   while (head < tail) {
     const c = q[head++];
@@ -179,11 +188,8 @@ G.lineOfSight = (a, b) => {
     const t = i / steps;
     const x = Math.floor(a.x + dx * t + HALF), z = Math.floor(a.z + dz * t + HALF);
     if (x < 0 || z < 0 || x >= N || z >= N) return false;
-    if (world.grid[z * N + x]) {
-      // разрешаем видеть поверх низких препятствий
-      const c = world.colliders.find((c) => !c.dead && a.x + dx * t >= c.minX - 0.5 && a.x + dx * t <= c.maxX + 0.5 && a.z + dz * t >= c.minZ - 0.5 && a.z + dz * t <= c.maxZ + 0.5);
-      if (!c || c.h > 1.3) return false;
-    }
+    // разрешаем видеть поверх низких препятствий (карта высот)
+    if (world.hgrid[z * N + x] > 1.3) return false;
   }
   return true;
 };
@@ -220,22 +226,59 @@ const flashTex = (() => {
 })();
 const flashMat = new THREE.MeshBasicMaterial({ map: flashTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 
-function buildViewmodel() {
-  viewHolder.clear();
-  const w = W.def;
-  if (!w) return;
+// модели оружия в руках кэшируются — повторное переключение не создаёт их заново (без подлагиваний)
+const vmCache = new Map();
+const vmSleeve = new THREE.MeshStandardMaterial({ color: 0x2d3324, roughness: 0.9 });
+const vmSkin = new THREE.MeshStandardMaterial({ color: 0xc89878, roughness: 0.8 });
+const vmMagMat = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5, metalness: 0.6 });
+const vmShellMat = new THREE.MeshStandardMaterial({ color: 0xb3221b, roughness: 0.6 });
+const vmBrassMat = new THREE.MeshStandardMaterial({ color: 0xc8a040, roughness: 0.35, metalness: 0.9 });
+const vmRocketMat = new THREE.MeshStandardMaterial({ color: 0x4f5a3a, roughness: 0.7 });
+const vmTankMat = new THREE.MeshStandardMaterial({ color: 0x9a2a18, roughness: 0.5, metalness: 0.4 });
+
+function makeViewmodel(w) {
   const cm = customModels['weapon_' + w.id];
   const vm = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
   const pivot = new THREE.Group();
   pivot.add(vm.group);
-  // руки
-  const sleeve = new THREE.MeshStandardMaterial({ color: 0x2d3324, roughness: 0.9 });
-  const skin = new THREE.MeshStandardMaterial({ color: 0xc89878, roughness: 0.8 });
-  const hand = new THREE.Mesh(boxGeo(0.075, 0.085, 0.1), skin); hand.position.set(0.005, -0.06, 0.04); pivot.add(hand);
-  const arm = new THREE.Mesh(boxGeo(0.09, 0.09, 0.5), sleeve); arm.position.set(0.03, -0.1, 0.32); arm.rotation.x = 0.15; pivot.add(arm);
-  if (w.cat !== 'melee' && w.cat !== 'pistol') {
-    const lh = new THREE.Mesh(boxGeo(0.075, 0.08, 0.1), skin); lh.position.set(-0.01, -0.03, -0.26); pivot.add(lh);
-    const la = new THREE.Mesh(boxGeo(0.085, 0.085, 0.5), sleeve); la.position.set(-0.17, -0.1, -0.05); la.rotation.y = -0.9; pivot.add(la);
+  // правая рука
+  const hand = new THREE.Mesh(boxGeo(0.075, 0.085, 0.1), vmSkin); hand.position.set(0.005, -0.06, 0.04); pivot.add(hand);
+  const arm = new THREE.Mesh(boxGeo(0.09, 0.09, 0.5), vmSleeve); arm.position.set(0.03, -0.1, 0.32); arm.rotation.x = 0.15; pivot.add(arm);
+  // левая рука — отдельная группа, двигается при перезарядке
+  const twoHanded = w.cat !== 'melee' && w.cat !== 'pistol';
+  const lh = new THREE.Group();
+  const lhand = new THREE.Mesh(boxGeo(0.075, 0.08, 0.1), vmSkin); lh.add(lhand);
+  const larm = new THREE.Mesh(boxGeo(0.085, 0.085, 0.5), vmSleeve); larm.position.set(-0.16, -0.07, 0.21); larm.rotation.y = -0.9; lh.add(larm);
+  const rest = twoHanded ? new THREE.Vector3(-0.01, -0.03, -0.26) : new THREE.Vector3(-0.22, -0.42, 0.12);
+  lh.position.copy(rest); lh.visible = twoHanded;
+  pivot.add(lh);
+  // предмет в левой руке: магазин / патрон / ракета / баллон
+  const kind = reloadKind(w);
+  let item = null;
+  if (w.cat !== 'melee') {
+    if (kind === 'shell' || kind === 'break') {
+      item = new THREE.Group();
+      const shellGeo = w.id === 'revolver' ? cylGeoVM(0.009, 0.035) : w.id === 'm32' ? cylGeoVM(0.022, 0.06) : cylGeoVM(0.012, 0.06);
+      const sh = new THREE.Mesh(shellGeo, w.id === 'revolver' ? vmBrassMat : vmShellMat); sh.rotation.x = Math.PI / 2; item.add(sh);
+      if (kind === 'break') { const s2 = sh.clone(); s2.position.x = 0.03; item.add(s2); }
+      item.position.set(0.01, 0.05, -0.02);
+    } else if (kind === 'rocket') {
+      item = new THREE.Group();
+      const body = new THREE.Mesh(cylGeoVM(0.04, 0.3), vmRocketMat); body.rotation.x = Math.PI / 2; item.add(body);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 10), vmRocketMat); tip.rotation.x = -Math.PI / 2; tip.position.z = -0.21; item.add(tip);
+      item.position.set(0, 0.06, -0.1);
+    } else if (kind === 'tank') {
+      item = new THREE.Mesh(cylGeoVM(0.06, 0.2), vmTankMat); item.position.set(0, 0.09, 0);
+    } else if (kind === 'box') {
+      item = new THREE.Mesh(boxGeo(0.14, 0.11, 0.12), new THREE.MeshStandardMaterial({ color: 0x3d4a2a, roughness: 0.8 })); item.position.set(0, 0.08, 0);
+    } else {
+      const pistol = w.cat === 'pistol';
+      item = new THREE.Mesh(boxGeo(pistol ? 0.03 : 0.045, pistol ? 0.11 : 0.16, pistol ? 0.05 : 0.08), vmMagMat);
+      item.position.set(0, pistol ? 0.07 : 0.1, 0);
+      if (!pistol && (w.id === 'ak47' || w.id === 'scar')) item.rotation.x = 0.25;
+    }
+    item.visible = false;
+    lh.add(item);
   }
   // вспышка выстрела
   const fl = new THREE.Group();
@@ -243,13 +286,44 @@ function buildViewmodel() {
   const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.32), flashMat); p2.rotation.y = Math.PI / 2; p2.position.z = -0.1; fl.add(p2);
   fl.position.copy(vm.muzzle.position); fl.visible = false;
   vm.group.add(fl);
-  W.flash = fl;
-  W.spinner = vm.spinner;
-  W.muzzleLocal = vm.muzzle.position.clone();
   pivot.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
-  viewHolder.add(pivot);
-  W.view = pivot;
+  // точки для анимации перезарядки (в координатах pivot)
+  const pistol = w.cat === 'pistol';
+  const muzzle = vm.muzzle.position.clone();
+  const magwell = pistol ? new THREE.Vector3(0.005, -0.15, 0.05) : new THREE.Vector3(0, -0.13, Math.max(-0.12, muzzle.z * 0.18));
+  const port = new THREE.Vector3(0.03, -0.05, Math.max(-0.1, muzzle.z * 0.12));
+  return { pivot, flash: fl, spinner: vm.spinner, muzzleLocal: muzzle, lh, item, rest, magwell, port, twoHanded };
 }
+const _cylCache = new Map();
+function cylGeoVM(r, h) {
+  const k = r + '_' + h;
+  if (!_cylCache.has(k)) _cylCache.set(k, new THREE.CylinderGeometry(r, r, h, 10));
+  return _cylCache.get(k);
+}
+
+function buildViewmodel() {
+  viewHolder.clear();
+  const w = W.def;
+  if (!w) return;
+  let vmc = vmCache.get(w.id);
+  if (!vmc) { vmc = makeViewmodel(w); vmCache.set(w.id, vmc); }
+  vmc.flash.visible = false;
+  vmc.lh.position.copy(vmc.rest); vmc.lh.visible = vmc.twoHanded;
+  if (vmc.item) vmc.item.visible = false;
+  W.vm = vmc;
+  W.flash = vmc.flash;
+  W.spinner = vmc.spinner;
+  W.muzzleLocal = vmc.muzzleLocal;
+  viewHolder.add(vmc.pivot);
+  W.view = vmc.pivot;
+}
+// заранее собрать модели всех видов оружия (вызывается при загрузке)
+G.warmViewmodels = () => {
+  for (const w of WEAPONS) if (!vmCache.has(w.id)) { try { vmCache.set(w.id, makeViewmodel(w)); } catch (e) { console.warn(e); } }
+  for (const v of vmCache.values()) viewHolder.add(v.pivot);
+  try { renderer.compile(viewScene, viewCamera); } catch (e) { console.warn(e); }
+  viewHolder.clear();
+};
 
 function initInventory() {
   W.inv = {};
@@ -294,23 +368,63 @@ function cycleWeapon(dir) {
   }
 }
 
+// ---- перезарядка ----
+// виды: mag (магазин), boltmag (магазин + затвор каждый раз), shell (по одному патрону, можно прервать выстрелом),
+// break (переломка), rocket (ракета в ствол), box (короб пулемёта), tank (баллон огнемёта)
+function reloadKind(w) {
+  if (w.reloadKind) return w.reloadKind;
+  if (w.id === 'pump' || w.id === 'spas12' || w.id === 'm32' || w.id === 'revolver') return 'shell';
+  if (w.id === 'dbarrel') return 'break';
+  if (w.id === 'rpg') return 'rocket';
+  if (w.id === 'minigun') return 'box';
+  if (w.id === 'flamethrower') return 'tank';
+  if (w.id === 'awp' || w.id === 'barrett') return 'boltmag';
+  return 'mag';
+}
+const SHELL_TIME = { pump: 0.42, spas12: 0.36, m32: 0.5, revolver: 0.3 };
+// события фаз (доля времени → звук); commit — момент, когда патроны уже в оружии
+const RELOAD_EVENTS = {
+  mag:     { ev: [[0.03, 'cloth'], [0.2, 'magout'], [0.62, 'magin']], commit: 0.66, bolt: 0.8 },
+  boltmag: { ev: [[0.03, 'cloth'], [0.2, 'magout'], [0.62, 'magin'], [0.8, 'bolt']], commit: 0.66 },
+  box:     { ev: [[0.08, 'open'], [0.28, 'magout'], [0.62, 'magin'], [0.82, 'close']], commit: 0.66 },
+  tank:    { ev: [[0.05, 'cloth'], [0.22, 'open'], [0.62, 'magin'], [0.8, 'close']], commit: 0.66 },
+  break:   { ev: [[0.1, 'open'], [0.28, 'magout'], [0.5, 'shell'], [0.62, 'shell'], [0.8, 'close']], commit: 0.66 },
+  rocket:  { ev: [[0.12, 'cloth'], [0.58, 'rocket'], [0.84, 'close']], commit: 0.66 },
+};
 function startReload() {
   const w = W.def;
   if (!w || w.cat === 'melee' || W.reload > 0) return;
   const st = W.inv[w.id];
   if (st.mag >= w.mag || st.reserve <= 0) return;
-  W.reload = W.reloadTotal = w.reload;
+  const kind = reloadKind(w);
+  W.rk = kind;
+  W.reloadEmpty = st.mag === 0;
   W.reloadStage = 0;
+  W.reloadCommitted = false;
   W.spin = 0;
   audio.stopLoop('flame');
+  if (kind === 'shell') {
+    W.shell = { phase: 'start', t: 0, start: 0.35, each: SHELL_TIME[w.id] || 0.4, end: W.reloadEmpty && w.id !== 'revolver' && w.id !== 'm32' ? 0.6 : 0.4, loaded: 0, stop: false };
+    const need = Math.min(w.mag - st.mag, st.reserve);
+    W.reload = W.reloadTotal = W.shell.start + need * W.shell.each + W.shell.end;
+    audio.reloadFx(w.id === 'revolver' || w.id === 'm32' ? 'open' : 'cloth');
+  } else {
+    // пустой магазин — дольше (нужно передёрнуть затвор)
+    const extra = W.reloadEmpty && kind === 'mag' ? 1.18 : 1;
+    W.reload = W.reloadTotal = w.reload * extra;
+  }
+}
+function commitReload(w, st) {
+  const take = Math.min(w.mag - st.mag, st.reserve);
+  st.mag += take; st.reserve -= take;
+  W.reloadCommitted = true;
 }
 
 const ray = new THREE.Raycaster();
 const _dir = new THREE.Vector3();
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
-let zombieMeshes = [];
-let rayTargets = [];
+const zombieMeshes = [];
 
 function muzzleWorld(out) {
   // приблизительная позиция ствола в мировых координатах
@@ -349,9 +463,15 @@ function hitZombie(z, dmg, part, point, dir, w, extra = {}) {
   return killed;
 }
 
+const _shootTargets = [];
 function hitscan(origin, dir, range, dmg, w) {
   ray.set(origin, dir); ray.far = range;
-  const hits = ray.intersectObjects(rayTargets, false);
+  // только прокси в ячейках луча + зомби рядом (большая карта — не тестируем всё)
+  _shootTargets.length = 0;
+  world.rayHits(ray, _shootTargets);
+  _shootTargets.push(world.ground);
+  for (const m of zombieMeshes) _shootTargets.push(m);
+  const hits = ray.intersectObjects(_shootTargets, false);
   let pierce = w.pierce || 1;
   const hitSet = new Set();
   let end = null;
@@ -519,7 +639,7 @@ G.spawnAcid = (from, vel, dmg) => {
 };
 
 function pointInCollider(p) {
-  for (const c of world.colliders) {
+  for (const c of world.near(p.x, p.z)) {
     if (c.dead) continue;
     if (p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ && p.y < c.h) return c;
   }
@@ -615,6 +735,7 @@ function damageBarrel(b, dmg) {
     b.collider.dead = true;
     const idx = world.rayMeshes.indexOf(b.mesh); if (idx >= 0) world.rayMeshes.splice(idx, 1);
     world.markGrid();
+    flow.cell = -1;
     explode(new THREE.Vector3(b.x, 0.8, b.z), 6.5, 280, { weapon: { name: 'Взрывная бочка' }, playerDmg: 55 });
   }
 }
@@ -693,11 +814,15 @@ function endWave() {
 function spawnZombie(type) {
   const pts = world.spawnPoints;
   let best = null;
-  for (let i = 0; i < 12; i++) {
+  // большая карта: появляются на расстоянии 24–60 м от игрока (не прямо перед носом и не на другом конце города)
+  _v1.set(player.pos.x, 0, player.pos.z);
+  let bestScore = Infinity;
+  for (let i = 0; i < 40; i++) {
     const p = pts[Math.floor(Math.random() * pts.length)];
-    const d = p.distanceTo(_v1.set(player.pos.x, 0, player.pos.z));
-    if (d > 22 && d < 75) { best = p; break; }
-    if (!best || d > best.distanceTo(_v1)) best = p;
+    const d = p.distanceTo(_v1);
+    if (d > 24 && d < 60) { best = p; break; }
+    const score = d < 24 ? 1000 - d : d;
+    if (score < bestScore) { bestScore = score; best = p; }
   }
   const pos = best.clone();
   pos.x += (Math.random() - 0.5) * 2; pos.z += (Math.random() - 0.5) * 2;
@@ -910,7 +1035,7 @@ function updatePlayer(dt) {
   p.z += player.vel.z * dt;
   const r = player.radius;
   let ground = 0;
-  for (const col of world.colliders) {
+  for (const col of world.near(p.x, p.z)) {
     if (col.dead) continue;
     if (p.x + r <= col.minX || p.x - r >= col.maxX || p.z + r <= col.minZ || p.z - r >= col.maxZ) continue;
     if (player.feet >= col.h - 0.05) { ground = Math.max(ground, col.h); continue; }
@@ -977,15 +1102,39 @@ function updateWeapon(dt) {
   W.ads = clamp(W.ads + (wantAds ? dt * 7 : -dt * 8), 0, 1);
 
   // перезарядка
-  if (W.reload > 0) {
+  if (W.reload > 0 && W.rk === 'shell') {
+    // по одному патрону; выстрел прерывает перезарядку
+    const sh = W.shell;
+    sh.t += dt;
+    if (mouse.left && st.mag > 0 && sh.phase !== 'end') sh.stop = true;
+    if (sh.phase === 'start' && sh.t >= sh.start) { sh.phase = 'load'; sh.t = 0; }
+    if (sh.phase === 'load') {
+      if (sh.stop || st.mag >= w.mag || st.reserve <= 0) { sh.phase = 'end'; sh.t = 0; if (sh.stop) sh.end = Math.min(sh.end, 0.3); }
+      else if (sh.t >= sh.each) {
+        sh.t -= sh.each; st.mag++; st.reserve--; sh.loaded++;
+        audio.reloadFx('shell');
+        if (st.mag >= w.mag || st.reserve <= 0 || sh.stop) { sh.phase = 'end'; sh.t = 0; }
+      }
+    }
+    if (sh.phase === 'end') {
+      if (W.reloadStage === 0) { W.reloadStage = 1; audio.reloadFx(w.id === 'revolver' || w.id === 'm32' ? 'close' : W.reloadEmpty ? 'pump' : 'cloth'); }
+      if (sh.t >= sh.end) { W.reload = 0; W.shell = null; if (sh.stop) W.firedThisPress = false; }
+    }
+    if (W.shell) {
+      const left = Math.min(w.mag - st.mag, st.reserve);
+      W.reload = Math.max(0.01, (sh.phase === 'start' ? sh.start - sh.t : 0) + (sh.phase === 'end' ? 0 : left * sh.each - (sh.phase === 'load' ? sh.t : 0)) + (sh.phase === 'end' ? sh.end - sh.t : sh.end));
+      W.reloadTotal = Math.max(W.reloadTotal, W.reload);
+    }
+  } else if (W.reload > 0) {
     W.reload -= dt;
     const prog = 1 - W.reload / W.reloadTotal;
-    if (W.reloadStage === 0 && prog > 0.15) { audio.reload(0); W.reloadStage = 1; }
-    if (W.reloadStage === 1 && prog > 0.55) { audio.reload(1); W.reloadStage = 2; }
-    if (W.reloadStage === 2 && prog > 0.88) { audio.reload(2); W.reloadStage = 3; }
+    const prof = RELOAD_EVENTS[W.rk] || RELOAD_EVENTS.mag;
+    const evs = prof.ev.slice();
+    if (prof.bolt && W.reloadEmpty) evs.push([prof.bolt, w.cat === 'pistol' ? 'slide' : 'bolt']);
+    while (W.reloadStage < evs.length && prog >= evs[W.reloadStage][0]) { audio.reloadFx(evs[W.reloadStage][1]); W.reloadStage++; }
+    if (!W.reloadCommitted && prog >= prof.commit) commitReload(w, st);
     if (W.reload <= 0) {
-      const take = Math.min(w.mag - st.mag, st.reserve);
-      st.mag += take; st.reserve -= take;
+      if (!W.reloadCommitted) commitReload(w, st);
       W.reload = 0;
     }
   }
@@ -1055,10 +1204,11 @@ function updateWeapon(dt) {
   // переключение
   if (W.switching > 0) { const k = W.switching / 0.35; py -= k * 0.35; rx -= k * 0.8; }
   // перезарядка
-  if (W.reload > 0) {
-    const prog = 1 - W.reload / W.reloadTotal;
-    const k = Math.sin(prog * Math.PI);
-    py -= k * 0.12; rx -= k * 0.5; rz += k * 0.4;
+  const vmc = W.vm;
+  if (vmc) { vmc.lh.position.copy(vmc.rest); vmc.lh.rotation.set(0, 0, 0); vmc.lh.visible = vmc.twoHanded; if (vmc.item) vmc.item.visible = false; }
+  if (W.reload > 0 && vmc) {
+    const o = reloadPose(w, vmc);
+    px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -1081,6 +1231,102 @@ function updateWeapon(dt) {
     muzzleLight.intensity = on ? 12 : 0;
     muzzleLight.position.copy(camera.position);
   }
+}
+
+// ---- анимация перезарядки: поза оружия + путь левой руки ----
+const _sm = (a, b, u) => { const t = clamp((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const _pulse = (a, b, u) => (u < a || u > b ? 0 : Math.sin(((u - a) / (b - a)) * Math.PI));
+const _rp = { px: 0, py: 0, pz: 0, rx: 0, ry: 0, rz: 0 };
+const _ka = new THREE.Vector3(), _kb = new THREE.Vector3();
+// ключевые точки [доля, Vector3] → плавная интерполяция
+function pathAt(keys, u, out) {
+  if (u <= keys[0][0]) return out.copy(keys[0][1]);
+  for (let i = 1; i < keys.length; i++) {
+    if (u <= keys[i][0]) {
+      const [a, pa] = keys[i - 1], [b, pb] = keys[i];
+      const t = _sm(a, b, u);
+      return out.copy(pa).lerp(pb, t);
+    }
+  }
+  return out.copy(keys[keys.length - 1][1]);
+}
+const BELT = new THREE.Vector3(-0.28, -0.5, 0.18);
+function reloadPose(w, vmc) {
+  const o = _rp; o.px = o.py = o.pz = o.rx = o.ry = o.rz = 0;
+  const lh = vmc.lh;
+  const kind = W.rk;
+  const R = vmc.rest, M = vmc.magwell;
+  if (kind === 'shell' && W.shell) {
+    const sh = W.shell;
+    const tIn = sh.phase === 'start' ? _sm(0, sh.start, sh.t) : 1;
+    const tOut = sh.phase === 'end' ? _sm(0, sh.end, sh.t) : 0;
+    const tilt = tIn * (1 - tOut);
+    const rev = w.id === 'revolver' || w.id === 'm32';
+    o.rz += tilt * (rev ? 0.75 : 0.5); o.rx += tilt * (rev ? 0.35 : 0.14); o.px -= tilt * 0.06; o.py -= tilt * 0.02;
+    lh.visible = true;
+    if (sh.phase === 'load') {
+      // рука: пояс → окно заряжания → толкает патрон → обратно
+      const s = sh.t / sh.each;
+      const P = vmc.port;
+      _ka.copy(P).add(_kb.set(0, -0.05, 0.06));
+      pathAt([[0, BELT], [0.45, _ka], [0.62, P], [0.78, _ka], [1, BELT]], s, lh.position);
+      if (vmc.item) vmc.item.visible = s < 0.62;
+      o.py += _pulse(0.55, 0.75, s) * 0.012; o.rx += _pulse(0.55, 0.75, s) * 0.03;
+    } else if (sh.phase === 'start') {
+      pathAt([[0, vmc.twoHanded ? R : BELT], [1, BELT]], tIn, lh.position);
+    } else {
+      // конец: для помпы — передёрнуть цевьё
+      const u = sh.t / sh.end;
+      if (!rev && W.reloadEmpty && !sh.stop) {
+        _ka.copy(R).add(_kb.set(0, 0, 0.11));
+        pathAt([[0, BELT], [0.35, R], [0.55, _ka], [0.75, R], [1, R]], u, lh.position);
+        o.pz += _pulse(0.4, 0.8, u) * 0.025;
+      } else pathAt([[0, BELT], [1, vmc.twoHanded ? R : BELT]], u, lh.position);
+      lh.visible = vmc.twoHanded || u < 0.9;
+    }
+    return o;
+  }
+  const u = clamp(1 - W.reload / W.reloadTotal, 0, 1);
+  const tilt = _sm(0, 0.14, u) * (1 - _sm(0.84, 1, u));
+  lh.visible = vmc.twoHanded || (u > 0.02 && u < 0.97);
+  if (kind === 'break') {
+    // переломить: стволы вниз, вынуть гильзы, вставить два патрона, закрыть
+    o.rx -= tilt * 0.55; o.py -= tilt * 0.04; o.rz += tilt * 0.15;
+    o.py -= _pulse(0.26, 0.36, u) * 0.03; // выброс гильз
+    o.rx += _pulse(0.76, 0.86, u) * 0.25; // защёлкнуть
+    _ka.copy(vmc.port).add(_kb.set(0, 0.02, 0.02));
+    pathAt([[0, R], [0.15, R], [0.32, BELT], [0.42, BELT], [0.56, _ka], [0.66, _ka], [0.78, R], [1, R]], u, lh.position);
+    if (vmc.item) vmc.item.visible = u > 0.36 && u < 0.64;
+    return o;
+  }
+  if (kind === 'rocket') {
+    // ракета вставляется с дульной части
+    o.rx += tilt * 0.35; o.py -= tilt * 0.06; o.px -= tilt * 0.04;
+    const front = _ka.copy(vmc.muzzleLocal).add(_kb.set(0, 0.0, -0.28));
+    const mz = vmc.muzzleLocal;
+    pathAt([[0, R], [0.18, BELT], [0.34, BELT], [0.48, front], [0.6, mz], [0.72, R], [1, R]], u, lh.position);
+    if (vmc.item) vmc.item.visible = u > 0.3 && u < 0.6;
+    o.pz += _pulse(0.56, 0.66, u) * 0.03;
+    return o;
+  }
+  // магазинные виды
+  const heavy = kind === 'box' || kind === 'tank';
+  o.rz += tilt * (heavy ? 0.3 : 0.55); o.rx += tilt * 0.16; o.px -= tilt * 0.05; o.py -= tilt * (heavy ? 0.07 : 0.03);
+  o.py -= _pulse(0.18, 0.3, u) * 0.025; // магазин вынут
+  o.py += _pulse(0.6, 0.7, u) * 0.035; o.rx += _pulse(0.6, 0.7, u) * 0.1; // магазин вставлен
+  const D = _ka.copy(M).add(_kb.set(0, -0.14, 0.03));
+  const bolt = kind === 'boltmag' || (W.reloadEmpty && kind === 'mag');
+  const keys = [[0, R], [0.14, M], [0.26, D.clone()], [0.4, BELT], [0.48, BELT], [0.6, D.clone()], [0.68, M]];
+  if (bolt) {
+    // затвор/затворная рама: рука к правому боку, рывок назад
+    const B0 = w.cat === 'pistol' ? new THREE.Vector3(0.0, 0.03, 0.06) : new THREE.Vector3(0.07, 0.0, Math.max(-0.08, vmc.muzzleLocal.z * 0.1));
+    const B1 = B0.clone(); B1.z += w.cat === 'pistol' ? 0.07 : 0.09;
+    keys.push([0.76, B0], [0.84, B1], [0.88, B0], [1, R]);
+    o.pz += _pulse(0.8, 0.9, u) * 0.03; o.ry -= _pulse(0.72, 0.92, u) * 0.22; o.rz -= _pulse(0.72, 0.92, u) * 0.18;
+  } else keys.push([0.86, R], [1, R]);
+  pathAt(keys, u, lh.position);
+  if (vmc.item) vmc.item.visible = (u > 0.2 && u < 0.38) || (u > 0.44 && u < 0.67);
+  return o;
 }
 
 // ======================= HUD =======================
@@ -1265,7 +1511,7 @@ function enterMenu() {
 function updateMenu(dt) {
   menuT += dt;
   const a = menuT * 0.04;
-  camera.position.set(Math.cos(a) * 26, 7 + Math.sin(menuT * 0.2) * 1.5, Math.sin(a) * 26);
+  camera.position.set(Math.cos(a) * 14, 6 + Math.sin(menuT * 0.2) * 1.2, Math.sin(a) * 14);
   camera.fov = 60; camera.updateProjectionMatrix();
   camera.lookAt(0, 2, 0);
   // цель для зомби — бродячая точка
@@ -1381,6 +1627,19 @@ G.modelReport = () => {
 };
 G.debugSpawn = (type, x, z) => { const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G); zb.spawnT = 0; zb.mesh.position.y = 0; G.zombies.push(zb); return zb; };
 G.debugDrop = (kind, x, z) => dropPickup(kind, { x, z }, 0);
+G.debugShoot = (x, y, z, dx, dy, dz, range = 200) => {
+  ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, dy, dz).normalize());
+  ray.far = range;
+  _shootTargets.length = 0;
+  world.rayHits(ray, _shootTargets);
+  _shootTargets.push(world.ground);
+  for (const m of zombieMeshes) _shootTargets.push(m);
+  return ray.intersectObjects(_shootTargets, false).slice(0, 4).map((h) => ({
+    d: +h.distance.toFixed(2), part: h.object.userData.part ?? null,
+    z: h.object.userData.zombie ? h.object.userData.zombie.def.id : null,
+    kind: h.object.userData.rayNoGrid ? 'ground' : (h.object.userData.part !== undefined ? 'zombie' : 'proxy'),
+  }));
+};
 G.notifySaveReset = () => { ui.updateMenuStats(); };
 
 // ======================= ГЛАВНЫЙ ЦИКЛ =======================
@@ -1395,9 +1654,8 @@ function loop(now) {
 
   if (G.state === 'playing' || G.state === 'dead') {
     G.stats.time += G.state === 'playing' ? dt : 0;
-    zombieMeshes = [];
+    zombieMeshes.length = 0;
     for (const z of G.zombies) if (!z.dead && z.spawnT <= 0) for (const m of z.model.hit) zombieMeshes.push(m);
-    rayTargets = zombieMeshes.concat(world.rayMeshes);
     if (G.state === 'playing') {
       updatePlayer(dt);
       updateWeapon(dt);
@@ -1411,8 +1669,12 @@ function loop(now) {
       viewHolder.position.y = lerp(viewHolder.position.y, -1, dt * 3);
       if (G.deadT > 3) { showGameOver(); viewHolder.position.y = 0; }
     }
-    flow.t -= dt;
-    if (flow.t <= 0) { flow.t = 0.35; computeFlow(); }
+    flow.t -= dt; flow.age += dt;
+    if (flow.t <= 0) {
+      flow.t = 0.3;
+      const N = world.N, cell = clamp(Math.floor(player.pos.z + HALF), 0, N - 1) * N + clamp(Math.floor(player.pos.x + HALF), 0, N - 1);
+      if (cell !== flow.cell || flow.age > 2) computeFlow();
+    }
     for (let i = G.zombies.length - 1; i >= 0; i--) {
       const z = G.zombies[i];
       if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); }
@@ -1420,15 +1682,15 @@ function loop(now) {
     updateProjectiles(dt);
     updatePickups(dt);
     updateHud(dt);
-    world.update(dt);
+    world.update(dt, camera.position);
     effects.update(dt);
   } else if (G.state === 'menu' || G.state === 'splash') {
     if (G.state === 'menu') updateMenu(dt); else { camera.position.set(0, 6, 26); camera.lookAt(0, 2, 0); }
-    world.update(dt);
+    world.update(dt, camera.position);
     effects.update(dt);
   } else if (G.state === 'gameover') {
     for (let i = G.zombies.length - 1; i >= 0; i--) { const z = G.zombies[i]; if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); } }
-    world.update(dt);
+    world.update(dt, camera.position);
     effects.update(dt);
   }
 
@@ -1447,6 +1709,33 @@ function loop(now) {
   }
 }
 
+// ======================= ПРОГРЕВ =======================
+// Компилируем шейдеры всех зомби/оружия/предметов заранее, пока виден экран загрузки:
+// иначе первое появление каждого типа зомби вызывает заметный «фриз».
+const warmKeep = [];
+function warmup() {
+  const t0 = performance.now();
+  try {
+    G.warmViewmodels();
+    camera.position.set(0, 6, 26); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
+    const types = Object.keys(ZOMBIE_TYPES);
+    const tmp = [];
+    types.forEach((t, i) => {
+      const a = (i / types.length) * Math.PI * 2;
+      const z = new Zombie(t, new THREE.Vector3(Math.cos(a) * 7, 0, 12 + Math.sin(a) * 5), G);
+      z.mesh.position.y = 0; z.spawnT = 0;
+      tmp.push(z);
+    });
+    const pk = ['ammo', 'health', 'money', 'armor', 'grenade'].map((k, i) => { const m = buildPickup(k); m.position.set(i - 2, 0, 18); scene.add(m); return m; });
+    renderer.compile(scene, camera);
+    renderer.render(scene, camera);
+    // материалы НЕ освобождаем — тогда скомпилированные шейдеры остаются в кэше на всю игру
+    for (const z of tmp) { scene.remove(z.mesh); warmKeep.push(z.model.mats); }
+    for (const m of pk) scene.remove(m);
+  } catch (e) { console.warn('warmup', e); }
+  console.log(`Прогрев шейдеров: ${Math.round(performance.now() - t0)} мс`);
+}
+
 // ======================= ЗАПУСК =======================
 async function boot() {
   createRenderer();
@@ -1461,6 +1750,7 @@ async function boot() {
     const loaded = await Promise.race([loadCustomModels(ids), new Promise((r) => setTimeout(() => r([]), 8000))]);
     if (loaded.length) console.log('Пользовательские модели:', loaded);
   } catch (e) { console.warn(e); }
+  warmup();
   if (settings.fullscreen && window.native) setFullscreen(true);
   $('loading').classList.add('hidden');
   requestAnimationFrame((t) => { last = t; loop(t); });

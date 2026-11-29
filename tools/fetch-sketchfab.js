@@ -73,6 +73,18 @@ function optimize(src, dst, texSize) {
   }
 }
 
+// сигнатура пост-обработки: если изменилась — нужно повторить fix-specgloss/darken
+function ppSig(entry) {
+  return JSON.stringify({ c: entry.color ?? null, m: entry.colorMix ?? null, d: entry.darken ?? null, s: entry.darkenSat ?? null });
+}
+// spec/gloss → metal/rough (старый формат → белые модели) + затемнение текстур
+function postProcess(out, entry) {
+  try { execFileSync(process.path, [path.join(__dirname, 'fix-specgloss.mjs'), out], { stdio: 'inherit' }); } catch (e) { console.warn('  fix-specgloss:', e.message); }
+  if (entry.darken != null) {
+    try { execFileSync(process.path, [path.join(__dirname, 'darken-textures.mjs'), out], { stdio: 'inherit' }); } catch (e) { console.warn('  darken-textures:', e.message); }
+  }
+}
+
 async function main() {
   const tmp = path.join(ROOT, '.sketchfab-tmp');
   fs.mkdirSync(tmp, { recursive: true });
@@ -82,7 +94,15 @@ async function main() {
       if (ONLY && !ONLY.includes(name)) continue;
       const out = path.join(MODELS, name + '.glb');
       const prev = credits[name];
-      if (!FORCE && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) { console.log(`✓ ${name} уже есть (${prev.name})`); continue; }
+      if (!FORCE && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) {
+        if (prev.pp === ppSig(entry)) { console.log(`✓ ${name} уже есть (${prev.name})`); continue; }
+        // модель та же, но изменились настройки пост-обработки — переделаем на месте
+        console.log(`↻ ${name}: новые настройки пост-обработки, перерабатываю`);
+        postProcess(out, entry);
+        credits[name].pp = ppSig(entry);
+        fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
+        ok++; continue;
+      }
       try {
         let info = null;
         if (entry.uid) {
@@ -99,12 +119,14 @@ async function main() {
         const raw = path.join(tmp, name + '.raw.glb');
         fs.writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
         optimize(raw, out, kind === 'zombies' ? 1024 : 512);
+        postProcess(out, entry);
         if (prev) used.delete(prev.uid);
         used.add(info.uid);
         credits[name] = {
           uid: info.uid, name: info.name, author: info.user?.displayName, authorUrl: info.user?.profileUrl,
           url: `https://sketchfab.com/3d-models/${info.slug || 'model'}-${info.uid}`.replace('/3d-models/model-', '/models/'), license: info.license?.label,
           sizeKB: Math.round(fs.statSync(out).size / 1024),
+          pp: ppSig(entry),
         };
         fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
         ok++;

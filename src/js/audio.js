@@ -165,6 +165,60 @@ class AudioEngine {
     this._tone(g, t, 0.06, 'square', f, f * 0.5, 0.3);
     this._noise(g, t, 0.07, 'bandpass', f * 2, 3, 0.6);
   }
+  // звуки фаз перезарядки: magout, magin, bolt, slide, shell, open, close, pump, rocket, cloth
+  reloadFx(kind) {
+    if (!this.ready) return;
+    const t = this.ctx.currentTime;
+    const { g } = this._out(null, 0.5, 0.06);
+    switch (kind) {
+      case 'magout': // защёлка + выскальзывающий магазин
+        this._tone(g, t, 0.03, 'square', 2400, 1800, 0.25);
+        this._noise(g, t + 0.02, 0.16, 'bandpass', 1800, 2, 0.5, 700);
+        break;
+      case 'magin': // глухой удар магазина и щелчок защёлки
+        this._noise(g, t, 0.06, 'lowpass', 900, 1, 0.9);
+        this._tone(g, t, 0.05, 'triangle', 320, 160, 0.5);
+        this._tone(g, t + 0.05, 0.025, 'square', 3200, 2600, 0.3);
+        this._noise(g, t + 0.05, 0.03, 'highpass', 4000, 1, 0.5);
+        break;
+      case 'bolt': // затвор назад-вперёд
+        this._noise(g, t, 0.07, 'bandpass', 2600, 3, 0.7, 1200);
+        this._tone(g, t, 0.03, 'square', 1400, 900, 0.25);
+        this._noise(g, t + 0.13, 0.08, 'bandpass', 1500, 3, 0.9, 3000);
+        this._tone(g, t + 0.13, 0.04, 'square', 900, 1800, 0.3);
+        break;
+      case 'slide': // затворная рама пистолета
+        this._noise(g, t, 0.05, 'bandpass', 3000, 3, 0.6, 1500);
+        this._noise(g, t + 0.09, 0.05, 'bandpass', 2200, 3, 0.8, 4000);
+        this._tone(g, t + 0.09, 0.03, 'square', 1600, 2400, 0.25);
+        break;
+      case 'shell': // патрон в трубчатый магазин
+        this._noise(g, t, 0.05, 'bandpass', 1400, 2, 0.6);
+        this._tone(g, t + 0.02, 0.04, 'triangle', 700, 500, 0.35);
+        this._tone(g, t + 0.05, 0.02, 'square', 2600, 2200, 0.15);
+        break;
+      case 'open': // переломить ствол / открыть барабан
+        this._tone(g, t, 0.05, 'square', 1800, 1100, 0.25);
+        this._noise(g, t, 0.12, 'bandpass', 1200, 2, 0.5, 600);
+        break;
+      case 'close':
+        this._noise(g, t, 0.05, 'lowpass', 1200, 1, 0.8);
+        this._tone(g, t, 0.05, 'square', 1100, 1900, 0.3);
+        break;
+      case 'pump': // цевьё назад-вперёд
+        this._noise(g, t, 0.09, 'bandpass', 900, 2, 0.9, 1600);
+        this._tone(g, t, 0.06, 'sawtooth', 300, 200, 0.2);
+        this._noise(g, t + 0.16, 0.09, 'bandpass', 1600, 2, 1.0, 800);
+        this._tone(g, t + 0.16, 0.05, 'square', 600, 400, 0.25);
+        break;
+      case 'rocket':
+        this._noise(g, t, 0.3, 'bandpass', 600, 1.5, 0.6, 1400);
+        this._tone(g, t + 0.28, 0.07, 'triangle', 220, 120, 0.6);
+        break;
+      default: // cloth / рука
+        this._noise(g, t, 0.14, 'lowpass', 700, 0.7, 0.35);
+    }
+  }
   empty() {
     if (!this.ready) return;
     const t = this.ctx.currentTime;

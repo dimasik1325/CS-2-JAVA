@@ -152,7 +152,12 @@ export class Zombie {
     if (this.model.mixer) {
       const ac = this.model.actions;
       if (!this.dead && ac.walk) ac.walk.timeScale = Math.max(0.35, Math.min(2.2, this.vel.length() / Math.max(0.5, this.def.speed * 0.8)));
-      this.model.mixer.update(dt);
+      // LOD анимации: дальние зомби обновляют скелет реже (экономия процессора)
+      this.animAcc = (this.animAcc || 0) + dt;
+      const cam = G.camera.position;
+      const d2 = (cam.x - p.x) ** 2 + (cam.z - p.z) ** 2;
+      const step = d2 > 45 * 45 ? 1 / 10 : d2 > 22 * 22 ? 1 / 24 : 0;
+      if (this.animAcc >= step || this.dead) { this.model.mixer.update(this.animAcc); this.animAcc = 0; }
     }
     if (this.model.proc && !this.dead) this.model.proc.update(dt, Math.max(0.3, Math.min(2.5, this.vel.length() / 1.7)));
 
@@ -406,7 +411,7 @@ export class Zombie {
   resolve(G) {
     const p = this.pos;
     const r = this.radius;
-    for (const c of G.world.colliders) {
+    for (const c of G.world.near(p.x, p.z)) {
       if (c.dead) continue;
       if (p.x + r < c.minX || p.x - r > c.maxX || p.z + r < c.minZ || p.z - r > c.maxZ) continue;
       if (p.y > c.h) continue;

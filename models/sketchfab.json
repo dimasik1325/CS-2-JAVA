@@ -3,9 +3,7 @@
   "zombies": {
     "zombie_walker": {
       "query": "zombie walk",
-      "uid": "165fd9342c364216bfdd8c2f1102223c",
-      "color": "#7a8f62",
-      "colorMix": 0.6
+      "uid": "98415df5d3124381a46ccef5c2e02b71"
     },
     "zombie_runner": {
       "query": "zombie run",
@@ -25,7 +23,9 @@
     },
     "zombie_armored": {
       "query": "soldier zombie",
-      "uid": ""
+      "uid": "",
+      "color": "#3b4048",
+      "colorMix": 0.85
     },
     "zombie_brute": {
       "query": "zombie brute",
@@ -47,8 +47,7 @@
     "zombie_police": {
       "query": "zombie police",
       "uid": "86e3d6cf08084e69985ed2df1744e372",
-      "procedural": true,
-      "color": "#2f4170"
+      "procedural": true
     },
     "zombie_skeleton": {
       "query": "skeleton walk",
@@ -67,7 +66,9 @@
     "zombie_butcher": {
       "query": "butcher",
       "uid": "8d76c3ade3bf46218c782f983b0b0596",
-      "procedural": true
+      "procedural": true,
+      "darken": 0.6,
+      "darkenSat": 0.8
     },
     "zombie_boss": {
       "query": "zombie mutant monster",

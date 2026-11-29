@@ -444,7 +444,7 @@ export const hud = {
     this.moneyPlusT = 1.5;
   },
   radar(player, yaw, zombies, pickups) {
-    const ctx = this.radarCtx, W = 160, R = 78, range = 45;
+    const ctx = this.radarCtx, W = 160, R = 78, range = 75;
     ctx.clearRect(0, 0, W, W);
     ctx.save();
     ctx.translate(W / 2, W / 2);
