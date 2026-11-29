@@ -6,7 +6,7 @@
 — weapon_bat.glb: spec/gloss не найден
 — weapon_chainsaw.glb: spec/gloss не найден
 — weapon_dbarrel.glb: spec/gloss не найден
-spec/gloss → PBR: weapon_deagle.glb (материалов: 11)
+— weapon_deagle.glb: spec/gloss не найден
 — weapon_flamethrower.glb: spec/gloss не найден
 — weapon_glock.glb: spec/gloss не найден
 — weapon_katana.glb: spec/gloss не найден
