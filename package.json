@@ -13,6 +13,8 @@
     "dist": "node tools/copy-libs.js && electron-builder --win portable --x64 --publish never"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
     "electron": "^38.0.0",
     "electron-builder": "^26.0.0",
     "three": "^0.187.0"

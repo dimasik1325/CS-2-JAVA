@@ -42,6 +42,22 @@ export const ui = {
     if (id === 'shop') shop.open();
     if (id === 'graphics') this.refreshGraphics();
     if (id === 'settings') this.refreshSettings();
+    if (id === 'credits') this.refreshCredits();
+  },
+  async refreshCredits() {
+    const el = $('creditsBody');
+    let credits = {};
+    try { const r = await fetch('../models/credits.json'); if (r.ok) credits = await r.json(); } catch (e) { /* нет */ }
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const label = (k) => {
+      const [kind, id] = k.split(/_(.+)/);
+      return kind === 'zombie' ? '🧟 ' + (ZOMBIE_TYPES[id]?.name || id) : '🔫 ' + (WEAPON_MAP[id]?.name || id);
+    };
+    const rows = Object.entries(credits).map(([k, c]) => `<tr><td>${esc(label(k))}</td><td>«${esc(c.name)}»</td><td>${esc(c.author)}</td><td>${esc(c.license)}</td></tr>`).join('');
+    el.innerHTML = `<p><b>Zombies Shooter</b> — игра на three.js + Electron. Звуки и музыка генерируются процедурно.</p>` +
+      (rows ? `<p>3D-модели с <b>sketchfab.com</b> (лицензии Creative Commons, ссылки — в models/CREDITS.md):</p>
+        <div class="credits-table"><table><tr><th>В игре</th><th>Модель</th><th>Автор</th><th>Лицензия</th></tr>${rows}</table></div>`
+      : `<p>Модели Sketchfab не загружены — используются встроенные модели.</p>`);
   },
   back() {
     if (this.stack.length <= 1) return;
@@ -273,7 +289,7 @@ export const shop = {
     // 3D модель
     this.holder.clear();
     const cm = customModels['weapon_' + w.id];
-    const m = cm ? cloneCustomWeapon(cm, 0.9) : buildWeapon(w);
+    const m = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
     const box = new THREE.Box3().setFromObject(m.group);
     const size = box.getSize(new THREE.Vector3());
     const k = 1.9 / Math.max(size.x, size.y, size.z);

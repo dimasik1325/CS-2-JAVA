@@ -327,14 +327,22 @@ export function buildPickup(kind) {
   return g;
 }
 
-// ======================= ПОЛЬЗОВАТЕЛЬСКИЕ .GLB МОДЕЛИ =======================
-// Положите файлы в папку models/ (рядом с игрой или рядом с .exe):
-//   zombie_walker.glb, zombie_runner.glb, ... zombie_boss.glb, weapon_ak47.glb и т.д.
+// ======================= .GLB МОДЕЛИ (Sketchfab) =======================
+// Модели лежат в папке models/ (скачиваются tools/fetch-sketchfab.js) или в папке models рядом с .exe:
+//   zombie_walker.glb … zombie_boss.glb, weapon_ak47.glb и т.д.
 export const customModels = {};
+export const modelCfg = {};
+const _bv = new THREE.Vector3();
+
 export async function loadCustomModels(ids) {
   const loader = new GLTFLoader();
   const sources = [];
-  // 1) папка рядом с .exe (Electron)
+  // настройки ориентации моделей
+  try {
+    const r = await fetch('../models/sketchfab.json');
+    if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}); }
+  } catch (e) { /* нет конфига */ }
+  // 1) папка рядом с .exe (Electron) — имеет приоритет
   try {
     if (window.native?.externalModels) {
       const ext = await window.native.externalModels();
@@ -350,52 +358,175 @@ export async function loadCustomModels(ids) {
     }
   } catch (e) { /* нет манифеста */ }
   await Promise.all(sources.filter((s) => ids.includes(s.name)).map((s) => new Promise((res) => {
-    loader.load(s.url, (gltf) => { customModels[s.name] = gltf; console.log('GLB загружен:', s.name); res(); }, undefined, (err) => { console.warn('GLB ошибка', s.name, err); res(); });
+    loader.load(s.url, (gltf) => {
+      try {
+        prepareGltf(gltf, s.name);
+        customModels[s.name] = gltf;
+      } catch (e) { console.warn('GLB не подготовлен', s.name, e); }
+      res();
+    }, undefined, (err) => { console.warn('GLB ошибка', s.name, err); res(); });
   })));
   return Object.keys(customModels);
 }
 
-// клон GLB-зомби, масштабированный под нужную высоту
-export function cloneCustomZombie(gltf, height) {
-  const root = new THREE.Group();
-  const body = new THREE.Group(); root.add(body);
-  const model = SkeletonUtils.clone(gltf.scene);
-  const box = new THREE.Box3().setFromObject(model);
-  const size = box.getSize(new THREE.Vector3());
-  const k = height / Math.max(0.01, size.y);
-  model.scale.setScalar(k);
-  model.position.y = -box.min.y * k;
-  body.add(model);
-  const hit = [], mats = [];
-  model.traverse((o) => {
-    if (o.isMesh) {
-      o.castShadow = true;
-      o.material = o.material.clone();
-      mats.push(o.material);
-      o.userData.part = 'auto';
-      hit.push(o);
+// убрать «root motion» (смещение тела вперёд внутри анимации), чтобы зомби шли на месте, а двигала их игра
+function inPlace(clip) {
+  for (const tr of clip.tracks) {
+    if (!tr.name.endsWith('.position')) continue;
+    const t = tr.times, v = tr.values, n = t.length;
+    if (n < 2) continue;
+    const T0 = t[0], T = t[n - 1] - T0 || 1;
+    for (let a = 0; a < 3; a++) {
+      const d = v[(n - 1) * 3 + a] - v[a];
+      if (Math.abs(d) < 1e-4) continue;
+      for (let i = 0; i < n; i++) v[i * 3 + a] -= d * ((t[i] - T0) / T);
     }
-  });
-  let mixer = null;
-  if (gltf.animations?.length) {
-    mixer = new THREE.AnimationMixer(model);
-    const clip = gltf.animations.find((a) => /walk|run|move/i.test(a.name)) || gltf.animations[0];
-    mixer.clipAction(clip).play();
   }
-  return { root, body, parts: {}, hit, mats, height, mixer, custom: true };
 }
 
-export function cloneCustomWeapon(gltf, length = 0.6) {
-  const g = new THREE.Group();
-  const model = gltf.scene.clone(true);
-  const box = new THREE.Box3().setFromObject(model);
+function prepareGltf(gltf, name) {
+  gltf.scene.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = false;
+      if (o.isSkinnedMesh) o.frustumCulled = false;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of ms) { if (m && m.transparent && m.opacity > 0.95) m.transparent = false; if (m) m.side = THREE.FrontSide; }
+    }
+  });
+  if (name.startsWith('zombie_')) {
+    for (const c of gltf.animations) inPlace(c);
+    const find = (re) => gltf.animations.find((a) => re.test(a.name));
+    gltf.userData.clips = {
+      walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|death|die|attack/i.test(a.name)) || gltf.animations[0] || null,
+      run: find(/run|sprint/i) || null,
+      attack: find(/attack|punch|bite|hit/i) || null,
+      death: find(/death|die|dying|dead/i) || null,
+    };
+  }
+}
+
+// клон GLB-зомби, масштабированный под нужную высоту + невидимые хитбоксы (быстрый и точный рейкаст)
+const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+export function cloneCustomZombie(gltf, height, name, def) {
+  const cfg = modelCfg[name] || {};
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const holder = new THREE.Group(); body.add(holder);
+  const model = SkeletonUtils.clone(gltf.scene);
+  holder.add(model);
+  holder.rotation.set(cfg.rotX || 0, cfg.rotY || 0, cfg.rotZ || 0);
+  holder.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(holder);
   const size = box.getSize(new THREE.Vector3());
-  const longest = Math.max(size.x, size.y, size.z);
-  model.scale.setScalar(length / Math.max(0.001, longest));
-  const c = box.getCenter(new THREE.Vector3()).multiplyScalar(length / longest);
-  model.position.sub(c);
-  if (size.x > size.z) model.rotation.y = Math.PI / 2; // повернуть стволом вперёд
-  g.add(model);
-  const muzzle = new THREE.Object3D(); muzzle.position.set(0, 0, -length / 2); g.add(muzzle);
+  const k = (height / Math.max(0.01, size.y)) * (cfg.scale || 1);
+  holder.scale.setScalar(k);
+  const c = box.getCenter(new THREE.Vector3());
+  holder.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+  const mats = [];
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+      for (const m of [].concat(o.material)) {
+        mats.push(m);
+        if (def?.tint && m.color) m.color.lerp(new THREE.Color(def.tint), 0.35);
+      }
+    }
+  });
+  // хитбоксы
+  const H = height * (cfg.scale || 1);
+  const crawl = def?.id === 'crawler' && (size.z * k > H * 1.2 || cfg.crawl);
+  const w = Math.max(0.35, Math.min(size.x, size.z) * k * 0.7) * (def?.build?.w || 1);
+  const hit = [];
+  const bodyBox = new THREE.Mesh(boxGeo(1, 1, 1), hitMat);
+  bodyBox.scale.set(w, H * 0.8, w * 0.8); bodyBox.position.y = H * 0.4;
+  const headBox = new THREE.Mesh(boxGeo(1, 1, 1), hitMat);
+  const hs = Math.max(0.25, H * 0.17);
+  headBox.scale.set(hs, hs * 1.15, hs); headBox.position.y = H * 0.9;
+  if (crawl) { bodyBox.scale.set(w, H * 0.8, Math.max(0.8, size.z * k * 0.8)); headBox.position.set(0, H * 0.7, size.z * k * 0.4); }
+  bodyBox.userData.part = 'body'; headBox.userData.part = 'head';
+  body.add(bodyBox, headBox); hit.push(headBox, bodyBox);
+  // анимации
+  let mixer = null; const actions = {};
+  const clips = gltf.userData.clips || {};
+  if (clips.walk) {
+    mixer = new THREE.AnimationMixer(model);
+    for (const key of ['walk', 'run', 'attack', 'death']) if (clips[key]) actions[key] = mixer.clipAction(clips[key]);
+    actions.walk.play();
+    actions.walk.time = Math.random() * clips.walk.duration;
+    if (actions.attack) { actions.attack.setLoop(THREE.LoopOnce, 1); actions.attack.clampWhenFinished = false; }
+    if (actions.death) { actions.death.setLoop(THREE.LoopOnce, 1); actions.death.clampWhenFinished = true; }
+  }
+  return { root, body, parts: {}, hit, mats, height: H, mixer, actions, custom: true };
+}
+
+// ориентация оружия: длинная ось → вперёд (-Z), ствол — у узкого конца, верх — по положению ствола
+export function cloneCustomWeapon(gltf, length, name, melee = false) {
+  const cfg = modelCfg[name] || {};
+  const g = new THREE.Group();
+  const holder = new THREE.Group(); g.add(holder);
+  const model = gltf.scene.clone(true);
+  holder.add(model);
+  model.updateMatrixWorld(true);
+  // собрать вершины
+  const pts = [];
+  model.traverse((o) => {
+    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    const pa = o.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pa.count / 4000));
+    for (let i = 0; i < pa.count; i += step) pts.push(_bv.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld).clone());
+  });
+  if (!pts.length) return { group: g, muzzle: new THREE.Object3D(), spinner: null };
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  for (const p of pts) { min.min(p); max.max(p); }
+  const size = new THREE.Vector3().subVectors(max, min);
+  const ax = ['x', 'y', 'z'];
+  const L = ax.reduce((a, b) => (size[b] > size[a] ? b : a));
+  const others = ax.filter((a) => a !== L);
+  const len = size[L];
+  // поперечное сечение у концов
+  const slice = (lo) => {
+    const ext = { [others[0]]: [Infinity, -Infinity], [others[1]]: [Infinity, -Infinity] };
+    for (const p of pts) {
+      const t = (p[L] - min[L]) / len;
+      if (lo ? t > 0.12 : t < 0.88) continue;
+      for (const o of others) { ext[o][0] = Math.min(ext[o][0], p[o]); ext[o][1] = Math.max(ext[o][1], p[o]); }
+    }
+    const area = others.reduce((s, o) => s * Math.max(1e-6, ext[o][1] - ext[o][0]), 1);
+    return { area, ext };
+  };
+  const sLo = slice(true), sHi = slice(false);
+  // огнестрел и клинки: вперёд — узкий конец (ствол / острие); бита, топор: вперёд — широкий конец (front: "wide")
+  let frontIsHigh = cfg.front === 'wide' ? sHi.area > sLo.area : sHi.area < sLo.area;
+  if (cfg.flip) frontIsHigh = !frontIsHigh;
+  const V = size[others[0]] >= size[others[1]] ? others[0] : others[1];
+  const front = frontIsHigh ? sHi : sLo;
+  const frontV = (front.ext[V][0] + front.ext[V][1]) / 2;
+  let upSign = frontV >= (min[V] + max[V]) / 2 ? 1 : -1;
+  if (melee) upSign = 1;
+  if (cfg.flipUp) upSign = -upSign;
+  const unit = (a, sgn) => new THREE.Vector3(a === 'x' ? sgn : 0, a === 'y' ? sgn : 0, a === 'z' ? sgn : 0);
+  const f = unit(L, frontIsHigh ? 1 : -1);
+  const u = unit(V, upSign);
+  const r = new THREE.Vector3().crossVectors(f, u);
+  // R * f = -Z, R * u = +Y, R * r = +X
+  const Mm = new THREE.Matrix4().makeBasis(r, u, f);
+  const Mt = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
+  const R = Mt.multiply(Mm.transpose());
+  holder.quaternion.setFromRotationMatrix(R);
+  if (cfg.roll) holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), cfg.roll);
+  const k = (length / len) * (cfg.scale || 1);
+  holder.scale.setScalar(k);
+  holder.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(holder);
+  const c = box.getCenter(new THREE.Vector3());
+  // хват — примерно на 30% от задней части, верх оружия чуть выше руки
+  const off = cfg.offset || [0, 0, 0];
+  holder.position.set(-c.x + off[0], -box.max.y + (melee ? 0.03 : 0.06) + off[1], -c.z - (melee ? length * 0.35 : length * 0.18) + off[2]);
+  if (melee) holder.position.y = -c.y + off[1];
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.frustumCulled = false; } });
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
+  g.add(muzzle);
   return { group: g, muzzle, spinner: null };
 }

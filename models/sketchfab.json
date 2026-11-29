@@ -1,0 +1,160 @@
+{
+  "_comment": "Модели с sketchfab.com. uid — конкретная модель (https://sketchfab.com/3d-models/...-<uid>). Если uid пустой — скрипт tools/fetch-sketchfab.js сам найдёт подходящую бесплатную (CC) модель по запросу query (затем fallback). Поправки для игры: scale — масштаб; зомби: rotX/rotY/rotZ (радианы); оружие: front ('wide' — вперёд широким концом), flip (развернуть на 180°), flipUp (перевернуть), roll (радианы), offset [x,y,z].",
+  "zombies": {
+    "zombie_walker": {
+      "query": "zombie walk",
+      "uid": "165fd9342c364216bfdd8c2f1102223c"
+    },
+    "zombie_runner": {
+      "query": "zombie run",
+      "uid": "ba0232355d5c4f86aab3edc3cd5d7331"
+    },
+    "zombie_crawler": {
+      "query": "zombie crawl",
+      "uid": ""
+    },
+    "zombie_spitter": {
+      "query": "zombie female",
+      "uid": ""
+    },
+    "zombie_bloater": {
+      "query": "fat zombie",
+      "uid": ""
+    },
+    "zombie_armored": {
+      "query": "soldier zombie",
+      "uid": ""
+    },
+    "zombie_brute": {
+      "query": "zombie brute",
+      "uid": ""
+    },
+    "zombie_leaper": {
+      "query": "ghoul",
+      "uid": "f37f43b23fd541df8a2926571acfce70"
+    },
+    "zombie_screamer": {
+      "query": "zombie scream",
+      "uid": ""
+    },
+    "zombie_toxic": {
+      "query": "zombie hazmat",
+      "uid": ""
+    },
+    "zombie_boss": {
+      "query": "zombie mutant monster",
+      "uid": "d2f9be4f379a410f8c88745921bde6a0"
+    }
+  },
+  "weapons": {
+    "weapon_knife": {
+      "query": "combat knife",
+      "uid": ""
+    },
+    "weapon_bat": {
+      "query": "baseball bat nails",
+      "uid": "",
+      "fallback": [
+        "baseball bat"
+      ],
+      "front": "wide"
+    },
+    "weapon_machete": {
+      "query": "machete",
+      "uid": ""
+    },
+    "weapon_axe": {
+      "query": "fire axe",
+      "uid": "",
+      "front": "wide"
+    },
+    "weapon_katana": {
+      "query": "katana",
+      "uid": ""
+    },
+    "weapon_glock": {
+      "query": "glock 17",
+      "uid": "",
+      "fallback": [
+        "pistol"
+      ]
+    },
+    "weapon_deagle": {
+      "query": "desert eagle",
+      "uid": "",
+      "fallback": [
+        "pistol"
+      ]
+    },
+    "weapon_revolver": {
+      "query": "revolver 357 magnum",
+      "uid": ""
+    },
+    "weapon_uzi": {
+      "query": "uzi",
+      "uid": "",
+      "fallback": [
+        "smg"
+      ]
+    },
+    "weapon_mp5": {
+      "query": "mp5",
+      "uid": ""
+    },
+    "weapon_p90": {
+      "query": "p90",
+      "uid": "",
+      "fallback": [
+        "smg"
+      ]
+    },
+    "weapon_pump": {
+      "query": "remington 870 shotgun",
+      "uid": ""
+    },
+    "weapon_dbarrel": {
+      "query": "double barrel shotgun",
+      "uid": ""
+    },
+    "weapon_aa12": {
+      "query": "aa-12 shotgun",
+      "uid": "",
+      "fallback": [
+        "automatic shotgun"
+      ]
+    },
+    "weapon_ak47": {
+      "query": "ak-47",
+      "uid": ""
+    },
+    "weapon_m4a1": {
+      "query": "m4a1",
+      "uid": ""
+    },
+    "weapon_awp": {
+      "query": "awp sniper",
+      "uid": "",
+      "fallback": [
+        "sniper rifle"
+      ]
+    },
+    "weapon_minigun": {
+      "query": "minigun",
+      "uid": "",
+      "fallback": [
+        "gatling gun"
+      ]
+    },
+    "weapon_rpg": {
+      "query": "rpg-7",
+      "uid": ""
+    },
+    "weapon_flamethrower": {
+      "query": "flamethrower",
+      "uid": "",
+      "fallback": [
+        "flame thrower"
+      ]
+    }
+  }
+}

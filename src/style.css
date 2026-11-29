@@ -223,3 +223,9 @@ kbd { display: inline-block; min-width: 110px; background: #222; border: 1px sol
 .go-stats .rec { grid-column: span 2; text-align: center; color: #6f6; font-weight: 800; margin-top: 6px; }
 
 ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #111; } ::-webkit-scrollbar-thumb { background: #522; }
+
+/* авторы */
+.credits-body { max-height: 60vh; overflow: auto; color: #cfd6dc; line-height: 1.5; }
+.credits-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.credits-table th, .credits-table td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+.credits-table th { color: #ff6a3d; font-weight: 600; }

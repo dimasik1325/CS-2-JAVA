@@ -224,7 +224,7 @@ function buildViewmodel() {
   const w = W.def;
   if (!w) return;
   const cm = customModels['weapon_' + w.id];
-  const vm = cm ? cloneCustomWeapon(cm, w.cat === 'melee' ? 0.6 : 0.75) : buildWeapon(w);
+  const vm = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
   const pivot = new THREE.Group();
   pivot.add(vm.group);
   // руки
@@ -1320,7 +1320,7 @@ document.addEventListener('click', (e) => {
   const a = b.dataset.action;
   switch (a) {
     case 'play': ui.open('difficulty'); break;
-    case 'shop': case 'bestiary': case 'settings': case 'graphics': case 'controls': ui.open(a); break;
+    case 'shop': case 'bestiary': case 'settings': case 'graphics': case 'controls': case 'credits': ui.open(a); break;
     case 'exit': if (window.native?.quit) window.native.quit(); else window.close(); break;
     case 'resume': G.resume(); break;
     case 'quitToMenu': G.toMenu(); break;

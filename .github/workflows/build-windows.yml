@@ -12,6 +12,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      SKETCHFAB_API_TOKEN: ${{ secrets.SKETCHFAB_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -22,6 +24,41 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Кэш моделей Sketchfab
+        uses: actions/cache@v4
+        with:
+          path: |
+            models/*.glb
+            models/credits.json
+          key: sketchfab-${{ hashFiles('models/sketchfab.json', 'tools/fetch-sketchfab.js') }}
+          restore-keys: sketchfab-
+
+      - name: Скачать .glb модели с Sketchfab
+        run: node tools/fetch-sketchfab.js
+
+      - name: Список моделей
+        shell: bash
+        run: |
+          ls -la models
+          cat models/CREDITS.md 2>/dev/null || echo "CREDITS.md нет"
+          node -e "const f='models/credits.json';if(require('fs').existsSync(f))console.log('CREDITS_JSON='+JSON.stringify(require('./'+f)))"
+          {
+            echo "🧟 **Zombies Shooter** — 3D-шутер про выживание против волн зомби."
+            echo
+            echo "**Скачать:** \`ZombiesShooter.exe\` (ниже, в Assets) — портативная версия, установка не нужна, просто запустите."
+            echo
+            echo "Windows 10/11 x64. Если SmartScreen предупредит — «Подробнее» → «Выполнить в любом случае» (файл не подписан цифровой подписью)."
+            echo
+            if [ -f models/CREDITS.md ]; then cat models/CREDITS.md; else echo "_Модели Sketchfab не загружены (нет секрета SKETCHFAB_API_TOKEN) — используются встроенные модели._"; fi
+          } > RELEASE.md
+
+      - name: Upload models
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketchfab-models
+          path: models/
+          if-no-files-found: ignore
 
       - name: Build portable EXE
         run: npm run dist
@@ -50,10 +87,5 @@ jobs:
           name: Zombies Shooter v1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          body: |
-            🧟 **Zombies Shooter** — 3D-шутер про выживание против волн зомби.
-
-            **Скачать:** `ZombiesShooter.exe` (ниже, в Assets) — портативная версия, установка не нужна, просто запустите.
-
-            Windows 10/11 x64. Если SmartScreen предупредит — «Подробнее» → «Выполнить в любом случае» (файл не подписан цифровой подписью).
+          body_path: RELEASE.md
           files: dist/ZombiesShooter.exe

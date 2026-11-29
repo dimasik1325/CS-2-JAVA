@@ -85,6 +85,11 @@ export const WEAPONS = [
 
 export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
 
+// длина .glb модели в руках (в метрах вида от первого лица)
+const VM_LEN = { knife: 0.32, bat: 0.8, machete: 0.6, axe: 0.75, katana: 0.95, glock: 0.24, deagle: 0.3, revolver: 0.32,
+  uzi: 0.36, mp5: 0.6, p90: 0.55, pump: 0.95, dbarrel: 0.95, aa12: 0.9, ak47: 0.9, m4a1: 0.88, awp: 1.15, minigun: 1.0, rpg: 1.0, flamethrower: 0.85 };
+for (const w of WEAPONS) w.vmLen = VM_LEN[w.id] || 0.6;
+
 // улучшение урона: +12% за уровень, максимум 5 уровней
 export const UPGRADE_MAX = 5;
 export function upgradeCost(w, level) { return Math.round((300 + w.price * 0.35) * (level + 1) / 50) * 50; }

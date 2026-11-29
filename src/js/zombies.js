@@ -16,10 +16,10 @@ export const ZOMBIE_TYPES = {
               desc: 'Низкий силуэт — в него сложно попасть.' },
   spitter:  { id: 'spitter', name: 'Плевун', hp: 120, speed: 1.6, dmg: 14, reward: 120, score: 220, minWave: 4, weight: 4,
               skin: 0x86a83a, cloth: 0x3e4a2a, pants: 0x29301f, eyes: 0x99ff33, radius: 0.4, attackRange: 1.4, attackRate: 1, pitch: 1.1,
-              ranged: { min: 5, max: 20, cd: 3.2, speed: 16, dmg: 14 }, desc: 'Плюётся кислотой издалека.' },
+              tint: 0x99ff44, ranged: { min: 5, max: 20, cd: 3.2, speed: 16, dmg: 14 }, desc: 'Плюётся кислотой издалека.' },
   bloater:  { id: 'bloater', name: 'Взрывун', hp: 180, speed: 1.3, dmg: 0, reward: 150, score: 250, minWave: 5, weight: 3,
               skin: 0x8a9a50, cloth: 0x5a5a3a, pants: 0x3a3a2a, eyes: 0xccff00, radius: 0.6, attackRange: 2.0, attackRate: 1, pitch: 0.6, build: { w: 1.25, h: 0.95 },
-              explode: { radius: 5.5, dmg: 45 }, desc: 'Раздутый мешок с газом. Взрывается рядом с вами.' },
+              tint: 0xccdd55, explode: { radius: 5.5, dmg: 45 }, desc: 'Раздутый мешок с газом. Взрывается рядом с вами.' },
   armored:  { id: 'armored', name: 'Бронированный', hp: 260, speed: 1.9, dmg: 18, reward: 180, score: 300, minWave: 6, weight: 3,
               skin: 0x6a7a5a, cloth: 0x3b4733, pants: 0x2f3a2a, radius: 0.45, attackRange: 1.5, attackRate: 1.1, pitch: 0.9, armor: 0.35,
               desc: 'Бывший военный в бронежилете и каске. Цельтесь в лицо.' },
@@ -31,13 +31,13 @@ export const ZOMBIE_TYPES = {
               leap: { min: 4, max: 11, cd: 4 }, desc: 'Совершает длинные прыжки на жертву.' },
   screamer: { id: 'screamer', name: 'Крикун', hp: 110, speed: 2.4, dmg: 8, reward: 160, score: 260, minWave: 8, weight: 2,
               skin: 0xb0b8a8, cloth: 0x5a4a6a, pants: 0x2a2433, eyes: 0xff33ff, radius: 0.38, attackRange: 1.3, attackRate: 1, pitch: 1.6, armLen: 0.95, build: { w: 0.8, h: 1.1 },
-              scream: { cd: 7, radius: 16 }, desc: 'Его вопль ускоряет всех зомби вокруг.' },
+              tint: 0xddccff, scream: { cd: 7, radius: 16 }, desc: 'Его вопль ускоряет всех зомби вокруг.' },
   toxic:    { id: 'toxic', name: 'Токсик', hp: 160, speed: 1.8, dmg: 10, reward: 150, score: 260, minWave: 9, weight: 2,
               skin: 0x4f8a4a, cloth: 0x2d4a2a, pants: 0x1f331d, eyes: 0x33ff66, radius: 0.42, attackRange: 1.4, attackRate: 1, pitch: 0.8,
-              aura: { radius: 2.8, dps: 7 }, desc: 'Окружён ядовитым облаком. Оставляет лужи яда при смерти.' },
+              tint: 0x44ff66, aura: { radius: 2.8, dps: 7 }, desc: 'Окружён ядовитым облаком. Оставляет лужи яда при смерти.' },
   boss:     { id: 'boss', name: 'Мутант-Титан', hp: 6000, speed: 2.0, dmg: 45, reward: 2500, score: 5000, minWave: 999, weight: 0,
               skin: 0x6a3a3a, cloth: 0x2a1515, pants: 0x1a0f0f, eyes: 0xff1100, radius: 1.3, attackRange: 3.2, attackRate: 0.6, pitch: 0.4, build: { w: 2.4, h: 2.2 }, headScale: 1.6,
-              knock: 14, boss: true, desc: 'Босс каждые 5 волн. Удар по земле и рывок.' },
+              tint: 0xff5533, knock: 14, boss: true, desc: 'Босс каждые 5 волн. Удар по земле и рывок.' },
 };
 
 const _v = new THREE.Vector3();
@@ -57,7 +57,7 @@ export class Zombie {
     this.speed = def.speed * G.diff.zSpeed * (0.9 + Math.random() * 0.2) * (1 + Math.min(0.35, wave * 0.012));
     this.dmg = def.dmg * G.diff.zDmg;
     const custom = customModels['zombie_' + type];
-    const model = custom ? cloneCustomZombie(custom, def.build?.h ? 1.8 * def.build.h : (type === 'crawler' ? 0.7 : 1.85)) : buildZombie(def);
+    const model = custom ? cloneCustomZombie(custom, def.build?.h ? 1.8 * def.build.h : (type === 'crawler' ? 0.7 : 1.85), 'zombie_' + type, def) : buildZombie(def);
     this.model = model;
     this.mesh = model.root;
     this.mesh.position.copy(pos);
@@ -111,6 +111,9 @@ export class Zombie {
     G.effects.blood(_v.copy(this.pos).setY(this.height * 0.6), null, this.def.boss ? 5 : 2);
     G.effects.bloodDecal(this.pos.x, this.pos.z, this.def.boss ? 3 : 1.2);
     this.fallDir = Math.random() < 0.5 ? 1 : -1;
+    const ac = this.model.actions;
+    if (ac?.death) { ac.walk?.fadeOut(0.15); ac.attack?.stop(); ac.death.reset().fadeIn(0.15).play(); this.animDeath = true; }
+    else if (ac?.walk) ac.walk.paused = true;
     if (this.def.explode) {
       G.explode(this.pos.clone().setY(0.8), this.def.explode.radius, this.def.explode.dmg * G.diff.zDmg * 3, { source: 'zombie', playerDmg: this.def.explode.dmg * G.diff.zDmg, color: 0x99ff33 });
       this.mesh.visible = false;
@@ -128,7 +131,11 @@ export class Zombie {
     const p = this.pos;
     const def = this.def;
     const anim = this.model.parts;
-    if (this.model.mixer) this.model.mixer.update(dt * (this.dead ? 0 : 1));
+    if (this.model.mixer) {
+      const ac = this.model.actions;
+      if (!this.dead && ac.walk) ac.walk.timeScale = Math.max(0.35, Math.min(2.2, this.vel.length() / Math.max(0.5, this.def.speed * 0.8)));
+      this.model.mixer.update(dt);
+    }
 
     // мигание при попадании / горение
     if (this.flash > 0 || this.burn > 0 || this.tinted) {
@@ -147,8 +154,10 @@ export class Zombie {
     if (this.dead) {
       this.deathT += dt;
       const t = Math.min(1, this.deathT / 0.6);
-      this.model.body.rotation.x = -t * Math.PI / 2 * this.fallDir * (def.id === 'crawler' ? 0 : 1);
-      this.model.body.position.y = t * 0.15;
+      if (!this.animDeath) {
+        this.model.body.rotation.x = -t * Math.PI / 2 * this.fallDir * (def.id === 'crawler' || this.model.custom && this.height < 1 ? 0 : 1);
+        this.model.body.position.y = t * (this.model.custom ? 0.25 : 0.15);
+      }
       if (this.deathT > 3) this.mesh.position.y -= dt * 0.6;
       return this.deathT < 5;
     }
@@ -283,6 +292,7 @@ export class Zombie {
     if (dist < def.attackRange && this.attackCd <= 0 && !G.playerDead && Math.abs(G.player.feet - p.y) < 2.0) {
       this.attackCd = 1 / def.attackRate;
       this.attackAnim = 0.35;
+      if (this.model.actions?.attack) this.model.actions.attack.reset().fadeIn(0.08).play();
       if (def.explode) {
         this.hp = 0; this.die(G, { self: true });
         return true;
