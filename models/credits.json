@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "92b24fc00fc2437d8d082c49635a2324",
-    "name": "G-17",
-    "author": "HXRLS",
-    "authorUrl": "https://sketchfab.com/hxrls",
-    "url": "https://sketchfab.com/models/92b24fc00fc2437d8d082c49635a2324",
+    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
+    "name": "Glock-17",
+    "author": "Nikitos",
+    "authorUrl": "https://sketchfab.com/5Nikitos5",
+    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
     "license": "CC Attribution",
-    "sizeKB": 1798,
+    "sizeKB": 175,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -180,13 +180,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_revolver": {
-    "uid": "e0bbe625b9504ed59db273c310e1cce7",
-    "name": "AnimatedPistol",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/e0bbe625b9504ed59db273c310e1cce7",
+    "uid": "360c6276282e48109fcca66f31004d81",
+    "name": "Revolver .357 Magnum",
+    "author": "Artem Goyko",
+    "authorUrl": "https://sketchfab.com/Artem.Goyko",
+    "url": "https://sketchfab.com/models/360c6276282e48109fcca66f31004d81",
     "license": "CC Attribution",
-    "sizeKB": 1720,
+    "sizeKB": 304,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_uzi": {

@@ -18,9 +18,9 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [G-17](https://sketchfab.com/models/92b24fc00fc2437d8d082c49635a2324) | [HXRLS](https://sketchfab.com/hxrls) | CC Attribution |
+| weapon_glock | [Glock-17](https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
 | weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
-| weapon_revolver | [AnimatedPistol](https://sketchfab.com/models/e0bbe625b9504ed59db273c310e1cce7) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_revolver | [Revolver .357 Magnum](https://sketchfab.com/models/360c6276282e48109fcca66f31004d81) | [Artem Goyko](https://sketchfab.com/Artem.Goyko) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_mp5 | [HK MP5 SMG](https://sketchfab.com/models/fad0226e1dcf4af180f707a5509d3a4e) | [Daniel Zamary](https://sketchfab.com/dani-zzz) | CC Attribution |
 | weapon_p90 | [SMG_90](https://sketchfab.com/models/3b5371ff0db24407ab592997e5038ad3) | [TORI106](https://sketchfab.com/TORI106) | CC Attribution |
