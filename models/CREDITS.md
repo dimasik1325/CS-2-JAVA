@@ -33,3 +33,16 @@
 | weapon_minigun | [Low-Poly M134 Minigun](https://sketchfab.com/3d-models/model-eed0c95de51b4895a48c5729582732cc) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_rpg | [RPG 7 ( Free Model )](https://sketchfab.com/3d-models/model-99c0af8a1803490a86edc48cd3bfc700) | [javadbayat](https://sketchfab.com/javadbayat) | CC Attribution |
 | weapon_flamethrower | [flamethrower Animated](https://sketchfab.com/3d-models/model-642643c436914386b7f4c662246a9cd9) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| zombie_police | [Thriller zombie police](https://sketchfab.com/models/86e3d6cf08084e69985ed2df1744e372) | [snake2881](https://sketchfab.com/snake2881) | CC Attribution |
+| zombie_skeleton | [Skeleton Lord](https://sketchfab.com/models/a3f7b44275cf4c489ad62c535268ac16) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| zombie_nurse | [Esta Nurse](https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8) | [Vasian-Digital3D](https://sketchfab.com/Vasian-Digital3D) | CC Attribution |
+| zombie_burning | [Zombie: The Burnt](https://sketchfab.com/models/263514e15f3c4ef792796399876ca8a8) | [CatBYTE Studio](https://sketchfab.com/K3NMA) | CC Attribution |
+| zombie_butcher | [Butcher](https://sketchfab.com/models/8d76c3ade3bf46218c782f983b0b0596) | [Artise1](https://sketchfab.com/Artise1) | CC Attribution |
+| weapon_sledgehammer | [Sledge Hammer Low-poly](https://sketchfab.com/models/a5bbd2c999da44fca4b3081bc9f83940) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
+| weapon_chainsaw | [Chainsaw scan Medpoly](https://sketchfab.com/models/750d9599050c47b2a8ec094af66210b4) | [sixonetwo](https://sketchfab.com/evan4129) | Free Standard |
+| weapon_m9 | [Beretta M9](https://sketchfab.com/models/d1200d9aa28f466484f7d3fdd7724e76) | [emran.bayati](https://sketchfab.com/emran.bayati) | CC Attribution |
+| weapon_vector | [KRSV VECTOR](https://sketchfab.com/models/609166faf8e5416f957c88e0af657e09) | [h1ggs](https://sketchfab.com/h1ggs) | CC Attribution |
+| weapon_spas12 | [The Franchi SPAS-12](https://sketchfab.com/models/dfb4e1671b5b49e7b8a54cd120fc4d9f) | [Ecler](https://sketchfab.com/ecler) | CC Attribution |
+| weapon_scar | [Low-Poly FN SCAR H](https://sketchfab.com/models/c52bc2a8ddaa47caa34e94d69ff72d96) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_barrett | [Pixel Anti-Material Rifle](https://sketchfab.com/models/aaec27d6e1764681b4c2d6182235ec84) | [Firewarden3D](https://sketchfab.com/Firewarden) | CC Attribution |
+| weapon_m32 | [XM148 Grenade launcher](https://sketchfab.com/models/bd41a09301f04127b873dc3db3829885) | [Ovidiu Barat](https://sketchfab.com/OvidiuBarat) | CC Attribution |
