@@ -2,7 +2,7 @@
 
 | Объект в игре | Модель | Автор | Лицензия |
 |---|---|---|---|
-| zombie_walker | [Zombie Walk Test](https://sketchfab.com/3d-models/model-165fd9342c364216bfdd8c2f1102223c) | [OSCAR CREATIVO](https://sketchfab.com/oscar_creativo) | CC Attribution |
+| zombie_walker | [.fuse female zombie 1](https://sketchfab.com/models/98415df5d3124381a46ccef5c2e02b71) | [Leonardo Carvalho](https://sketchfab.com/livrosparacriancas) | CC Attribution |
 | zombie_runner | [Low poly zombie 1 [Apocalypse | Rigged]](https://sketchfab.com/3d-models/model-ba0232355d5c4f86aab3edc3cd5d7331) | [micaelsampaio](https://sketchfab.com/micaelsampaio) | CC Attribution |
 | zombie_crawler | [Animated Injured Zombie Crawling Loop](https://sketchfab.com/3d-models/model-92e32f2303fa4a339590c243fd6c505a) | [LasquetiSpice](https://sketchfab.com/LasquetiSpice) | CC Attribution |
 | zombie_spitter | [Terrifying Hooded Horror Woman](https://sketchfab.com/3d-models/model-f59d17be392f4494a5b85d927df48ffd) | [Purple.Point](https://sketchfab.com/Purple.Point) | CC Attribution |
