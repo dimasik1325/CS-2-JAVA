@@ -122,142 +122,114 @@
     },
     "weapon_glock": {
       "query": "glock 17",
-      "uid": "92b24fc00fc2437d8d082c49635a2324",
-      "fallback": [
-        "pistol"
-      ]
+      "uid": "415cd71f76c24d1b914f367ba9d5fcf4",
+      "hasHands": true
     },
     "weapon_deagle": {
       "query": "desert eagle",
-      "uid": "577374c350394be1879c0ab7865f7e0b",
-      "fallback": [
-        "pistol"
-      ]
+      "uid": "643b9d61ff49407b84ead78eaf815252",
+      "hasHands": true
     },
     "weapon_revolver": {
       "query": "revolver 357 magnum",
-      "uid": "",
-      "flip": true
+      "uid": "e0bbe625b9504ed59db273c310e1cce7",
+      "flip": true,
+      "hasHands": true
     },
     "weapon_m9": {
       "query": "beretta m9",
-      "uid": "d1200d9aa28f466484f7d3fdd7724e76",
-      "fallback": [
-        "pistol"
-      ]
+      "uid": "b2bea3f4e63f4347b76132e6ced21f20",
+      "hasHands": true
     },
     "weapon_uzi": {
       "query": "uzi",
-      "uid": "d9f0070b3c924caf8fe47e41881389f0",
-      "fallback": [
-        "smg"
-      ]
+      "uid": "15c8e4a315da4683976ad67b35f7e965",
+      "hasHands": true
     },
     "weapon_mp5": {
       "query": "mp5",
-      "uid": "fad0226e1dcf4af180f707a5509d3a4e"
+      "uid": "19278d5f4a334f4abf320bc303ff9be1",
+      "hasHands": true
     },
     "weapon_p90": {
       "query": "p90",
-      "uid": "",
-      "fallback": [
-        "smg"
-      ]
+      "uid": "ffbae6dee9cc47c1810aeb161f8b2b30",
+      "hasHands": true
     },
     "weapon_vector": {
       "query": "kriss vector",
-      "uid": "609166faf8e5416f957c88e0af657e09",
-      "fallback": [
-        "smg"
-      ],
+      "uid": "ffbae6dee9cc47c1810aeb161f8b2b30",
       "maxMB": 40,
-      "flip": true
+      "flip": true,
+      "hasHands": true
     },
     "weapon_pump": {
       "query": "remington 870 shotgun",
-      "uid": ""
+      "uid": "e048ba220f9e49c29a3e808cddc22a0a",
+      "hasHands": true
     },
     "weapon_dbarrel": {
       "query": "double barrel shotgun",
-      "uid": "6f083a5d1c7d4fdebefb5daa8ac5af15"
+      "uid": "e048ba220f9e49c29a3e808cddc22a0a",
+      "hasHands": true
     },
     "weapon_aa12": {
       "query": "aa-12 shotgun",
-      "uid": "",
-      "fallback": [
-        "automatic shotgun"
-      ]
+      "uid": "e048ba220f9e49c29a3e808cddc22a0a",
+      "hasHands": true
     },
     "weapon_spas12": {
       "query": "spas-12",
-      "uid": "",
-      "fallback": [
-        "spas 12",
-        "combat shotgun"
-      ]
+      "uid": "e048ba220f9e49c29a3e808cddc22a0a",
+      "hasHands": true
     },
     "weapon_ak47": {
       "query": "ak-47",
-      "uid": "be9742018bc74683a685bfac71d0b7ea",
-      "fallback": [
-        "ak-47",
-        "akm"
-      ]
+      "uid": "46a12c6d46fe488191d4b08db97d2d2e",
+      "hasHands": true
     },
     "weapon_m4a1": {
       "query": "m4a1",
-      "uid": "1b858701dd7142d9b82bbe3fd121a97b"
+      "uid": "a82fbbb731724390bc88d38940b8b01c",
+      "hasHands": true
     },
     "weapon_awp": {
       "query": "awp sniper",
-      "uid": "",
-      "fallback": [
-        "sniper rifle"
-      ]
+      "uid": "fabbdb28933b4209a49405a6d7842490",
+      "hasHands": true
     },
     "weapon_scar": {
       "query": "scar-h",
-      "uid": "",
-      "fallback": [
-        "fn scar",
-        "scar rifle"
-      ]
+      "uid": "5e64d6245bba4a819b9fef578c34b3fe",
+      "hasHands": true
     },
     "weapon_barrett": {
       "query": "barrett m82",
-      "uid": "9c7027e5a64e40e9ae927adb0872b6d8",
-      "fallback": [
-        "barrett",
-        "sniper rifle"
-      ],
-      "color": "#34362f"
+      "uid": "8ca2683375ae46028f43a61708193eee",
+      "color": "#34362f",
+      "hasHands": true
     },
     "weapon_minigun": {
       "query": "minigun",
-      "uid": "",
-      "fallback": [
-        "gatling gun"
-      ]
+      "uid": "1cfaabe4c0bd4db189d4768ead272e8a",
+      "hasHands": true
     },
     "weapon_rpg": {
       "query": "rpg-7",
-      "uid": "",
-      "front": "wide"
+      "uid": "ea54d16860c14dffaede1e50a4f19a36",
+      "front": "wide",
+      "hasHands": false
     },
     "weapon_m32": {
       "query": "milkor mgl",
-      "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
-      "fallback": [
-        "grenade launcher"
-      ],
-      "flip": true
+      "uid": "ea54d16860c14dffaede1e50a4f19a36",
+      "flip": true,
+      "hasHands": false
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
-      "uid": "",
-      "fallback": [
-        "flame thrower"
-      ]
+      "uid": "1cfaabe4c0bd4db189d4768ead272e8a",
+      "hasHands": true
     }
   }
 }

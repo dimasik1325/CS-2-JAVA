@@ -743,5 +743,30 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
   g.add(muzzle);
-  return { group: g, muzzle, spinner: null };
+  // --- baked-анимация перезарядки (AnimationMixer) ---
+  // Если в gltf есть анимации, найти reload-clip и подготовить mixer + action.
+  // Анимация воспроизводится ТОЛЬКО при перезарядке (её запускает game.js).
+  let mixer = null, reloadAction = null, reloadClip = null;
+  const anims = gltf.animations || [];
+  if (anims.length && !melee) {
+    // найти reload-clip: по имени или по длине (reload обычно 1-4 сек)
+    const findReload = () => {
+      // 1) по имени
+      let cl = anims.find((a) => /reload/i.test(a.name));
+      // 2) по содержанию: ключевые кадры с крупными перемещениями в суставах
+      if (!cl) {
+        const cands = anims.filter((a) => a.duration > 0.5 && a.duration < 6);
+        if (cands.length) cl = cands.sort((a, b) => a.duration - b.duration)[0];
+      }
+      return cl;
+    };
+    reloadClip = findReload();
+    if (reloadClip) {
+      mixer = new THREE.AnimationMixer(model);
+      reloadAction = mixer.clipAction(reloadClip);
+      reloadAction.setLoop(THREE.LoopOnce, 1);
+      reloadAction.clampWhenFinished = true;
+    }
+  }
+  return { group: g, muzzle, spinner: null, mixer, reloadAction, reloadClip, hasReloadAnim: !!reloadAction, hasHands: cfg.hasHands === true };
 }

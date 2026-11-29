@@ -241,9 +241,10 @@ function makeViewmodel(w) {
   const vm = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
   const pivot = new THREE.Group();
   pivot.add(vm.group);
-  // правая рука
+  // правая рука (скрывается при baked-анимации перезарядки — модель сама имеет руки)
   const hand = new THREE.Mesh(boxGeo(0.085, 0.095, 0.12), vmSkin); hand.position.set(0.005, -0.07, 0.05); pivot.add(hand);
   const arm = new THREE.Mesh(boxGeo(0.09, 0.09, 0.5), vmSleeve); arm.position.set(0.03, -0.1, 0.32); arm.rotation.x = 0.15; pivot.add(arm);
+  const rhGroup = new THREE.Group(); rhGroup.add(hand); rhGroup.add(arm);
   // левая рука — отдельная группа, двигается при перезарядке
   const twoHanded = w.cat !== 'melee' && w.cat !== 'pistol';
   const lh = new THREE.Group();
@@ -292,7 +293,7 @@ function makeViewmodel(w) {
   const muzzle = vm.muzzle.position.clone();
   const magwell = pistol ? new THREE.Vector3(0.005, -0.15, 0.05) : new THREE.Vector3(0, -0.13, Math.max(-0.12, muzzle.z * 0.18));
   const port = new THREE.Vector3(0.03, -0.05, Math.max(-0.1, muzzle.z * 0.12));
-  return { pivot, flash: fl, spinner: vm.spinner, muzzleLocal: muzzle, lh, item, rest, magwell, port, twoHanded };
+  return { pivot, flash: fl, spinner: vm.spinner, muzzleLocal: muzzle, lh, item, rest, magwell, port, twoHanded, rhGroup, mixer: vm.mixer, reloadAction: vm.reloadAction, hasReloadAnim: vm.hasReloadAnim, hasHands: vm.hasHands };
 }
 const _cylCache = new Map();
 function cylGeoVM(r, h) {
@@ -308,7 +309,11 @@ function buildViewmodel() {
   let vmc = vmCache.get(w.id);
   if (!vmc) { vmc = makeViewmodel(w); vmCache.set(w.id, vmc); }
   vmc.flash.visible = false;
-  vmc.lh.position.copy(vmc.rest); vmc.lh.visible = vmc.twoHanded;
+  vmc.lh.position.copy(vmc.rest);
+  // скрыть прозаические руки, если модель имеет baked-руки в модели
+  const bakedHands = vmc.hasHands;
+  vmc.lh.visible = vmc.twoHanded && !bakedHands;
+  if (vmc.rhGroup) vmc.rhGroup.visible = !bakedHands;
   if (vmc.item) vmc.item.visible = false;
   W.vm = vmc;
   W.flash = vmc.flash;
@@ -403,6 +408,12 @@ function startReload() {
   W.reloadCommitted = false;
   W.spin = 0;
   audio.stopLoop('flame');
+  // запустить baked-анимацию перезарядки (только если модель её содержит)
+  const vmc = vmCache.get(w.id);
+  if (vmc?.hasReloadAnim && vmc.reloadAction) {
+    vmc.reloadAction.reset();
+    vmc.reloadAction.play();
+  }
   if (kind === 'shell') {
     W.shell = { phase: 'start', t: 0, start: 0.35, each: SHELL_TIME[w.id] || 0.4, end: W.reloadEmpty && w.id !== 'revolver' && w.id !== 'm32' ? 0.6 : 0.4, loaded: 0, stop: false };
     const need = Math.min(w.mag - st.mag, st.reserve);
@@ -1118,7 +1129,7 @@ function updateWeapon(dt) {
     }
     if (sh.phase === 'end') {
       if (W.reloadStage === 0) { W.reloadStage = 1; audio.reloadFx(w.id === 'revolver' || w.id === 'm32' ? 'close' : W.reloadEmpty ? 'pump' : 'cloth'); }
-      if (sh.t >= sh.end) { W.reload = 0; W.shell = null; if (sh.stop) W.firedThisPress = false; }
+      if (sh.t >= sh.end) { W.reload = 0; W.shell = null; if (sh.stop) W.firedThisPress = false; const vmc0 = vmCache.get(w.id); if (vmc0?.reloadAction?.isRunning()) vmc0.reloadAction.stop(); }
     }
     if (W.shell) {
       const left = Math.min(w.mag - st.mag, st.reserve);
@@ -1136,6 +1147,8 @@ function updateWeapon(dt) {
     if (W.reload <= 0) {
       if (!W.reloadCommitted) commitReload(w, st);
       W.reload = 0;
+      const vmc0 = vmCache.get(w.id);
+      if (vmc0?.reloadAction?.isRunning()) vmc0.reloadAction.stop();
     }
   }
 
@@ -1207,6 +1220,10 @@ function updateWeapon(dt) {
   const vmc = W.vm;
   if (vmc) { vmc.lh.position.copy(vmc.rest); vmc.lh.rotation.set(0, 0, 0); vmc.lh.visible = vmc.twoHanded; if (vmc.item) vmc.item.visible = false; }
   if (W.reload > 0 && vmc) {
+    // Если у модели есть baked-анимация перезарядки — пропускаем прозаическую
+    // позу (руки, сдвиги): baked-анимация уже делает всё сама.
+    const bakedReload = vmc.hasReloadAnim && vmc.reloadAction?.isRunning();
+    if (!bakedReload) {
     const o = reloadPose(w, vmc);
     px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
     // перезарядка: плавно поднимаем оружие к груди и УКРЕПЯем в reload-
@@ -1226,6 +1243,7 @@ function updateWeapon(dt) {
     rx -= 0.30 * k * f;  // наклон вперёд — видна нижняя часть (магазин/окно/ствол)
     rz += 0.12 * k * f;  // чуть повернуть по кругу — естественный поворот
     ry += 0.06 * k * f;  // чуть к камере
+    } // конец прозаической позы (baked-анимация включается только при перезарядке)
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -1747,6 +1765,13 @@ function loop(now) {
     for (let i = G.zombies.length - 1; i >= 0; i--) { const z = G.zombies[i]; if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); } }
     world.update(dt, camera.position);
     effects.update(dt);
+  }
+
+  // обновление baked-анимаций перезарядки вьюмоделей
+  if (G.state === 'playing' || G.state === 'dead' || G.state === 'paused') {
+    for (const vmc of vmCache.values()) {
+      if (vmc.mixer && vmc.reloadAction?.isRunning()) vmc.mixer.update(dt);
+    }
   }
 
   // тени следуют за камерой
