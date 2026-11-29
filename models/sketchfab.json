@@ -59,7 +59,9 @@
     "zombie_nurse": {
       "query": "nurse",
       "uid": "b079df9ccd45408ab08ff318d20861b8",
-      "procedural": true
+      "procedural": true,
+      "darken": 0.85,
+      "darkenSat": 0.9
     },
     "zombie_burning": {
       "query": "burnt zombie",

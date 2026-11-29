@@ -337,7 +337,7 @@
     "url": "https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8",
     "license": "CC Attribution",
     "sizeKB": 1455,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+    "pp": "{\"c\":null,\"m\":null,\"d\":0.85,\"s\":0.9}"
   },
   "zombie_burning": {
     "uid": "263514e15f3c4ef792796399876ca8a8",
