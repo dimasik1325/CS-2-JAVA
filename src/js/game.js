@@ -218,7 +218,7 @@ G.shake = (a) => { if (settings.cameraShake) shakeTrauma = Math.min(1, shakeTrau
 const W = {
   slot: 0, lastSlot: 0, def: null, inv: {}, cd: 0, reload: 0, reloadTotal: 0, reloadStage: 0, switching: 0,
   ads: 0, spin: 0, bloom: 0, kick: 0, swing: -1, swingDur: 0.3, pendingMelee: null, firedThisPress: false,
-  flashT: 0, view: null, quick: -1, swayX: 0, swayY: 0,
+  flashT: 0, view: null, quick: -1, swayX: 0, swayY: 0, inspect: -1, inspectT: 0,
 };
 G.W = W;
 
@@ -364,7 +364,7 @@ function selectSlot(i, force = false) {
   W.slot = i;
   W.def = WEAPON_MAP[id];
   addToInventory(id);
-  W.switching = 0.35; W.reload = 0; W.spin = 0; W.swing = -1; W.pendingMelee = null;
+  W.switching = 0.35; W.reload = 0; W.spin = 0; W.swing = -1; W.pendingMelee = null; W.inspect = -1;
   audio.stopLoop('flame'); audio.stopLoop('spin');
   audio.switchWeapon();
   buildViewmodel();
@@ -613,6 +613,45 @@ function applyMelee(w) {
   for (const b of world.barrels) if (b.alive && Math.hypot(b.x - player.pos.x, b.z - player.pos.z) < w.range + 0.4) { damageBarrel(b, w.dmg); any = true; }
   if (any) { audio.meleeHit(null, w.dmg > 100); G.shake(0.12); }
 }
+
+// Анимации ударов ближнего оружия — отдельная анимация для каждого вида.
+// Возвращает смещения (px,py,pz) и повороты (rx,ry,rz), которые суммируются
+// к базовой позе weapons-viewmodel в updateWeapon. t — прогресс 0→1, k — 0→1→0
+// (подъём-удар-возврат).
+function meleeSwingAnim(w, t, k) {
+  const id = w.id;
+  if (id === 'knife') {
+    // тычок вперёд: короткое движение стволом/остриём
+    return { pz: -k * 0.25, px: -k * 0.08, rx: -k * 0.3 };
+  }
+  if (id === 'bat') {
+    // широкий горизонтальный удар битой (как биттер по мячу)
+    return { px: -k * 0.4, py: Math.sin(t * Math.PI) * 0.08, ry: k * 1.4, rz: k * 1.0, rx: -k * 0.3 };
+  }
+  if (id === 'machete') {
+    // диагональный рубящий удар: поворот через тело
+    return { px: -k * 0.42, py: Math.sin(t * Math.PI) * 0.06, ry: k * 1.1, rz: k * 1.2, rx: -k * 0.45 };
+  }
+  if (id === 'axe') {
+    // рубящий удар сверху вниз: подъём и удар топором
+    return { px: -k * 0.3, py: -Math.abs(Math.sin(t * Math.PI)) * 0.12, ry: k * 0.7, rz: k * 0.6, rx: k * 0.6 - k * 0.8 };
+  }
+  if (id === 'katana') {
+    // быстрый горизонтальный удар саблей: резкий поворот
+    return { px: -k * 0.35, py: Math.sin(t * Math.PI) * 0.05, ry: k * 1.6, rz: k * 0.8, rx: -k * 0.35 };
+  }
+  if (id === 'sledgehammer') {
+    // мощный удар сверху кувалдой: медленный подъём и тяжёлый удар
+    return { px: -k * 0.45, py: -Math.abs(Math.sin(t * Math.PI)) * 0.18, ry: k * 0.5, rz: k * 0.4, rx: k * 0.8 - k * 0.6 };
+  }
+  if (id === 'chainsaw') {
+    // бросок вперёд с вибрацией (бензопила) — быстрый, с дрожанием
+    return { pz: -k * 0.3, px: -k * 0.1, rx: -k * 0.4, ry: Math.sin(t * 30) * k * 0.08, rz: Math.sin(t * 25) * k * 0.06 };
+  }
+  // snowball и прочие — бросок
+  return { pz: -k * 0.3, px: -k * 0.15, rx: -k * 0.4 };
+}
+G.meleeSwingAnim = meleeSwingAnim;
 
 // ======================= СНАРЯДЫ И ВЗРЫВЫ =======================
 const rocketGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.5, 8); rocketGeo.rotateX(Math.PI / 2);
@@ -1194,7 +1233,7 @@ function updateWeapon(dt) {
 
   // стрельба
   W.cd -= dt;
-  const canAct = W.switching <= 0 && W.reload <= 0 && W.quick < 0 && !G.sprinting;
+  const canAct = W.switching <= 0 && W.reload <= 0 && W.quick < 0 && !G.sprinting && W.inspect < 0;
   if (w.spinup) {
     if (mouse.left && W.reload <= 0) { W.spin = Math.min(w.spinup, W.spin + dt); audio.startLoop('spin', 'spin'); }
     else { W.spin = Math.max(0, W.spin - dt * 0.7); if (W.spin <= 0) audio.stopLoop('spin'); }
@@ -1280,14 +1319,32 @@ function updateWeapon(dt) {
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
-  // удар
+  // удар — отдельная анимация для каждого ближнего оружия
   if (W.swing >= 0) {
     const t = W.swing;
     const k = t < 0.35 ? t / 0.35 : 1 - (t - 0.35) / 0.65;
-    if (w.id === 'knife') { pz -= k * 0.25; px -= k * 0.08; rx -= k * 0.3; }
-    else { px -= k * 0.45; py += Math.sin(t * Math.PI) * 0.1; ry += k * 1.4; rz += k * 1.2; rx -= k * 0.5; }
+    const a = meleeSwingAnim(w, t, k);
+    px += a.px || 0; py += a.py || 0; pz += a.pz || 0;
+    rx += a.rx || 0; ry += a.ry || 0; rz += a.rz || 0;
   }
   if (W.quick >= 0) { const k = Math.sin(W.quick * Math.PI); pz -= k * 0.3; px -= k * 0.15; rx -= k * 0.4; }
+  // просмотр оружия (кнопка I): медленное вращение модели перед игроком
+  if (W.inspect >= 0) {
+    W.inspectT -= dt;
+    if (W.inspectT <= 0) { W.inspect = -1; }
+    else {
+      const u = 1 - Math.max(0, W.inspectT) / 3.0; // 0 → 1
+      // плавный вход-выход, поворот по Y туда-сюда +  slight tilt
+      const ease = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1;
+      const sway = Math.sin(u * Math.PI * 2.2) * 0.9;
+      px = 0.22 - 0.02 + Math.sin(u * Math.PI * 2.2) * 0.04;
+      py = -0.2 + Math.sin(u * Math.PI * 2.2) * 0.05;
+      pz = -0.42;
+      rx = 0.05 + Math.sin(u * Math.PI * 2.2) * 0.12 * ease;
+      ry = sway * ease;
+      rz = Math.sin(u * Math.PI * 4.4) * 0.08 * ease;
+    }
+  }
   v.position.set(px, py, pz);
   v.rotation.set(rx, ry, rz);
   if (W.flash) {
@@ -1767,6 +1824,10 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyE') G.useRequested = true;
     if (e.code === 'KeyG') throwGrenade();
     if (e.code === 'KeyV' && W.quick < 0 && W.swing < 0 && W.def?.cat !== 'melee') meleeAttack(WEAPON_MAP.knife, true);
+    if (e.code === 'KeyI' && W.inspect < 0 && W.reload <= 0 && W.switching <= 0 && !G.sprinting) {
+      W.inspect = 0; W.inspectT = 3.0; mouse.left = mouse.right = false;
+      audio.melee(null);
+    }
     if (e.code === 'KeyH') {
       if (save.supplies.medkits > 0 && player.hp < player.maxHp) { save.supplies.medkits--; player.hp = Math.min(player.maxHp, player.hp + 60); audio.pickup('health'); hud.notify('+60 HP', '#66ff66'); }
       else if (save.supplies.medkits <= 0) hud.notify('Нет аптечек', '#f66');

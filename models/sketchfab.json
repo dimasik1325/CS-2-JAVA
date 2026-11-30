@@ -139,7 +139,7 @@
       "uid": "3def6e3980e64dfa832f298004ce1b94",
       "axis": "x",
       "up": "y",
-      "offset": [0, 0.15, 0]
+      "offset": [0, 0.503, 0]
     },
     "weapon_m9": {
       "query": "beretta m9",
