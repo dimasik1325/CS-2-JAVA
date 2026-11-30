@@ -1855,6 +1855,27 @@ function zombiePop(done) {
     done();
   }, 1300);
 }
+// Скример зомби при выходе из приложения (кнопка «Выход») — резкий
+// джамп-скар: лицо сlams-in со вспышкой и трёском, громкий крик,
+// и только потом приложение закрывает окно.
+function zombieScreamer(done) {
+  if (_zombiePopping) { done(); return; }
+  const ov = $('zombiePop');
+  if (!ov) { done(); return; }
+  _zombiePopping = true;
+  document.exitPointerLock?.();
+  audio.scream(); // громкий крик зомби
+  ov.classList.remove('hidden', 'show', 'scream');
+  void ov.offsetWidth; // сброс анимации для повторного вызова
+  ov.classList.add('scream');
+  _zombiePopTimer = setTimeout(() => {
+    ov.classList.remove('scream');
+    ov.classList.add('hidden');
+    _zombiePopping = false;
+    _zombiePopTimer = null;
+    done();
+  }, 1800);
+}
 G.toMenu = () => {
   zombiePop(() => {
     if (G.inGame && G.stats) finalizeRun();
@@ -2037,7 +2058,7 @@ document.addEventListener('click', (e) => {
   switch (a) {
     case 'play': ui.open('difficulty'); break;
     case 'shop': case 'bestiary': case 'settings': case 'graphics': case 'controls': case 'credits': case 'inventory': ui.open(a); break;
-    case 'exit': if (window.native?.quit) window.native.quit(); else window.close(); break;
+    case 'exit': zombieScreamer(() => { if (window.native?.quit) window.native.quit(); else window.close(); }); break;
     case 'resume': G.resume(); break;
     case 'quitToMenu': G.toMenu(); break;
     case 'retry': G.startGame(G.diffKey); break;

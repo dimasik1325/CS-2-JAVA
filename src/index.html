@@ -281,9 +281,10 @@
     </div>
   </div>
 
-  <!-- ===================== ВЫНОС ЛИЦА ЗОМБИ ПРИ ВЫХОДЕ ===================== -->
+  <!-- ===================== ВЫНОС ЛИЦА ЗОМБИ (выход / переход в меню) ===================== -->
   <div id="zombiePop" class="screen hidden">
-    <img src="img/zombie_face.svg" alt="" />
+    <div class="zpop-flash"></div>
+    <img src="img/zombie_scream.png" alt="" onerror="this.src='img/zombie_face.svg'" />
   </div>
 
   <script type="module" src="js/game.js"></script>
