@@ -6,7 +6,8 @@
 ✗ weapon_barrett.glb: после обработки в weapon_barrett.glb остался spec/gloss (spec/gloss остался после обработки)
 — weapon_bat.glb: spec/gloss не найден
 — weapon_chainsaw.glb: spec/gloss не найден
-spec/gloss → PBR: weapon_cz75.glb (материалов: 8)
+  ! gltf-transform упал для weapon_cz75.glb: start offset of Uint32Array should be a multiple of 4
+✗ weapon_cz75.glb: после обработки в weapon_cz75.glb остался spec/gloss (spec/gloss остался после обработки)
 — weapon_dbarrel.glb: spec/gloss не найден
 — weapon_deagle.glb: spec/gloss не найден
 — weapon_dragunov.glb: spec/gloss не найден
