@@ -18,6 +18,7 @@
 — weapon_m1014.glb: spec/gloss не найден
 — weapon_m16.glb: spec/gloss не найден
 — weapon_m1911.glb: spec/gloss не найден
+— weapon_m2.glb: spec/gloss не найден
 — weapon_m32.glb: spec/gloss не найден
 — weapon_m4a1.glb: spec/gloss не найден
 — weapon_m60.glb: spec/gloss не найден
