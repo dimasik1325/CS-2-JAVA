@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#1a0606"/>
+      <stop offset="70%" stop-color="#080303"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    <radialGradient id="face" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#869a6e"/>
+      <stop offset="55%" stop-color="#5d6f48"/>
+      <stop offset="100%" stop-color="#33402a"/>
+    </radialGradient>
+    <radialGradient id="cheek" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3a4a2c" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#2a3520" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5a3c"/>
+      <stop offset="45%" stop-color="#c1121f"/>
+      <stop offset="100%" stop-color="#3a0000"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff6a40" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff6a40" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mouth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a0606"/>
+      <stop offset="100%" stop-color="#2a0808"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+  </defs>
+
+  <!-- фон -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- туманный красный свет вокруг лица -->
+  <circle cx="256" cy="235" r="230" fill="url(#glow)"/>
+
+  <!-- тело/шея -->
+  <path d="M180 512 C 180 470 196 450 256 450 C 316 450 332 470 332 512 Z" fill="#3c4a30"/>
+
+  <!-- голова -->
+  <path d="M256 70
+           C 330 70 388 130 392 215
+           C 395 270 388 312 372 350
+           C 360 375 348 398 330 412
+           C 300 432 286 438 256 438
+           C 226 438 212 432 182 412
+           C 164 398 152 375 140 350
+           C 124 312 117 270 120 215
+           C 124 130 182 70 256 70 Z"
+        fill="url(#face)" stroke="#28301c" stroke-width="3"/>
+
+  <!-- тёмные тени на скулах -->
+  <path d="M150 250 C 140 300 150 350 175 385 C 160 360 150 320 155 275 Z" fill="#2c3822" opacity="0.7"/>
+  <path d="M362 250 C 372 300 362 350 337 385 C 352 360 362 320 357 275 Z" fill="#2c3822" opacity="0.7"/>
+
+  <!-- раны/язвы (тёмные пятна) -->
+  <ellipse cx="170" cy="200" rx="20" ry="14" fill="#241a12" opacity="0.85"/>
+  <ellipse cx="340" cy="190" rx="17" ry="12" fill="#241a12" opacity="0.85"/>
+  <ellipse cx="300" cy="330" rx="14" ry="10" fill="#241a12" opacity="0.8"/>
+  <ellipse cx="205" cy="335" rx="12" ry="9" fill="#241a12" opacity="0.8"/>
+
+  <!-- трещины -->
+  <g stroke="#1c2412" stroke-width="3" fill="none" opacity="0.8" stroke-linecap="round">
+    <path d="M150 150 L 168 180 L 160 205"/>
+    <path d="M370 160 L 352 185 L 360 210"/>
+    <path d="M250 80 L 256 110 L 246 135"/>
+  </g>
+
+  <!-- глазные впадины -->
+  <path d="M168 200 C 150 200 138 214 140 232 C 142 248 158 254 180 250 C 176 244 172 232 176 220 C 178 212 172 205 168 200 Z" fill="#0c0808"/>
+  <path d="M344 200 C 362 200 374 214 372 232 C 370 248 354 254 332 250 C 336 244 340 232 336 220 C 334 212 340 205 344 200 Z" fill="#0c0808"/>
+
+  <!-- красные светящиеся глаза -->
+  <circle cx="176" cy="228" r="20" fill="url(#eye)"/>
+  <circle cx="336" cy="228" r="20" fill="url(#eye)"/>
+  <circle cx="176" cy="228" r="9" fill="#ffd9c9"/>
+  <circle cx="336" cy="228" r="9" fill="#ffd9c9"/>
+  <circle cx="179" cy="225" r="3.2" fill="#1a0500"/>
+  <circle cx="339" cy="225" r="3.2" fill="#1a0500"/>
+
+  <!-- блик红光 от глаз -->
+  <circle cx="176" cy="228" r="30" fill="url(#glow)" opacity="0.5"/>
+  <circle cx="336" cy="228" r="30" fill="url(#glow)" opacity="0.5"/>
+
+  <!-- носовые впадины -->
+  <path d="M244 250 C 240 262 236 270 232 278 C 240 280 248 278 252 270 C 256 262 254 254 244 250 Z" fill="#160c08"/>
+  <path d="M268 250 C 272 262 276 270 280 278 C 272 280 264 278 260 270 C 256 262 258 254 268 250 Z" fill="#160c08"/>
+
+  <!-- щёлка/рот -->
+  <path d="M196 320
+           C 210 300 230 296 256 300
+           C 282 296 302 300 316 320
+           C 312 340 300 352 284 356
+           C 270 360 262 358 256 352
+           C 250 358 242 360 228 356
+           C 212 352 200 340 196 320 Z"
+        fill="url(#mouth)" stroke="#120404" stroke-width="2"/>
+
+  <!-- зубы -->
+  <g fill="#cfc7b4" stroke="#5a5346" stroke-width="1.5">
+    <path d="M206 316 L 214 330 L 202 332 Z"/>
+    <path d="M220 312 L 228 328 L 216 330 Z"/>
+    <path d="M238 310 L 246 327 L 234 329 Z"/>
+    <path d="M258 310 L 266 327 L 256 329 Z"/>
+    <path d="M276 312 L 284 328 L 272 330 Z"/>
+    <path d="M290 316 L 298 330 L 286 332 Z"/>
+  </g>
+  <!-- нижние зубы -->
+  <g fill="#b8b09c" stroke="#4a4438" stroke-width="1.2">
+    <path d="M210 346 L 218 354 L 208 356 Z"/>
+    <path d="M232 348 L 240 356 L 230 358 Z"/>
+    <path d="M256 349 L 264 356 L 256 358 Z"/>
+    <path d="M278 348 L 286 356 L 276 358 Z"/>
+  </g>
+
+  <!-- кровь по щекам -->
+  <path d="M150 250 C 152 280 148 310 150 340 C 146 320 148 290 152 262 Z" fill="#7a0e0e" opacity="0.7"/>
+  <path d="M362 250 C 360 280 364 310 362 340 C 366 320 364 290 360 262 Z" fill="#7a0e0e" opacity="0.7"/>
+
+  <!-- швы на шее -->
+  <g stroke="#1a1408" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.8">
+    <path d="M222 460 L 232 478"/>
+    <path d="M250 462 L 262 480"/>
+    <path d="M282 460 L 278 478"/>
+  </g>
+</svg>

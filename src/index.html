@@ -267,7 +267,24 @@
     <div class="fps hidden" id="fps"></div>
   </div>
 
-  <div id="loading" class="screen"><div class="loader"></div></div>
+  <!-- ===================== ЗАГРУЗКА: УСТАНОВКА КОМПОНЕНТОВ ===================== -->
+  <div id="loading" class="screen">
+    <div class="install-box">
+      <div class="install-title">ZOMBIES<span>SHOOTER</span></div>
+      <div class="install-sub">УСТАНОВКА КОМПОНЕНТОВ</div>
+      <div class="install-list" id="installList"></div>
+      <div class="install-progress"><div class="install-bar" id="installBar"></div></div>
+      <div class="install-foot">
+        <span class="install-pct" id="installPct">0%</span>
+        <span class="install-status" id="installStatus">Подготовка среды…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ВЫНОС ЛИЦА ЗОМБИ ПРИ ВЫХОДЕ ===================== -->
+  <div id="zombiePop" class="screen hidden">
+    <img src="img/zombie_face.svg" alt="" />
+  </div>
 
   <script type="module" src="js/game.js"></script>
 </body>

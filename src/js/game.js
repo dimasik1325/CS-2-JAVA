@@ -1834,15 +1834,38 @@ function closeTerminal() {
 }
 G.openTerminal = openTerminal;
 G.closeTerminal = closeTerminal;
-G.toMenu = () => {
-  if (G.inGame && G.stats) finalizeRun();
-  G.inGame = false;
-  G.playerDead = true;
-  clearEntities();
-  audio.stopAllLoops();
+// Вынос лица зомби при выходе из игры — картинка выпрыгивает + звук зомби
+let _zombiePopping = false;
+let _zombiePopTimer = null;
+function zombiePop(done) {
+  if (_zombiePopping) { done(); return; }
+  const ov = $('zombiePop');
+  if (!ov) { done(); return; }
+  _zombiePopping = true;
   document.exitPointerLock?.();
-  $('hud').classList.add('hidden');
-  enterMenu();
+  audio.scream(); // звук зомби
+  ov.classList.remove('hidden');
+  void ov.offsetWidth; // сброс анимации для повторного вызова
+  ov.classList.add('show');
+  _zombiePopTimer = setTimeout(() => {
+    ov.classList.remove('show');
+    ov.classList.add('hidden');
+    _zombiePopping = false;
+    _zombiePopTimer = null;
+    done();
+  }, 1300);
+}
+G.toMenu = () => {
+  zombiePop(() => {
+    if (G.inGame && G.stats) finalizeRun();
+    G.inGame = false;
+    G.playerDead = true;
+    clearEntities();
+    audio.stopAllLoops();
+    document.exitPointerLock?.();
+    $('hud').classList.add('hidden');
+    enterMenu();
+  });
 };
 function finalizeRun() {
   if (G.stats.score > save.best.score) save.best.score = G.stats.score;
@@ -2137,8 +2160,93 @@ function warmup() {
   console.log(`Прогрев шейдеров: ${Math.round(performance.now() - t0)} мс`);
 }
 
+// ======================= УСТАНОВКА КОМПОНЕНТОВ (загрузочный экран) =======================
+const INSTALL_STEPS = [
+  { name: 'Графический рендерер', detail: 'WebGL · контекст' },
+  { name: 'Звуковой движок', detail: 'Web Audio · саунд' },
+  { name: 'Шайдеры и материалы', detail: 'прогрев шейдеров' },
+  { name: 'Модели оружия', detail: '.glb · Sketchfab' },
+  { name: 'Модели зомби', detail: '16 типов' },
+  { name: 'Уровень и окружение', detail: 'карта · освещение' },
+];
+let _installTimers = [];
+function _installClearTimers() { _installTimers.forEach(clearTimeout); _installTimers = []; }
+function _installSetPct(p) {
+  const bar = $('installBar'), pct = $('installPct');
+  if (bar) bar.style.width = p + '%';
+  if (pct) pct.textContent = Math.round(p) + '%';
+}
+function _installAddRow(step) {
+  const list = $('installList');
+  if (!list) return null;
+  const row = document.createElement('div');
+  row.className = 'install-row';
+  row.innerHTML =
+    `<span class="ir-dot"></span>` +
+    `<div class="ir-text"><span class="ir-name">${step.name}</span><span class="ir-detail">${step.detail}</span></div>` +
+    `<div class="ir-bar"><div class="ir-fill"></div></div>` +
+    `<span class="ir-state wait">УСТАНОВКА</span>`;
+  list.appendChild(row);
+  return row;
+}
+function startInstall() {
+  _installClearTimers();
+  const list = $('installList');
+  if (list) list.innerHTML = '';
+  const status = $('installStatus');
+  if (status) status.textContent = 'Подготовка среды…';
+  _installSetPct(0);
+  let i = 0;
+  const runStep = () => {
+    if (i >= INSTALL_STEPS.length) {
+      if (status) status.textContent = 'Финализация…';
+      return;
+    }
+    const step = INSTALL_STEPS[i];
+    const row = _installAddRow(step);
+    if (!row) { i++; runStep(); return; }
+    const fill = row.querySelector('.ir-fill');
+    const state = row.querySelector('.ir-state');
+    // заполнение мини-бара шага
+    requestAnimationFrame(() => { if (fill) fill.style.width = '100%'; });
+    _installTimers.push(setTimeout(() => {
+      row.classList.add('done');
+      state.classList.remove('wait');
+      state.textContent = 'ГОТОВО';
+      _installSetPct(((i + 1) / INSTALL_STEPS.length) * 100);
+      i++;
+      runStep();
+    }, 720));
+  };
+  runStep();
+}
+function finishInstall() {
+  _installClearTimers();
+  const list = $('installList');
+  if (list) {
+    // подхватить незавершённые шаги и сразу отметить все как готовые
+    const have = list.querySelectorAll('.install-row').length;
+    for (let k = have; k < INSTALL_STEPS.length; k++) _installAddRow(INSTALL_STEPS[k]);
+    list.querySelectorAll('.install-row').forEach((row) => {
+      row.classList.add('done');
+      const fill = row.querySelector('.ir-fill'); if (fill) fill.style.width = '100%';
+      const state = row.querySelector('.ir-state');
+      if (state) { state.classList.remove('wait'); state.textContent = 'ГОТОВО'; }
+    });
+  }
+  _installSetPct(100);
+  const status = $('installStatus');
+  if (status) status.textContent = 'Готово — запуск';
+  _installTimers.push(setTimeout(() => {
+    $('loading').classList.add('hidden');
+    requestAnimationFrame((t) => { last = t; loop(t); });
+    runSplash();
+  }, 650));
+}
+
 // ======================= ЗАПУСК =======================
 async function boot() {
+  startInstall();
   createRenderer();
   G.applySettings('all');
   hud.init();
@@ -2153,8 +2261,6 @@ async function boot() {
   } catch (e) { console.warn(e); }
   warmup();
   if (settings.fullscreen && window.native) setFullscreen(true);
-  $('loading').classList.add('hidden');
-  requestAnimationFrame((t) => { last = t; loop(t); });
-  runSplash();
+  finishInstall();
 }
 boot();
