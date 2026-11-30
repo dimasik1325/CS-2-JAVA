@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "95e526076c4743fc96245100f8227273",
-    "name": "Ps1 pistol (Glock 17)",
-    "author": "FRANGOZO1",
-    "authorUrl": "https://sketchfab.com/FRANGOZO1",
-    "url": "https://sketchfab.com/models/95e526076c4743fc96245100f8227273",
+    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
+    "name": "Glock-17",
+    "author": "Nikitos",
+    "authorUrl": "https://sketchfab.com/5Nikitos5",
+    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
     "license": "CC Attribution",
-    "sizeKB": 55,
+    "sizeKB": 175,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -270,13 +270,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_awp": {
-    "uid": "fabbdb28933b4209a49405a6d7842490",
-    "name": "Animated Rifle",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/fabbdb28933b4209a49405a6d7842490",
+    "uid": "b7101f0325aa4b0dad8512d0ec67bfa1",
+    "name": "AWP",
+    "author": "forestie",
+    "authorUrl": "https://sketchfab.com/forestie",
+    "url": "https://sketchfab.com/models/b7101f0325aa4b0dad8512d0ec67bfa1",
     "license": "CC Attribution",
-    "sizeKB": 1928,
+    "sizeKB": 1560,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_minigun": {
@@ -480,13 +480,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mosin": {
-    "uid": "2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
-    "name": "low-poly Mosin Nagant 1891/30",
-    "author": "D_U",
-    "authorUrl": "https://sketchfab.com/DU1701",
-    "url": "https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
-    "license": "CC Attribution",
-    "sizeKB": 445,
+    "uid": "ba8e47b3359c49a49ce34a7ab4a603dd",
+    "name": "Knife Bayonet for Mosin-Nagant Rifle 1927",
+    "author": "J_W",
+    "authorUrl": "https://sketchfab.com/Jack_W",
+    "url": "https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd",
+    "license": "Free Standard",
+    "sizeKB": 76,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m60": {
@@ -547,6 +547,16 @@
     "url": "https://sketchfab.com/models/9ad673cabeea457d89df06e6256eb0f7",
     "license": "CC Attribution",
     "sizeKB": 330,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m2": {
+    "uid": "c526dc0a603c4e40a4400412e9745ad5",
+    "name": "M2HB Browning Heavy Machine Gun",
+    "author": "PrasadSawant",
+    "authorUrl": "https://sketchfab.com/prasadsawant",
+    "url": "https://sketchfab.com/models/c526dc0a603c4e40a4400412e9745ad5",
+    "license": "CC Attribution",
+    "sizeKB": 644,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }
