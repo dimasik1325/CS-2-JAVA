@@ -6,24 +6,35 @@
 ✗ weapon_barrett.glb: после обработки в weapon_barrett.glb остался spec/gloss (spec/gloss остался после обработки)
 — weapon_bat.glb: spec/gloss не найден
 — weapon_chainsaw.glb: spec/gloss не найден
+spec/gloss → PBR: weapon_cz75.glb (материалов: 8)
 — weapon_dbarrel.glb: spec/gloss не найден
 — weapon_deagle.glb: spec/gloss не найден
+— weapon_dragunov.glb: spec/gloss не найден
 — weapon_flamethrower.glb: spec/gloss не найден
 — weapon_glock.glb: spec/gloss не найден
 — weapon_katana.glb: spec/gloss не найден
 — weapon_knife.glb: spec/gloss не найден
+— weapon_m1014.glb: spec/gloss не найден
+— weapon_m16.glb: spec/gloss не найден
+— weapon_m1911.glb: spec/gloss не найден
 — weapon_m32.glb: spec/gloss не найден
 — weapon_m4a1.glb: spec/gloss не найден
+— weapon_m60.glb: spec/gloss не найден
 — weapon_m9.glb: spec/gloss не найден
 — weapon_machete.glb: spec/gloss не найден
 — weapon_minigun.glb: spec/gloss не найден
+— weapon_mosin.glb: spec/gloss не найден
 — weapon_mp5.glb: spec/gloss не найден
+— weapon_mp7.glb: spec/gloss не найден
 — weapon_p90.glb: spec/gloss не найден
 — weapon_pump.glb: spec/gloss не найден
 — weapon_revolver.glb: spec/gloss не найден
 — weapon_rpg.glb: spec/gloss не найден
+— weapon_saiga12.glb: spec/gloss не найден
 — weapon_scar.glb: spec/gloss не найден
+— weapon_sks.glb: spec/gloss не найден
 — weapon_sledgehammer.glb: spec/gloss не найден
+— weapon_snowball.glb: spec/gloss не найден
 — weapon_spas12.glb: spec/gloss не найден
 — weapon_uzi.glb: spec/gloss не найден
 — weapon_vector.glb: spec/gloss не найден
