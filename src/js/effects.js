@@ -179,6 +179,14 @@ export class Effects {
   addCloud(pos, radius, life, color = 0x66ff22) {
     this.clouds.push({ pos: pos.clone(), radius, life, color, tick: 0 });
   }
+  snowBurst(pos) {
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2, e = Math.random() * Math.PI;
+      const sp = 2 + Math.random() * 3;
+      this.solid.emit(pos.x, pos.y, pos.z, Math.sin(e) * Math.cos(a) * sp, Math.cos(e) * sp + 1, Math.sin(e) * Math.sin(a) * sp, 0.5 + Math.random() * 0.4, 0.05 + Math.random() * 0.06, 0xf0f6ff, 9, 0.9);
+    }
+    this.glow.emit(pos.x, pos.y, pos.z, 0, 1.5, 0, 0.25, 0.18, 0xaaccff, -0.5, 0.8);
+  }
   update(dt) {
     this.solid.update(dt);
     this.glow.update(dt);

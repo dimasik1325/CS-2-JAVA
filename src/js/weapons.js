@@ -1,4 +1,4 @@
-// Арсенал: 28 видов оружия (7 ближнего боя + 21 огнестрельное/тяжёлое)
+// Арсенал: 39 видов оружия (7 ближнего боя + 1 throwable снежок + 31 огнестрельное/тяжёлое)
 // dmg — урон за попадание (за дробину), rate — выстрелов/ударов в секунду
 // spread — разброс (рад), pellets — количество дробин, pierce — сколько целей пробивает
 
@@ -105,6 +105,41 @@ export const WEAPONS = [
   { id: 'flamethrower', name: 'Огнемёт', cat: 'heavy', price: 9000, dmg: 9, rate: 20, auto: true, mag: 120, reserve: 360, reload: 3.0,
     projectile: 'flame', range: 11, recoil: 0.0, burn: 12, ammoPrice: 250,
     desc: 'Поджигает всё на пути. Горящие зомби получают урон со временем.', color: 0xa33a1b },
+
+  // ------------------ НОВОЕ ОБУРЕНИЕ (10 огнестрельных + снежок) ------------------
+  { id: 'm1911', name: 'Colt M1911', cat: 'pistol', price: 1100, dmg: 42, rate: 6, auto: false, mag: 7, reserve: 91, reload: 1.4,
+    spread: 0.01, range: 90, recoil: 0.03, headMult: 2.2, ammoPrice: 70, sound: S(2400, 0.2, 160, 0.9, { tail: 0.3 }),
+    desc: 'Классический .45 ACP. Мощный, с отличной точностью.', color: 0x2a2a2c },
+  { id: 'cz75', name: 'CZ 75', cat: 'pistol', price: 1500, dmg: 34, rate: 8, auto: true, mag: 15, reserve: 135, reload: 1.3,
+    spread: 0.01, range: 85, recoil: 0.014, ammoPrice: 65, sound: S(2600, 0.16, 170, 0.8),
+    desc: 'Чешский пистолет с полным автоматическим огнём.', color: 0x222326 },
+  { id: 'mp7', name: 'HK MP7', cat: 'smg', price: 3400, dmg: 18, rate: 16, auto: true, mag: 30, reserve: 270, reload: 1.6,
+    spread: 0.025, range: 65, recoil: 0.008, ammoPrice: 95, sound: S(3100, 0.1, 210, 0.7),
+    desc: 'Компактный ППД. Быстрый огонь, малая отдача.', color: 0x2c2e30 },
+  { id: 'm16', name: 'M16A4', cat: 'rifle', price: 5200, dmg: 30, rate: 11, auto: true, mag: 30, reserve: 270, reload: 2.1,
+    spread: 0.015, range: 115, recoil: 0.014, pierce: 2, ammoPrice: 125, zoom: 50, sound: S(2100, 0.2, 150, 0.9, { tail: 0.3 }),
+    desc: 'Американская штурмовая винтовка. Точная и надёжная.', color: 0x3a3a2a },
+  { id: 'sks', name: 'SKS', cat: 'rifle', price: 4200, dmg: 40, rate: 8, auto: false, mag: 10, reserve: 90, reload: 2.2,
+    spread: 0.018, range: 120, recoil: 0.028, pierce: 2, ammoPrice: 130, zoom: 50, sound: S(1800, 0.28, 130, 1.0, { tail: 0.4 }),
+    desc: 'Советская полуавтоматическая винтовка. Пробивателная.', color: 0x5a4a2a },
+  { id: 'mosin', name: 'Мосин-Нагант', cat: 'rifle', price: 4800, dmg: 90, rate: 2.5, auto: false, mag: 5, reserve: 45, reload: 2.8,
+    spread: 0.008, range: 180, recoil: 0.1, pierce: 4, headMult: 2.5, ammoPrice: 160, zoom: 18, scope: true, sound: S(1100, 0.55, 85, 1.3, { tail: 0.8 }),
+    desc: 'Снайперская виновка .7,62×54. Мощный одиночный выстрел.', color: 0x6b5a3a },
+  { id: 'dragunov', name: 'SVD Драгунов', cat: 'rifle', price: 7800, dmg: 75, rate: 3, auto: false, mag: 10, reserve: 90, reload: 2.6,
+    spread: 0.01, range: 200, recoil: 0.08, pierce: 4, headMult: 2.5, ammoPrice: 180, zoom: 15, scope: true, sound: S(1000, 0.6, 80, 1.35, { tail: 0.9 }),
+    desc: 'Снайперская виновка SVD. Пробивает четверых.', color: 0x4a4a3a },
+  { id: 'm60', name: 'M60', cat: 'heavy', price: 10000, dmg: 28, rate: 22, auto: true, mag: 100, reserve: 600, reload: 4.0,
+    spread: 0.045, range: 95, recoil: 0.01, spinup: 0.5, moveMult: 0.75, ammoPrice: 300, sound: S(1900, 0.14, 140, 0.7),
+    desc: 'Старый добрый пулемёт. Огонь, накрывающий площадь.', color: 0x404038 },
+  { id: 'saiga12', name: 'Saiga-12', cat: 'shotgun', price: 5800, dmg: 16, pellets: 8, rate: 4.5, auto: true, mag: 8, reserve: 80, reload: 2.5,
+    spread: 0.08, range: 34, recoil: 0.06, knock: 1.5, ammoPrice: 150, sound: S(950, 0.35, 95, 1.1, { tail: 0.4 }),
+    desc: 'Калашниковский дробовик. Автоматический огонь вблизи.', color: 0x3a3a2a },
+  { id: 'm1014', name: 'Benelli M1014', cat: 'shotgun', price: 6200, dmg: 17, pellets: 9, rate: 3, auto: true, mag: 8, reserve: 72, reload: 2.4,
+    spread: 0.07, range: 36, recoil: 0.06, knock: 2, ammoPrice: 160, sound: S(920, 0.4, 90, 1.2, { tail: 0.45 }),
+    desc: 'Полуавтоматический тактический дробовик на 8 патронов.', color: 0x2a2a28 },
+  { id: 'snowball', name: 'Снежок', cat: 'melee', price: 0, dmg: 55, rate: 1.8, range: 2.2, arc: 1.0, knock: 3, throwable: true, headMult: 2,
+    mag: 10, reserve: 60, reload: 1.2, ammoPrice: 30, sound: S(600, 0.3, 60, 0.7, { tail: 0.3, whoosh: true }),
+    desc: 'Бесплатный снежок. Катите по зомби — хруст ледяной градой.', color: 0xf0f5ff },
 ];
 
 export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
@@ -112,7 +147,8 @@ export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
 // длина .glb модели в руках (в метрах вида от первого лица)
 const VM_LEN = { knife: 0.32, bat: 0.8, machete: 0.6, axe: 0.75, katana: 0.95, glock: 0.24, deagle: 0.3, revolver: 0.32,
   uzi: 0.36, mp5: 0.6, p90: 0.55, pump: 0.95, dbarrel: 0.95, aa12: 0.9, ak47: 0.9, m4a1: 0.88, awp: 1.15, minigun: 1.0, rpg: 1.0, flamethrower: 0.85,
-  sledgehammer: 0.85, chainsaw: 0.85, m9: 0.25, vector: 0.5, spas12: 0.95, scar: 0.92, barrett: 1.3, m32: 0.75 };
+  sledgehammer: 0.85, chainsaw: 0.85, m9: 0.25, vector: 0.5, spas12: 0.95, scar: 0.92, barrett: 1.3, m32: 0.75,
+  m1911: 0.27, cz75: 0.27, mp7: 0.5, m16: 0.92, sks: 0.95, mosin: 1.1, dragunov: 1.15, m60: 1.1, saiga12: 0.9, m1014: 0.95, snowball: 0.4 };
 for (const w of WEAPONS) w.vmLen = VM_LEN[w.id] || 0.6;
 
 // улучшение урона: +12% за уровень, максимум 5 уровней

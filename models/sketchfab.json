@@ -138,7 +138,8 @@
       "query": "revolver 357 magnum",
       "uid": "360c6276282e48109fcca66f31004d81",
       "axis": "x",
-      "up": "y"
+      "up": "y",
+      "offset": [0, 0.15, 0]
     },
     "weapon_m9": {
       "query": "beretta m9",
@@ -259,6 +260,50 @@
       "fallback": [
         "flame thrower"
       ]
+    },
+    "weapon_m1911": {
+      "query": "m1911 pistol",
+      "uid": "cc79794b880e4f1a8a0cb9189827646f"
+    },
+    "weapon_cz75": {
+      "query": "cz 75 pistol",
+      "uid": "7cf2a3a662d344ee989e343ccaee56e9"
+    },
+    "weapon_m16": {
+      "query": "m16 rifle",
+      "uid": "1ae766cfa733489095f572eff85bc33c"
+    },
+    "weapon_sks": {
+      "query": "sks rifle",
+      "uid": "7d7a27cf2c7a45ceb671701c8fa7c2e9"
+    },
+    "weapon_mosin": {
+      "query": "mosin nagant rifle",
+      "uid": "87121422b9f54e989bde2a8e5b8c5e8b"
+    },
+    "weapon_m60": {
+      "query": "m60 machine gun",
+      "uid": "f98276531d5948598ebbafe0913c7820"
+    },
+    "weapon_saiga12": {
+      "query": "saiga 12 shotgun",
+      "uid": "2bd3f94f5ba34188a7dfb02fe45445c1"
+    },
+    "weapon_m1014": {
+      "query": "m1014 shotgun",
+      "uid": "623381817230474f9148f6208655cdfb"
+    },
+    "weapon_dragunov": {
+      "query": "dragunov svd rifle",
+      "uid": "e85fdaac4562407aa2efc9a2d0ecdcd2"
+    },
+    "weapon_mp7": {
+      "query": "mp7 submachine gun",
+      "uid": "1c279385747d413dbcddebe1a24151e8"
+    },
+    "weapon_snowball": {
+      "query": "snowball",
+      "uid": "9ad673cabeea457d89df06e6256eb0f7"
     }
   }
 }

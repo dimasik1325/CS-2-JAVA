@@ -299,6 +299,11 @@ export function buildWeapon(w) {
       P(sphGeo(0.012, 6), new THREE.MeshBasicMaterial({ color: 0x66aaff }), 0, 0.03, -0.53);
       muzzle.position.set(0, 0.05, -0.55);
       break;
+    case 'snowball':
+      P(sphGeo(0.07, 12), mat(0xf4f8ff, { roughness: 0.9, metalness: 0, emissive: 0x223344, emissiveIntensity: 0.15 }), 0, 0, -0.05);
+      P(sphGeo(0.072, 6), mat(0xe8f0ff, { roughness: 1, metalness: 0 }), 0, 0, -0.05);
+      muzzle.position.set(0, 0, -0.18);
+      break;
     default:
       P(boxGeo(0.06, 0.08, 0.4), metal, 0, 0, -0.1);
       muzzle.position.set(0, 0, -0.32);

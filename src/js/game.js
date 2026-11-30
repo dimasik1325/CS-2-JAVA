@@ -33,6 +33,8 @@ const G = {
   stats: null,
 };
 window.G = G;
+window.WEAPONS = WEAPONS;
+window.WEAPON_MAP = WEAPON_MAP;
 const scene = G.scene;
 const camera = G.camera;
 camera.rotation.order = 'YXZ';
@@ -339,7 +341,7 @@ G.refillAmmo = () => {
     if (!id) continue;
     addToInventory(id);
     const w = WEAPON_MAP[id];
-    if (w.cat !== 'melee') { W.inv[id].reserve = w.reserve; }
+    if (w.cat !== 'melee' || w.throwable) { W.inv[id].reserve = w.reserve; }
   }
 };
 G.onLoadoutChanged = () => {
@@ -393,7 +395,7 @@ const RELOAD_EVENTS = {
 };
 function startReload() {
   const w = W.def;
-  if (!w || w.cat === 'melee' || W.reload > 0) return;
+  if (!w || (w.cat === 'melee' && !w.throwable) || W.reload > 0) return;
   const st = W.inv[w.id];
   if (st.mag >= w.mag || st.reserve <= 0) return;
   const kind = reloadKind(w);
@@ -637,6 +639,24 @@ G.spawnAcid = (from, vel, dmg) => {
   m.position.copy(from); scene.add(m);
   G.projectiles.push({ type: 'acid', mesh: m, vel, life: 4, dmg });
 };
+const snowballGeo = new THREE.SphereGeometry(0.09, 12, 10);
+const snowballMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.9, emissive: 0x223344, emissiveIntensity: 0.15 });
+function throwSnowball(w) {
+  const st = W.inv[w.id];
+  if (!st || st.mag <= 0) return;
+  W.cd = 1 / w.rate;
+  W.kick = Math.min(1, W.kick + 0.08);
+  st.mag--;
+  const d = cameraDir(new THREE.Vector3(), 0.02);
+  const origin = camera.getWorldPosition(_v1).clone().addScaledVector(d, 0.5);
+  const m = new THREE.Mesh(snowballGeo, snowballMat);
+  m.position.copy(origin); scene.add(m);
+  const vel = d.multiplyScalar(14); vel.y += 2.5;
+  vel.add(_v1.set(player.vel.x, 0, player.vel.z).multiplyScalar(0.4));
+  G.projectiles.push({ type: 'snowball', mesh: m, vel, life: 2.5, dmg: w.dmg * upgradeMult(save.upgrades[w.id]), w });
+  audio.shot(w.sound, null);
+  if (st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 300);
+}
 
 function pointInCollider(p) {
   for (const c of world.near(p.x, p.z)) {
@@ -694,6 +714,25 @@ function updateProjectiles(dt) {
         effects.addCloud(m.position.clone().setY(0), 1.4, 4, 0x88ff22);
       }
       if (boom) { effects.acid(m.position, 8); audio.splat(m.position, 0.4); }
+    } else if (pr.type === 'snowball') {
+      pr.vel.y -= 14 * dt;
+      m.position.addScaledVector(pr.vel, dt);
+      m.rotation.x += dt * 6; m.rotation.z += dt * 4;
+      // попадание в зомби
+      for (const z of G.zombies) {
+        if (z.dead || z.spawnT > 0) continue;
+        _v2.set(z.pos.x - m.position.x, z.pos.y + z.height * 0.5 - m.position.y, z.pos.z - m.position.z);
+        if (_v2.length() < z.radius + 0.15) {
+          const dir = _v2.clone().normalize();
+          z.damage(pr.dmg, G, { part: 'body', headMult: pr.w?.headMult, dir, knock: pr.w?.knock ?? 0.4, weapon: pr.w });
+          effects.snowBurst(m.position.clone());
+          audio.splat(m.position, 0.5);
+          boom = true; break;
+        }
+      }
+      if (m.position.y < 0.1 || pointInCollider(m.position) || Math.abs(m.position.x) > HALF || Math.abs(m.position.z) > HALF) {
+        effects.snowBurst(m.position.clone()); audio.splat(m.position, 0.3); boom = true;
+      }
     }
     if (boom) { scene.remove(m); G.projectiles.splice(i, 1); }
   }
@@ -1158,7 +1197,9 @@ function updateWeapon(dt) {
   let firing = false;
   if (mouse.left && canAct) {
     if (w.cat === 'melee') {
-      if (W.cd <= 0) meleeAttack(w);
+      if (w.throwable) {
+        if (W.cd <= 0) throwSnowball(w);
+      } else if (W.cd <= 0) meleeAttack(w);
     } else if (!w.spinup || W.spin >= w.spinup) {
       if (w.auto || !W.firedThisPress) {
         let guard = 0;
@@ -1455,9 +1496,9 @@ function updateHud(dt) {
   if (w) {
     const st = W.inv[w.id];
     hud.set('wn', e.weapon, w.name + (save.upgrades[w.id] ? ` +${save.upgrades[w.id]}` : ''));
-    if (w.cat === 'melee') { hud.set('mag', e.mag, '∞'); hud.set('res', e.reserve, ''); }
+    if (w.cat === 'melee' && !w.throwable) { hud.set('mag', e.mag, '∞'); hud.set('res', e.reserve, ''); }
     else { hud.set('mag', e.mag, st.mag); hud.set('res', e.reserve, `/ ${st.reserve}`); }
-    e.mag.parentElement.classList.toggle('low', w.cat !== 'melee' && st.mag <= Math.ceil(w.mag * 0.25));
+    e.mag.parentElement.classList.toggle('low', !(w.cat === 'melee' && !w.throwable) && st.mag <= Math.ceil(w.mag * 0.25));
     const slots = save.loadout.map((id, i) => `<div class="${i === W.slot ? 'on' : ''}">${i + 1} ${id ? WEAPON_MAP[id].name : '—'}</div>`).join('');
     hud.set('slots', e.slots, slots, 'innerHTML');
     e.reloadBar.classList.toggle('hidden', W.reload <= 0);
