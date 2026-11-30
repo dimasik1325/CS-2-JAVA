@@ -1745,6 +1745,12 @@ function runSplash() {
 window.addEventListener('keydown', (e) => {
   audio.init();
   if (e.code === 'Tab') e.preventDefault();
+  // Терминал открыт: только Escape закрывает. T/Tab игнорируются,
+  // чтобы не перехватывать букву «t» при наборе команд (напр. toxic, butcher).
+  if (terminal.opened) {
+    if (e.code === 'Escape') { closeTerminal(); }
+    return;
+  }
   if (G.state === 'playing') {
     keys.add(e.code);
     if (e.repeat) return;

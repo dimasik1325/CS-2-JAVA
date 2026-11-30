@@ -225,7 +225,7 @@
     },
     "weapon_barrett": {
       "query": "barrett m82",
-      "uid": "9c7027e5a64e40e9ae927adb0872b6d8",
+      "uid": "bb0831f237494699b6651da9177d36e4",
       "fallback": [
         "barrett",
         "sniper rifle"
@@ -234,14 +234,14 @@
     },
     "weapon_minigun": {
       "query": "minigun",
-      "uid": "",
+      "uid": "eed0c95de51b4895a48c5729582732cc",
       "fallback": [
         "gatling gun"
       ]
     },
     "weapon_rpg": {
       "query": "rpg-7",
-      "uid": "",
+      "uid": "99c0af8a1803490a86edc48cd3bfc700",
       "front": "wide"
     },
     "weapon_m32": {
@@ -254,7 +254,7 @@
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
-      "uid": "",
+      "uid": "f754e6703abd45bd9b64fd85105ef12b",
       "fallback": [
         "flame thrower"
       ]
@@ -265,11 +265,11 @@
     },
     "weapon_cz75": {
       "query": "cz 75 pistol",
-      "uid": "7cf2a3a662d344ee989e343ccaee56e9"
+      "uid": "60e9d1a73be84cdbb20a4f606aea3a67"
     },
     "weapon_m16": {
       "query": "m16 rifle",
-      "uid": "1ae766cfa733489095f572eff85bc33c"
+      "uid": "ccfef9f2093c46ba95e71d4a0f417c74"
     },
     "weapon_sks": {
       "query": "sks rifle",
@@ -289,7 +289,7 @@
     },
     "weapon_m1014": {
       "query": "m1014 shotgun",
-      "uid": "623381817230474f9148f6208655cdfb"
+      "uid": "cf1616c17626429b99cfbdd3d42a713e"
     },
     "weapon_dragunov": {
       "query": "dragunov svd rifle",
