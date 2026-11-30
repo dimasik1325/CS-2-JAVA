@@ -35,6 +35,7 @@ const G = {
 window.G = G;
 window.WEAPONS = WEAPONS;
 window.WEAPON_MAP = WEAPON_MAP;
+window.ui = ui;
 const scene = G.scene;
 const camera = G.camera;
 camera.rotation.order = 'YXZ';
@@ -1603,6 +1604,17 @@ function openGameShop() {
 G.onUiBack = (closed, cur) => {
   if (cur === '__game') { ui.stack = []; G.state = 'playing'; lockPointer(); }
 };
+function openInventory() {
+  if (G.state !== 'playing') return;
+  G.state = 'paused';
+  audio.stopAllLoops();
+  mouse.left = mouse.right = false;
+  document.exitPointerLock?.();
+  ui.showBase(null);
+  ui.stack = ['__game'];
+  ui.open('inventory');
+}
+G.openInventory = openInventory;
 G.toMenu = () => {
   if (G.inGame && G.stats) finalizeRun();
   G.inGame = false;
@@ -1726,9 +1738,13 @@ window.addEventListener('keydown', (e) => {
     }
     if (e.code === 'Enter' && !waveState.active && waveState.intermission > 0) waveState.intermission = 0.01;
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-  } else if (e.code === 'Escape') {
-    if (G.state === 'paused' && ui.stack.length === 1) G.resume();
-    else if (ui.stack.length > 1) ui.back();
+    if (e.code === 'Tab') openInventory();
+  } else if (e.code === 'Escape' || e.code === 'Tab') {
+    if (ui.top() === 'inventory') ui.back();
+    else if (e.code === 'Escape') {
+      if (G.state === 'paused' && ui.stack.length === 1) G.resume();
+      else if (ui.stack.length > 1) ui.back();
+    }
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -1762,7 +1778,7 @@ document.addEventListener('click', (e) => {
   const a = b.dataset.action;
   switch (a) {
     case 'play': ui.open('difficulty'); break;
-    case 'shop': case 'bestiary': case 'settings': case 'graphics': case 'controls': case 'credits': ui.open(a); break;
+    case 'shop': case 'bestiary': case 'settings': case 'graphics': case 'controls': case 'credits': case 'inventory': ui.open(a); break;
     case 'exit': if (window.native?.quit) window.native.quit(); else window.close(); break;
     case 'resume': G.resume(); break;
     case 'quitToMenu': G.toMenu(); break;

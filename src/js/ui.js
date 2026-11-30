@@ -25,6 +25,7 @@ export const ui = {
     this.buildDifficulty();
     this.buildBestiary();
     shop.init(G);
+    inventory.init(G);
   },
 
   // ---------- навигация ----------
@@ -40,6 +41,7 @@ export const ui = {
     this.stack.push(id);
     $(id).classList.remove('hidden');
     if (id === 'shop') shop.open();
+    if (id === 'inventory') inventory.open();
     if (id === 'graphics') this.refreshGraphics();
     if (id === 'settings') this.refreshSettings();
     if (id === 'credits') this.refreshCredits();
@@ -71,6 +73,7 @@ export const ui = {
     const id = this.stack.pop();
     $(id).classList.add('hidden');
     if (id === 'shop') shop.close();
+    if (id === 'inventory') inventory.close();
     const cur = this.stack[this.stack.length - 1];
     if (cur && $(cur)) $(cur).classList.remove('hidden');
     if (cur === 'menu') this.updateMenuStats();
@@ -387,6 +390,179 @@ export const shop = {
     save.money -= s.price; audio.buy(); persist(); this.render();
   },
   hint(t) { $('shopHint').textContent = t; },
+};
+
+// ======================= ИНВЕНТАРЬ =======================
+export const inventory = {
+  G: null,
+  selectedSlot: 0,
+  hoverWeapon: null,   // для превью: оружие, на которое навели
+  activeSlotWeapon: null, // оружие в выбранном слоте (для превью)
+  renderer: null,
+  canvas: null,
+  scene: null,
+  camera: null,
+  holder: null,
+  running: false,
+
+  init(G) {
+    this.G = G;
+    this.canvas = $('invPreviewCanvas');
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(30, this.canvas.width / this.canvas.height, 0.01, 50);
+    this.camera.position.set(0, 0.15, 2.2);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x332222, 1.4));
+    const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(2, 3, 2); this.scene.add(d);
+    const r = new THREE.DirectionalLight(0xff4444, 1.5); r.position.set(-2, 0, -2); this.scene.add(r);
+    this.holder = new THREE.Group(); this.scene.add(this.holder);
+    // drag & drop
+    document.addEventListener('dragover', (e) => { if (this._dragWeapon != null) e.preventDefault(); });
+    document.addEventListener('drop', (e) => {
+      if (this._dragWeapon == null) return;
+      e.preventDefault();
+      const slotEl = e.target.closest('.lslot');
+      if (slotEl) this.assignToSlot(this._dragWeapon, +slotEl.dataset.slot);
+      this._dragWeapon = null;
+    });
+  },
+
+  open() {
+    // pick a sensible active slot: first empty, else slot 0
+    this.selectedSlot = save.loadout.findIndex((id) => !id);
+    if (this.selectedSlot < 0) this.selectedSlot = 0;
+    if (!this.renderer) {
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+      this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      this.renderer.setSize(this.canvas.clientWidth || 380, 200, false);
+      this.camera.aspect = (this.canvas.clientWidth || 380) / 200; this.camera.updateProjectionMatrix();
+    }
+    $('invHint').textContent = 'Нажмите слот, чтобы его выбрать. Нажмите оружие из купленного — оно займёт слот (старое вернётся в инвентарь). Или перетащите оружие на слот.';
+    this.render();
+    this.running = true;
+    const loop = () => {
+      if (!this.running) return;
+      this.holder.rotation.y += 0.008;
+      this.renderer.render(this.scene, this.camera);
+      requestAnimationFrame(loop);
+    };
+    loop();
+  },
+
+  close() {
+    this.running = false;
+  },
+
+  render() {
+    $('invWallet').textContent = '$' + fmt(save.money);
+    // слоты
+    const lo = $('invLoadout'); lo.innerHTML = '';
+    save.loadout.forEach((id, i) => {
+      const s = document.createElement('div');
+      s.className = 'lslot' + (id ? ' filled' : '') + (i === this.selectedSlot ? ' selected' : '');
+      if (!id) s.classList.add('empty-hint');
+      s.dataset.slot = i;
+      const w = id ? WEAPON_MAP[id] : null;
+      s.innerHTML = `<i>${i + 1}</i><span class="inv-slot-num">Слот ${i + 1}</span><b>${id ? w.name : '— пусто —'}</b>`;
+      s.title = 'Нажмите, чтобы выбрать слот для оружия';
+      s.onclick = () => { this.selectedSlot = i; this.activeSlotWeapon = save.loadout[i]; this.render(); };
+      s.ondragover = (e) => e.preventDefault();
+      lo.appendChild(s);
+    });
+    // список купленного
+    const list = $('invList'); list.innerHTML = '';
+    const owned = WEAPONS.filter((w) => save.owned.includes(w.id));
+    if (!owned.length) {
+      list.innerHTML = '<div class="inv-empty">Купленное оружие пусто — откройте магазин, чтобы закупить.</div>';
+    } else {
+      for (const w of owned) {
+        const slotIdx = save.loadout.indexOf(w.id);
+        const c = document.createElement('div');
+        c.className = 'inv-owned';
+        c.draggable = true;
+        c.dataset.weapon = w.id;
+        c.innerHTML = `<span class="wc">${CATEGORIES[w.cat]}</span><span class="wn">${w.name}</span>` +
+          (slotIdx >= 0 ? `<span class="inslot">Слот ${slotIdx + 1}</span>` : '');
+        c.title = 'Нажмите, чтобы поставить в выбранный слот';
+        c.onclick = () => this.assignToSlot(w.id, this.selectedSlot);
+        c.onmouseenter = () => { this.hoverWeapon = w.id; this._showPreview(w.id); };
+        c.onmouseleave = () => { if (this.hoverWeapon === w.id) { this.hoverWeapon = null; this._showPreview(this.activeSlotWeapon); } };
+        c.ondragstart = (e) => { this._dragWeapon = w.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
+        c.ondragend = () => { c.classList.remove('dragging'); this._dragWeapon = null; };
+        list.appendChild(c);
+      }
+    }
+    // деталь текущего выбора
+    const inSlot = save.loadout[this.selectedSlot];
+    this.activeSlotWeapon = inSlot || this.hoverWeapon || this.activeSlotWeapon;
+    const info = $('invInfo');
+    const sel = inSlot ? WEAPON_MAP[inSlot] : (this.hoverWeapon ? WEAPON_MAP[this.hoverWeapon] : null);
+    if (sel) {
+      const lvl = save.upgrades[sel.id] || 0;
+      const sb = statBars(sel);
+      const mult = upgradeMult(lvl);
+      info.innerHTML = `<div class="cat">${CATEGORIES[sel.cat]}</div><h3>${sel.name}</h3><p>${sel.desc}</p>
+        <div class="actions">
+          <button class="btn small ${inSlot === sel.id ? 'primary' : ''}" data-put="${sel.id}">Поставить в слот ${this.selectedSlot + 1}</button>
+          ${inSlot && inSlot !== sel.id ? `<button class="btn small" data-clear>Очистить слот ${this.selectedSlot + 1}</button>` : ''}
+        </div>`;
+      const put = info.querySelector('[data-put]');
+      if (put) put.onclick = () => this.assignToSlot(sel.id, this.selectedSlot);
+      const clr = info.querySelector('[data-clear]');
+      if (clr) clr.onclick = () => this.clearSlot(this.selectedSlot);
+    } else {
+      info.innerHTML = `<div class="cat">Слот ${this.selectedSlot + 1}</div><p>Выберите оружие из списка слева или перетащите его на этот слот.</p>`;
+    }
+    this._showPreview(this.activeSlotWeapon);
+  },
+
+  assignToSlot(weaponId, slot) {
+    const w = WEAPON_MAP[weaponId];
+    if (!w) return;
+    const prev = save.loadout.indexOf(weaponId);
+    const prevContent = save.loadout[slot];
+    if (prev >= 0 && prev === slot) { this.render(); return; }
+    // оружие уже лежит в другом слоте — переставляем
+    if (prev >= 0) save.loadout[prev] = prevContent;
+    save.loadout[slot] = weaponId;
+    audio.uiClick();
+    persist();
+    this.G.onLoadoutChanged?.();
+    this.selectedSlot = slot;
+    this.activeSlotWeapon = weaponId;
+    this.render();
+    this._showPreview(weaponId);
+  },
+
+  clearSlot(slot) {
+    if (!save.loadout[slot]) return;
+    // не очищать, если это единственное оружие
+    if (save.loadout.filter(Boolean).length <= 1) { this.hint('Должно остаться хотя бы одно оружие'); return; }
+    save.loadout[slot] = null;
+    audio.uiClick();
+    persist();
+    this.G.onLoadoutChanged?.();
+    this.activeSlotWeapon = null;
+    this.render();
+  },
+
+  hint(t) { $('invHint').textContent = t; },
+
+  _showPreview(weaponId) {
+    this.holder.clear();
+    if (!weaponId) return;
+    const w = WEAPON_MAP[weaponId];
+    const cm = customModels['weapon_' + w.id];
+    try {
+      const m = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
+      const box = new THREE.Box3().setFromObject(m.group);
+      const size = box.getSize(new THREE.Vector3());
+      const k = 1.9 / Math.max(size.x, size.y, size.z);
+      m.group.scale.setScalar(k);
+      m.group.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-k));
+      const pivot = new THREE.Group(); pivot.add(m.group); pivot.rotation.y = Math.PI / 2;
+      this.holder.add(pivot);
+    } catch (e) { /* ignore preview errors */ }
+  },
 };
 
 // ======================= HUD =======================

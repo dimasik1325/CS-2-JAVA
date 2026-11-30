@@ -170,11 +170,34 @@
       <h2>Пауза</h2>
       <div class="menu-buttons center">
         <button class="mbtn primary" data-action="resume">▶ Продолжить</button>
+        <button class="mbtn" data-action="inventory">🎒 Инвентарь</button>
         <button class="mbtn" data-action="settings">⚙ Настройки</button>
         <button class="mbtn" data-action="graphics">🖥 Графика</button>
         <button class="mbtn" data-action="controls">⌨ Управление</button>
         <button class="mbtn" data-action="credits">★ Авторы</button>
         <button class="mbtn" data-action="quitToMenu">⌂ В главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ИНВЕНТАРЬ ===================== -->
+  <div id="inventory" class="screen panel-screen hidden">
+    <div class="shop inv">
+      <div class="shop-top">
+        <h2>Инвентарь</h2>
+        <div class="loadout" id="invLoadout"></div>
+        <div class="wallet" id="invWallet"></div>
+      </div>
+      <div class="shop-body">
+        <div class="shop-list" id="invList"></div>
+        <div class="shop-detail" id="invDetail">
+          <canvas id="invPreviewCanvas" width="380" height="200"></canvas>
+          <div id="invInfo"></div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span class="hint" id="invHint">Нажмите слот, чтобы его выбрать. Нажмите оружие из купленного — оно займёт слот (старое вернётся в инвентарь).</span>
+        <button class="btn primary" data-back id="invBack">Закрыть [Tab]</button>
       </div>
     </div>
   </div>
