@@ -18,7 +18,7 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [Ps1 pistol (Glock 17)](https://sketchfab.com/models/95e526076c4743fc96245100f8227273) | [FRANGOZO1](https://sketchfab.com/FRANGOZO1) | CC Attribution |
+| weapon_glock | [Glock-17](https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
 | weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
 | weapon_revolver | [Revolver .357 Magnum](https://sketchfab.com/models/360c6276282e48109fcca66f31004d81) | [Artem Goyko](https://sketchfab.com/Artem.Goyko) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
@@ -50,7 +50,7 @@
 | weapon_cz75 | [Low-Poly CZ-75 SP-01](https://sketchfab.com/models/7cf2a3a662d344ee989e343ccaee56e9) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_m16 | [M16 + M203 Low-Poly retro style.](https://sketchfab.com/models/1ae766cfa733489095f572eff85bc33c) | [Vas Farkas](https://sketchfab.com/Vasfarkas) | CC Attribution |
 | weapon_sks | [Low-Poly SKS](https://sketchfab.com/models/7d7a27cf2c7a45ceb671701c8fa7c2e9) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_mosin | [low-poly Mosin Nagant 1891/30](https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37) | [D_U](https://sketchfab.com/DU1701) | CC Attribution |
+| weapon_mosin | [Knife Bayonet for Mosin-Nagant Rifle 1927](https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd) | [J_W](https://sketchfab.com/Jack_W) | Free Standard |
 | weapon_m60 | [M60 LMG](https://sketchfab.com/models/f98276531d5948598ebbafe0913c7820) | [iedalton](https://sketchfab.com/iedalton) | CC Attribution |
 | weapon_saiga12 | [KOMRAD 12 SAIGA 12](https://sketchfab.com/models/2bd3f94f5ba34188a7dfb02fe45445c1) | [Danya](https://sketchfab.com/dsamuta) | CC Attribution |
 | weapon_m1014 | [Low Poly ShotGun-M1014](https://sketchfab.com/models/623381817230474f9148f6208655cdfb) | [CastleBravo](https://sketchfab.com/BravoCastle) | CC Attribution |
