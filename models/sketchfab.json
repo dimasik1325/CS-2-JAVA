@@ -230,19 +230,22 @@
         "barrett",
         "sniper rifle"
       ],
-      "color": "#34362f"
+      "color": "#34362f",
+      "offset": [0, 0.182, 0]
     },
     "weapon_minigun": {
       "query": "minigun",
       "uid": "eed0c95de51b4895a48c5729582732cc",
       "fallback": [
         "gatling gun"
-      ]
+      ],
+      "offset": [0, 0.202, 0]
     },
     "weapon_rpg": {
       "query": "rpg-7",
       "uid": "99c0af8a1803490a86edc48cd3bfc700",
-      "front": "wide"
+      "front": "wide",
+      "offset": [0, 0.195, 0]
     },
     "weapon_m32": {
       "query": "milkor mgl",
@@ -257,7 +260,8 @@
       "uid": "f754e6703abd45bd9b64fd85105ef12b",
       "fallback": [
         "flame thrower"
-      ]
+      ],
+      "offset": [0, 0.338, 0]
     },
     "weapon_m1911": {
       "query": "m1911 pistol",
@@ -265,11 +269,13 @@
     },
     "weapon_cz75": {
       "query": "cz 75 pistol",
-      "uid": "60e9d1a73be84cdbb20a4f606aea3a67"
+      "uid": "60e9d1a73be84cdbb20a4f606aea3a67",
+      "offset": [0, -0.048, 0]
     },
     "weapon_m16": {
       "query": "m16 rifle",
-      "uid": "ccfef9f2093c46ba95e71d4a0f417c74"
+      "uid": "ccfef9f2093c46ba95e71d4a0f417c74",
+      "offset": [0, 0.1, 0]
     },
     "weapon_sks": {
       "query": "sks rifle",
@@ -289,7 +295,8 @@
     },
     "weapon_m1014": {
       "query": "m1014 shotgun",
-      "uid": "cf1616c17626429b99cfbdd3d42a713e"
+      "uid": "cf1616c17626429b99cfbdd3d42a713e",
+      "offset": [0, 0.058, 0]
     },
     "weapon_dragunov": {
       "query": "dragunov svd rifle",
