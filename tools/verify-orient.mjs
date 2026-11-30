@@ -13,10 +13,13 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIR = path.join(ROOT, 'models');
-const cfgs = {
-  weapon_revolver: { axis: 'x', up: 'y' },
-  weapon_glock: {},
-};
+// конфиги ориентации читаем из sketchfab.json, чтобы синхронизировать с реальной конфигурацией
+const SK = JSON.parse(fs.readFileSync(path.join(ROOT, 'models', 'sketchfab.json'), 'utf8'));
+const allCfg = {};
+for (const [k, e] of Object.entries(SK.weapons || {})) {
+  allCfg[k] = { axis: e.axis, up: e.up, front: e.front, flip: e.flip, flipUp: e.flipUp, roll: e.roll, offset: e.offset, scale: e.scale };
+}
+const cfgs = allCfg;
 const loader = new GLTFLoader();
 
 function unit(a, sgn) { return new THREE.Vector3(a === 'x' ? sgn : 0, a === 'y' ? sgn : 0, a === 'z' ? sgn : 0); }
