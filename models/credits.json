@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
+    "uid": "95e526076c4743fc96245100f8227273",
+    "name": "Ps1 pistol (Glock 17)",
+    "author": "FRANGOZO1",
+    "authorUrl": "https://sketchfab.com/FRANGOZO1",
+    "url": "https://sketchfab.com/models/95e526076c4743fc96245100f8227273",
     "license": "CC Attribution",
-    "sizeKB": 175,
+    "sizeKB": 55,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -437,6 +437,116 @@
     "url": "https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41",
     "license": "CC Attribution",
     "sizeKB": 742,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m1911": {
+    "uid": "cc79794b880e4f1a8a0cb9189827646f",
+    "name": "P1911",
+    "author": "Lolik123654",
+    "authorUrl": "https://sketchfab.com/Lolik123654",
+    "url": "https://sketchfab.com/models/cc79794b880e4f1a8a0cb9189827646f",
+    "license": "CC Attribution",
+    "sizeKB": 100,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_cz75": {
+    "uid": "7cf2a3a662d344ee989e343ccaee56e9",
+    "name": "Low-Poly CZ-75 SP-01",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/7cf2a3a662d344ee989e343ccaee56e9",
+    "license": "CC Attribution",
+    "sizeKB": 194,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m16": {
+    "uid": "1ae766cfa733489095f572eff85bc33c",
+    "name": "M16 + M203 Low-Poly retro style.",
+    "author": "Vas Farkas",
+    "authorUrl": "https://sketchfab.com/Vasfarkas",
+    "url": "https://sketchfab.com/models/1ae766cfa733489095f572eff85bc33c",
+    "license": "CC Attribution",
+    "sizeKB": 86,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_sks": {
+    "uid": "7d7a27cf2c7a45ceb671701c8fa7c2e9",
+    "name": "Low-Poly SKS",
+    "author": "TastyTony",
+    "authorUrl": "https://sketchfab.com/TastyTony",
+    "url": "https://sketchfab.com/models/7d7a27cf2c7a45ceb671701c8fa7c2e9",
+    "license": "CC Attribution",
+    "sizeKB": 736,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_mosin": {
+    "uid": "2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "name": "low-poly Mosin Nagant 1891/30",
+    "author": "D_U",
+    "authorUrl": "https://sketchfab.com/DU1701",
+    "url": "https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "license": "CC Attribution",
+    "sizeKB": 445,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m60": {
+    "uid": "f98276531d5948598ebbafe0913c7820",
+    "name": "M60 LMG",
+    "author": "iedalton",
+    "authorUrl": "https://sketchfab.com/iedalton",
+    "url": "https://sketchfab.com/models/f98276531d5948598ebbafe0913c7820",
+    "license": "CC Attribution",
+    "sizeKB": 243,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_saiga12": {
+    "uid": "2bd3f94f5ba34188a7dfb02fe45445c1",
+    "name": "KOMRAD 12 SAIGA 12",
+    "author": "Danya",
+    "authorUrl": "https://sketchfab.com/dsamuta",
+    "url": "https://sketchfab.com/models/2bd3f94f5ba34188a7dfb02fe45445c1",
+    "license": "CC Attribution",
+    "sizeKB": 1542,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m1014": {
+    "uid": "623381817230474f9148f6208655cdfb",
+    "name": "Low Poly ShotGun-M1014",
+    "author": "CastleBravo",
+    "authorUrl": "https://sketchfab.com/BravoCastle",
+    "url": "https://sketchfab.com/models/623381817230474f9148f6208655cdfb",
+    "license": "CC Attribution",
+    "sizeKB": 261,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_dragunov": {
+    "uid": "e85fdaac4562407aa2efc9a2d0ecdcd2",
+    "name": "Dragunov SVD (Low-Poly)",
+    "author": "GoldbergR",
+    "authorUrl": "https://sketchfab.com/GoldbergR",
+    "url": "https://sketchfab.com/models/e85fdaac4562407aa2efc9a2d0ecdcd2",
+    "license": "CC Attribution",
+    "sizeKB": 320,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_mp7": {
+    "uid": "1c279385747d413dbcddebe1a24151e8",
+    "name": "Low Poly MP7A2",
+    "author": "samanthacford",
+    "authorUrl": "https://sketchfab.com/samanthacford",
+    "url": "https://sketchfab.com/models/1c279385747d413dbcddebe1a24151e8",
+    "license": "CC Attribution",
+    "sizeKB": 455,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_snowball": {
+    "uid": "9ad673cabeea457d89df06e6256eb0f7",
+    "name": "Realistic Snowball",
+    "author": "LukeModels75",
+    "authorUrl": "https://sketchfab.com/lucss_3d",
+    "url": "https://sketchfab.com/models/9ad673cabeea457d89df06e6256eb0f7",
+    "license": "CC Attribution",
+    "sizeKB": 330,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }
