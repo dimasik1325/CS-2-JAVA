@@ -58,7 +58,9 @@ class TrackPlayer {
   _load(url, loop) {
     const el = this._ensure();
     el.loop = loop;
-    el.volume = 0; // включаем тихими, затем fadeIn
+    // громкость НЕ сбрасываем на 0: при переключении режима fadeOut уже
+    // дал 0 и fadeIn поднимет его; при переходе к следующей песне плеера
+    // volume уже на нужном уровне — иначе 2-я+ песни играли бы на 0 (тишина).
     el.src = url;
     const p = el.play();
     if (p && p.catch) p.catch(() => this._gestureRetry());
