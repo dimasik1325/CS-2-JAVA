@@ -1,6 +1,6 @@
 // ZOMBIES SHOOTER — главный модуль игры
 import * as THREE from 'three';
-import { settings, saveSettings, save, persist, DIFFICULTY } from './settings.js';
+import { settings, saveSettings, save, persist, resetSave, DIFFICULTY } from './settings.js';
 import { audio } from './audio.js';
 import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF } from './world.js';
@@ -8,7 +8,7 @@ import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
 import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, setModelEnvMap, boxGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { ui, shop, hud } from './ui.js';
+import { ui, shop, hud, terminal } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,6 +36,8 @@ window.G = G;
 window.WEAPONS = WEAPONS;
 window.WEAPON_MAP = WEAPON_MAP;
 window.ui = ui;
+window.terminal = terminal;
+window.save = save;
 const scene = G.scene;
 const camera = G.camera;
 camera.rotation.order = 'YXZ';
@@ -1551,6 +1553,9 @@ function clearEntities() {
 
 G.startGame = (diffKey) => {
   audio.init();
+  // Прогресс сбрасывается: только начальное состояние (без оружия, которое
+  // было забрано ранее — knife/glock по умолчанию, деньги и снаряжение по умолчанию)
+  resetSave();
   G.diffKey = diffKey;
   G.diff = DIFFICULTY[diffKey];
   clearEntities();
@@ -1615,6 +1620,27 @@ function openInventory() {
   ui.open('inventory');
 }
 G.openInventory = openInventory;
+let _termWasPlaying = false;
+function openTerminal() {
+  if (terminal.opened || G.state !== 'playing') return;
+  _termWasPlaying = true;
+  G.state = 'paused';
+  audio.stopAllLoops();
+  mouse.left = mouse.right = false;
+  document.exitPointerLock?.();
+  terminal.open();
+}
+function closeTerminal() {
+  if (!terminal.opened) return;
+  terminal.close();
+  if (_termWasPlaying) {
+    _termWasPlaying = false;
+    G.state = 'playing';
+    lockPointer();
+  }
+}
+G.openTerminal = openTerminal;
+G.closeTerminal = closeTerminal;
 G.toMenu = () => {
   if (G.inGame && G.stats) finalizeRun();
   G.inGame = false;
@@ -1739,8 +1765,13 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'Enter' && !waveState.active && waveState.intermission > 0) waveState.intermission = 0.01;
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     if (e.code === 'Tab') openInventory();
-  } else if (e.code === 'Escape' || e.code === 'Tab') {
-    if (ui.top() === 'inventory') ui.back();
+    if (e.code === 'KeyT') {
+      if (terminal.opened) closeTerminal();
+      else openTerminal();
+    }
+  } else if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyT') {
+    if (terminal.opened) { closeTerminal(); return; }
+    else if (ui.top() === 'inventory') ui.back();
     else if (e.code === 'Escape') {
       if (G.state === 'paused' && ui.stack.length === 1) G.resume();
       else if (ui.stack.length > 1) ui.back();
@@ -1791,6 +1822,7 @@ G.modelReport = () => {
   return modelInfo;
 };
 G.debugSpawn = (type, x, z) => { const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G); zb.spawnT = 0; zb.mesh.position.y = 0; G.zombies.push(zb); return zb; };
+G.cameraDir = (out, spread = 0) => cameraDir(out, spread);
 G.debugDrop = (kind, x, z) => dropPickup(kind, { x, z }, 0);
 G.debugShoot = (x, y, z, dx, dy, dz, range = 200) => {
   ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, dy, dz).normalize());

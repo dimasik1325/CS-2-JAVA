@@ -26,6 +26,7 @@ export const ui = {
     this.buildBestiary();
     shop.init(G);
     inventory.init(G);
+    terminal.init(G);
   },
 
   // ---------- навигация ----------
@@ -562,6 +563,166 @@ export const inventory = {
       const pivot = new THREE.Group(); pivot.add(m.group); pivot.rotation.y = Math.PI / 2;
       this.holder.add(pivot);
     } catch (e) { /* ignore preview errors */ }
+  },
+};
+
+// ======================= ТЕРМИНАЛ =======================
+export const terminal = {
+  G: null,
+  history: [],
+  histIdx: -1,
+  opened: false,
+
+  init(G) {
+    this.G = G;
+    const input = $('termInput');
+    input.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter') {
+        e.preventDefault();
+        const cmd = input.value;
+        input.value = '';
+        this.execute(cmd);
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (!this.history.length) return;
+        this.histIdx = this.histIdx <= 0 ? this.history.length - 1 : this.histIdx - 1;
+        input.value = this.history[this.histIdx];
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        if (!this.history.length) return;
+        this.histIdx = this.histIdx >= this.history.length - 1 ? -1 : this.histIdx + 1;
+        input.value = this.histIdx < 0 ? '' : this.history[this.histIdx];
+      }
+    });
+  },
+
+  open() {
+    this.opened = true;
+    this.histIdx = -1;
+    this.log('info', 'Терминал открыт. Введите /help для списка команд.');
+    $('terminal').classList.remove('hidden');
+    setTimeout(() => $('termInput').focus(), 30);
+  },
+
+  close() {
+    this.opened = false;
+    $('terminal').classList.add('hidden');
+  },
+
+  toggle() {
+    if (this.opened) { this.close(); return false; }
+    this.open();
+    return true;
+  },
+
+  log(cls, text) {
+    const el = $('termLog');
+    const ln = document.createElement('div');
+    ln.className = 'ln ' + cls;
+    ln.textContent = text;
+    el.appendChild(ln);
+    el.scrollTop = el.scrollHeight;
+  },
+
+  execute(raw) {
+    const cmd = raw.trim();
+    if (!cmd) return;
+    this.history.push(cmd);
+    if (this.history.length > 100) this.history.shift();
+    this.histIdx = -1;
+    this.log('cmd', '› ' + cmd);
+    const parts = cmd.split(/\s+/);
+    const name = parts[0].toLowerCase();
+    const args = parts.slice(1);
+    const G = this.G;
+    try {
+      switch (name) {
+        case '/help': this.cmdHelp(); break;
+        case '/give': this.cmdGive(args); break;
+        case '/money': this.cmdMoney(args); break;
+        case '/grenade': this.cmdGrenade(args); break;
+        case '/heal': this.cmdHeal(args); break;
+        case '/zombie': this.cmdZombie(args); break;
+        case '/reset': this.cmdReset(args); break;
+        case '/clear': $('termLog').innerHTML = ''; break;
+        default: this.log('err', `Неизвестная команда: «${parts[0]}». Введите /help.`);
+      }
+    } catch (e) {
+      this.log('err', 'Ошибка: ' + e.message);
+    }
+  },
+
+  cmdHelp() {
+    this.log('dim', '── Доступные команды ──────────────────────────────');
+    this.log('ok', '/give all weapons   — открыть (разблокировать) всё оружие');
+    this.log('ok', '/money <число>      — задать количество монет');
+    this.log('ok', '/grenade <число>   — задать количество гранат');
+    this.log('ok', '/heal <число>      — задать количество аптечек');
+    this.log('ok', '/zombie <тип>      — заспавнить зомби (типа вводите с ниж. строки)');
+    this.log('ok', '/reset             — сбросить весь прогресс (оружие, деньги, снаряжение)');
+    this.log('ok', '/clear             — очистить экран терминала');
+    this.log('dim', '── Типы зомби для /zombie ─────────────────────────');
+    this.log('dim', Object.keys(ZOMBIE_TYPES).join(', '));
+  },
+
+  cmdGive(args) {
+    // /give all weapons — открыть всё оружие
+    const ok = args[0] === 'all' && args[1] === 'weapons';
+    if (!ok) { this.log('err', 'Использование: /give all weapons'); return; }
+    const all = WEAPONS.map((w) => w.id);
+    save.owned = all.slice();
+    // заполнить слоты сильным набором, чтобы сразу было во что играть
+    save.loadout = ['knife', 'glock', 'ak47', 'm4a1'];
+    persist();
+    this.G.onLoadoutChanged?.();
+    this.log('ok', `Открыто всё оружие: ${save.owned.length} ед. Снаряжение обновлено.`);
+  },
+
+  cmdMoney(args) {
+    const n = parseInt(args[0], 10);
+    if (!Number.isFinite(n)) { this.log('err', 'Использование: /money <число>'); return; }
+    save.money = Math.max(0, n);
+    persist();
+    this.log('ok', `Деньги установлены: $${save.money.toLocaleString('ru-RU')}`);
+  },
+
+  cmdGrenade(args) {
+    const n = parseInt(args[0], 10);
+    if (!Number.isFinite(n)) { this.log('err', 'Использование: /grenade <число>'); return; }
+    save.supplies.grenades = Math.max(0, n);
+    persist();
+    this.log('ok', `Гранат установлено: ${save.supplies.grenades}`);
+  },
+
+  cmdHeal(args) {
+    const n = parseInt(args[0], 10);
+    if (!Number.isFinite(n)) { this.log('err', 'Использование: /heal <число>'); return; }
+    save.supplies.medkits = Math.max(0, n);
+    persist();
+    this.log('ok', `Аптечек установлено: ${save.supplies.medkits}`);
+  },
+
+  cmdZombie(args) {
+    const type = args[0] && args[0].toLowerCase();
+    if (!type) { this.log('err', 'Использование: /zombie <тип>. Типы: ' + Object.keys(ZOMBIE_TYPES).join(', ')); return; }
+    if (!ZOMBIE_TYPES[type]) { this.log('err', `Неизвестный тип зомби: «${args[0]}». Доступные: ` + Object.keys(ZOMBIE_TYPES).join(', ')); return; }
+    const G = this.G;
+    if (!G.inGame || G.state !== 'playing') { this.log('err', 'Зомби можно заспавнить только во время игры.'); return; }
+    // spawn на 6 м впереди игрока по направлению взгляда
+    const dir = new THREE.Vector3();
+    if (G.cameraDir) G.cameraDir(dir, 0); else dir.set(0, 0, -1);
+    const pos = G.player.pos.clone().addScaledVector(dir, 6);
+    pos.y = 0;
+    const zb = G.debugSpawn(type, pos.x, pos.z);
+    this.log('ok', `Зомби заспавнен: ${ZOMBIE_TYPES[type].name} (${type}) на расстоянии ~6 м.`);
+  },
+
+  cmdReset(args) {
+    this.log('info', 'Сброс прогресса…');
+    resetSave();
+    this.G.onLoadoutChanged?.();
+    this.log('ok', 'Прогресс сброшен: оружие, деньги, снаряжение, улучшения — всё по умолчанию.');
+    this.log('dim', 'Начальное оружие: knife, glock. Деньги: $750.');
   },
 };
 
