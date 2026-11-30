@@ -1,6 +1,8 @@
-// Вычисляет, на сколько нужно сместить оружие по Y, чтобы рукоять
-// совпала с позицией руки (hand.y = -0.07 в pivot).
-// Использование: node tools/grip-gap.mjs weapon_revolver [handY]
+// Универсальный расчёт высоты рукояти: на сколько поднять оружие по Y,
+// чтобы его нижняя точка (рукоять) совпала с позицией руки (hand.y).
+// Читает конфиг ориентации из models/sketchfab.json и vmLen из src/js/weapons.js,
+// точно воспроизводя логику cloneCustomWeapon (автоопределение axis/up/front).
+// Использование: node tools/grip-gap.mjs weapon_awp [handY]
 import fs from 'fs';
 import path from 'path';
 globalThis.self = globalThis;
@@ -14,8 +16,29 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const DIR = path.join(ROOT, 'models');
 const name = process.argv[2];
 const handY = process.argv[3] !== undefined ? parseFloat(process.argv[3]) : -0.07;
-const cfg = { axis: 'x', up: 'y' }; // конфиг револьвера
-const length = 0.32; // vmLen revolver
+
+// конфиг ориентации из sketchfab.json
+const SK = JSON.parse(fs.readFileSync(path.join(ROOT, 'models', 'sketchfab.json'), 'utf8'));
+const entry = (SK.weapons || {})[name] || {};
+const cfg = { axis: entry.axis, up: entry.up, front: entry.front, flip: entry.flip, flipUp: entry.flipUp, roll: entry.roll, scale: entry.scale };
+
+// vmLen из weapons.js (распарсенный вручную — минимум зависимостей)
+let vmLen = 0.6;
+try {
+  const wjs = fs.readFileSync(path.join(ROOT, 'src', 'js', 'weapons.js'), 'utf8');
+  const id = name.replace(/^weapon_/, '');
+  const m = wjs.match(/const VM_LEN = \{([\s\S]*?)\};/);
+  if (m) {
+    const map = {};
+    for (const part of m[1].split(',')) {
+      const mm = part.match(/(\w+)\s*:\s*([\d.]+)/);
+      if (mm) map[mm[1].trim()] = parseFloat(mm[2]);
+    }
+    vmLen = map[id] || 0.6;
+  }
+} catch (e) { /* default */ }
+const length = vmLen;
+
 const loader = new GLTFLoader();
 const file = path.join(DIR, name + '.glb');
 const buf = fs.readFileSync(file);
@@ -35,7 +58,7 @@ const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vec
 for (const p of pts) { min.min(p); max.max(p); }
 const size = new THREE.Vector3().subVectors(max, min);
 const ax = ['x', 'y', 'z'];
-const L = cfg.axis;
+const L = cfg.axis || ax.reduce((a, b) => (size[b] > size[a] ? b : a));
 const others = ax.filter((a) => a !== L);
 const len = size[L];
 const slice = (lo) => {
@@ -48,46 +71,43 @@ const slice = (lo) => {
   return { area: others.reduce((s, o) => s * Math.max(1e-6, ext[o][1] - ext[o][0]), 1), ext };
 };
 const sLo = slice(true), sHi = slice(false);
-let frontIsHigh = sHi.area < sLo.area;
+let frontIsHigh = cfg.front === 'wide' ? sHi.area > sLo.area : sHi.area < sLo.area;
 if (cfg.flip) frontIsHigh = !frontIsHigh;
 const V = cfg.up && cfg.up !== L ? cfg.up : (size[others[0]] >= size[others[1]] ? others[0] : others[1]);
 const front = frontIsHigh ? sHi : sLo;
 const frontV = (front.ext[V][0] + front.ext[V][1]) / 2;
 let upSign = frontV >= (min[V] + max[V]) / 2 ? 1 : -1;
-if (cfg.flipUp) upSign = -upSign;
-
-function unit(a, sgn) { return new THREE.Vector3(a === 'x' ? sgn : 0, a === 'y' ? sgn : 0, a === 'z' ? sgn : 0); }
+const unit = (a, sgn) => new THREE.Vector3(a === 'x' ? sgn : 0, a === 'y' ? sgn : 0, a === 'z' ? sgn : 0);
 const f = unit(L, frontIsHigh ? 1 : -1);
 const u = unit(V, upSign);
 const r = new THREE.Vector3().crossVectors(f, u);
 const Mm = new THREE.Matrix4().makeBasis(r, u, f);
 const Mt = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
 const R = Mt.multiply(Mm.transpose());
-const k = (length / len) * (cfg.scale || 1);
 
-// применить вращение + масштаб + позицию как в cloneCustomWeapon
 const holder = new THREE.Object3D();
 holder.quaternion.setFromRotationMatrix(R);
+if (cfg.roll) holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), cfg.roll);
+const k = (length / len) * (cfg.scale || 1);
 holder.scale.setScalar(k);
 holder.updateMatrixWorld(true);
-// позицию как в коде: holder.position.set(-c.x, -box.max.y + 0.06, -c.z - length*0.18)
-// c = center в локальных (после вращения+масштаба) координатах
+
 const box = new THREE.Box3();
-const rot = new THREE.Vector3();
-const oriented = pts.map((p) => { rot.copy(p).applyQuaternion(holder.quaternion).multiplyScalar(k); return rot.clone(); });
-for (const p of oriented) box.expandByPoint(p);
+for (const p of pts) { const wp = p.clone().applyQuaternion(holder.quaternion).multiplyScalar(k); box.expandByPoint(wp); }
 const c = box.getCenter(new THREE.Vector3());
-holder.position.set(-c.x, -box.max.y + 0.06, -c.z - length * 0.18);
+const off = [0, 0, 0];
+holder.position.set(-c.x + off[0], -box.max.y + 0.06 + off[1], -c.z - length * 0.18 + off[2]);
 holder.updateMatrixWorld(true);
 
-// найти Y рукояти (нижняя точка оружия, но не ствол). Рукоять — низ задней части.
-// найдём минимальный Y среди всех точек после финального позиционирования
-let minY = Infinity, minYpt = null;
-for (const p of oriented) {
-  const wp = p.clone().add(holder.position);
-  if (wp.y < minY) { minY = wp.y; minYpt = wp; }
+// нижняя точка оружия после финального позиционирования = рукоять
+let minY = Infinity;
+for (const p of pts) {
+  const wp = p.clone().applyQuaternion(holder.quaternion).multiplyScalar(k).add(holder.position);
+  if (wp.y < minY) minY = wp.y;
 }
 console.log(`=== ${name} ===`);
+console.log(`cfg: axis=${cfg.axis || 'auto'}, up=${cfg.up || 'auto'}, vmLen=${length}`);
+console.log(`L=${L}, V=${V}, frontIsHigh=${frontIsHigh}, upSign=${upSign}`);
 console.log(`рукоять (нижняя точка оружия) Y = ${minY.toFixed(4)}`);
 console.log(`позиция руки hand.y = ${handY}`);
 console.log(`разница (что нужно прибавить к Y оружия) = ${(handY - minY).toFixed(4)}`);

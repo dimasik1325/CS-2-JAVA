@@ -212,7 +212,8 @@
     },
     "weapon_awp": {
       "query": "awp sniper",
-      "uid": "b7101f0325aa4b0dad8512d0ec67bfa1"
+      "uid": "b7101f0325aa4b0dad8512d0ec67bfa1",
+      "offset": [0, 0.087, 0]
     },
     "weapon_scar": {
       "query": "scar-h",
@@ -304,7 +305,7 @@
     },
     "weapon_m2": {
       "query": "m2 browning 50 cal machine gun",
-      "uid": "c526dc0a603c4e40a4400412e9745ad5"
+      "uid": "cbd897c1e1554fae9a5302a79ed59640"
     }
   }
 }
