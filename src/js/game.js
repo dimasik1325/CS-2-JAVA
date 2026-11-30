@@ -614,42 +614,69 @@ function applyMelee(w) {
   if (any) { audio.meleeHit(null, w.dmg > 100); G.shake(0.12); }
 }
 
-// Анимации ударов ближнего оружия — отдельная анимация для каждого вида.
-// Возвращает смещения (px,py,pz) и повороты (rx,ry,rz), которые суммируются
-// к базовой позе weapons-viewmodel в updateWeapon. t — прогресс 0→1, k — 0→1→0
-// (подъём-удар-возврат).
+// Анимации ударов ближнего оружия — отдельная, реалистичная анимация для каждого
+// вида со своя фаза: подготовка (wind-up, отведение), удар (k, пик в 0.35 —
+// момент попадания), следование (follow-through, замедление и возврат).
+// prep: 0→1→0 на [0, 0.35] (отведение → разгон), rec: 0→1→0 на [0.35, 1]
+// (продолжение → возврат). Возвращает смещения/повороты, суммируемые к позе.
 function meleeSwingAnim(w, t, k) {
-  const id = w.id;
-  if (id === 'knife') {
-    // тычок вперёд: короткое движение стволом/остриём
-    return { pz: -k * 0.25, px: -k * 0.08, rx: -k * 0.3 };
+  const prep = t < 0.35 ? Math.sin((t / 0.35) * Math.PI) : 0;
+  const rec = t > 0.35 ? Math.sin(((t - 0.35) / 0.65) * Math.PI) : 0;
+  // финальная дельта = отведение (в противоположную сторону) + удар + следование
+  const mix = (strike, cock = 0.7, follow = 0.35) => ({
+    px: -strike.px * prep * cock + strike.px * k - strike.px * rec * follow,
+    py: -strike.py * prep * cock + strike.py * k - strike.py * rec * follow,
+    pz: -strike.pz * prep * cock + strike.pz * k - strike.pz * rec * follow,
+    rx: -strike.rx * prep * cock + strike.rx * k - strike.rx * rec * follow,
+    ry: -strike.ry * prep * cock + strike.ry * k - strike.ry * rec * follow,
+    rz: -strike.rz * prep * cock + strike.rz * k - strike.rz * rec * follow,
+  });
+  switch (w.id) {
+    case 'knife': {
+      // тычок: отведение назад, резкий выпад вперёд, возврат
+      const s = { pz: -0.3, px: -0.07, rx: -0.32 };
+      return mix(s, 0.6, 0.3);
+    }
+    case 'bat': {
+      // широкий горизонтальный замах битой: отведение назад, пролёт через цель
+      const s = { px: -0.48, ry: 1.5, rz: 0.95, rx: -0.3, py: -0.04 };
+      return mix(s, 0.8, 0.5);
+    }
+    case 'machete': {
+      // диагональный рубящий удар: отведение вверх-назад, рубящий пролёт
+      const s = { px: -0.42, ry: 1.0, rz: 1.15, rx: -0.5, py: -0.06 };
+      return mix(s, 0.8, 0.45);
+    }
+    case 'axe': {
+      // рубящий удар сверху вниз: подъём топора вверх, мощный удар вниз
+      const s = { rx: 0.95, pz: -0.26, ry: 0.4, rz: 0.3, py: -0.08 };
+      return mix(s, 0.85, 0.4);
+    }
+    case 'katana': {
+      // быстрый резкий удар саблей: краткое отведение, пролёт-рубка
+      const s = { px: -0.4, ry: 1.6, rz: 0.75, rx: -0.35, py: -0.04 };
+      return mix(s, 0.7, 0.4);
+    }
+    case 'sledgehammer': {
+      // мощный удар сверху кувалдой: медленный подъём, тяжёлый удар вниз
+      const s = { rx: 1.05, pz: -0.32, py: -0.12, ry: 0.3, rz: 0.3 };
+      return mix(s, 0.9, 0.45);
+    }
+    case 'chainsaw': {
+      // бросок вперёд с дрожащей вибрацией (бензопила): резкий выпад + вибрация
+      const s = { pz: -0.34, rx: -0.45, px: -0.1 };
+      const base = mix(s, 0.5, 0.3);
+      // вибрация двигателя — независимо от фаз, дрожание по all осям
+      base.ry = Math.sin(t * 32) * 0.07;
+      base.rz = Math.sin(t * 27) * 0.05;
+      return base;
+    }
+    default: {
+      // snowball и прочие — бросок: отведение назад, бросок вперёд
+      const s = { pz: -0.32, px: -0.15, rx: -0.45 };
+      return mix(s, 0.7, 0.3);
+    }
   }
-  if (id === 'bat') {
-    // широкий горизонтальный удар битой (как биттер по мячу)
-    return { px: -k * 0.4, py: Math.sin(t * Math.PI) * 0.08, ry: k * 1.4, rz: k * 1.0, rx: -k * 0.3 };
-  }
-  if (id === 'machete') {
-    // диагональный рубящий удар: поворот через тело
-    return { px: -k * 0.42, py: Math.sin(t * Math.PI) * 0.06, ry: k * 1.1, rz: k * 1.2, rx: -k * 0.45 };
-  }
-  if (id === 'axe') {
-    // рубящий удар сверху вниз: подъём и удар топором
-    return { px: -k * 0.3, py: -Math.abs(Math.sin(t * Math.PI)) * 0.12, ry: k * 0.7, rz: k * 0.6, rx: k * 0.6 - k * 0.8 };
-  }
-  if (id === 'katana') {
-    // быстрый горизонтальный удар саблей: резкий поворот
-    return { px: -k * 0.35, py: Math.sin(t * Math.PI) * 0.05, ry: k * 1.6, rz: k * 0.8, rx: -k * 0.35 };
-  }
-  if (id === 'sledgehammer') {
-    // мощный удар сверху кувалдой: медленный подъём и тяжёлый удар
-    return { px: -k * 0.45, py: -Math.abs(Math.sin(t * Math.PI)) * 0.18, ry: k * 0.5, rz: k * 0.4, rx: k * 0.8 - k * 0.6 };
-  }
-  if (id === 'chainsaw') {
-    // бросок вперёд с вибрацией (бензопила) — быстрый, с дрожанием
-    return { pz: -k * 0.3, px: -k * 0.1, rx: -k * 0.4, ry: Math.sin(t * 30) * k * 0.08, rz: Math.sin(t * 25) * k * 0.06 };
-  }
-  // snowball и прочие — бросок
-  return { pz: -k * 0.3, px: -k * 0.15, rx: -k * 0.4 };
 }
 G.meleeSwingAnim = meleeSwingAnim;
 
@@ -1328,21 +1355,31 @@ function updateWeapon(dt) {
     rx += a.rx || 0; ry += a.ry || 0; rz += a.rz || 0;
   }
   if (W.quick >= 0) { const k = Math.sin(W.quick * Math.PI); pz -= k * 0.3; px -= k * 0.15; rx -= k * 0.4; }
-  // просмотр оружия (кнопка I): медленное вращение модели перед игроком
+  // просмотр оружия (кнопка I): размах — извлечение, кружение с подкидом,
+  // ловля и возврат к готовности. Работает и для ближнего, и для огнестрельного.
   if (W.inspect >= 0) {
     W.inspectT -= dt;
     if (W.inspectT <= 0) { W.inspect = -1; }
     else {
       const u = 1 - Math.max(0, W.inspectT) / 3.0; // 0 → 1
-      // плавный вход-выход, поворот по Y туда-сюда +  slight tilt
-      const ease = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1;
-      const sway = Math.sin(u * Math.PI * 2.2) * 0.9;
-      px = 0.22 - 0.02 + Math.sin(u * Math.PI * 2.2) * 0.04;
-      py = -0.2 + Math.sin(u * Math.PI * 2.2) * 0.05;
-      pz = -0.42;
-      rx = 0.05 + Math.sin(u * Math.PI * 2.2) * 0.12 * ease;
-      ry = sway * ease;
-      rz = Math.sin(u * Math.PI * 4.4) * 0.08 * ease;
+      // фазы: извлечение, кружение, подкид-ловля, возврат
+      const draw = _sm(0, 0.15, u);                                   // оружие поднято к центру
+      const twirl = _sm(0.15, 0.55, u) * (1 - _sm(0.55, 0.65, u));   // кружение (вращение)
+      const toss = _sm(0.65, 0.78, u) * (1 - _sm(0.82, 0.92, u));    // подкид и ловля
+      const settle = _sm(0.9, 1, u);                                 // возврат к готовности
+      // базовая центровая поза осмотра
+      const cx = 0.22, cy = -0.2, cz = -0.42;
+      // кружение: ~3 оборота по Y + два небольших подкида вверх
+      const spin = Math.sin(u * Math.PI * 6) * 1.15;                 // 3 полных оборота
+      const bob1 = Math.abs(Math.sin((u - 0.2) / 0.35 * Math.PI)) * twirl;
+      const bob2 = Math.abs(Math.sin((u - 0.4) / 0.3 * Math.PI)) * twirl;
+      const tossY = toss * 0.2 * (0.5 + 0.5 * Math.sin((u - 0.65) / 0.13 * Math.PI));
+      px = cx + Math.sin(u * Math.PI * 6) * 0.05 * (draw + twirl + toss);
+      py = cy - (bob1 * 0.06 + bob2 * 0.07 + tossY);
+      pz = cz + Math.sin(u * Math.PI * 3) * 0.045 * (twirl + toss);
+      rx = 0.12 * draw + Math.sin(u * Math.PI * 6) * 0.2 * twirl + 0.04 * toss + 0.06 * settle;
+      ry = spin * (draw * 0.3 + twirl + toss) + 0.1 * settle;
+      rz = Math.sin(u * Math.PI * 6) * 0.14 * twirl;
     }
   }
   v.position.set(px, py, pz);
