@@ -135,8 +135,8 @@
       ]
     },
     "weapon_revolver": {
-      "query": "revolver 357 magnum",
-      "uid": "360c6276282e48109fcca66f31004d81",
+      "query": "colt python revolver",
+      "uid": "3def6e3980e64dfa832f298004ce1b94",
       "axis": "x",
       "up": "y",
       "offset": [0, 0.15, 0]
