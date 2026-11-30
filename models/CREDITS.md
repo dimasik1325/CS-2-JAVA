@@ -18,7 +18,7 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [Ps1 pistol (Glock 17)](https://sketchfab.com/models/95e526076c4743fc96245100f8227273) | [FRANGOZO1](https://sketchfab.com/FRANGOZO1) | CC Attribution |
+| weapon_glock | [Glock-17](https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
 | weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
 | weapon_revolver | [Revolver .357 Magnum](https://sketchfab.com/models/360c6276282e48109fcca66f31004d81) | [Artem Goyko](https://sketchfab.com/Artem.Goyko) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
@@ -30,9 +30,9 @@
 | weapon_ak47 | [AK-47 | With Detachable Mag](https://sketchfab.com/models/be9742018bc74683a685bfac71d0b7ea) | [BlenderGuy](https://sketchfab.com/blender_guy_) | CC Attribution |
 | weapon_m4a1 | [Assault rifle M4A1](https://sketchfab.com/models/1b858701dd7142d9b82bbe3fd121a97b) | [bobeer](https://sketchfab.com/bobeer) | CC Attribution |
 | weapon_awp | [AWP](https://sketchfab.com/models/b7101f0325aa4b0dad8512d0ec67bfa1) | [forestie](https://sketchfab.com/forestie) | CC Attribution |
-| weapon_minigun | [Animated Rifle](https://sketchfab.com/models/1cfaabe4c0bd4db189d4768ead272e8a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_rpg | [Grenade-launcher M79](https://sketchfab.com/models/ea54d16860c14dffaede1e50a4f19a36) | [balaganila](https://sketchfab.com/balaganila) | CC Attribution |
-| weapon_flamethrower | [Animated Rifle](https://sketchfab.com/models/1cfaabe4c0bd4db189d4768ead272e8a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_minigun | [Low-Poly M134 Minigun](https://sketchfab.com/models/eed0c95de51b4895a48c5729582732cc) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_rpg | [RPG 7 ( Free Model )](https://sketchfab.com/models/99c0af8a1803490a86edc48cd3bfc700) | [javadbayat](https://sketchfab.com/javadbayat) | CC Attribution |
+| weapon_flamethrower | [FlameThrower](https://sketchfab.com/models/f754e6703abd45bd9b64fd85105ef12b) | [lucasvargas](https://sketchfab.com/lucasvargas) | CC Attribution |
 | zombie_police | [Thriller zombie police](https://sketchfab.com/models/86e3d6cf08084e69985ed2df1744e372) | [snake2881](https://sketchfab.com/snake2881) | CC Attribution |
 | zombie_skeleton | [Skeleton Lord](https://sketchfab.com/models/a3f7b44275cf4c489ad62c535268ac16) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | zombie_nurse | [Esta Nurse](https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8) | [Vasian-Digital3D](https://sketchfab.com/Vasian-Digital3D) | CC Attribution |
@@ -44,16 +44,16 @@
 | weapon_vector | [KRSV VECTOR](https://sketchfab.com/models/609166faf8e5416f957c88e0af657e09) | [h1ggs](https://sketchfab.com/h1ggs) | CC Attribution |
 | weapon_spas12 | [Animated Shotgun](https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
 | weapon_scar | [Animated Scar](https://sketchfab.com/models/5e64d6245bba4a819b9fef578c34b3fe) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
-| weapon_barrett | [Low-Poly Barrett M82A1](https://sketchfab.com/models/9c7027e5a64e40e9ae927adb0872b6d8) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
+| weapon_barrett | [low-poly Barrett M82 A1](https://sketchfab.com/models/bb0831f237494699b6651da9177d36e4) | [D_U](https://sketchfab.com/DU1701) | CC Attribution |
 | weapon_m32 | [Grenade launcher - Milkor MGL](https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41) | [Valo](https://sketchfab.com/Valo__) | CC Attribution |
 | weapon_m1911 | [P1911](https://sketchfab.com/models/cc79794b880e4f1a8a0cb9189827646f) | [Lolik123654](https://sketchfab.com/Lolik123654) | CC Attribution |
-| weapon_cz75 | [Low-Poly CZ-75 SP-01](https://sketchfab.com/models/7cf2a3a662d344ee989e343ccaee56e9) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_m16 | [M16 + M203 Low-Poly retro style.](https://sketchfab.com/models/1ae766cfa733489095f572eff85bc33c) | [Vas Farkas](https://sketchfab.com/Vasfarkas) | CC Attribution |
+| weapon_cz75 | [Cz 75 classic and modern editions](https://sketchfab.com/models/60e9d1a73be84cdbb20a4f606aea3a67) | [e.belous](https://sketchfab.com/egorbelous) | CC Attribution |
+| weapon_m16 | [low-poly M16A4 [remade from scratch]](https://sketchfab.com/models/ccfef9f2093c46ba95e71d4a0f417c74) | [notcplkerry](https://sketchfab.com/notcplkerry) | CC Attribution |
 | weapon_sks | [Low-Poly SKS](https://sketchfab.com/models/7d7a27cf2c7a45ceb671701c8fa7c2e9) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_mosin | [low-poly Mosin Nagant 1891/30](https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37) | [D_U](https://sketchfab.com/DU1701) | CC Attribution |
+| weapon_mosin | [Knife Bayonet for Mosin-Nagant Rifle 1927](https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd) | [J_W](https://sketchfab.com/Jack_W) | Free Standard |
 | weapon_m60 | [M60 LMG](https://sketchfab.com/models/f98276531d5948598ebbafe0913c7820) | [iedalton](https://sketchfab.com/iedalton) | CC Attribution |
 | weapon_saiga12 | [KOMRAD 12 SAIGA 12](https://sketchfab.com/models/2bd3f94f5ba34188a7dfb02fe45445c1) | [Danya](https://sketchfab.com/dsamuta) | CC Attribution |
-| weapon_m1014 | [Low Poly ShotGun-M1014](https://sketchfab.com/models/623381817230474f9148f6208655cdfb) | [CastleBravo](https://sketchfab.com/BravoCastle) | CC Attribution |
+| weapon_m1014 | [Benelli M4 (Low-Poly)](https://sketchfab.com/models/cf1616c17626429b99cfbdd3d42a713e) | [GoldbergR](https://sketchfab.com/GoldbergR) | CC Attribution |
 | weapon_dragunov | [Dragunov SVD (Low-Poly)](https://sketchfab.com/models/e85fdaac4562407aa2efc9a2d0ecdcd2) | [GoldbergR](https://sketchfab.com/GoldbergR) | CC Attribution |
 | weapon_mp7 | [Low Poly MP7A2](https://sketchfab.com/models/1c279385747d413dbcddebe1a24151e8) | [samanthacford](https://sketchfab.com/samanthacford) | CC Attribution |
 | weapon_snowball | [Realistic Snowball](https://sketchfab.com/models/9ad673cabeea457d89df06e6256eb0f7) | [LukeModels75](https://sketchfab.com/lucss_3d) | CC Attribution |
