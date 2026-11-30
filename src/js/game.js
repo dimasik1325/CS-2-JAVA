@@ -210,6 +210,7 @@ const player = {
 G.player = player;
 const keys = new Set();
 const mouse = { left: false, right: false, dx: 0, dy: 0 };
+window.mouse = mouse;
 let shakeTrauma = 0;
 G.shake = (a) => { if (settings.cameraShake) shakeTrauma = Math.min(1, shakeTrauma + a); };
 
@@ -1205,13 +1206,17 @@ function updateWeapon(dt) {
       if (w.throwable) {
         if (W.cd <= 0) throwSnowball(w);
       } else if (W.cd <= 0) meleeAttack(w);
-    } else if (!w.spinup || W.spin >= w.spinup) {
+    } else {
+      // spinup-оружия (M2, M60, миниган) стреляют сразу при удержании;
+      // wind-up (W.spin) — это визуал + множитель скорости стрельбы:
+      // полностью раскрученное оружие стреляет на полной скорости.
       if (w.auto || !W.firedThisPress) {
+        const rateMult = w.spinup ? (W.spin >= w.spinup ? 1 : 0.6) : 1;
         let guard = 0;
         while (W.cd <= 0 && guard++ < 4) {
           if (!fireOnce()) break;
           firing = true;
-          W.cd += 1 / w.rate;
+          W.cd += 1 / (w.rate * rateMult);
           if (!w.auto) { W.firedThisPress = true; break; }
         }
       }
