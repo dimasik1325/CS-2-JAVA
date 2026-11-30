@@ -304,6 +304,15 @@ export function buildWeapon(w) {
       P(sphGeo(0.072, 6), mat(0xe8f0ff, { roughness: 1, metalness: 0 }), 0, 0, -0.05);
       muzzle.position.set(0, 0, -0.18);
       break;
+    case 'm2':
+      // тяжёлый пулемёт .50: ствол + щит + короб + сошник
+      P(cylGeo(0.06, 0.06, 0.9, 14), dark, 0, 0.02, -0.45, Math.PI / 2);
+      P(cylGeo(0.075, 0.075, 0.3, 14), metal, 0, -0.02, 0.05, Math.PI / 2);
+      P(boxGeo(0.16, 0.2, 0.12), mat(0x3a3a30, { roughness: 0.6, metalness: 0.5 }), 0, -0.06, 0.12);
+      P(boxGeo(0.28, 0.05, 0.14), metal, 0, -0.16, 0.12);
+      P(cylGeo(0.018, 0.018, 0.5, 8), grip, 0, -0.18, 0.2, Math.PI / 2);
+      muzzle.position.set(0, 0.02, -0.95);
+      break;
     default:
       P(boxGeo(0.06, 0.08, 0.4), metal, 0, 0, -0.1);
       muzzle.position.set(0, 0, -0.32);

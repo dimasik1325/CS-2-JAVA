@@ -212,10 +212,7 @@
     },
     "weapon_awp": {
       "query": "awp sniper",
-      "uid": "",
-      "fallback": [
-        "sniper rifle"
-      ]
+      "uid": "b7101f0325aa4b0dad8512d0ec67bfa1"
     },
     "weapon_scar": {
       "query": "scar-h",
@@ -304,6 +301,10 @@
     "weapon_snowball": {
       "query": "snowball",
       "uid": "9ad673cabeea457d89df06e6256eb0f7"
+    },
+    "weapon_m2": {
+      "query": "m2 browning 50 cal machine gun",
+      "uid": "c526dc0a603c4e40a4400412e9745ad5"
     }
   }
 }

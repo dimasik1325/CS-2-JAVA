@@ -379,7 +379,7 @@ function reloadKind(w) {
   if (w.id === 'pump' || w.id === 'spas12' || w.id === 'm32' || w.id === 'revolver') return 'shell';
   if (w.id === 'dbarrel') return 'break';
   if (w.id === 'rpg') return 'rocket';
-  if (w.id === 'minigun') return 'box';
+  if (w.id === 'minigun' || w.id === 'm2') return 'box';
   if (w.id === 'flamethrower') return 'tank';
   if (w.id === 'awp' || w.id === 'barrett') return 'boltmag';
   return 'mag';

@@ -140,6 +140,9 @@ export const WEAPONS = [
   { id: 'snowball', name: 'Снежок', cat: 'melee', price: 0, dmg: 55, rate: 1.8, range: 2.2, arc: 1.0, knock: 3, throwable: true, headMult: 2,
     mag: 10, reserve: 60, reload: 1.2, ammoPrice: 30, sound: S(600, 0.3, 60, 0.7, { tail: 0.3, whoosh: true }),
     desc: 'Бесплатный снежок. Катите по зомби — хруст ледяной градой.', color: 0xf0f5ff },
+  { id: 'm2', name: 'M2 «Ma Deuce» .50', cat: 'heavy', price: 18000, dmg: 65, rate: 14, auto: true, mag: 150, reserve: 600, reload: 5.0,
+    spread: 0.035, range: 130, recoil: 0.014, spinup: 0.6, moveMult: 0.6, ammoPrice: 450, sound: S(1500, 0.2, 110, 0.6, { tail: 0.5 }),
+    desc: 'Тяжёлый пулемёт .50 BMG «Ma Deuce». Пробивая броню, накрывает площадь огнём.', color: 0x4a4a42 },
 ];
 
 export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
@@ -148,7 +151,7 @@ export const WEAPON_MAP = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
 const VM_LEN = { knife: 0.32, bat: 0.8, machete: 0.6, axe: 0.75, katana: 0.95, glock: 0.24, deagle: 0.3, revolver: 0.32,
   uzi: 0.36, mp5: 0.6, p90: 0.55, pump: 0.95, dbarrel: 0.95, aa12: 0.9, ak47: 0.9, m4a1: 0.88, awp: 1.15, minigun: 1.0, rpg: 1.0, flamethrower: 0.85,
   sledgehammer: 0.85, chainsaw: 0.85, m9: 0.25, vector: 0.5, spas12: 0.95, scar: 0.92, barrett: 1.3, m32: 0.75,
-  m1911: 0.27, cz75: 0.27, mp7: 0.5, m16: 0.92, sks: 0.95, mosin: 1.1, dragunov: 1.15, m60: 1.1, saiga12: 0.9, m1014: 0.95, snowball: 0.4 };
+  m1911: 0.27, cz75: 0.27, mp7: 0.5, m16: 0.92, sks: 0.95, mosin: 1.1, dragunov: 1.15, m60: 1.1, saiga12: 0.9, m1014: 0.95, snowball: 0.4, m2: 1.3 };
 for (const w of WEAPONS) w.vmLen = VM_LEN[w.id] || 0.6;
 
 // улучшение урона: +12% за уровень, максимум 5 уровней
