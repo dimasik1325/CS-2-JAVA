@@ -1,5 +1,122 @@
-// Процедурный звук и музыка на Web Audio API — никаких внешних файлов
+// Процедурный звук на Web Audio API + реальная музыка (MP3-плейлист)
 import { settings } from './settings.js';
+
+// ---------------- Реальная музыка: реальные MP3-треки ----------------
+// Плейлист для игры: играет по кругу, пока не вернёмся в главное меню.
+const GAME_MUSIC_URLS = [
+  'https://dl2.mp3party.net/download/12172024',
+  'https://dl2.mp3party.net/download/12306466',
+  'https://dl2.mp3party.net/download/12262491',
+  'https://dl2.mp3party.net/download/12172054',
+  'https://dl2.mp3party.net/download/12172041',
+];
+// Одна песня в главном меню: играет по кругу, пока не выйдем из игры.
+const MENU_MUSIC_URLS = [
+  'https://dl2.mp3party.net/download/11635324',
+];
+
+// Плеер для реальных MP3: плейлист по кругу или одна песня по кругу.
+// Использует HTMLAudioElement — реальная музыка не идёт через Web Audio
+// (кросс-оригинальные MP3 без CORS нельзя осмысленно обрабатывать),
+// громкость регулируется через el.volume по настройке musicVol.
+class TrackPlayer {
+  constructor(engine) {
+    this.e = engine;
+    this.el = null;
+    this.list = [];
+    this.idx = 0;
+    this._gesture = null;
+  }
+  _ensure() {
+    if (this.el) return this.el;
+    const el = new Audio();
+    el.preload = 'auto';
+    el.addEventListener('ended', () => this._advance());
+    el.addEventListener('error', () => this._advance(true));
+    this.el = el;
+    this.el.volume = this._vol();
+    return el;
+  }
+  _vol() {
+    return Math.max(0, Math.min(1, (settings.musicVol ?? 0.55) * 0.7));
+  }
+  setVolume(v) {
+    if (this.el) this.el.volume = Math.max(0, Math.min(1, v));
+  }
+  // одна песня — цикл native
+  playLoop(urls) {
+    this.list = (urls && urls.length ? urls : [urls]).slice();
+    this.idx = 0;
+    this._load(this.list[0], true);
+  }
+  // плейлист: по кругу, пока не остановим
+  playPlaylist(urls) {
+    this.list = urls.slice();
+    this.idx = 0;
+    this._load(this.list[0], false);
+  }
+  _load(url, loop) {
+    const el = this._ensure();
+    el.loop = loop;
+    el.volume = 0; // включаем тихими, затем fadeIn
+    el.src = url;
+    const p = el.play();
+    if (p && p.catch) p.catch(() => this._gestureRetry());
+  }
+  _advance() {
+    if (this.list.length === 0) return;
+    this.idx = (this.idx + 1) % this.list.length; // по кругу
+    this._load(this.list[this.idx], this.list.length === 1);
+  }
+  // автоплей может быть заблокирован до жеста пользователя — ждем клика
+  _gestureRetry() {
+    if (this._gesture) return;
+    const tryPlay = () => {
+      const el = this.el;
+      if (el && el.paused && this.list.length) {
+        const p = el.play();
+        if (p && p.catch) p.catch(() => {});
+      }
+      this._gesture = null;
+      window.removeEventListener('pointerdown', tryPlay);
+      window.removeEventListener('keydown', tryPlay);
+    };
+    this._gesture = tryPlay;
+    window.addEventListener('pointerdown', tryPlay);
+    window.addEventListener('keydown', tryPlay);
+  }
+  fadeOut(cb) {
+    const el = this.el;
+    if (!el || el.volume <= 0.001) { cb && cb(); return; }
+    const from = el.volume, t0 = performance.now(), dur = 450;
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      el.volume = from * (1 - k);
+      if (k < 1) requestAnimationFrame(step);
+      else cb && cb();
+    };
+    requestAnimationFrame(step);
+  }
+  fadeIn() {
+    const el = this.el;
+    if (!el) return;
+    const to = this._vol(), from = el.volume;
+    if (from >= to - 0.001) { el.volume = to; return; }
+    const t0 = performance.now(), dur = 600;
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / dur);
+      el.volume = from + (to - from) * k;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  stop() {
+    if (!this.el) return;
+    try { this.el.pause(); } catch (e) {}
+    this.list = [];
+    this.idx = 0;
+  }
+}
 
 class AudioEngine {
   constructor() {
@@ -35,6 +152,7 @@ class AudioEngine {
     this.applyVolumes();
     this.ready = true;
     this.music = new Music(this);
+    this.music.real.setVolume(settings.musicVol * 0.7);
     if (c.state === 'suspended') c.resume();
   }
 
@@ -43,6 +161,7 @@ class AudioEngine {
     this.master.gain.value = settings.masterVol;
     this.sfx.gain.value = settings.sfxVol;
     this.mus.gain.value = settings.musicVol * 0.7;
+    if (this.music && this.music.real) this.music.real.setVolume(settings.musicVol * 0.7);
   }
 
   _impulse(dur, decay) {
@@ -459,22 +578,68 @@ class Music {
     this.step = 0;
     this.nextTime = 0;
     this.bus = null;
+    this.trackName = null;
+    this.mode = null; // 'menu' | 'game' | 'gameover' | null
+    this._token = 0;
+    this.real = new TrackPlayer(engine);
     this.timer = setInterval(() => this._tick(), 25);
   }
+  // menu — одна песня по кругу; game — плейлист по кругу;
+  // boss продолжает плейлист (не перезапускает); gameover — процедурный трек.
   play(name) {
-    if (this.trackName === name) return;
-    const c = this.e.ctx;
-    const t = c.currentTime;
-    if (this.bus) {
-      const old = this.bus;
-      old.gain.cancelScheduledValues(t);
-      old.gain.setValueAtTime(old.gain.value, t);
-      old.gain.linearRampToValueAtTime(0, t + 1.2);
-      setTimeout(() => old.disconnect(), 1500);
+    if (name === 'menu') {
+      if (this.mode === 'menu') return;
+      this._switchReal(false, MENU_MUSIC_URLS);
+      return;
     }
+    if (name === 'game' || name === 'boss') {
+      if (this.mode === 'game') return; // волны/боссы не перезапускают плейлист
+      this._switchReal(true, GAME_MUSIC_URLS);
+      return;
+    }
+    if (name === 'gameover') {
+      if (this.mode === 'gameover') return;
+      this._switchProcedural('gameover');
+      return;
+    }
+    if (!name || name === 'none') {
+      this.stop();
+      return;
+    }
+    const tr = TRACKS[name];
+    if (!tr) { this.track = null; this.bus = null; this.mode = null; return; }
+    this._switchProcedural(name);
+  }
+  // новый заход — всегда перезапускаем плейлист с первой песни
+  startGameMusic() {
+    this._switchReal(true, GAME_MUSIC_URLS);
+  }
+  _switchReal(playlist, urls) {
+    this._killProceduralBus();
+    this.mode = playlist ? 'game' : 'menu';
+    this.track = null; this.bus = null;
+    this.trackName = playlist ? 'game' : 'menu';
+    const token = ++this._token;
+    this.real.fadeOut(() => {
+      if (token !== this._token) return; // устарел — уже переключились
+      if (playlist) this.real.playPlaylist(urls);
+      else this.real.playLoop(urls);
+      this.real.fadeIn();
+    });
+  }
+  _switchProcedural(name) {
+    const token = ++this._token;
+    this.real.fadeOut(() => { if (token === this._token) this.real.stop(); });
+    this.mode = name;
     this.trackName = name;
-    this.track = TRACKS[name] || null;
-    if (!this.track) { this.bus = null; return; }
+    this._procStart(name);
+  }
+  _procStart(name) {
+    const c = this.e.ctx;
+    const tr = TRACKS[name];
+    if (!tr) { this.track = null; this.bus = null; return; }
+    this.track = tr;
+    const t = c.currentTime;
     this.bus = c.createGain();
     this.bus.gain.setValueAtTime(0, t);
     this.bus.gain.linearRampToValueAtTime(1, t + 1.5);
@@ -483,7 +648,25 @@ class Music {
     this.step = 0;
     this.nextTime = t + 0.1;
   }
-  stop() { this.play('none'); }
+  _killProceduralBus() {
+    if (!this.bus) return;
+    const c = this.e.ctx;
+    const old = this.bus;
+    const t = c.currentTime;
+    old.gain.cancelScheduledValues(t);
+    old.gain.setValueAtTime(old.gain.value, t);
+    old.gain.linearRampToValueAtTime(0, t + 0.4);
+    setTimeout(() => old.disconnect(), 600);
+    this.bus = null;
+  }
+  stop() {
+    this._token++;
+    this._killProceduralBus();
+    this.mode = null;
+    this.track = null; this.bus = null;
+    this.trackName = null;
+    this.real.fadeOut(() => this.real.stop());
+  }
   _tick() {
     const c = this.e.ctx;
     if (!c || !this.track || !this.bus) return;
@@ -572,3 +755,4 @@ class Music {
 }
 
 export const audio = new AudioEngine();
+if (typeof window !== 'undefined') window.audio = audio;

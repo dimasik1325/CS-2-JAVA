@@ -1772,7 +1772,7 @@ G.startGame = (diffKey) => {
   $('hud').classList.remove('hidden');
   $('bossBar').classList.add('hidden');
   hud.center('ВЫЖИВИ', 'Первая волна через несколько секунд');
-  audio.music?.play('game');
+  audio.music?.startGameMusic();
   G.state = 'playing';
   camera.fov = settings.fov;
   lockPointer();
@@ -1926,6 +1926,7 @@ function runSplash() {
     timers.forEach(clearTimeout);
     sp.style.transition = 'opacity 0.8s'; sp.style.opacity = '0';
     setTimeout(() => sp.classList.add('hidden'), 800);
+    audio.init();
     enterMenu();
   }
   const skip = () => { audio.init(); if (G.state === 'splash' && performance.now() - startT > 400) finish(); };
