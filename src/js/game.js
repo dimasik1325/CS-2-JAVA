@@ -680,6 +680,110 @@ function meleeSwingAnim(w, t, k) {
 }
 G.meleeSwingAnim = meleeSwingAnim;
 
+// Анимации просмотра оружия (кнопка I) — своя, крутая анимация для КАЖДОго
+// вида оружия (ближнего и огнестрельного). u — прогресс 0→1.
+// Возвращает позу {px,py,pz,rx,ry,rz}. Каждое оружие — свой фирменный трюк.
+const _inS = (a, b, u) => { const t = clamp((u - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const _spin = (u, turns, amp) => Math.sin(u * Math.PI * 2 * turns) * amp;
+function inspectAnim(w, u) {
+  const id = w.id;
+  const e = u < 0.12 ? u / 0.12 : u > 0.88 ? (1 - u) / 0.12 : 1; // вход-выход
+  const C = { x: 0.22, y: -0.2, z: -0.42 }; // центровая поза
+  const set = (x, y, z, rx, ry, rz) => ({ px: x, py: y, pz: z, rx, ry, rz });
+  switch (id) {
+    // ===== БЛИЖНИЙ БОЙ =====
+    case 'knife': // вращение ножа в руке + ффлип
+      return set(C.x + _spin(u, 2, 0.05), C.y - 0.04 * e, C.z, 0.1 + _spin(u, 2, 0.25), _spin(u, 2.5, 1.4), _spin(u, 2, 0.3) * e);
+    case 'bat': // размах битой, как битой тwirl
+      return set(C.x + _spin(u, 1.5, 0.08), C.y + Math.sin(u * Math.PI * 4) * 0.05, C.z + 0.05, -0.2 * e, _spin(u, 2, 1.7), _spin(u, 1.5, 0.6) * e);
+    case 'machete': // вспышка клинка: пролёт реза через обзор
+      return set(C.x + _spin(u, 1.5, 0.06), C.y - Math.abs(Math.sin(u * Math.PI * 2)) * 0.08, C.z - 0.05, 0.4 + _spin(u, 1.5, 0.4), _spin(u, 2, 1.5), _spin(u, 2, 0.8) * e);
+    case 'axe': // вращение топора вокруг, ловля
+      return set(C.x + _spin(u, 2, 0.07), C.y - Math.abs(Math.sin(u * Math.PI * 2)) * 0.1, C.z, _spin(u, 2, 0.5), _spin(u, 2.5, 1.6), _spin(u, 2, 0.7) * e);
+    case 'katana': // достаётся, подкидывается, ловится (ключевой трюк)
+      return set(C.x + _spin(u, 2, 0.04), C.y - Math.abs(Math.sin(u * Math.PI * 4)) * 0.16, C.z - 0.03, 0.15 + _spin(u, 2, 0.3), _spin(u, 3, 1.7), _spin(u, 2.5, 0.5) * e);
+    case 'sledgehammer': // подъём и размах кувалдой через плечо
+      return set(C.x - 0.05, C.y - Math.abs(Math.sin(u * Math.PI)) * 0.12, C.z + 0.05, 0.3 * e + _spin(u, 1, 0.4), _spin(u, 1.5, 1.0) + 0.3, _spin(u, 1, 0.4) * e);
+    case 'chainsaw': // рев и наклон, показ полотна
+      return set(C.x, C.y - 0.05, C.z - 0.08, 0.5 + Math.sin(u * Math.PI * 6) * 0.15, 0.2 + Math.sin(u * Math.PI * 2) * 0.4, Math.sin(u * Math.PI * 6) * 0.2);
+    case 'snowball': // подкид-ловля снежка
+      return set(C.x, C.y - Math.abs(Math.sin(u * Math.PI * 3)) * 0.18, C.z, 0.1 * e, _spin(u, 2, 1.0), 0.1 * e);
+    // ===== ПИСТОЛЕТЫ =====
+    case 'glock': // одноручный флип-вращение
+      return set(C.x, C.y, C.z + 0.05, 0.1 + _spin(u, 3, 0.4), _spin(u, 3, 1.8), _spin(u, 3, 0.5) * e);
+    case 'deagle': // крупный флип, вращение в двух руках
+      return set(C.x - 0.03, C.y + 0.02, C.z + 0.04, 0.2 + _spin(u, 2, 0.5), _spin(u, 2.5, 1.5), _spin(u, 2, 0.6) * e);
+    case 'revolver': // классическое вращение револьвера на пальце
+      return set(C.x, C.y - 0.02, C.z + 0.06, 0.05, _spin(u, 4, 2.2), _spin(u, 4, 0.4) * e);
+    case 'm9': // флип-вращение Беретты
+      return set(C.x + 0.02, C.y, C.z + 0.05, 0.15 + _spin(u, 3, 0.5), _spin(u, 3, 1.7), _spin(u, 3, 0.6) * e);
+    case 'm1911': // классический флип «колт»
+      return set(C.x - 0.02, C.y + 0.02, C.z + 0.05, 0.2 + _spin(u, 2.5, 0.5), _spin(u, 2.5, 1.6), _spin(u, 2.5, 0.5) * e);
+    case 'cz75': // вращение и флип CZ
+      return set(C.x, C.y - 0.02, C.z + 0.05, 0.1 + _spin(u, 3, 0.45), _spin(u, 3, 1.9), _spin(u, 3, 0.55) * e);
+    // ===== СУМОЧНОЕ =====
+    case 'uzi': // вращение-флип УЗИ
+      return set(C.x + 0.02, C.y, C.z, 0.15 + _spin(u, 2.5, 0.5), _spin(u, 2.5, 1.7), _spin(u, 2.5, 0.5) * e);
+    case 'mp5': // поворот и показ MP5
+      return set(C.x - 0.02, C.y, C.z - 0.02, 0.2 * e + _spin(u, 1.5, 0.4), _spin(u, 2, 1.3), _spin(u, 1.5, 0.4) * e);
+    case 'p90': // характерный поворот P90 (ковыряющий)
+      return set(C.x, C.y - 0.03, C.z, 0.3 + _spin(u, 1.5, 0.4), _spin(u, 1.5, 1.1), _spin(u, 2, 0.7) * e);
+    case 'vector': // вращение Vector, угловой
+      return set(C.x + 0.02, C.y, C.z - 0.02, 0.2 + _spin(u, 2.5, 0.5), _spin(u, 2.5, 1.6), _spin(u, 2.5, 0.6) * e);
+    case 'mp7': // быстрый флип MP7
+      return set(C.x, C.y, C.z, 0.15 + _spin(u, 3, 0.45), _spin(u, 3, 1.8), _spin(u, 3, 0.5) * e);
+    // ===== ВИНТОВКИ-ПУЛЬГИ =====
+    case 'ak47': // вращение-флип АК
+      return set(C.x - 0.03, C.y, C.z - 0.03, 0.2 + _spin(u, 2, 0.5), _spin(u, 2, 1.5), _spin(u, 2, 0.6) * e);
+    case 'm4a1': // поворот M4A1, показ
+      return set(C.x - 0.02, C.y, C.z - 0.04, 0.25 * e + _spin(u, 1.5, 0.4), _spin(u, 2, 1.2), _spin(u, 1.5, 0.4) * e);
+    case 'm16': // вращение-флип M16
+      return set(C.x, C.y, C.z - 0.03, 0.2 + _spin(u, 2.5, 0.5), _spin(u, 2.5, 1.5), _spin(u, 2.5, 0.5) * e);
+    case 'sks': // подъём и показ SKS
+      return set(C.x - 0.02, C.y - Math.abs(Math.sin(u * Math.PI)) * 0.08, C.z - 0.05, 0.3 * e + _spin(u, 1, 0.3), _spin(u, 1.5, 1.0), _spin(u, 1, 0.3) * e);
+    case 'mosin': // подъём классической Мосина
+      return set(C.x - 0.02, C.y - Math.abs(Math.sin(u * Math.PI)) * 0.1, C.z - 0.06, 0.35 * e + _spin(u, 1, 0.3), _spin(u, 1.5, 0.9), _spin(u, 1, 0.3) * e);
+    case 'dragunov': // подъём SVD, показ оптики
+      return set(C.x - 0.03, C.y - Math.abs(Math.sin(u * Math.PI)) * 0.08, C.z - 0.04, 0.3 * e + _spin(u, 1, 0.35), _spin(u, 1.5, 1.0), _spin(u, 1, 0.35) * e);
+    case 'awp': // виндовый позёр: подъём и позирование как при прицел
+      return set(C.x - 0.04, C.y - 0.02 - Math.abs(Math.sin(u * Math.PI)) * 0.06, C.z - 0.1, 0.1 + _spin(u, 1, 0.2), 0.1 + _spin(u, 1.5, 0.5), 0.1 * e);
+    case 'scar': // поворот SCAR-H
+      return set(C.x - 0.02, C.y, C.z - 0.03, 0.25 * e + _spin(u, 1.5, 0.4), _spin(u, 2, 1.2), _spin(u, 1.5, 0.4) * e);
+    case 'barrett': // крупный подъём и показ оптики Barrett
+      return set(C.x - 0.05, C.y - Math.abs(Math.sin(u * Math.PI)) * 0.1, C.z - 0.08, 0.35 * e + _spin(u, 1, 0.3), _spin(u, 1.5, 0.8), _spin(u, 1, 0.3) * e);
+    // ===== ВИНТОВКИ-ГРАНАТОМЁТЫ / ОГНЕМЁТЫ =====
+    case 'rpg': // взвод на плечо, показ
+      return set(C.x - 0.04, C.y - 0.02, C.z - 0.05, 0.3 + _spin(u, 1, 0.35), _spin(u, 1.5, 0.9), _spin(u, 1, 0.3) * e);
+    case 'm32': // вращение гранатомёта M32
+      return set(C.x - 0.03, C.y - Math.abs(Math.sin(u * Math.PI * 2)) * 0.08, C.z - 0.04, 0.2 + _spin(u, 2, 0.4), _spin(u, 2, 1.3), _spin(u, 2, 0.5) * e);
+    case 'flamethrower': // наклон и показ огнемёта
+      return set(C.x - 0.03, C.y - 0.02, C.z - 0.02, 0.4 + _spin(u, 1.5, 0.3), _spin(u, 1.5, 1.0), _spin(u, 1.5, 0.4) * e);
+    // ===== ВИНТОВКИ-ПУЛЬГИ (тяжёлые) =====
+    case 'm60': // поворот и показ M60
+      return set(C.x - 0.03, C.y, C.z - 0.04, 0.25 * e + _spin(u, 1.5, 0.4), _spin(u, 2, 1.1), _spin(u, 1.5, 0.4) * e);
+    case 'm2': // крупный подъём M2 «Ma Deuce»
+      return set(C.x - 0.05, C.y - Math.abs(Math.sin(u * Math.PI)) * 0.1, C.z - 0.06, 0.35 * e + _spin(u, 1, 0.3), _spin(u, 1.5, 0.8), _spin(u, 1, 0.3) * e);
+    case 'minigun': // вращение бункера минигана (фирменный трюк!)
+      return set(C.x, C.y - 0.03, C.z - 0.02, 0.2 + _spin(u, 1, 0.3), _spin(u, 3, 2.0), _spin(u, 3, 0.5) * e);
+    // ===== ДВУСТВОЛКИ =====
+    case 'pump': // отжим ледобара (фирменный!)
+      return set(C.x, C.y + Math.sin(u * Math.PI * 2) * 0.06, C.z - 0.04, 0.2 + Math.sin(u * Math.PI * 2) * 0.3, _spin(u, 1.5, 0.8), _spin(u, 1, 0.3) * e);
+    case 'dbarrel': // разлом двухстволки
+      return set(C.x, C.y + 0.02, C.z + 0.02, 0.4 - Math.abs(Math.sin(u * Math.PI)) * 0.4, _spin(u, 1.5, 1.0), _spin(u, 1.5, 0.5) * e);
+    case 'aa12': // вращение AA-12
+      return set(C.x - 0.02, C.y, C.z - 0.02, 0.2 + _spin(u, 2.5, 0.45), _spin(u, 2.5, 1.4), _spin(u, 2.5, 0.5) * e);
+    case 'spas12': // резкий отжим SPAS-12 с наклоном вбок
+      return set(C.x + 0.04, C.y + Math.sin(u * Math.PI * 2) * 0.07, C.z - 0.02, 0.15 + Math.sin(u * Math.PI * 2) * 0.35 + _spin(u, 1, 0.2), _spin(u, 1.5, 0.7), _spin(u, 2, 0.6) * e);
+    case 'saiga12': // отжим Сайги
+      return set(C.x, C.y + Math.sin(u * Math.PI * 2) * 0.05, C.z - 0.03, 0.2 + Math.sin(u * Math.PI * 2) * 0.25, _spin(u, 1.5, 0.9), _spin(u, 1.5, 0.4) * e);
+    case 'm1014': // плавное вращение Benelli M1014 с показом ствола
+      return set(C.x - 0.03, C.y - 0.02 + Math.sin(u * Math.PI * 2) * 0.04, C.z - 0.06, 0.3 * e + _spin(u, 2, 0.35), _spin(u, 2, 1.1), _spin(u, 2.5, 0.5) * e);
+    default: // запас — общее кружение
+      return set(C.x, C.y, C.z, 0.1 * e, _spin(u, 2, 1.2), _spin(u, 2, 0.4) * e);
+  }
+}
+G.inspectAnim = inspectAnim;
+
 // ======================= СНАРЯДЫ И ВЗРЫВЫ =======================
 const rocketGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.5, 8); rocketGeo.rotateX(Math.PI / 2);
 const rocketMat = new THREE.MeshStandardMaterial({ color: 0x5d6b3a });
@@ -1355,31 +1459,16 @@ function updateWeapon(dt) {
     rx += a.rx || 0; ry += a.ry || 0; rz += a.rz || 0;
   }
   if (W.quick >= 0) { const k = Math.sin(W.quick * Math.PI); pz -= k * 0.3; px -= k * 0.15; rx -= k * 0.4; }
-  // просмотр оружия (кнопка I): размах — извлечение, кружение с подкидом,
-  // ловля и возврат к готовности. Работает и для ближнего, и для огнестрельного.
+  // просмотр оружия (кнопка I): своя крутая анимация для КАЖДОго оружия
+  // (ближнего и огнестрельного) — вызов per-weapon inspectAnim.
   if (W.inspect >= 0) {
     W.inspectT -= dt;
     if (W.inspectT <= 0) { W.inspect = -1; }
     else {
       const u = 1 - Math.max(0, W.inspectT) / 3.0; // 0 → 1
-      // фазы: извлечение, кружение, подкид-ловля, возврат
-      const draw = _sm(0, 0.15, u);                                   // оружие поднято к центру
-      const twirl = _sm(0.15, 0.55, u) * (1 - _sm(0.55, 0.65, u));   // кружение (вращение)
-      const toss = _sm(0.65, 0.78, u) * (1 - _sm(0.82, 0.92, u));    // подкид и ловля
-      const settle = _sm(0.9, 1, u);                                 // возврат к готовности
-      // базовая центровая поза осмотра
-      const cx = 0.22, cy = -0.2, cz = -0.42;
-      // кружение: ~3 оборота по Y + два небольших подкида вверх
-      const spin = Math.sin(u * Math.PI * 6) * 1.15;                 // 3 полных оборота
-      const bob1 = Math.abs(Math.sin((u - 0.2) / 0.35 * Math.PI)) * twirl;
-      const bob2 = Math.abs(Math.sin((u - 0.4) / 0.3 * Math.PI)) * twirl;
-      const tossY = toss * 0.2 * (0.5 + 0.5 * Math.sin((u - 0.65) / 0.13 * Math.PI));
-      px = cx + Math.sin(u * Math.PI * 6) * 0.05 * (draw + twirl + toss);
-      py = cy - (bob1 * 0.06 + bob2 * 0.07 + tossY);
-      pz = cz + Math.sin(u * Math.PI * 3) * 0.045 * (twirl + toss);
-      rx = 0.12 * draw + Math.sin(u * Math.PI * 6) * 0.2 * twirl + 0.04 * toss + 0.06 * settle;
-      ry = spin * (draw * 0.3 + twirl + toss) + 0.1 * settle;
-      rz = Math.sin(u * Math.PI * 6) * 0.14 * twirl;
+      const a = inspectAnim(w, u);
+      px = a.px; py = a.py; pz = a.pz;
+      rx = a.rx; ry = a.ry; rz = a.rz;
     }
   }
   v.position.set(px, py, pz);
