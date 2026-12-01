@@ -1,18 +1,19 @@
 // Процедурный звук на Web Audio API + реальная музыка (MP3-плейлист)
 import { settings } from './settings.js';
 
-// ---------------- Реальная музыка: реальные MP3-треки ----------------
+// ---------------- Реальная музыка: локальные MP3-треки ----------------
+// Файлы скачаны и помещены в src/audio/ — музыка играет из локальных
+// файлов (без стриминга по ссылкам, поэтому не «пропадает»).
 // Плейлист для игры: играет по кругу, пока не вернёмся в главное меню.
 const GAME_MUSIC_URLS = [
-  'https://dl2.mp3party.net/download/12172024',
-  'https://dl2.mp3party.net/download/12306466',
-  'https://dl2.mp3party.net/download/12262491',
-  'https://dl2.mp3party.net/download/12172054',
-  'https://dl2.mp3party.net/download/12172041',
+  'audio/game1.mp3', // KREZUS - Skins (Ultra Slowed + Reverb)
+  'audio/game2.mp3', // prodArvee - DEATH TANK
+  'audio/game3.mp3', // Proof nation - MONTAGEM PÂNICO - SUPER SLOWED
+  'audio/game4.mp3', // sa!nted - web.exe
 ];
 // Одна песня в главном меню: играет по кругу, пока не выйдем из игры.
 const MENU_MUSIC_URLS = [
-  'https://dl2.mp3party.net/download/11635324',
+  'audio/menu.mp3', // SCHWVFTY - PINNACLE (Super Slowed)
 ];
 
 // Плеер для реальных MP3: плейлист по кругу или одна песня по кругу.
