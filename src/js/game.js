@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { settings, saveSettings, save, persist, resetSave, DIFFICULTY } from './settings.js';
 import { audio } from './audio.js';
 import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
-import { buildWorld, HALF } from './world.js';
+import { buildWorld, HALF, MOON_OFFSET } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
 import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, setModelEnvMap, boxGeo } from './models.js';
@@ -93,8 +93,8 @@ function buildLevel() {
   effects.builtParticles = settings.particles;
   G.effects = effects;
   applyShadowSettings();
-  scene.fog = new THREE.Fog(0x070a12, 8, settings.viewDist);
-  camera.far = settings.viewDist + 260;
+  scene.fog = new THREE.Fog(0x14070c, 10, settings.viewDist);
+  camera.far = Math.max(640, settings.viewDist + 460);
   camera.updateProjectionMatrix();
   flow.dist = new Int16Array(world.N * world.N);
   flow.queue = new Int32Array(world.N * world.N);
@@ -127,7 +127,7 @@ G.applySettings = (key) => {
     world.setDynLights(settings.dynLights ? lightCountFor() : 0);
     world.builtWithLights = `${settings.dynLights}${lightCountFor()}`;
   }
-  if (all || key === 'viewDist') { if (scene.fog) scene.fog.far = settings.viewDist; camera.far = settings.viewDist + 260; camera.updateProjectionMatrix(); }
+  if (all || key === 'viewDist') { if (scene.fog) scene.fog.far = settings.viewDist; camera.far = Math.max(640, settings.viewDist + 460); camera.updateProjectionMatrix(); }
   if (all || key === 'brightness') renderer.toneMappingExposure = 1.15 * settings.brightness;
   if (all || key === 'showFps') $('fps').classList.toggle('hidden', !settings.showFps);
   if (all || key === 'crosshairColor') $('crosshair').style.setProperty('--c', settings.crosshairColor);
@@ -2153,10 +2153,10 @@ function enterMenu() {
 }
 function updateMenu(dt) {
   menuT += dt;
-  const a = menuT * 0.04;
-  camera.position.set(Math.cos(a) * 14, 6 + Math.sin(menuT * 0.2) * 1.2, Math.sin(a) * 14);
+  const a = Math.PI * 0.39 + menuT * 0.04;
+  camera.position.set(Math.cos(a) * 14, 5.2 + Math.sin(menuT * 0.2) * 1.0, Math.sin(a) * 14);
   camera.fov = 60; camera.updateProjectionMatrix();
-  camera.lookAt(0, 2, 0);
+  camera.lookAt(0, 3.2, 0);
   // цель для зомби — бродячая точка
   player.pos.set(Math.cos(menuT * 0.1) * 12, 1.7, Math.sin(menuT * 0.13) * 12);
   player.feet = 0;
@@ -2365,11 +2365,12 @@ function loop(now) {
     effects.update(dt);
   }
 
-  // тени следуют за камерой
+  // тени и купол неба с Кровавой Луной следуют за камерой
   if (world) {
+    if (world.skyGroup) world.skyGroup.position.set(camera.position.x, 0, camera.position.z);
     const ml = world.moonLight;
     const cx = Math.round(camera.position.x / 4) * 4, cz = Math.round(camera.position.z / 4) * 4;
-    ml.position.set(cx - 40, 70, cz - 50); ml.target.position.set(cx, 0, cz); ml.target.updateMatrixWorld();
+    ml.position.set(cx + MOON_OFFSET.x, MOON_OFFSET.y, cz + MOON_OFFSET.z); ml.target.position.set(cx, 0, cz); ml.target.updateMatrixWorld();
   }
 
   renderer.clear();
