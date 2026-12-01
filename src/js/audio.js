@@ -26,16 +26,30 @@ class TrackPlayer {
     this.list = [];
     this.idx = 0;
     this._gesture = null;
+    this.onFail = null; // callback, если все MP3 не грузятся
+    this._errCount = 0;
   }
   _ensure() {
     if (this.el) return this.el;
     const el = new Audio();
     el.preload = 'auto';
     el.addEventListener('ended', () => this._advance());
-    el.addEventListener('error', () => this._advance(true));
+    el.addEventListener('error', () => this._onError());
+    el.addEventListener('playing', () => { this._errCount = 0; }); // треки грузятся — сбрасываем счётчик
     this.el = el;
     this.el.volume = this._vol();
     return el;
+  }
+  _onError() {
+    this._errCount++;
+    console.warn('[music] ошибка загрузки MP3 (', this._errCount, '):', this.list[this.idx]);
+    // если все треки не грузятся — отступаем на процедурную музыку
+    const need = Math.max(2, this.list.length);
+    if (this._errCount >= need && this.onFail) {
+      this.onFail();
+      return;
+    }
+    this._advance(true);
   }
   _vol() {
     return Math.max(0, Math.min(1, (settings.musicVol ?? 0.55) * 0.7));
@@ -671,6 +685,10 @@ class Music {
     this.mode = playlist ? 'game' : 'menu';
     this.track = null; this.bus = null;
     this.trackName = playlist ? 'game' : 'menu';
+    // если MP3 не грузятся — отступить на процедурную музыку, чтобы
+    // музыка никогда не «пропадала»
+    this.real.onFail = () => this._fallbackProcedural(playlist);
+    this.real._errCount = 0;
     const token = ++this._token;
     this.real.fadeOut(() => {
       if (token !== this._token) return; // устарел — уже переключились
@@ -678,6 +696,15 @@ class Music {
       else this.real.playLoop(urls);
       this.real.fadeIn();
     });
+  }
+  // Отступ на процедурную музыку, если реальные MP3 недоступны
+  _fallbackProcedural(playlist) {
+    console.warn('[music] реальная музыка не загрузилась — включаю процедурную');
+    this._token++;
+    this.real.stop();
+    this.real.onFail = null;
+    this.mode = null;
+    this._switchProcedural(playlist ? 'game' : 'menu');
   }
   _switchProcedural(name) {
     const token = ++this._token;
