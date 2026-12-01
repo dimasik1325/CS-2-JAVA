@@ -18,7 +18,7 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [Glock-17](https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
+| weapon_glock | [Ps1 pistol (Glock 17)](https://sketchfab.com/models/95e526076c4743fc96245100f8227273) | [FRANGOZO1](https://sketchfab.com/FRANGOZO1) | CC Attribution |
 | weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
 | weapon_revolver | [GameReady: Colt Python Revolver](https://sketchfab.com/models/3def6e3980e64dfa832f298004ce1b94) | [HYQQM](https://sketchfab.com/HYQQM) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
@@ -32,7 +32,7 @@
 | weapon_awp | [AWP](https://sketchfab.com/models/b7101f0325aa4b0dad8512d0ec67bfa1) | [forestie](https://sketchfab.com/forestie) | CC Attribution |
 | weapon_minigun | [Low-Poly M134 Minigun](https://sketchfab.com/models/eed0c95de51b4895a48c5729582732cc) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
 | weapon_rpg | [RPG 7 ( Free Model )](https://sketchfab.com/models/99c0af8a1803490a86edc48cd3bfc700) | [javadbayat](https://sketchfab.com/javadbayat) | CC Attribution |
-| weapon_flamethrower | [FlameThrower](https://sketchfab.com/models/f754e6703abd45bd9b64fd85105ef12b) | [lucasvargas](https://sketchfab.com/lucasvargas) | CC Attribution |
+| weapon_flamethrower | [Flamethrower](https://sketchfab.com/models/e7c1cdba89454ec291e8a5bcaff446ee) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | zombie_police | [Thriller zombie police](https://sketchfab.com/models/86e3d6cf08084e69985ed2df1744e372) | [snake2881](https://sketchfab.com/snake2881) | CC Attribution |
 | zombie_skeleton | [Skeleton Lord](https://sketchfab.com/models/a3f7b44275cf4c489ad62c535268ac16) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | zombie_nurse | [Esta Nurse](https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8) | [Vasian-Digital3D](https://sketchfab.com/Vasian-Digital3D) | CC Attribution |
@@ -50,7 +50,7 @@
 | weapon_cz75 | [Cz 75 classic and modern editions](https://sketchfab.com/models/60e9d1a73be84cdbb20a4f606aea3a67) | [e.belous](https://sketchfab.com/egorbelous) | CC Attribution |
 | weapon_m16 | [low-poly M16A4 [remade from scratch]](https://sketchfab.com/models/ccfef9f2093c46ba95e71d4a0f417c74) | [notcplkerry](https://sketchfab.com/notcplkerry) | CC Attribution |
 | weapon_sks | [Low-Poly SKS](https://sketchfab.com/models/7d7a27cf2c7a45ceb671701c8fa7c2e9) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_mosin | [Knife Bayonet for Mosin-Nagant Rifle 1927](https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd) | [J_W](https://sketchfab.com/Jack_W) | Free Standard |
+| weapon_mosin | [low-poly Mosin Nagant 1891/30](https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37) | [D_U](https://sketchfab.com/DU1701) | CC Attribution |
 | weapon_m60 | [M60 LMG](https://sketchfab.com/models/f98276531d5948598ebbafe0913c7820) | [iedalton](https://sketchfab.com/iedalton) | CC Attribution |
 | weapon_saiga12 | [KOMRAD 12 SAIGA 12](https://sketchfab.com/models/2bd3f94f5ba34188a7dfb02fe45445c1) | [Danya](https://sketchfab.com/dsamuta) | CC Attribution |
 | weapon_m1014 | [Benelli M4 (Low-Poly)](https://sketchfab.com/models/cf1616c17626429b99cfbdd3d42a713e) | [GoldbergR](https://sketchfab.com/GoldbergR) | CC Attribution |

@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
+    "uid": "95e526076c4743fc96245100f8227273",
+    "name": "Ps1 pistol (Glock 17)",
+    "author": "FRANGOZO1",
+    "authorUrl": "https://sketchfab.com/FRANGOZO1",
+    "url": "https://sketchfab.com/models/95e526076c4743fc96245100f8227273",
     "license": "CC Attribution",
-    "sizeKB": 175,
+    "sizeKB": 55,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -300,13 +300,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_flamethrower": {
-    "uid": "f754e6703abd45bd9b64fd85105ef12b",
-    "name": "FlameThrower",
-    "author": "lucasvargas",
-    "authorUrl": "https://sketchfab.com/lucasvargas",
-    "url": "https://sketchfab.com/models/f754e6703abd45bd9b64fd85105ef12b",
+    "uid": "e7c1cdba89454ec291e8a5bcaff446ee",
+    "name": "Flamethrower",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/e7c1cdba89454ec291e8a5bcaff446ee",
     "license": "CC Attribution",
-    "sizeKB": 492,
+    "sizeKB": 405,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "zombie_police": {
@@ -480,13 +480,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mosin": {
-    "uid": "ba8e47b3359c49a49ce34a7ab4a603dd",
-    "name": "Knife Bayonet for Mosin-Nagant Rifle 1927",
-    "author": "J_W",
-    "authorUrl": "https://sketchfab.com/Jack_W",
-    "url": "https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd",
-    "license": "Free Standard",
-    "sizeKB": 76,
+    "uid": "2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "name": "low-poly Mosin Nagant 1891/30",
+    "author": "D_U",
+    "authorUrl": "https://sketchfab.com/DU1701",
+    "url": "https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "license": "CC Attribution",
+    "sizeKB": 445,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m60": {
