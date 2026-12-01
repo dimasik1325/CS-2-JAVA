@@ -1864,7 +1864,7 @@ function zombieScreamer(done) {
   if (!ov) { done(); return; }
   _zombiePopping = true;
   document.exitPointerLock?.();
-  audio.scream(); // громкий крик зомби
+  audio.jumpScare(); // ОЧЕНЬ громкий скример зомби
   ov.classList.remove('hidden', 'show', 'scream');
   void ov.offsetWidth; // сброс анимации для повторного вызова
   ov.classList.add('scream');
