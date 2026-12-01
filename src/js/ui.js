@@ -246,10 +246,15 @@ export const shop = {
   },
   open() {
     if (!this.renderer) {
-      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
-      this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-      this.renderer.setSize(this.canvas.clientWidth || 460, 200, false);
-      this.camera.aspect = (this.canvas.clientWidth || 460) / 200; this.camera.updateProjectionMatrix();
+      try {
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+        this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      } catch (e) { console.warn('shop preview renderer', e); }
+    }
+    if (this.renderer) {
+      const cw = this.canvas.clientWidth || 460, ch = this.canvas.clientHeight || 200;
+      this.renderer.setSize(cw, ch, false);
+      this.camera.aspect = cw / ch; this.camera.updateProjectionMatrix();
     }
     $('shopHint').textContent = this.G.inGame ? 'Покупки применяются сразу. Закройте магазин, чтобы продолжить бой.' : 'Купленное оружие поставьте в один из 4 слотов снаряжения.';
     this.render();
@@ -257,7 +262,7 @@ export const shop = {
     const loop = () => {
       if (!this.running) return;
       this.holder.rotation.y += 0.01;
-      this.renderer.render(this.scene, this.camera);
+      if (this.renderer) this.renderer.render(this.scene, this.camera);
       requestAnimationFrame(loop);
     };
     loop();
@@ -435,19 +440,23 @@ export const inventory = {
     this.selectedSlot = save.loadout.findIndex((id) => !id);
     if (this.selectedSlot < 0) this.selectedSlot = 0;
     if (!this.renderer) {
-      this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
-      this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      try {
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+        this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+      } catch (e) { console.warn('inv preview renderer', e); }
     }
-    const cw = this.canvas.clientWidth || 380, ch = this.canvas.clientHeight || 200;
-    this.renderer.setSize(cw, ch, false);
-    this.camera.aspect = cw / ch; this.camera.updateProjectionMatrix();
+    if (this.renderer) {
+      const cw = this.canvas.clientWidth || 380, ch = this.canvas.clientHeight || 200;
+      this.renderer.setSize(cw, ch, false);
+      this.camera.aspect = cw / ch; this.camera.updateProjectionMatrix();
+    }
     $('invHint').textContent = 'Нажмите слот, чтобы его выбрать. Нажмите оружие из купленного — оно займёт слот (старое вернётся в инвентарь). Или перетащите оружие на слот.';
     this.render();
     this.running = true;
     const loop = () => {
       if (!this.running) return;
       this.holder.rotation.y += 0.008;
-      this.renderer.render(this.scene, this.camera);
+      if (this.renderer) this.renderer.render(this.scene, this.camera);
       requestAnimationFrame(loop);
     };
     loop();
@@ -597,6 +606,17 @@ export const terminal = {
         this.histIdx = this.histIdx >= this.history.length - 1 ? -1 : this.histIdx + 1;
         input.value = this.histIdx < 0 ? '' : this.history[this.histIdx];
       }
+    });
+    const sendBtn = $('termSend');
+    if (sendBtn) sendBtn.addEventListener('click', () => {
+      const cmd = input.value;
+      input.value = '';
+      this.execute(cmd);
+    });
+    const closeBtn = $('termClose');
+    if (closeBtn) closeBtn.addEventListener('click', () => {
+      if (this.G?.closeTerminal) this.G.closeTerminal();
+      else this.close();
     });
   },
 

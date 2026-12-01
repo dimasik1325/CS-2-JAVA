@@ -98,7 +98,9 @@ jobs:
           Start-Process -FilePath "dist\win-unpacked\Zombies Shooter.exe" -Wait -ArgumentList "--use-angle=swiftshader"
           Get-Content smoke.txt
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=model::$t" }
-          if (-not (Select-String -Path smoke.txt -Pattern '"renderer":true' -Quiet)) { throw "Smoke test failed" }
+          if (-not (Select-String -Path smoke.txt -Pattern '"renderer":true' -Quiet)) { throw "Smoke test failed: renderer not ready" }
+          if (-not (Select-String -Path smoke.txt -Pattern '"loadingHidden":true' -Quiet)) { throw "Smoke test failed: loading screen stuck" }
+          if (Select-String -Path smoke.txt -Pattern '"state":"loading"' -Quiet) { throw "Smoke test failed: G.state still loading" }
 
       - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4

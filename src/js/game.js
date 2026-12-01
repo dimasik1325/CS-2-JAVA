@@ -64,7 +64,12 @@ function createRenderer() {
     canvas = document.createElement('canvas'); canvas.id = 'game';
     old.replaceWith(canvas);
   }
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.antialias, powerPreference: 'high-performance' });
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.antialias, powerPreference: 'high-performance' });
+  } catch (e) {
+    console.warn('WebGLRenderer fallback:', e);
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+  }
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
   renderer.shadowMap.enabled = settings.shadows;
@@ -74,6 +79,74 @@ function createRenderer() {
   renderer.autoClear = false;
   canvas.addEventListener('click', onCanvasClick);
   G.renderer = renderer;
+}
+
+// ======================= СЕНСОРНОЕ СОСТОЯНИЕ (ТЕЛЕФОН) =======================
+const touchState = {
+  enabled: false,
+  moveId: null,
+  joyOriginX: 0,
+  joyOriginY: 0,
+  moveX: 0,
+  moveZ: 0,
+  autoSprint: false,
+  lookId: null,
+  lookLastX: 0,
+  lookLastY: 0,
+  fireId: null,
+  fireLastX: 0,
+  fireLastY: 0,
+  fireLeftId: null,
+  adsToggle: false,
+  crouchToggle: false,
+  jumpQueued: false,
+};
+G.touchState = touchState;
+
+function haptic(ms = 12) {
+  try {
+    if (window.native?.vibrate) window.native.vibrate(ms);
+    else if (navigator.vibrate) navigator.vibrate(ms);
+  } catch (e) { /* ignore */ }
+}
+
+function resetTouchInputs() {
+  touchState.moveId = null;
+  touchState.lookId = null;
+  touchState.fireId = null;
+  touchState.fireLeftId = null;
+  touchState.moveX = 0;
+  touchState.moveZ = 0;
+  touchState.autoSprint = false;
+  touchState.jumpQueued = false;
+  const stick = $('touchJoyStick');
+  if (stick) stick.style.transform = 'translate3d(0px, 0px, 0px)';
+  const sprintBadge = $('touchSprintBadge');
+  if (sprintBadge) sprintBadge.classList.remove('on');
+  $('btnFire')?.classList.remove('active');
+  $('btnFireLeft')?.classList.remove('active');
+  if (touchState.enabled) {
+    mouse.left = false;
+    mouse.right = false;
+  }
+}
+
+let _rotateDismissed = false;
+function updateRotateHint() {
+  const rh = $('rotateHint');
+  if (!rh) return;
+  const portraitPhone = isTouchMode() && !window.androidNative && innerHeight > innerWidth * 1.05 && !_rotateDismissed;
+  rh.classList.toggle('hidden', !portraitPhone);
+}
+
+function syncTouchMode() {
+  const on = isTouchMode();
+  touchState.enabled = on;
+  document.body.classList.toggle('touch-mode', on);
+  const tc = $('touchControls');
+  if (tc) tc.classList.toggle('hidden', !on || G.state !== 'playing');
+  if (!on) resetTouchInputs();
+  updateRotateHint();
 }
 
 // ======================= МИР =======================
@@ -120,17 +193,20 @@ function applyShadowSettings() {
 G.applySettings = (key) => {
   const all = key === 'all';
   if (all || /Vol$/.test(key)) audio.applyVolumes();
-  if (all || key === 'antialias') { if (renderer && renderer.getContext().getContextAttributes().antialias !== settings.antialias) { createRenderer(); applyShadowSettings(); } }
-  if (all || key === 'resScale') renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
-  if (all || key === 'shadows' || key === 'shadowRes') applyShadowSettings();
+  if (key === 'antialias' && renderer) {
+    const curAA = renderer.getContext?.()?.getContextAttributes?.()?.antialias;
+    if (curAA !== undefined && curAA !== settings.antialias) { createRenderer(); applyShadowSettings(); }
+  }
+  if ((all || key === 'resScale') && renderer) renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
+  if ((all || key === 'shadows' || key === 'shadowRes') && renderer) applyShadowSettings();
   if ((all || key === 'dynLights' || key === 'quality') && world && world.builtWithLights !== `${settings.dynLights}${lightCountFor()}`) {
     world.setDynLights(settings.dynLights ? lightCountFor() : 0);
     world.builtWithLights = `${settings.dynLights}${lightCountFor()}`;
   }
   if (all || key === 'viewDist') { if (scene.fog) scene.fog.far = settings.viewDist; camera.far = Math.max(640, settings.viewDist + 460); camera.updateProjectionMatrix(); }
-  if (all || key === 'brightness') renderer.toneMappingExposure = 1.15 * settings.brightness;
-  if (all || key === 'showFps') $('fps').classList.toggle('hidden', !settings.showFps);
-  if (all || key === 'crosshairColor') $('crosshair').style.setProperty('--c', settings.crosshairColor);
+  if ((all || key === 'brightness') && renderer) renderer.toneMappingExposure = 1.15 * settings.brightness;
+  if (all || key === 'showFps') $('fps')?.classList.toggle('hidden', !settings.showFps);
+  if (all || key === 'crosshairColor') $('crosshair')?.style.setProperty('--c', settings.crosshairColor);
   if (all || key === 'touchControls') syncTouchMode();
   if (key === 'fullscreen') setFullscreen(settings.fullscreen);
 };
@@ -326,9 +402,10 @@ function buildViewmodel() {
   viewHolder.add(vmc.pivot);
   W.view = vmc.pivot;
 }
-// заранее собрать модели всех видов оружия (вызывается при загрузке)
+// заранее собрать модели всех видов оружия (вызывается при загрузке; на телефоне прогреваем только стартовый набор для экономии VRAM)
 G.warmViewmodels = () => {
-  for (const w of WEAPONS) if (!vmCache.has(w.id)) { try { vmCache.set(w.id, makeViewmodel(w)); } catch (e) { console.warn(e); } }
+  const list = IS_MOBILE_DEVICE ? WEAPONS.filter((w) => save.loadout.includes(w.id) || w.id === 'knife' || w.id === 'glock') : WEAPONS;
+  for (const w of list) if (!vmCache.has(w.id)) { try { vmCache.set(w.id, makeViewmodel(w)); } catch (e) { console.warn(e); } }
   for (const v of vmCache.values()) viewHolder.add(v.pivot);
   try { renderer.compile(viewScene, viewCamera); } catch (e) { console.warn(e); }
   viewHolder.clear();
@@ -1204,7 +1281,10 @@ function updatePickups(dt) {
       setUsePrompt('');
     } else {
       if (G.useRequested && block) hud.notify(block[0].toUpperCase() + block.slice(1), '#f66');
-      setUsePrompt(`<kbd>E</kbd>Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`, !!block);
+      const promptLabel = touchState.enabled
+        ? `🖐 Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`
+        : `<kbd>E</kbd>Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`;
+      setUsePrompt(promptLabel, !!block);
     }
   } else setUsePrompt('');
   G.useRequested = false;
@@ -1223,15 +1303,18 @@ function updatePlayer(dt) {
   mouse.dx = mouse.dy = 0;
   player.pitch = clamp(player.pitch, -1.55, 1.55);
 
-  // ввод
-  let ix = 0, iz = 0;
+  // ввод (клавиатура + виртуальный аналоговый стик на телефоне)
+  let ix = touchState.enabled ? touchState.moveX : 0;
+  let iz = touchState.enabled ? touchState.moveZ : 0;
   if (keys.has('KeyW')) iz -= 1;
   if (keys.has('KeyS')) iz += 1;
   if (keys.has('KeyA')) ix -= 1;
   if (keys.has('KeyD')) ix += 1;
-  const moving = ix || iz;
-  player.crouch = keys.has('ControlLeft') || keys.has('KeyC');
-  const wantSprint = keys.has('ShiftLeft') && iz < 0 && !player.crouch && W.ads < 0.3;
+  const inMag = Math.hypot(ix, iz);
+  const moving = inMag > 0.08;
+  const analogFactor = (touchState.enabled && !keys.size) ? clamp(inMag, 0, 1) : (moving ? 1 : 0);
+  player.crouch = keys.has('ControlLeft') || keys.has('KeyC') || (touchState.enabled && touchState.crouchToggle);
+  const wantSprint = (keys.has('ShiftLeft') || (touchState.enabled && touchState.autoSprint)) && iz < -0.35 && !player.crouch && W.ads < 0.3;
   const sprint = wantSprint && player.stamina > 1;
   if (sprint && moving) player.stamina = Math.max(0, player.stamina - 22 * dt);
   else player.stamina = Math.min(100, player.stamina + (moving ? 12 : 20) * dt);
@@ -1241,17 +1324,19 @@ function updatePlayer(dt) {
   speed *= 1 - W.ads * 0.4;
   if (w?.moveMult) speed *= w.moveMult;
   if (w?.cat === 'melee') speed *= 1.08;
-  G.sprinting = sprint && moving;
+  G.sprinting = !!(sprint && moving);
+  if (G.sprinting && touchState.adsToggle) touchState.adsToggle = false;
 
   const s = Math.sin(player.yaw), c = Math.cos(player.yaw);
   let wx = ix * c + iz * s, wz = -ix * s + iz * c;
   const wl = Math.hypot(wx, wz);
-  if (wl > 0) { wx /= wl; wz /= wl; }
+  if (wl > 0) { wx = (wx / wl) * analogFactor; wz = (wz / wl) * analogFactor; }
   const accel = player.onGround ? 12 : 2.5;
   player.vel.x = lerp(player.vel.x, wx * speed, Math.min(1, accel * dt));
   player.vel.z = lerp(player.vel.z, wz * speed, Math.min(1, accel * dt));
 
-  if (keys.has('Space') && player.onGround) { player.vel.y = 7.2; player.onGround = false; }
+  if ((keys.has('Space') || touchState.jumpQueued) && player.onGround) { player.vel.y = 7.2; player.onGround = false; }
+  touchState.jumpQueued = false;
   player.vel.y -= 22 * dt;
 
   // перемещение с коллизиями
@@ -1324,7 +1409,7 @@ function updateWeapon(dt) {
   W.flashT -= dt;
 
   // прицеливание
-  const wantAds = mouse.right && w.cat !== 'melee' && W.reload <= 0 && !G.sprinting;
+  const wantAds = (mouse.right || (touchState.enabled && touchState.adsToggle)) && w.cat !== 'melee' && W.reload <= 0 && !G.sprinting;
   W.ads = clamp(W.ads + (wantAds ? dt * 7 : -dt * 8), 0, 1);
 
   // перезарядка
@@ -1914,13 +1999,20 @@ function updateHud(dt) {
   hud.set('st', e.st.style, `${player.stamina}%`, 'width');
   hud.set('med', e.med, `✚ ${save.supplies.medkits} [H]`);
   hud.set('gren', e.gren, `● ${save.supplies.grenades} [G]`);
+  if (touchState.enabled) {
+    const gc = $('tGrenCnt'), mc = $('tMedCnt');
+    if (gc) hud.set('tGren', gc, save.supplies.grenades);
+    if (mc) hud.set('tMed', mc, save.supplies.medkits);
+    $('btnAds')?.classList.toggle('active', !!(touchState.adsToggle && w && w.cat !== 'melee'));
+    $('btnCrouch')?.classList.toggle('active', !!touchState.crouchToggle);
+  }
   if (w) {
     const st = W.inv[w.id];
     hud.set('wn', e.weapon, w.name + (save.upgrades[w.id] ? ` +${save.upgrades[w.id]}` : ''));
     if (w.cat === 'melee' && !w.throwable) { hud.set('mag', e.mag, '∞'); hud.set('res', e.reserve, ''); }
     else { hud.set('mag', e.mag, st.mag); hud.set('res', e.reserve, `/ ${st.reserve}`); }
     e.mag.parentElement.classList.toggle('low', !(w.cat === 'melee' && !w.throwable) && st.mag <= Math.ceil(w.mag * 0.25));
-    const slots = save.loadout.map((id, i) => `<div class="${i === W.slot ? 'on' : ''}">${i + 1} ${id ? WEAPON_MAP[id].name : '—'}</div>`).join('');
+    const slots = save.loadout.map((id, i) => `<div data-slot="${i}" class="${i === W.slot ? 'on' : ''}">${i + 1} ${id ? WEAPON_MAP[id].name : '—'}</div>`).join('');
     hud.set('slots', e.slots, slots, 'innerHTML');
     e.reloadBar.classList.toggle('hidden', W.reload <= 0);
     if (W.reload > 0) {
@@ -1973,6 +2065,9 @@ function clearEntities() {
 
 G.startGame = (diffKey) => {
   audio.init();
+  resetTouchInputs();
+  touchState.adsToggle = false;
+  touchState.crouchToggle = false;
   // Прогресс сбрасывается: только начальное состояние (без оружия, которое
   // было забрано ранее — knife/glock по умолчанию, деньги и снаряжение по умолчанию)
   resetSave();
@@ -2002,6 +2097,7 @@ G.startGame = (diffKey) => {
   audio.music?.startGameMusic();
   G.state = 'playing';
   camera.fov = settings.fov;
+  syncTouchMode();
   lockPointer();
 };
 
@@ -2009,34 +2105,41 @@ function pauseGame() {
   if (G.state !== 'playing') return;
   G.state = 'paused';
   keys.clear();
+  resetTouchInputs();
   audio.stopAllLoops();
   mouse.left = mouse.right = false;
   document.exitPointerLock?.();
+  syncTouchMode();
   ui.showBase('pause');
 }
 G.resume = () => {
   ui.showBase(null);
   G.state = 'playing';
+  syncTouchMode();
   lockPointer();
 };
 function openGameShop() {
   G.state = 'shop';
+  resetTouchInputs();
   audio.stopAllLoops();
   mouse.left = mouse.right = false;
   document.exitPointerLock?.();
+  syncTouchMode();
   ui.showBase(null);
   ui.stack = ['__game'];
   ui.open('shop');
 }
 G.onUiBack = (closed, cur) => {
-  if (cur === '__game') { ui.stack = []; G.state = 'playing'; lockPointer(); }
+  if (cur === '__game') { ui.stack = []; G.state = 'playing'; syncTouchMode(); lockPointer(); }
 };
 function openInventory() {
   if (G.state !== 'playing') return;
   G.state = 'paused';
+  resetTouchInputs();
   audio.stopAllLoops();
   mouse.left = mouse.right = false;
   document.exitPointerLock?.();
+  syncTouchMode();
   ui.showBase(null);
   ui.stack = ['__game'];
   ui.open('inventory');
@@ -2047,9 +2150,11 @@ function openTerminal() {
   if (terminal.opened || G.state !== 'playing') return;
   _termWasPlaying = true;
   G.state = 'paused';
+  resetTouchInputs();
   audio.stopAllLoops();
   mouse.left = mouse.right = false;
   document.exitPointerLock?.();
+  syncTouchMode();
   terminal.open();
 }
 function closeTerminal() {
@@ -2058,6 +2163,7 @@ function closeTerminal() {
   if (_termWasPlaying) {
     _termWasPlaying = false;
     G.state = 'playing';
+    syncTouchMode();
     lockPointer();
   }
 }
@@ -2106,6 +2212,7 @@ function zombieScreamer(done) {
   }, 1800);
 }
 G.toMenu = () => {
+  resetTouchInputs();
   zombiePop(() => {
     if (G.inGame && G.stats) finalizeRun();
     G.inGame = false;
@@ -2124,9 +2231,11 @@ function finalizeRun() {
 }
 function showGameOver() {
   G.state = 'gameover';
+  resetTouchInputs();
   const rec = G.stats.score > save.best.score;
   finalizeRun();
   document.exitPointerLock?.();
+  syncTouchMode();
   audio.music?.play('gameover');
   const acc = G.stats.shots ? Math.round((G.stats.hits / G.stats.shots) * 100) : 0;
   const m = Math.floor(G.stats.time / 60), s = Math.floor(G.stats.time % 60);
@@ -2152,10 +2261,13 @@ function enterMenu() {
   G.playerDead = true;
   G.wave = 1;
   G.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, score: 0, money: 0 };
+  resetTouchInputs();
+  syncTouchMode();
   ui.showBase('menu');
   audio.music?.play('menu');
-  // зомби, бродящие на фоне
-  for (let i = 0; i < 10; i++) {
+  // зомби, бродящие на фоне (на телефоне чуть меньше для плавных 60 FPS)
+  const bgCount = IS_MOBILE_DEVICE ? 6 : 10;
+  for (let i = 0; i < bgCount; i++) {
     const types = ['walker', 'walker', 'runner', 'crawler', 'brute', 'spitter', 'bloater', 'armored'];
     spawnZombie(types[i % types.length]).spawnT = 0;
   }
@@ -2183,10 +2295,11 @@ function updateMenu(dt) {
 // ======================= ЗАСТАВКА =======================
 function runSplash() {
   G.state = 'splash';
+  syncTouchMode();
   const sp = $('splash');
   sp.classList.remove('hidden');
   const timers = [];
-  const stage = (id, cls, at) => timers.push(setTimeout(() => { $(id).classList.add(cls); }, at));
+  const stage = (id, cls, at) => timers.push(setTimeout(() => { $(id)?.classList.add(cls); }, at));
   stage('splash1', 'show', 200);
   stage('splash2', 'show', 2900);
   stage('splash3', 'show-hold', 5600);
@@ -2202,11 +2315,362 @@ function runSplash() {
     audio.init();
     enterMenu();
   }
-  const skip = () => { audio.init(); if (G.state === 'splash' && performance.now() - startT > 400) finish(); };
+  const skip = () => { audio.init(); if (G.state === 'splash' && performance.now() - startT > 350) finish(); };
   const startT = performance.now();
   sp.addEventListener('click', skip);
+  sp.addEventListener('touchstart', skip, { passive: true });
   window.addEventListener('keydown', function k() { skip(); if (done) window.removeEventListener('keydown', k); });
 }
+
+// ======================= МУЛЬТИТАЧ УПРАВЛЕНИЕ ДЛЯ ТЕЛЕФОНА =======================
+function useMedkitAction() {
+  if (save.supplies.medkits > 0 && player.hp < player.maxHp) {
+    save.supplies.medkits--;
+    player.hp = Math.min(player.maxHp, player.hp + 60);
+    audio.pickup('health');
+    hud.notify('+60 HP', '#66ff66');
+    haptic(20);
+  } else if (save.supplies.medkits <= 0) {
+    hud.notify('Нет аптечек', '#f66');
+  } else {
+    hud.notify('Здоровье полное', '#8cf');
+  }
+}
+
+function initTouchControls() {
+  const joyZone = $('touchJoyZone');
+  const joyBase = $('touchJoyBase');
+  const joyStick = $('touchJoyStick');
+  const sprintBadge = $('touchSprintBadge');
+  const lookZone = $('touchLook');
+  const btnFire = $('btnFire');
+  const btnFireLeft = $('btnFireLeft');
+
+  const updateJoystick = (clientX, clientY) => {
+    const maxR = 52;
+    const dx = clientX - touchState.joyOriginX;
+    const dy = clientY - touchState.joyOriginY;
+    const dist = Math.hypot(dx, dy);
+    const clamped = Math.min(dist, maxR);
+    const ang = Math.atan2(dy, dx);
+    const kx = dist > 0.001 ? Math.cos(ang) * clamped : 0;
+    const ky = dist > 0.001 ? Math.sin(ang) * clamped : 0;
+    if (joyStick) joyStick.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0px)`;
+    const nx = kx / maxR;
+    const ny = ky / maxR;
+    const dead = 0.1;
+    touchState.moveX = Math.abs(nx) < dead ? 0 : nx;
+    touchState.moveZ = Math.abs(ny) < dead ? 0 : ny;
+    touchState.autoSprint = !!(settings.touchAutoSprint && ny < -0.78 && dist >= maxR * 0.88);
+    if (sprintBadge) sprintBadge.classList.toggle('on', touchState.autoSprint);
+  };
+
+  if (joyZone) {
+    joyZone.addEventListener('touchstart', (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      e.preventDefault();
+      audio.init();
+      if (touchState.moveId !== null) return;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      touchState.moveId = t.identifier;
+      if (joyBase) {
+        const r = joyBase.getBoundingClientRect();
+        touchState.joyOriginX = r.left + r.width / 2;
+        touchState.joyOriginY = r.top + r.height / 2;
+      } else {
+        touchState.joyOriginX = t.clientX;
+        touchState.joyOriginY = t.clientY;
+      }
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+
+    const onJoyMove = (e) => {
+      if (touchState.moveId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === touchState.moveId) {
+          e.preventDefault();
+          updateJoystick(t.clientX, t.clientY);
+          break;
+        }
+      }
+    };
+    const onJoyEnd = (e) => {
+      if (touchState.moveId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchState.moveId) {
+          touchState.moveId = null;
+          touchState.moveX = 0;
+          touchState.moveZ = 0;
+          touchState.autoSprint = false;
+          if (joyStick) joyStick.style.transform = 'translate3d(0px, 0px, 0px)';
+          if (sprintBadge) sprintBadge.classList.remove('on');
+          break;
+        }
+      }
+    };
+    joyZone.addEventListener('touchmove', onJoyMove, { passive: false });
+    joyZone.addEventListener('touchend', onJoyEnd, { passive: false });
+    joyZone.addEventListener('touchcancel', onJoyEnd, { passive: false });
+  }
+
+  if (lookZone) {
+    lookZone.addEventListener('touchstart', (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      e.preventDefault();
+      audio.init();
+      if (touchState.lookId !== null) return;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      touchState.lookId = t.identifier;
+      touchState.lookLastX = t.clientX;
+      touchState.lookLastY = t.clientY;
+    }, { passive: false });
+
+    lookZone.addEventListener('touchmove', (e) => {
+      if (touchState.lookId === null || G.state !== 'playing') return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === touchState.lookId) {
+          e.preventDefault();
+          const dx = t.clientX - touchState.lookLastX;
+          const dy = t.clientY - touchState.lookLastY;
+          touchState.lookLastX = t.clientX;
+          touchState.lookLastY = t.clientY;
+          const k = 2.35 * (settings.touchSens ?? 1.0);
+          mouse.dx += dx * k;
+          mouse.dy += dy * k;
+          break;
+        }
+      }
+    }, { passive: false });
+
+    const onLookEnd = (e) => {
+      if (touchState.lookId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchState.lookId) {
+          touchState.lookId = null;
+          break;
+        }
+      }
+    };
+    lookZone.addEventListener('touchend', onLookEnd, { passive: false });
+    lookZone.addEventListener('touchcancel', onLookEnd, { passive: false });
+  }
+
+  // Правая кнопка огня (поддерживает одновременную доводку прицела движением пальца!)
+  if (btnFire) {
+    btnFire.addEventListener('touchstart', (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      e.preventDefault();
+      e.stopPropagation();
+      audio.init();
+      const t = e.changedTouches[0];
+      if (!t) return;
+      touchState.fireId = t.identifier;
+      touchState.fireLastX = t.clientX;
+      touchState.fireLastY = t.clientY;
+      mouse.left = true;
+      W.firedThisPress = false;
+      btnFire.classList.add('active');
+      haptic(10);
+    }, { passive: false });
+
+    btnFire.addEventListener('touchmove', (e) => {
+      if (touchState.fireId === null || G.state !== 'playing') return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === touchState.fireId) {
+          e.preventDefault();
+          const dx = t.clientX - touchState.fireLastX;
+          const dy = t.clientY - touchState.fireLastY;
+          touchState.fireLastX = t.clientX;
+          touchState.fireLastY = t.clientY;
+          const k = 2.05 * (settings.touchSens ?? 1.0);
+          mouse.dx += dx * k;
+          mouse.dy += dy * k;
+          break;
+        }
+      }
+    }, { passive: false });
+
+    const onFireEnd = (e) => {
+      if (touchState.fireId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchState.fireId) {
+          touchState.fireId = null;
+          btnFire.classList.remove('active');
+          mouse.left = touchState.fireLeftId !== null;
+          if (!mouse.left) W.firedThisPress = false;
+          break;
+        }
+      }
+    };
+    btnFire.addEventListener('touchend', onFireEnd, { passive: false });
+    btnFire.addEventListener('touchcancel', onFireEnd, { passive: false });
+  }
+
+  // Левая кнопка огня (удобно при стрельбе через прицел или в 3 пальца)
+  if (btnFireLeft) {
+    btnFireLeft.addEventListener('touchstart', (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      e.preventDefault();
+      e.stopPropagation();
+      audio.init();
+      const t = e.changedTouches[0];
+      if (!t) return;
+      touchState.fireLeftId = t.identifier;
+      mouse.left = true;
+      W.firedThisPress = false;
+      btnFireLeft.classList.add('active');
+      haptic(10);
+    }, { passive: false });
+
+    const onFireLeftEnd = (e) => {
+      if (touchState.fireLeftId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchState.fireLeftId) {
+          touchState.fireLeftId = null;
+          btnFireLeft.classList.remove('active');
+          mouse.left = touchState.fireId !== null;
+          if (!mouse.left) W.firedThisPress = false;
+          break;
+        }
+      }
+    };
+    btnFireLeft.addEventListener('touchend', onFireLeftEnd, { passive: false });
+    btnFireLeft.addEventListener('touchcancel', onFireLeftEnd, { passive: false });
+  }
+
+  // Тактические кнопки действий
+  document.querySelectorAll('[data-tact]').forEach((btn) => {
+    const act = btn.dataset.tact;
+    const trigger = (e) => {
+      if (!touchState.enabled) return;
+      e.preventDefault();
+      e.stopPropagation();
+      audio.init();
+      if (act === 'pause') { pauseGame(); haptic(14); return; }
+      if (act === 'inventory') { openInventory(); haptic(12); return; }
+      if (act === 'terminal') { if (terminal.opened) closeTerminal(); else openTerminal(); haptic(12); return; }
+      if (G.state !== 'playing') return;
+      haptic(10);
+      switch (act) {
+        case 'ads':
+          if (W.def && W.def.cat !== 'melee') {
+            touchState.adsToggle = !touchState.adsToggle;
+            if (touchState.adsToggle) touchState.autoSprint = false;
+          }
+          break;
+        case 'reload':
+          startReload();
+          break;
+        case 'jump':
+          touchState.jumpQueued = true;
+          break;
+        case 'crouch':
+          touchState.crouchToggle = !touchState.crouchToggle;
+          break;
+        case 'knife':
+          if (W.quick < 0 && W.swing < 0 && W.def?.cat !== 'melee') meleeAttack(WEAPON_MAP.knife, true);
+          else if (W.def?.cat === 'melee' && W.cd <= 0) meleeAttack(W.def);
+          break;
+        case 'grenade':
+          throwGrenade();
+          break;
+        case 'medkit':
+          useMedkitAction();
+          break;
+        case 'swap':
+          cycleWeapon(1);
+          break;
+        case 'inspect':
+          if (W.inspect < 0 && W.reload <= 0 && W.switching <= 0 && !G.sprinting) {
+            W.inspect = 0; W.inspectT = 3.0; mouse.left = mouse.right = false;
+            audio.melee(null);
+          }
+          break;
+      }
+    };
+    btn.addEventListener('touchstart', trigger, { passive: false });
+    btn.addEventListener('click', (e) => {
+      if (e.sourceCapabilities?.firesTouchEvents) return;
+      trigger(e);
+    });
+  });
+
+  // Прямое нажатие по слотам оружия 1–4, счётчику патронов, подбору трофеев и кнопкам передышки
+  const slotsEl = $('hudSlots');
+  if (slotsEl) {
+    const onSlotTap = (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      const item = e.target.closest('[data-slot]');
+      if (!item) return;
+      e.preventDefault();
+      e.stopPropagation();
+      selectSlot(+item.dataset.slot);
+      haptic(10);
+    };
+    slotsEl.addEventListener('touchstart', onSlotTap, { passive: false });
+    slotsEl.addEventListener('click', onSlotTap);
+  }
+
+  const ammoBox = $('hudAmmoBox');
+  if (ammoBox) {
+    const onAmmoTap = (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      e.preventDefault();
+      e.stopPropagation();
+      startReload();
+      haptic(10);
+    };
+    ammoBox.addEventListener('touchstart', onAmmoTap, { passive: false });
+  }
+
+  const useEl = $('usePrompt');
+  if (useEl) {
+    const onUseTap = (e) => {
+      if (!touchState.enabled || G.state !== 'playing') return;
+      e.preventDefault();
+      e.stopPropagation();
+      G.useRequested = true;
+      haptic(14);
+    };
+    useEl.addEventListener('touchstart', onUseTap, { passive: false });
+    useEl.addEventListener('click', onUseTap);
+  }
+
+  const interEl = $('intermission');
+  if (interEl) {
+    const onInterTap = (e) => {
+      const b = e.target.closest('[data-inter]');
+      if (!b || G.state !== 'playing') return;
+      e.preventDefault();
+      e.stopPropagation();
+      haptic(12);
+      if (b.dataset.inter === 'shop' && !waveState.active && waveState.intermission > 0) openGameShop();
+      else if (b.dataset.inter === 'skip' && !waveState.active && waveState.intermission > 0) waveState.intermission = 0.01;
+    };
+    interEl.addEventListener('touchstart', onInterTap, { passive: false });
+    interEl.addEventListener('click', onInterTap);
+  }
+
+  const rotEl = $('rotateHint');
+  if (rotEl) {
+    const dismissRot = () => { _rotateDismissed = true; rotEl.classList.add('hidden'); };
+    rotEl.addEventListener('click', dismissRot);
+    rotEl.addEventListener('touchstart', dismissRot, { passive: true });
+  }
+}
+
+// Системная кнопка «Назад» в Android APK
+window.__onAndroidBack = () => {
+  if (terminal.opened) { closeTerminal(); return; }
+  if (ui.stack.length > 1) { ui.back(); return; }
+  if (G.state === 'playing') { pauseGame(); return; }
+  if (G.state === 'paused' && ui.stack[0] === 'pause') { G.resume(); }
+};
 
 // ======================= ВВОД =======================
 window.addEventListener('keydown', (e) => {
@@ -2236,8 +2700,7 @@ window.addEventListener('keydown', (e) => {
       audio.melee(null);
     }
     if (e.code === 'KeyH') {
-      if (save.supplies.medkits > 0 && player.hp < player.maxHp) { save.supplies.medkits--; player.hp = Math.min(player.maxHp, player.hp + 60); audio.pickup('health'); hud.notify('+60 HP', '#66ff66'); }
-      else if (save.supplies.medkits <= 0) hud.notify('Нет аптечек', '#f66');
+      useMedkitAction();
     }
     if (e.code === 'KeyB') {
       if (!waveState.active && waveState.intermission > 0) openGameShop();
@@ -2259,11 +2722,12 @@ window.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
-window.addEventListener('blur', () => { keys.clear(); mouse.left = mouse.right = false; });
+window.addEventListener('blur', () => { keys.clear(); resetTouchInputs(); mouse.left = mouse.right = false; });
 window.addEventListener('mousemove', (e) => {
   if (G.state === 'playing' && document.pointerLockElement) { mouse.dx += e.movementX; mouse.dy += e.movementY; }
 });
 window.addEventListener('mousedown', (e) => {
+  if (isTouchMode()) return;
   audio.init();
   if (G.state === 'playing' && document.pointerLockElement !== $('game')) {
     lockPointer();
@@ -2274,15 +2738,17 @@ window.addEventListener('mousedown', (e) => {
   if (e.button === 2) mouse.right = true;
 });
 window.addEventListener('mouseup', (e) => {
+  if (isTouchMode()) return;
   if (e.button === 0) { mouse.left = false; W.firedThisPress = false; }
   if (e.button === 2) mouse.right = false;
 });
 window.addEventListener('wheel', (e) => { if (G.state === 'playing') cycleWeapon(e.deltaY > 0 ? 1 : -1); }, { passive: true });
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('resize', () => {
-  renderer.setSize(innerWidth, innerHeight);
+  if (renderer) renderer.setSize(innerWidth, innerHeight);
   camera.aspect = viewCamera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix(); viewCamera.updateProjectionMatrix();
+  updateRotateHint();
 });
 
 // кнопки меню
@@ -2326,6 +2792,7 @@ G.notifySaveReset = () => { ui.updateMenuStats(); };
 // ======================= ГЛАВНЫЙ ЦИКЛ =======================
 let last = performance.now();
 let fpsAcc = 0, fpsFrames = 0;
+let _loopRunning = false;
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -2363,16 +2830,16 @@ function loop(now) {
     updateProjectiles(dt);
     updatePickups(dt);
     updateHud(dt);
-    world.update(dt, camera.position);
-    effects.update(dt);
+    world?.update(dt, camera.position);
+    effects?.update(dt);
   } else if (G.state === 'menu' || G.state === 'splash') {
     if (G.state === 'menu') updateMenu(dt); else { camera.position.set(0, 6, 26); camera.lookAt(0, 2, 0); }
-    world.update(dt, camera.position);
-    effects.update(dt);
+    world?.update(dt, camera.position);
+    effects?.update(dt);
   } else if (G.state === 'gameover') {
     for (let i = G.zombies.length - 1; i >= 0; i--) { const z = G.zombies[i]; if (!z.update(dt, G)) { z.dispose(G); G.zombies.splice(i, 1); } }
-    world.update(dt, camera.position);
-    effects.update(dt);
+    world?.update(dt, camera.position);
+    effects?.update(dt);
   }
 
   // тени и купол неба с Кровавой Луной следуют за камерой
@@ -2383,24 +2850,26 @@ function loop(now) {
     ml.position.set(cx + MOON_OFFSET.x, MOON_OFFSET.y, cz + MOON_OFFSET.z); ml.target.position.set(cx, 0, cz); ml.target.updateMatrixWorld();
   }
 
-  renderer.clear();
-  renderer.render(scene, camera);
-  if (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop') {
-    renderer.clearDepth();
-    renderer.render(viewScene, viewCamera);
+  if (renderer) {
+    renderer.clear();
+    renderer.render(scene, camera);
+    if (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop') {
+      renderer.clearDepth();
+      renderer.render(viewScene, viewCamera);
+    }
   }
 }
 
 // ======================= ПРОГРЕВ =======================
-// Компилируем шейдеры всех зомби/оружия/предметов заранее, пока виден экран загрузки:
-// иначе первое появление каждого типа зомби вызывает заметный «фриз».
+// Компилируем шейдеры заранее, пока виден экран загрузки (на телефоне — облегчённый набор для быстрого старта без перегрузки GPU)
 const warmKeep = [];
-function warmup() {
+async function warmup() {
   const t0 = performance.now();
   try {
     G.warmViewmodels();
+    if (IS_MOBILE_DEVICE) await new Promise((r) => setTimeout(r, 0));
     camera.position.set(0, 6, 26); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
-    const types = Object.keys(ZOMBIE_TYPES);
+    const types = IS_MOBILE_DEVICE ? ['walker', 'runner', 'crawler', 'spitter', 'brute'] : Object.keys(ZOMBIE_TYPES);
     const tmp = [];
     types.forEach((t, i) => {
       const a = (i / types.length) * Math.PI * 2;
@@ -2422,17 +2891,20 @@ function warmup() {
 const INSTALL_STEPS = [
   { name: 'Графический рендерер', detail: 'WebGL · контекст' },
   { name: 'Звуковой движок', detail: 'Web Audio · саунд' },
-  { name: 'Шайдеры и материалы', detail: 'прогрев шейдеров' },
+  { name: 'Уровень и окружение', detail: 'карта · освещение' },
   { name: 'Модели оружия', detail: '.glb · Sketchfab' },
   { name: 'Модели зомби', detail: '16 типов' },
-  { name: 'Уровень и окружение', detail: 'карта · освещение' },
+  { name: 'Шейдеры и материалы', detail: 'прогрев шейдеров' },
 ];
 let _installTimers = [];
+let _installRows = [];
+let _installDone = false;
 function _installClearTimers() { _installTimers.forEach(clearTimeout); _installTimers = []; }
 function _installSetPct(p) {
+  const clamped = clamp(p, 0, 100);
   const bar = $('installBar'), pct = $('installPct');
-  if (bar) bar.style.width = p + '%';
-  if (pct) pct.textContent = Math.round(p) + '%';
+  if (bar) bar.style.width = clamped + '%';
+  if (pct) pct.textContent = Math.round(clamped) + '%';
 }
 function _installAddRow(step) {
   const list = $('installList');
@@ -2443,46 +2915,57 @@ function _installAddRow(step) {
     `<span class="ir-dot"></span>` +
     `<div class="ir-text"><span class="ir-name">${step.name}</span><span class="ir-detail">${step.detail}</span></div>` +
     `<div class="ir-bar"><div class="ir-fill"></div></div>` +
-    `<span class="ir-state wait">УСТАНОВКА</span>`;
+    `<span class="ir-state wait">ОЖИДАНИЕ</span>`;
   list.appendChild(row);
   return row;
 }
 function startInstall() {
   _installClearTimers();
+  _installRows = [];
   const list = $('installList');
-  if (list) list.innerHTML = '';
+  if (list) {
+    list.innerHTML = '';
+    for (const step of INSTALL_STEPS) _installRows.push(_installAddRow(step));
+  }
   const status = $('installStatus');
   if (status) status.textContent = 'Подготовка среды…';
   _installSetPct(0);
-  let i = 0;
-  const runStep = () => {
-    if (i >= INSTALL_STEPS.length) {
-      if (status) status.textContent = 'Финализация…';
-      return;
-    }
-    const step = INSTALL_STEPS[i];
-    const row = _installAddRow(step);
-    if (!row) { i++; runStep(); return; }
+  _installBeginStep(0, 'Инициализация WebGL…');
+}
+function _installBeginStep(idx, statusText) {
+  const row = _installRows[idx];
+  if (row && !row.classList.contains('done')) {
     const fill = row.querySelector('.ir-fill');
-    const state = row.querySelector('.ir-state');
-    // заполнение мини-бара шага
-    requestAnimationFrame(() => { if (fill) fill.style.width = '100%'; });
-    _installTimers.push(setTimeout(() => {
-      row.classList.add('done');
-      state.classList.remove('wait');
-      state.textContent = 'ГОТОВО';
-      _installSetPct(((i + 1) / INSTALL_STEPS.length) * 100);
-      i++;
-      runStep();
-    }, 720));
-  };
-  runStep();
+    const st = row.querySelector('.ir-state');
+    if (fill) fill.style.width = '55%';
+    if (st) st.textContent = 'УСТАНОВКА';
+  }
+  const status = $('installStatus');
+  if (status && statusText) status.textContent = statusText;
+}
+function _installCompleteStep(idx, pct, nextStatus) {
+  for (let k = 0; k <= idx; k++) {
+    const row = _installRows[k];
+    if (!row) continue;
+    row.classList.add('done');
+    const fill = row.querySelector('.ir-fill');
+    const st = row.querySelector('.ir-state');
+    if (fill) fill.style.width = '100%';
+    if (st) { st.classList.remove('wait'); st.textContent = 'ГОТОВО'; }
+  }
+  _installSetPct(pct);
+  if (idx + 1 < INSTALL_STEPS.length) _installBeginStep(idx + 1, nextStatus);
+  else if (nextStatus) {
+    const status = $('installStatus');
+    if (status) status.textContent = nextStatus;
+  }
 }
 function finishInstall() {
+  if (_installDone) return;
+  _installDone = true;
   _installClearTimers();
   const list = $('installList');
   if (list) {
-    // подхватить незавершённые шаги и сразу отметить все как готовые
     const have = list.querySelectorAll('.install-row').length;
     for (let k = have; k < INSTALL_STEPS.length; k++) _installAddRow(INSTALL_STEPS[k]);
     list.querySelectorAll('.install-row').forEach((row) => {
@@ -2495,30 +2978,96 @@ function finishInstall() {
   _installSetPct(100);
   const status = $('installStatus');
   if (status) status.textContent = 'Готово — запуск';
-  _installTimers.push(setTimeout(() => {
-    $('loading').classList.add('hidden');
-    requestAnimationFrame((t) => { last = t; loop(t); });
-    runSplash();
-  }, 650));
+  const launchNow = () => {
+    const ld = $('loading');
+    if (ld) {
+      ld.classList.add('hidden');
+      ld.style.display = 'none';
+    }
+    if (!_loopRunning) {
+      _loopRunning = true;
+      last = performance.now();
+      requestAnimationFrame((t) => { last = t; loop(t); });
+    }
+    if (G.state === 'loading') runSplash();
+  };
+  setTimeout(launchNow, 280);
 }
 
 // ======================= ЗАПУСК =======================
+const nextFrame = () => new Promise((r) => setTimeout(r, 16));
+
 async function boot() {
-  startInstall();
-  createRenderer();
-  G.applySettings('all');
-  hud.init();
-  ui.init(G);
-  buildLevel();
-  audio.init();
+  // Страховочный таймер: даже при зависании внешних ресурсов экран загрузки гарантированно завершится
+  const watchdog = setTimeout(() => {
+    if (!_installDone) {
+      console.warn('[boot] сработал страховочный таймер завершения загрузки');
+      finishInstall();
+    }
+  }, 16000);
+
   try {
-    const ids = [...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t), ...WEAPONS.map((w) => 'weapon_' + w.id)];
-    try { const pm = new THREE.PMREMGenerator(renderer); setModelEnvMap(pm.fromScene(new RoomEnvironment(), 0.04).texture); pm.dispose(); } catch (e) { console.warn(e); }
-    const loaded = await Promise.race([loadCustomModels(ids), new Promise((r) => setTimeout(() => r([]), 8000))]);
-    if (loaded.length) console.log('Пользовательские модели:', loaded);
-  } catch (e) { console.warn(e); }
-  warmup();
-  if (settings.fullscreen && window.native) setFullscreen(true);
-  finishInstall();
+    startInstall();
+    await nextFrame();
+
+    try {
+      createRenderer();
+      hud.init();
+      ui.init(G);
+      initTouchControls();
+      G.applySettings('all');
+    } catch (e) { console.error('[boot] renderer/ui:', e); }
+    _installCompleteStep(0, 16, 'Запуск звукового движка…');
+    await nextFrame();
+
+    try {
+      audio.init();
+    } catch (e) { console.warn('[boot] audio:', e); }
+    _installCompleteStep(1, 28, 'Генерация карты и освещения…');
+    await nextFrame();
+
+    try {
+      buildLevel();
+      if (renderer) {
+        try {
+          const pm = new THREE.PMREMGenerator(renderer);
+          setModelEnvMap(pm.fromScene(new RoomEnvironment(), 0.04).texture);
+          pm.dispose();
+        } catch (e) { console.warn('[boot] envMap:', e); }
+      }
+    } catch (e) { console.error('[boot] buildLevel:', e); }
+    _installCompleteStep(2, 44, 'Загрузка 3D-моделей оружия и зомби…');
+    await nextFrame();
+
+    try {
+      const ids = [...WEAPONS.map((w) => 'weapon_' + w.id), ...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t)];
+      const modelPromise = loadCustomModels(ids, (done, total) => {
+        const ratio = total > 0 ? done / total : 1;
+        _installSetPct(44 + ratio * 42);
+        if (ratio >= 0.55 && _installRows[3] && !_installRows[3].classList.contains('done')) {
+          _installCompleteStep(3, 44 + ratio * 42, 'Загрузка моделей зомби…');
+        }
+      });
+      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 9000))]);
+      if (loaded.length) console.log('Пользовательские модели:', loaded.length);
+    } catch (e) { console.warn('[boot] models:', e); }
+    _installCompleteStep(4, 88, 'Компиляция шейдеров…');
+    await nextFrame();
+
+    try {
+      await warmup();
+    } catch (e) { console.warn('[boot] warmup:', e); }
+    _installCompleteStep(5, 97, 'Финализация…');
+    await nextFrame();
+
+    try {
+      if (settings.fullscreen && window.native) setFullscreen(true);
+    } catch (e) { /* ignore */ }
+  } catch (err) {
+    console.error('[boot] непредвиденная ошибка:', err);
+  } finally {
+    clearTimeout(watchdog);
+    finishInstall();
+  }
 }
 boot();

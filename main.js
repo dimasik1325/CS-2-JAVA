@@ -53,7 +53,7 @@ function createWindow() {
     win.webContents.on('console-message', (...args) => { const e = args[0]; logs.push(e && e.message ? e.message : String(args[2])); });
     win.webContents.on('did-finish-load', () => setTimeout(async () => {
       let res = 'no-result';
-      try { res = await win.webContents.executeJavaScript('JSON.stringify({state: G.state, zombies: G.zombies.length, renderer: !!G.renderer})'); try { const mi = JSON.parse(await win.webContents.executeJavaScript('JSON.stringify(G.modelReport())')); res += '\n' + Object.entries(mi).map(([k, v]) => 'MODEL ' + k + ' ' + JSON.stringify(v)).join('\n'); } catch (e) { res += '\nMODEL-ERROR ' + e.message; } } catch (e) { res = 'ERROR ' + e.message; }
+      try { res = await win.webContents.executeJavaScript('JSON.stringify({state: G.state, loadingHidden: document.getElementById("loading").classList.contains("hidden"), zombies: G.zombies.length, renderer: !!G.renderer})'); try { const mi = JSON.parse(await win.webContents.executeJavaScript('JSON.stringify(G.modelReport())')); res += '\n' + Object.entries(mi).map(([k, v]) => 'MODEL ' + k + ' ' + JSON.stringify(v)).join('\n'); } catch (e) { res += '\nMODEL-ERROR ' + e.message; } } catch (e) { res = 'ERROR ' + e.message; }
       fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
       app.exit(0);
     }, 15000));

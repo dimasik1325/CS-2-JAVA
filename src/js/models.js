@@ -351,7 +351,7 @@ let envMap = null; // карта окружения для PBR-материал�
 export function setModelEnvMap(tex) { envMap = tex; }
 const _bv = new THREE.Vector3();
 
-export async function loadCustomModels(ids) {
+export async function loadCustomModels(ids, onProgress) {
   const loader = new GLTFLoader();
   const sources = [];
   // настройки ориентации моделей
@@ -374,15 +374,44 @@ export async function loadCustomModels(ids) {
       for (const f of list) if (!sources.find((s) => s.name === f.replace(/\.glb$/i, ''))) sources.push({ name: f.replace(/\.glb$/i, ''), url: '../models/' + f });
     }
   } catch (e) { /* нет манифеста */ }
-  await Promise.all(sources.filter((s) => ids.includes(s.name)).map((s) => new Promise((res) => {
-    loader.load(s.url, (gltf) => {
-      try {
-        prepareGltf(gltf, s.name);
-        customModels[s.name] = gltf;
-      } catch (e) { console.warn('GLB не подготовлен', s.name, e); }
+  const queue = sources.filter((s) => ids.includes(s.name));
+  const total = queue.length;
+  if (!total) return Object.keys(customModels);
+  const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
+  const concurrency = isMobile ? 3 : 6;
+  let cursor = 0, done = 0;
+  const loadOne = (s) => new Promise((res) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      done++;
+      try { onProgress?.(done, total, s.name); } catch (e) { /* ignore */ }
       res();
-    }, undefined, (err) => { console.warn('GLB ошибка', s.name, err); res(); });
-  })));
+    };
+    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 5000);
+    try {
+      loader.load(s.url, (gltf) => {
+        clearTimeout(timer);
+        try {
+          prepareGltf(gltf, s.name);
+          customModels[s.name] = gltf;
+        } catch (e) { console.warn('GLB не подготовлен', s.name, e); }
+        finish();
+      }, undefined, (err) => { clearTimeout(timer); console.warn('GLB ошибка', s.name, err); finish(); });
+    } catch (e) {
+      clearTimeout(timer);
+      finish();
+    }
+  });
+  const workers = Array.from({ length: Math.min(concurrency, total) }, async () => {
+    while (cursor < total) {
+      const item = queue[cursor++];
+      await loadOne(item);
+      if (isMobile && (done % 3 === 0)) await new Promise((r) => setTimeout(r, 0));
+    }
+  });
+  await Promise.all(workers);
   return Object.keys(customModels);
 }
 
