@@ -402,9 +402,11 @@ function buildViewmodel() {
   viewHolder.add(vmc.pivot);
   W.view = vmc.pivot;
 }
-// заранее собрать модели всех видов оружия (вызывается при загрузке; на телефоне прогреваем только стартовый набор для экономии VRAM)
-G.warmViewmodels = () => {
-  const list = IS_MOBILE_DEVICE ? WEAPONS.filter((w) => save.loadout.includes(w.id) || w.id === 'knife' || w.id === 'glock') : WEAPONS;
+// заранее собрать стартовый набор моделей оружия в руках; остальные догружаются фоном во время заставки/меню
+G.warmViewmodels = (allNow = false) => {
+  const list = (!allNow || IS_MOBILE_DEVICE)
+    ? WEAPONS.filter((w) => save.loadout.includes(w.id) || w.id === 'knife' || w.id === 'glock')
+    : WEAPONS;
   for (const w of list) if (!vmCache.has(w.id)) { try { vmCache.set(w.id, makeViewmodel(w)); } catch (e) { console.warn(e); } }
   for (const v of vmCache.values()) viewHolder.add(v.pivot);
   try { renderer.compile(viewScene, viewCamera); } catch (e) { console.warn(e); }
@@ -2861,15 +2863,30 @@ function loop(now) {
 }
 
 // ======================= ПРОГРЕВ =======================
-// Компилируем шейдеры заранее, пока виден экран загрузки (на телефоне — облегчённый набор для быстрого старта без перегрузки GPU)
+// Быстрый стартовый прогрев без блокировки экрана загрузки на 100%, + плавный фоновый догрев остальных пушек на ПК
 const warmKeep = [];
+function scheduleBackgroundWarmup() {
+  if (IS_MOBILE_DEVICE) return;
+  const rest = WEAPONS.filter((w) => !vmCache.has(w.id));
+  let idx = 0;
+  const step = () => {
+    if (idx >= rest.length) return;
+    if (G.state === 'splash' || G.state === 'menu') {
+      const w = rest[idx++];
+      if (!vmCache.has(w.id)) {
+        try { vmCache.set(w.id, makeViewmodel(w)); } catch (e) { /* ignore */ }
+      }
+    }
+    setTimeout(step, 90);
+  };
+  setTimeout(step, 400);
+}
 async function warmup() {
   const t0 = performance.now();
   try {
-    G.warmViewmodels();
-    if (IS_MOBILE_DEVICE) await new Promise((r) => setTimeout(r, 0));
+    G.warmViewmodels(false);
     camera.position.set(0, 6, 26); camera.lookAt(0, 2, 0); camera.updateMatrixWorld();
-    const types = IS_MOBILE_DEVICE ? ['walker', 'runner', 'crawler', 'spitter', 'brute'] : Object.keys(ZOMBIE_TYPES);
+    const types = ['walker', 'runner', 'crawler', 'spitter'];
     const tmp = [];
     types.forEach((t, i) => {
       const a = (i / types.length) * Math.PI * 2;
@@ -2878,11 +2895,10 @@ async function warmup() {
       tmp.push(z);
     });
     const pk = ['ammo', 'health', 'money', 'armor', 'grenade'].map((k, i) => { const m = buildPickup(k); m.position.set(i - 2, 0, 18); scene.add(m); return m; });
-    renderer.compile(scene, camera);
-    renderer.render(scene, camera);
-    // материалы НЕ освобождаем — тогда скомпилированные шейдеры остаются в кэше на всю игру
+    renderer?.compile(scene, camera);
     for (const z of tmp) { scene.remove(z.mesh); warmKeep.push(z.model.mats); }
     for (const m of pk) scene.remove(m);
+    scheduleBackgroundWarmup();
   } catch (e) { console.warn('warmup', e); }
   console.log(`Прогрев шейдеров: ${Math.round(performance.now() - t0)} мс`);
 }
@@ -2978,24 +2994,21 @@ function finishInstall() {
   _installSetPct(100);
   const status = $('installStatus');
   if (status) status.textContent = 'Готово — запуск';
-  const launchNow = () => {
-    const ld = $('loading');
-    if (ld) {
-      ld.classList.add('hidden');
-      ld.style.display = 'none';
-    }
-    if (!_loopRunning) {
-      _loopRunning = true;
-      last = performance.now();
-      requestAnimationFrame((t) => { last = t; loop(t); });
-    }
-    if (G.state === 'loading') runSplash();
-  };
-  setTimeout(launchNow, 280);
+  const ld = $('loading');
+  if (ld) {
+    ld.classList.add('hidden');
+    ld.style.display = 'none';
+  }
+  if (!_loopRunning) {
+    _loopRunning = true;
+    last = performance.now();
+    requestAnimationFrame((t) => { last = t; loop(t); });
+  }
+  if (G.state === 'loading') runSplash();
 }
 
 // ======================= ЗАПУСК =======================
-const nextFrame = () => new Promise((r) => setTimeout(r, 16));
+const nextFrame = () => new Promise((r) => setTimeout(r, 12));
 
 async function boot() {
   // Страховочный таймер: даже при зависании внешних ресурсов экран загрузки гарантированно завершится
@@ -3004,7 +3017,7 @@ async function boot() {
       console.warn('[boot] сработал страховочный таймер завершения загрузки');
       finishInstall();
     }
-  }, 16000);
+  }, 11000);
 
   try {
     startInstall();
@@ -3048,7 +3061,7 @@ async function boot() {
           _installCompleteStep(3, 44 + ratio * 42, 'Загрузка моделей зомби…');
         }
       });
-      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 9000))]);
+      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 7500))]);
       if (loaded.length) console.log('Пользовательские модели:', loaded.length);
     } catch (e) { console.warn('[boot] models:', e); }
     _installCompleteStep(4, 88, 'Компиляция шейдеров…');
@@ -3058,7 +3071,6 @@ async function boot() {
       await warmup();
     } catch (e) { console.warn('[boot] warmup:', e); }
     _installCompleteStep(5, 97, 'Финализация…');
-    await nextFrame();
 
     try {
       if (settings.fullscreen && window.native) setFullscreen(true);

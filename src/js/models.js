@@ -378,9 +378,11 @@ export async function loadCustomModels(ids, onProgress) {
   const total = queue.length;
   if (!total) return Object.keys(customModels);
   const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
-  const concurrency = isMobile ? 3 : 6;
-  let cursor = 0, done = 0;
+  const concurrency = isMobile ? 4 : 12;
+  let cursor = 0, done = 0, aborted = false;
+  const overallTimer = setTimeout(() => { aborted = true; }, 7500);
   const loadOne = (s) => new Promise((res) => {
+    if (aborted) { res(); return; }
     let settled = false;
     const finish = () => {
       if (settled) return;
@@ -389,14 +391,16 @@ export async function loadCustomModels(ids, onProgress) {
       try { onProgress?.(done, total, s.name); } catch (e) { /* ignore */ }
       res();
     };
-    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 5000);
+    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 4000);
     try {
       loader.load(s.url, (gltf) => {
         clearTimeout(timer);
-        try {
-          prepareGltf(gltf, s.name);
-          customModels[s.name] = gltf;
-        } catch (e) { console.warn('GLB не подготовлен', s.name, e); }
+        if (!aborted) {
+          try {
+            prepareGltf(gltf, s.name);
+            customModels[s.name] = gltf;
+          } catch (e) { console.warn('GLB не подготовлен', s.name, e); }
+        }
         finish();
       }, undefined, (err) => { clearTimeout(timer); console.warn('GLB ошибка', s.name, err); finish(); });
     } catch (e) {
@@ -405,13 +409,14 @@ export async function loadCustomModels(ids, onProgress) {
     }
   });
   const workers = Array.from({ length: Math.min(concurrency, total) }, async () => {
-    while (cursor < total) {
+    while (cursor < total && !aborted) {
       const item = queue[cursor++];
       await loadOne(item);
-      if (isMobile && (done % 3 === 0)) await new Promise((r) => setTimeout(r, 0));
+      if (isMobile && (done % 4 === 0)) await new Promise((r) => setTimeout(r, 0));
     }
   });
   await Promise.all(workers);
+  clearTimeout(overallTimer);
   return Object.keys(customModels);
 }
 
