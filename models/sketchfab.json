@@ -260,7 +260,9 @@
       "uid": "e7c1cdba89454ec291e8a5bcaff446ee",
       "fallback": [
         "flame thrower"
-      ]
+      ],
+      "isolate": false,
+      "offset": [-0.042, 0.067, -0.1]
     },
     "weapon_m1911": {
       "query": "m1911 pistol",
