@@ -257,11 +257,10 @@
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
-      "uid": "f754e6703abd45bd9b64fd85105ef12b",
+      "uid": "e7c1cdba89454ec291e8a5bcaff446ee",
       "fallback": [
         "flame thrower"
-      ],
-      "offset": [0, 0.338, 0]
+      ]
     },
     "weapon_m1911": {
       "query": "m1911 pistol",
