@@ -392,11 +392,11 @@ function reloadKind(w) {
 const SHELL_TIME = { pump: 0.42, spas12: 0.36, m32: 0.5, revolver: 0.3 };
 // события фаз (доля времени → звук); commit — момент, когда патроны уже в оружии
 const RELOAD_EVENTS = {
-  mag:     { ev: [[0.03, 'cloth'], [0.2, 'magout'], [0.62, 'magin']], commit: 0.66, bolt: 0.8 },
-  boltmag: { ev: [[0.03, 'cloth'], [0.2, 'magout'], [0.62, 'magin'], [0.8, 'bolt']], commit: 0.66 },
-  box:     { ev: [[0.08, 'open'], [0.28, 'magout'], [0.62, 'magin'], [0.82, 'close']], commit: 0.66 },
-  tank:    { ev: [[0.05, 'cloth'], [0.22, 'open'], [0.62, 'magin'], [0.8, 'close']], commit: 0.66 },
-  break:   { ev: [[0.1, 'open'], [0.28, 'magout'], [0.5, 'shell'], [0.62, 'shell'], [0.8, 'close']], commit: 0.66 },
+  mag:     { ev: [[0.03, 'cloth'], [0.08, 'magout'], [0.60, 'magin']], commit: 0.66, bolt: 0.8 },
+  boltmag: { ev: [[0.03, 'cloth'], [0.08, 'magout'], [0.60, 'magin'], [0.76, 'bolt']], commit: 0.66 },
+  box:     { ev: [[0.08, 'open'], [0.16, 'magout'], [0.60, 'magin'], [0.84, 'close']], commit: 0.66 },
+  tank:    { ev: [[0.05, 'cloth'], [0.20, 'open'], [0.60, 'magin'], [0.82, 'close']], commit: 0.66 },
+  break:   { ev: [[0.1, 'open'], [0.3, 'shell'], [0.5, 'shell'], [0.62, 'shell'], [0.8, 'close']], commit: 0.66 },
   rocket:  { ev: [[0.12, 'cloth'], [0.58, 'rocket'], [0.84, 'close']], commit: 0.66 },
 };
 function startReload() {
@@ -1433,23 +1433,16 @@ function updateWeapon(dt) {
   if (W.reload > 0 && vmc) {
     const o = reloadPose(w, vmc);
     px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
-    // перезарядка: плавно поднимаем оружие к груди и УКРЕПЯем в reload-
-    // положении пока идёт действие, затем плавно возвращаем на место.
-    // В отличие от старого кратковременного «dip» ( weapon резко взлетает
-    // и сразу опускается), оружие остаётся на месте зарядки всё время
-    // действия — так видны руки, магазин и окно зарядки.
+    // Лёгкая «рабочая установка»: оружие чуть ниже и ближе, чтобы видно было
+    // окно зарядки/руки. Не «парение» к груди — reloadPose уже даёт реальный
+    // наклон в рабочую позицию, здесь только стабильный масштаб.
     const u = clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1);
-    // вход (0 → 0.20), удержание (0.20 → 0.78), выход (0.78 → 1.0)
-    const enter = _sm(0, 0.2, u);
-    const exit = 1 - _sm(0.78, 1, u);
-    const k = enter * exit;
-    const f = w.cat === 'pistol' ? 0.75 : 1;
-    px -= 0.09 * k * f;  // к центру — естественная поза для работы с оружием
-    py += 0.16 * k * f;  // к груди — видно, но без «парения» weapon
-    pz += 0.06 * k * f;  // чуть ближе — крупнее, детали видны
-    rx -= 0.30 * k * f;  // наклон вперёд — видна нижняя часть (магазин/окно/ствол)
-    rz += 0.12 * k * f;  // чуть повернуть по кругу — естественный поворот
-    ry += 0.06 * k * f;  // чуть к камере
+    const k = _sm(0.02, 0.10, u) * (1 - _sm(0.76, 0.94, u));
+    const f = w.cat === 'pistol' ? 0.6 : 1;
+    px -= 0.02 * k * f;  // чуть к центру
+    py -= 0.03 * k * f;  // чуть ниже — виден магазин/окно/ствол
+    pz += 0.02 * k * f;  // чуть ближе — крупнее, детали видны
+    ry += 0.03 * k * f;  // чуть к камере
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -1510,146 +1503,168 @@ function reloadPose(w, vmc) {
   const lh = vmc.lh;
   const kind = W.rk;
   const R = vmc.rest, M = vmc.magwell;
-  // общий прогресс (0 → 1): для магазинных видов
   const u = clamp(1 - W.reload / W.reloadTotal, 0, 1);
-  // «плато» перезарядки: подъём → удержание → возврат
-  const plate = _sm(0, 0.18, u) * (1 - _sm(0.78, 1, u));
+  const isPistol = w.cat === 'pistol';
+  // «Рабочий наклон»: оружие плавно откидывается вниз-вперёд-влево и
+  // удерживается в этом положении, пока рука работает — как при реальной
+  // перезарядке. Не «парение» к груди: оружие зафиксировано в руке.
+  const work = _sm(0.02, 0.10, u) * (1 - _sm(0.76, 0.94, u));
+  lh.visible = true;
 
+  // -----------------------------------------------------------------
+  // 1) Поодиночному патрону (помпа, SPAS-12, M32, револьвер)
+  // -----------------------------------------------------------------
   if (kind === 'shell' && W.shell) {
     const sh = W.shell;
-    const tIn = sh.phase === 'start' ? _sm(0, sh.start, sh.t) : 1;
-    const tOut = sh.phase === 'end' ? _sm(0, sh.end, sh.t) : 0;
-    const tilt = tIn * (1 - tOut);
     const rev = w.id === 'revolver' || w.id === 'm32';
     // оружие естественно откидывается влево-вниз — видно окно зарядки
-    o.rz += tilt * (rev ? 0.85 : 0.7); o.rx -= tilt * 0.35; o.px -= tilt * 0.04; o.py += tilt * 0.02;
-    lh.visible = true;
+    o.rz += work * (rev ? 0.8 : 0.7);
+    o.rx -= work * 0.32;
+    o.px -= work * 0.03;
+    o.py += work * 0.02;
+    // переломная зарядка: при открытии/закрытии дополнительный крен
+    if (rev) {
+      const tOpen = sh.phase === 'start' ? _sm(0, sh.start, sh.t) : (sh.phase === 'end' ? 0 : 1);
+      const tClose = sh.phase === 'end' ? _sm(0, sh.end, sh.t) : 0;
+      o.rx -= tOpen * 0.25; o.pz += tOpen * 0.06;
+      o.rx += tClose * 0.25; o.pz -= tClose * 0.06;
+    }
     if (sh.phase === 'load') {
-      // рука: пояс → окно заряжания → толкает патрон → обратно (плавная дуга)
+      // рука: подсумок → окно зарядки → вставить патрон → обратно (плавная дуга)
       const s = sh.t / sh.each;
       const P = vmc.port;
-      _ka.copy(P).add(_kb.set(0, -0.06, 0.07));
-      pathAt([[0, BELT], [0.35, _ka], [0.55, P], [0.7, P], [0.85, _ka], [1, BELT]], s, lh.position);
+      const pouch = new THREE.Vector3(-0.30, -0.46, 0.24);
+      const atPort = P.clone().add(new THREE.Vector3(0, -0.05, 0.05));
+      const push = P.clone();
+      pathAt([[0, pouch], [0.3, atPort], [0.5, push], [0.72, push], [0.86, atPort], [1, pouch]], s, lh.position);
       if (vmc.item) vmc.item.visible = s < 0.6;
-      // лёгкое нажатие при вставлении патрона
-      o.py += _pulse(0.5, 0.7, s) * 0.015; o.rx += _pulse(0.5, 0.7, s) * 0.025;
+      // firm press, когда патрон вошёл
+      o.pz -= _pulse(0.45, 0.72, s) * 0.025;
+      o.rx += _pulse(0.45, 0.72, s) * 0.02;
     } else if (sh.phase === 'start') {
-      pathAt([[0, vmc.twoHanded ? R : BELT], [1, BELT]], tIn, lh.position);
+      const pouch = new THREE.Vector3(-0.30, -0.46, 0.24);
+      pathAt([[0, vmc.twoHanded ? R : pouch], [1, pouch]], _sm(0, sh.start, sh.t), lh.position);
     } else {
-      // конец: для помпы — передёрнуть цевьё назад-вперёд
+      // конец: закрыть; для помпы — передёрнуть цевьё назад-вперёд
       const ue = sh.t / sh.end;
       if (!rev && W.reloadEmpty && !sh.stop) {
-        _ka.copy(R).add(_kb.set(0, 0.0, 0.12));
-        pathAt([[0, BELT], [0.3, R], [0.5, _ka], [0.7, R], [1, R]], ue, lh.position);
+        const fore = R.clone().add(new THREE.Vector3(0, 0.0, 0.14));
+        const pouch = new THREE.Vector3(-0.30, -0.46, 0.24);
+        pathAt([[0, pouch], [0.3, R], [0.5, fore], [0.7, R], [1, R]], ue, lh.position);
         o.pz += _pulse(0.4, 0.8, ue) * 0.03;
-      } else pathAt([[0, BELT], [1, vmc.twoHanded ? R : BELT]], ue, lh.position);
+      } else {
+        const pouch = new THREE.Vector3(-0.30, -0.46, 0.24);
+        pathAt([[0, pouch], [1, vmc.twoHanded ? R : pouch]], ue, lh.position);
+      }
       lh.visible = vmc.twoHanded || ue < 0.9;
     }
     return o;
   }
-  const tilt = plate;
-  lh.visible = vmc.twoHanded || (u > 0.02 && u < 0.97);
+
+  // -----------------------------------------------------------------
+  // 2) Переломка (двустволка)
+  // -----------------------------------------------------------------
   if (kind === 'break') {
-    // переломка: стволы вниз-вперёд, вынуть гильзы, вставить, закрыть
-    o.rx -= tilt * 0.7; o.py -= tilt * 0.06; o.rz += tilt * 0.2;
-    o.py -= _pulse(0.24, 0.34, u) * 0.03; // выброс гильз
-    o.rx += _pulse(0.74, 0.84, u) * 0.22; // защёлкнуть
-    _ka.copy(vmc.port).add(_kb.set(0, 0.03, 0.03));
-    pathAt([[0, R], [0.15, R], [0.3, BELT], [0.4, BELT], [0.54, _ka], [0.64, _ka], [0.76, R], [1, R]], u, lh.position);
+    const open = _sm(0.05, 0.2, u);       // открыть стволы
+    const close = 1 - _sm(0.74, 0.9, u); // закрыть
+    o.rx -= open * 0.6; o.pz += open * 0.1; o.rz += open * 0.15;
+    o.rx += close * 0.6; o.pz -= close * 0.1;
+    o.py -= _pulse(0.22, 0.34, u) * 0.025;  // выброс гильз
+    o.rx += _pulse(0.74, 0.84, u) * 0.2;   // щёлчок закрылки
+    const port = vmc.port.clone().add(new THREE.Vector3(0, 0.03, 0.03));
+    const pouch = new THREE.Vector3(-0.30, -0.46, 0.24);
+    pathAt([[0, R], [0.16, R], [0.3, pouch], [0.42, pouch], [0.56, port], [0.66, port], [0.78, R], [1, R]], u, lh.position);
     if (vmc.item) vmc.item.visible = u > 0.34 && u < 0.62;
     return o;
   }
+
+  // -----------------------------------------------------------------
+  // 3) Ракета в ствол (РПГ-7)
+  // -----------------------------------------------------------------
   if (kind === 'rocket') {
     // ракета вставляется с дульной части: оружие чуть вперёд-вниз
-    o.rx -= tilt * 0.35; o.py += tilt * 0.04; o.px -= tilt * 0.03;
-    const front = _ka.copy(vmc.muzzleLocal).add(_kb.set(0, 0.0, -0.28));
+    o.rx -= work * 0.25; o.py += work * 0.03; o.px -= work * 0.02;
+    const front = vmc.muzzleLocal.clone().add(new THREE.Vector3(0, 0.0, -0.26));
     const mz = vmc.muzzleLocal;
-    pathAt([[0, R], [0.16, BELT], [0.32, BELT], [0.46, front], [0.58, mz], [0.7, R], [1, R]], u, lh.position);
-    if (vmc.item) vmc.item.visible = u > 0.28 && u < 0.58;
-    o.pz += _pulse(0.54, 0.64, u) * 0.03;
+    const pouch = new THREE.Vector3(-0.28, -0.46, 0.24);
+    pathAt([[0, R], [0.16, pouch], [0.34, pouch], [0.48, front], [0.6, mz], [0.74, R], [1, R]], u, lh.position);
+    if (vmc.item) vmc.item.visible = u > 0.3 && u < 0.58;
+    o.pz -= _pulse(0.54, 0.66, u) * 0.03;  // толчок при вставке
     return o;
   }
-  // ---------- магазинные виды (mag / boltmag / box / tank) ----------
-  // Реалистичная choreography:
-  // 1) взять оружие → наклон к груди-влево
-  // 2) нажать кнопку магазина → вынуть старый магазин → выкинуть
-  // 3) достать новый магазин из кармана/подсумка
-  // 4) вставить в окно → простым нажатием зафиксировать
-  // 5) вернуть оружие на место
+
+  // -----------------------------------------------------------------
+  // 4) Магазинные виды (mag / boltmag / box / tank)
+  //    Реалистичная последовательность:
+  //    1) оружие откинуто вниз-вперёд-влево в рабочей позе
+  //    2) нажать кнопку магазина → старый магазин выпадает
+  //    3) достать новый из подсумка
+  //    4) вставить в окно и firmly зафиксировать
+  //    5) (затвор/ползук) отдать затвор
+  //    6) вернуть оружие и руку на место
+  // -----------------------------------------------------------------
   const heavy = kind === 'box' || kind === 'tank';
   const bolt = kind === 'boltmag' || (W.reloadEmpty && kind === 'mag');
+  // естественная рабочая поза: ствол вниз, корпус к рабочей стороне, стабильно
+  o.rz += work * (isPistol ? 0.55 : 0.8);    // рабочая сторона (влево) к руке-опоре
+  o.rx -= work * (isPistol ? 0.34 : 0.55);   // ствол вниз-вперёд
+  o.px -= work * 0.04;
+  o.py += work * 0.035;
   // ключевые точки левой руки
-  const POCKET = _ka.set(-0.30, -0.42, 0.22);          // карман/подсумок (новый магазин)
-  const MAGOUT = _kb.copy(M).add(_v1.set(0, -0.22, 0.08)); // точка вынимания/выбрасывания старого магазина
-  const D = _v2.copy(M).add(_v1.set(0, -0.18, 0.06));  // точка выше окна магазина (вставка)
-  // ---- движение оружия (pivot) по фазам ----
-  // фаза 1: подъём и наклон к груди (0 → 0.14)
-  const t1 = _sm(0, 0.14, u);
-  // фаза 2: приготовление к выниманию (0.14 → 0.28)
-  const t2 = _sm(0.14, 0.28, u);
-  // фаза 3: магазин вынут/выкинут — оружие опускается (0.28 → 0.40)
-  const t3 = _pulse(0.28, 0.40, u);
-  // фаза 4: достаём новый магазин (0.40 → 0.55)
-  // фаза 5: вставляем (0.55 → 0.72)
-  const t5 = _sm(0.55, 0.72, u);
-  // фаза 6: фиксация + возврат (0.72 → 1.0)
-  const t6 = 1 - _sm(0.82, 1.0, u);
-
-  // наклон оружия: подъём → удержание впереди-влево → медленный возврат
-  const tiltMain = t1 * (1 - _sm(0.72, 1.0, u));
-  o.rz += tiltMain * (heavy ? 0.4 : 0.85);
-  o.rx -= tiltMain * (heavy ? 0.5 : 0.6);
-  o.px -= tiltMain * 0.06;
-  o.py += tiltMain * 0.04;
-  // лёгкое опускание оружия при вынимании магазина
-  o.py -= t3 * 0.025;
-  // подъём при вставке нового магазина
-  o.py += _pulse(0.60, 0.72, u) * 0.035;
-  o.rx += _pulse(0.60, 0.72, u) * 0.07;
-  // при фиксации лёгкий рывок вперёд
-  o.pz += _pulse(0.72, 0.80, u) * 0.025;
-
+  const pouch = new THREE.Vector3(-0.30, -0.46, 0.24);               // подсумок (новый магазин/лента/баллон)
+  const drop = M.clone().add(new THREE.Vector3(-0.04, -0.20, 0.06));  // точка, где выпадает старый магазин
+  const seat = M.clone().add(new THREE.Vector3(0, -0.02, 0.04));     // точка вставки нового
   // ---- траектория левой руки ----
-  // 0.00: на weapon (двуручное) или на месте (пистолет)
-  // 0.05: к окну магазина (нажать кнопку)
-  // 0.14-0.28: удержание, вынимание старого магазина
-  // 0.28-0.40: выкидывание старого магазина вниз-влево
-  // 0.40-0.55: рука к карману → хватает новый магазин
-  // 0.55-0.72: несет новый магазин к окну → вставляет
-  // 0.72-0.82: нажимает для фиксации
-  // 0.82-1.0: рука возвращается на weapon
-  const startHand = vmc.twoHanded ? R : new THREE.Vector3(-0.22, -0.42, 0.12);
+  // 0.00 : на месте (двуручное — на цевьё, пистолет — на поясе)
+  // 0.05 : к окну магазина — нажать кнопку
+  // 0.12 : старый магазин выпал — рука слегка следит вниз
+  // 0.20 : рука к подсумку
+  // 0.32 : хватает новый магазин
+  // 0.48 : несёт к окну
+  // 0.60 : вставляет и фиксирует (firm press вперёд)
+  // 0.70 : (затвор) отдать затвор
+  // 0.82 : возвращается на место
+  const startHand = vmc.twoHanded ? R : new THREE.Vector3(-0.24, -0.44, 0.14);
   const keys = [
     [0.00, startHand.clone()],
     [0.05, M.clone()],
-    [0.14, M.clone()],
-    [0.28, MAGOUT.clone()],
-    [0.36, MAGOUT.clone().add(_v1.set(-0.08, -0.05, 0.02))],
-    [0.44, POCKET.clone()],
-    [0.52, POCKET.clone()],
-    [0.58, _v1.copy(D).lerp(POCKET, 0.5)],
-    [0.66, D.clone()],
-    [0.72, M.clone()],
-    [0.80, M.clone()],
-    [0.88, R.clone()],
+    [0.12, drop.clone()],
+    [0.20, drop.clone().lerp(pouch, 0.5)],
+    [0.32, pouch.clone()],
+    [0.48, seat.clone().lerp(pouch, 0.6)],
+    [0.60, seat.clone()],
+    [0.70, M.clone()],
+    [0.82, R.clone()],
     [1.00, R.clone()],
   ];
+  // акценты веса:
+  // падение старого магазина — оружие чуть опускается
+  o.py -= _pulse(0.10, 0.20, u) * 0.02;
+  // firm press при вставке
+  o.pz -= _pulse(0.56, 0.68, u) * (heavy ? 0.035 : 0.03);
+  o.rx += _pulse(0.56, 0.68, u) * 0.05;
+  // фиксация — лёгкий рывок
+  o.pz -= _pulse(0.68, 0.76, u) * 0.018;
   if (bolt) {
-    // затвор: после вставки магазина — рывок затвора назад-вперёд
-    const B0 = w.cat === 'pistol' ? new THREE.Vector3(0.0, 0.03, 0.06) : new THREE.Vector3(0.07, 0.0, Math.max(-0.08, vmc.muzzleLocal.z * 0.1));
-    const B1 = B0.clone(); B1.z += w.cat === 'pistol' ? 0.07 : 0.09;
+    // затвор/ползук: после вставки магазина — рывок назад-вперёд
+    const handleZ = vmc.muzzleLocal.z * 0.12;
+    const hx = w.cat === 'pistol' ? 0.0 : 0.08;
+    const hz = w.cat === 'pistol' ? 0.05 : Math.max(-0.06, handleZ);
+    const B0 = new THREE.Vector3(hx, w.cat === 'pistol' ? 0.04 : 0.0, hz);
+    const B1 = B0.clone(); B1.z += w.cat === 'pistol' ? 0.06 : 0.09;
     // заменяем фазу возврата на движение затвора
-    keys[10] = [0.82, B0];
-    keys[11] = [0.88, B1];
-    keys[12] = [0.92, B0];
+    keys[8] = [0.72, B0];
+    keys[9] = [0.80, B1];
+    keys.push([0.86, B0]);
+    keys.push([0.94, R.clone()]);
     keys.push([1.0, R.clone()]);
-    o.pz += _pulse(0.86, 0.94, u) * 0.03;
-    o.ry -= _pulse(0.82, 0.94, u) * 0.18;
-    o.rz -= _pulse(0.82, 0.94, u) * 0.14;
+    o.pz -= _pulse(0.78, 0.88, u) * 0.03;
+    o.ry -= _pulse(0.74, 0.88, u) * 0.16;
+    o.rz -= _pulse(0.74, 0.88, u) * 0.12;
   }
   pathAt(keys, u, lh.position);
   // видимость предмета в левой руке: старый магазин (вынимаем) → новый (вставляем)
-  if (vmc.item) vmc.item.visible = (u > 0.10 && u < 0.42) || (u > 0.46 && u < 0.80);
+  if (vmc.item) vmc.item.visible = (u > 0.12 && u < 0.46) || (u > 0.48 && u < 0.74);
   return o;
 }
 
