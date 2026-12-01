@@ -1498,6 +1498,205 @@ function pathAt(keys, u, out) {
   return out.copy(keys[keys.length - 1][1]);
 }
 const BELT = new THREE.Vector3(-0.28, -0.5, 0.18);
+
+// =====================================================================
+// Перевозка: СВОЯ реалистичная хореография для КАЖДОго огнестрельного
+// оружия. spec:
+//   cant: [rz, rx, px, py] — множители наклона оружия на рабочий диапазон
+//   pouch: [x,y,z] — подсумок (новый магазин/патрон/лента/баллон)
+//   drop: [dx,dy,dz] — смещение от окна магазина, где выпадает старый
+//   seat: [dx,dy,dz] — смещение от окна магазина для вставки
+//   t: {out, pocket, draw, seat, rack, back} — доли фаз прогресса
+//   rack: 'bolt'|'slide'|'pump'|'cylinder'|'none'
+//   shell / break / rocket / box / tank — точечные параметры по виду
+// =====================================================================
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+function rackPoint(w, vmc, rack) {
+  if (rack === 'slide') return new THREE.Vector3(0.0, 0.04, 0.05); // ползук затворной рамы (пистолет)
+  if (w.cat === 'pistol') return new THREE.Vector3(0.0, 0.04, 0.05);
+  const hz = Math.max(-0.08, vmc.muzzleLocal.z * 0.1);
+  return new THREE.Vector3(0.07, 0.0, hz); // ручка затвора (СМГ/винтовка)
+}
+const RELOAD_ANIM = {
+  // ---- пистолеты (оружие в правой, работа левой) ----
+  glock:    { cant: [0.50, 0.30, 0.03, 0.03], pouch: [-0.28, -0.46, 0.24], drop: [-0.03, -0.18, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.34, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'slide' },
+  m9:       { cant: [0.48, 0.32, 0.03, 0.03], pouch: [-0.26, -0.45, 0.25], drop: [-0.04, -0.17, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.21, draw: 0.35, seat: 0.60, rack: 0.74, back: 0.87 }, rack: 'slide' },
+  m1911:    { cant: [0.52, 0.30, 0.03, 0.03], pouch: [-0.27, -0.46, 0.23], drop: [-0.03, -0.18, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.57, rack: 0.71, back: 0.85 }, rack: 'slide' },
+  cz75:     { cant: [0.50, 0.31, 0.03, 0.03], pouch: [-0.29, -0.45, 0.24], drop: [-0.03, -0.18, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.22, draw: 0.36, seat: 0.61, rack: 0.75, back: 0.88 }, rack: 'slide' },
+  deagle:   { cant: [0.60, 0.36, 0.04, 0.04], pouch: [-0.30, -0.47, 0.24], drop: [-0.05, -0.18, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.22, draw: 0.36, seat: 0.60, rack: 0.74, back: 0.87 }, rack: 'slide' },
+  revolver: { cant: [0.70, 0.30, 0.03, 0.02], pouch: [-0.28, -0.46, 0.24], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.06, pocket: 0.20, draw: 0.30, seat: 0.50, rack: 0.70, back: 0.86 }, rack: 'cylinder', shell: { port: [0, -0.04, 0.04], pouch: [-0.28, -0.46, 0.24], pressZ: 0.020, pressX: 0.015 } },
+  // ---- СМГ (двуручно, затвор) ----
+  uzi:      { cant: [0.70, 0.50, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  mp5:      { cant: [0.72, 0.52, 0.04, 0.04], pouch: [-0.29, -0.45, 0.23], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.21, draw: 0.34, seat: 0.59, rack: 0.73, back: 0.87 }, rack: 'bolt' },
+  p90:      { cant: [0.68, 0.48, 0.04, 0.04], pouch: [-0.27, -0.44, 0.25], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  vector:   { cant: [0.74, 0.54, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.22, draw: 0.35, seat: 0.60, rack: 0.74, back: 0.87 }, rack: 'bolt' },
+  mp7:      { cant: [0.70, 0.50, 0.04, 0.04], pouch: [-0.28, -0.45, 0.23], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  // ---- ружья (двуручно, затвор) ----
+  ak47:     { cant: [0.78, 0.56, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  m4a1:     { cant: [0.70, 0.50, 0.04, 0.04], pouch: [-0.29, -0.45, 0.23], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.21, draw: 0.34, seat: 0.59, rack: 0.73, back: 0.87 }, rack: 'bolt' },
+  m16:      { cant: [0.74, 0.53, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  scar:     { cant: [0.76, 0.55, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  awp:      { cant: [0.70, 0.50, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.08, pocket: 0.24, draw: 0.40, seat: 0.62, rack: 0.80, back: 0.90 }, rack: 'bolt' },
+  sks:      { cant: [0.72, 0.52, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.22, draw: 0.36, seat: 0.60, rack: 0.75, back: 0.88 }, rack: 'bolt' },
+  mosin:    { cant: [0.80, 0.58, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.08, pocket: 0.24, draw: 0.40, seat: 0.62, rack: 0.82, back: 0.90 }, rack: 'bolt' },
+  dragunov: { cant: [0.78, 0.56, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.05, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.22, draw: 0.36, seat: 0.60, rack: 0.76, back: 0.89 }, rack: 'bolt' },
+  barrett:  { cant: [0.82, 0.60, 0.05, 0.05], pouch: [-0.30, -0.46, 0.22], drop: [-0.06, -0.20, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.08, pocket: 0.24, draw: 0.40, seat: 0.62, rack: 0.80, back: 0.90 }, rack: 'bolt' },
+  // ---- дробовики ----
+  pump:     { cant: [0.70, 0.40, 0.03, 0.03], pouch: [-0.30, -0.46, 0.22], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.05, pocket: 0.18, draw: 0.28, seat: 0.45, rack: 0.70, back: 0.86 }, rack: 'pump', shell: { port: [0, -0.05, 0.06], pouch: [-0.30, -0.46, 0.22], pressZ: 0.028, pressX: 0.020, fore: [0, 0, 0.16] } },
+  spas12:   { cant: [0.66, 0.38, 0.03, 0.03], pouch: [-0.29, -0.45, 0.23], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.05, pocket: 0.18, draw: 0.28, seat: 0.46, rack: 0.72, back: 0.87 }, rack: 'pump', shell: { port: [0, -0.05, 0.06], pouch: [-0.29, -0.45, 0.23], pressZ: 0.026, pressX: 0.018, fore: [0, 0, 0.15] } },
+  aa12:     { cant: [0.60, 0.34, 0.03, 0.03], pouch: [-0.30, -0.46, 0.22], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.05, pocket: 0.18, draw: 0.28, seat: 0.46, rack: 0.70, back: 0.86 }, rack: 'pump', shell: { port: [0, -0.05, 0.05], pouch: [-0.30, -0.46, 0.22], pressZ: 0.025, pressX: 0.018, fore: [0, 0, 0.15] } },
+  saiga12:  { cant: [0.68, 0.46, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.06, pocket: 0.20, draw: 0.33, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'bolt' },
+  m1014:    { cant: [0.70, 0.48, 0.04, 0.04], pouch: [-0.30, -0.46, 0.22], drop: [-0.04, -0.19, 0.05], seat: [0, -0.02, 0.03], t: { out: 0.07, pocket: 0.21, draw: 0.34, seat: 0.59, rack: 0.73, back: 0.87 }, rack: 'bolt' },
+  dbarrel:  { cant: [0.50, 0.30, 0.03, 0.02], pouch: [-0.30, -0.46, 0.22], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.05, pocket: 0.20, draw: 0.30, seat: 0.50, rack: 0.70, back: 0.86 }, rack: 'none', break: { open0: 0.05, open1: 0.2, close0: 0.74, close1: 0.9, openRx: 0.6, openPz: 0.1, openRz: 0.15, eject: 0.025, click: 0.2, port: [0, 0.03, 0.03] } },
+  // ---- тяжёлое ----
+  minigun:  { cant: [0.50, 0.45, 0.05, 0.05], pouch: [-0.30, -0.46, 0.20], drop: [-0.04, -0.20, 0.05], seat: [0, -0.02, 0.04], t: { out: 0.06, pocket: 0.20, draw: 0.34, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'none' },
+  m2:       { cant: [0.50, 0.45, 0.05, 0.05], pouch: [-0.30, -0.46, 0.20], drop: [-0.04, -0.20, 0.05], seat: [0, -0.02, 0.04], t: { out: 0.06, pocket: 0.20, draw: 0.34, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'none' },
+  m60:      { cant: [0.50, 0.45, 0.05, 0.05], pouch: [-0.30, -0.46, 0.20], drop: [-0.04, -0.20, 0.05], seat: [0, -0.02, 0.04], t: { out: 0.07, pocket: 0.22, draw: 0.36, seat: 0.60, rack: 0.74, back: 0.88 }, rack: 'none' },
+  rpg:      { cant: [0.50, 0.40, 0.03, 0.03], pouch: [-0.28, -0.46, 0.24], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.05, pocket: 0.18, draw: 0.30, seat: 0.50, rack: 0.70, back: 0.86 }, rack: 'none', rocket: { cantRx: 0.25, cantPy: 0.03, cantPx: 0.02, front: [0, 0, -0.26], press: 0.03 } },
+  m32:      { cant: [0.72, 0.34, 0.03, 0.02], pouch: [-0.28, -0.46, 0.24], drop: [0, 0, 0], seat: [0, 0, 0], t: { out: 0.06, pocket: 0.20, draw: 0.30, seat: 0.50, rack: 0.72, back: 0.87 }, rack: 'cylinder', shell: { port: [0, -0.03, 0.04], pouch: [-0.28, -0.46, 0.24], pressZ: 0.020, pressX: 0.015 } },
+  flamethrower: { cant: [0.50, 0.40, 0.05, 0.05], pouch: [-0.30, -0.46, 0.20], drop: [-0.04, -0.20, 0.05], seat: [0, -0.02, 0.04], t: { out: 0.06, pocket: 0.20, draw: 0.34, seat: 0.58, rack: 0.72, back: 0.86 }, rack: 'none' },
+};
+
+// Реальная хореография для конкретного оружия. Возвращает _rp (о),
+// если есть spec, иначе null — тогда идёт общий откат в reloadPose.
+function weaponReloadPose(w, vmc, u, work) {
+  const spec = RELOAD_ANIM[w.id];
+  if (!spec) return null;
+  const o = _rp; o.px = o.py = o.pz = o.rx = o.ry = o.rz = 0;
+  const lh = vmc.lh;
+  const kind = W.rk;
+  const R = vmc.rest, M = vmc.magwell;
+  const [cz, cx, cpx, cpy] = spec.cant;
+  o.rz += work * cz; o.rx -= work * cx; o.px -= work * cpx; o.py += work * cpy;
+  lh.visible = true;
+  const pouch = V3(...spec.pouch);
+  const drop = M.clone().add(V3(...spec.drop));
+  const seat = M.clone().add(V3(...spec.seat));
+  const t = spec.t;
+
+  // ---- по одному патрону (помпа, SPAS-12, M32, револьвер) ----
+  if (kind === 'shell' && W.shell) {
+    const sh = W.shell;
+    const sl = spec.shell || {};
+    const spouch = V3(...(sl.pouch || spec.pouch));
+    const P = vmc.port.clone().add(V3(...(sl.port || [0, -0.05, 0.05])));
+    if (sh.phase === 'load') {
+      const s = sh.t / sh.each;
+      pathAt([[0, spouch], [0.3, P], [0.5, P], [0.72, P], [0.86, P], [1, spouch]], s, lh.position);
+      if (vmc.item) vmc.item.visible = s < 0.6;
+      o.pz -= _pulse(0.45, 0.72, s) * (sl.pressZ || 0.025);
+      o.rx += _pulse(0.45, 0.72, s) * (sl.pressX || 0.02);
+    } else if (sh.phase === 'start') {
+      pathAt([[0, vmc.twoHanded ? R : spouch], [1, spouch]], _sm(0, sh.start, sh.t), lh.position);
+    } else {
+      const ue = sh.t / sh.end;
+      if (spec.rack === 'pump') {
+        const fore = R.clone().add(V3(...(sl.fore || [0, 0, 0.15])));
+        pathAt([[0, spouch], [0.3, R], [0.5, fore], [0.7, R], [1, R]], ue, lh.position);
+        o.pz += _pulse(0.4, 0.8, ue) * 0.03;
+      } else if (spec.rack === 'cylinder') {
+        // закрыть барабан: плавный поворот и возврат
+        o.rz += _pulse(0.2, 0.55, ue) * 0.22;
+        o.rx += _pulse(0.2, 0.55, ue) * 0.12;
+        pathAt([[0, spouch], [1, vmc.twoHanded ? R : spouch]], ue, lh.position);
+      } else {
+        pathAt([[0, spouch], [1, vmc.twoHanded ? R : spouch]], ue, lh.position);
+      }
+      lh.visible = vmc.twoHanded || ue < 0.9;
+    }
+    return o;
+  }
+
+  // ---- переломка (двустволка) ----
+  if (kind === 'break') {
+    const br = spec.break || {};
+    const open = _sm(br.open0 || 0.05, br.open1 || 0.2, u);
+    const close = 1 - _sm(br.close0 || 0.74, br.close1 || 0.9, u);
+    o.rx -= open * (br.openRx || 0.6); o.pz += open * (br.openPz || 0.1); o.rz += open * (br.openRz || 0.15);
+    o.rx += close * (br.openRx || 0.6); o.pz -= close * (br.openPz || 0.1);
+    o.py -= _pulse(0.22, 0.34, u) * (br.eject || 0.025);
+    o.rx += _pulse(0.74, 0.84, u) * (br.click || 0.2);
+    const port = vmc.port.clone().add(V3(...(br.port || [0, 0.03, 0.03])));
+    pathAt([[0, R], [0.16, R], [0.3, pouch], [0.42, pouch], [0.56, port], [0.66, port], [0.78, R], [1, R]], u, lh.position);
+    if (vmc.item) vmc.item.visible = u > 0.34 && u < 0.62;
+    return o;
+  }
+
+  // ---- ракета в ствол (РПГ-7) ----
+  if (kind === 'rocket') {
+    const rk = spec.rocket || {};
+    o.rx -= work * (rk.cantRx || 0.25); o.py += work * (rk.cantPy || 0.03); o.px -= work * (rk.cantPx || 0.02);
+    const front = vmc.muzzleLocal.clone().add(V3(...(rk.front || [0, 0, -0.26])));
+    const mz = vmc.muzzleLocal;
+    pathAt([[0, R], [0.16, pouch], [0.34, pouch], [0.48, front], [0.6, mz], [0.74, R], [1, R]], u, lh.position);
+    if (vmc.item) vmc.item.visible = u > 0.3 && u < 0.58;
+    o.pz -= _pulse(0.54, 0.66, u) * (rk.press || 0.03);
+    return o;
+  }
+
+  // ---- короб/лента/баллон (миниган, M2, M60, огнемёт) ----
+  if (kind === 'box' || kind === 'tank') {
+    const hv = spec.box || spec.tank || {};
+    const drop2 = M.clone().add(V3(...(hv.drop || [-0.04, -0.2, 0.05])));
+    const seat2 = M.clone().add(V3(...(hv.seat || [0, -0.02, 0.04])));
+    const keys = [
+      [0.00, R.clone()],
+      [t.out, M.clone()],
+      [t.pocket, drop2.clone()],
+      [(t.pocket + t.draw) / 2, drop2.clone().lerp(pouch, 0.5)],
+      [t.draw, pouch.clone()],
+      [(t.draw + t.seat) / 2, seat2.clone().lerp(pouch, 0.6)],
+      [t.seat, seat2.clone()],
+      [t.rack, M.clone()],
+      [t.back, R.clone()],
+      [1.00, R.clone()],
+    ];
+    pathAt(keys, u, lh.position);
+    if (vmc.item) vmc.item.visible = (u > t.out && u < t.pocket + 0.1) || (u > t.draw - 0.04 && u < t.seat + 0.1);
+    o.py -= _pulse(t.out - 0.02, t.pocket, u) * 0.02;
+    o.pz -= _pulse(t.seat - 0.04, t.seat + 0.08, u) * 0.035;
+    o.rx += _pulse(t.seat - 0.04, t.seat + 0.08, u) * 0.05;
+    return o;
+  }
+
+  // ---- магазин / затворной магазин (mag / boltmag) ----
+  const bolt = kind === 'boltmag' || (W.reloadEmpty && kind === 'mag');
+  const startHand = vmc.twoHanded ? R : new THREE.Vector3(-0.24, -0.44, 0.14);
+  const keys = [
+    [0.00, startHand.clone()],
+    [t.out, M.clone()],
+    [t.pocket, drop.clone()],
+    [(t.pocket + t.draw) / 2, drop.clone().lerp(pouch, 0.5)],
+    [t.draw, pouch.clone()],
+    [(t.draw + t.seat) / 2, seat.clone().lerp(pouch, 0.6)],
+    [t.seat, seat.clone()],
+  ];
+  let backFrom = t.rack;
+  if (bolt && spec.rack && spec.rack !== 'none') {
+    const B0 = rackPoint(w, vmc, spec.rack);
+    const B1 = B0.clone(); B1.z += spec.rack === 'slide' ? 0.06 : 0.09;
+    keys.push([t.rack - 0.02, B0]);
+    keys.push([t.rack, B1]);
+    keys.push([t.rack + 0.04, B0]);
+    backFrom = t.rack + 0.06;
+    // акцент затвора
+    o.pz -= _pulse(t.rack - 0.02, t.rack + 0.06, u) * 0.03;
+    o.ry -= _pulse(t.rack - 0.04, t.rack + 0.08, u) * 0.16;
+    o.rz -= _pulse(t.rack - 0.04, t.rack + 0.08, u) * 0.12;
+    o.rx -= _pulse(t.rack - 0.04, t.rack + 0.08, u) * 0.1;
+  }
+  keys.push([backFrom, M.clone()]);
+  keys.push([t.back, R.clone()]);
+  keys.push([1.00, R.clone()]);
+  pathAt(keys, u, lh.position);
+  // акценты веса
+  o.py -= _pulse(t.out - 0.02, t.pocket, u) * 0.02;          // падение старого магазина
+  o.pz -= _pulse(t.seat - 0.04, t.seat + 0.08, u) * (spec.heavy ? 0.035 : 0.03); // press
+  o.rx += _pulse(t.seat - 0.04, t.seat + 0.08, u) * 0.05;
+  if (vmc.item) vmc.item.visible = (u > t.out && u < t.pocket + 0.1) || (u > t.draw - 0.04 && u < t.seat + 0.1);
+  return o;
+}
+
 function reloadPose(w, vmc) {
   const o = _rp; o.px = o.py = o.pz = o.rx = o.ry = o.rz = 0;
   const lh = vmc.lh;
@@ -1510,6 +1709,9 @@ function reloadPose(w, vmc) {
   // перезарядке. Не «парение» к груди: оружие зафиксировано в руке.
   const work = _sm(0.02, 0.10, u) * (1 - _sm(0.76, 0.94, u));
   lh.visible = true;
+  // Своя реалистичная хореография для каждого оружия — приоритетнее общего.
+  const _custom = weaponReloadPose(w, vmc, u, work);
+  if (_custom) return _custom;
 
   // -----------------------------------------------------------------
   // 1) Поодиночному патрону (помпа, SPAS-12, M32, револьвер)
@@ -1732,11 +1934,11 @@ function updateHud(dt) {
 }
 
 // ======================= УПРАВЛЕНИЕ СОСТОЯНИЯМИ =======================
-function lockPointer() {
+function lockPointer(pauseOnFail = true) {
   const c = $('game');
   try {
     const p = c.requestPointerLock();
-    if (p && p.catch) p.catch(() => { if (G.state === 'playing') pauseGame(); });
+    if (p && p.catch) p.catch(() => { if (pauseOnFail && G.state === 'playing') pauseGame(); });
   } catch (e) { /* ignore */ }
 }
 function onCanvasClick() {
@@ -1844,7 +2046,9 @@ function closeTerminal() {
   if (_termWasPlaying) {
     _termWasPlaying = false;
     G.state = 'playing';
-    lockPointer();
+    // Попытка захвата указателя, но если не удалось — НЕ уходить в паузу,
+    // иначе нажатие Escape с открытого терминала перекидывает в паузу.
+    lockPointer(false);
   }
 }
 G.openTerminal = openTerminal;
