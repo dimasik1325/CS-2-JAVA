@@ -5,3 +5,9 @@ dist/
 RELEASE.md
 smoke.txt
 models/_diag.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/release.keystore
+*.apk

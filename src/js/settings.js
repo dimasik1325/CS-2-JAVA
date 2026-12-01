@@ -7,6 +7,14 @@ export const GRAPHICS_PRESETS = {
   ultra:  { resScale: 1.25, shadows: true,  shadowRes: 4096, antialias: true,  viewDist: 180, particles: 1.5,  bloodDecals: true,  dynLights: true,  maxZombies: 36 },
 };
 
+export const IS_MOBILE_DEVICE = typeof window !== 'undefined' && (
+  !!window.androidNative ||
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ||
+  ((navigator.maxTouchPoints || 0) > 0 && Math.min(window.innerWidth || 9999, window.innerHeight || 9999) <= 920)
+);
+
+const INITIAL_QUALITY = IS_MOBILE_DEVICE ? 'medium' : 'high';
+
 const DEFAULTS = {
   // звук
   masterVol: 0.8,
@@ -14,6 +22,9 @@ const DEFAULTS = {
   sfxVol: 0.85,
   // управление / геймплей
   sensitivity: 1.0,
+  touchControls: 'auto', // 'auto' | 'on' | 'off'
+  touchSens: 1.0,
+  touchAutoSprint: true,
   fov: 75,
   invertY: false,
   difficulty: 'normal',
@@ -21,12 +32,18 @@ const DEFAULTS = {
   showHitmarkers: true,
   cameraShake: true,
   // графика
-  quality: 'high',
-  ...GRAPHICS_PRESETS.high,
+  quality: INITIAL_QUALITY,
+  ...GRAPHICS_PRESETS[INITIAL_QUALITY],
   brightness: 1.0,
   showFps: false,
   fullscreen: true,
 };
+
+export function isTouchMode() {
+  if (settings.touchControls === 'on') return true;
+  if (settings.touchControls === 'off') return false;
+  return IS_MOBILE_DEVICE;
+}
 
 export const DIFFICULTY = {
   easy:      { name: 'Лёгкая',   zHp: 0.7, zDmg: 0.6, zSpeed: 0.9,  count: 0.8, money: 1.0 },

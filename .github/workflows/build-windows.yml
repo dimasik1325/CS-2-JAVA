@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build Windows EXE & Android APK
 
 on:
   push:
@@ -26,9 +26,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      # Модели лежат в репозитории, поэтому кэш не нужен: скрипт пропускает
-      # уже скачанные модели, а возврат старого кэша мог бы «откатить» пост-обработку.
 
       - name: Скачать .glb модели с Sketchfab
         run: node tools/fetch-sketchfab.js
@@ -58,11 +55,13 @@ jobs:
           cat models/CREDITS.md 2>/dev/null || echo "CREDITS.md нет"
           node -e "const f='models/credits.json';if(require('fs').existsSync(f))console.log('CREDITS_JSON='+JSON.stringify(require('./'+f)))"
           {
-            echo "🧟 **Zombies Shooter** — 3D-шутер про выживание против волн зомби."
+            echo "🧟 **Zombies Shooter** — 3D-шутер про выживание против волн зомби (ПК + Android)."
             echo
-            echo "**Скачать:** \`ZombiesShooter.exe\` (ниже, в Assets) — портативная версия, установка не нужна, просто запустите."
+            echo "### 📥 Скачать (ниже в разделе Assets):"
+            echo "- 💻 **Для ПК (Windows 10/11 x64):** \`ZombiesShooter.exe\` — портативная версия, установка не нужна, просто запустите."
+            echo "- 📱 **Для телефона (Android 7.0+):** \`ZombiesShooter.apk\` — скачайте на телефон и установите (полноценное сенсорное управление и мобильный интерфейс)."
             echo
-            echo "Windows 10/11 x64. Если SmartScreen предупредит — «Подробнее» → «Выполнить в любом случае» (файл не подписан цифровой подписью)."
+            echo "_Примечание: если Windows SmartScreen или Android Play Защита предупредит о неизвестном издателе — нажмите «Подробнее» → «Выполнить / Установить в любом случае» (сборка подписана локальным ключом разработчика)._"
             echo
             if [ -f models/CREDITS.md ]; then cat models/CREDITS.md; else echo "_Модели Sketchfab не загружены (нет секрета SKETCHFAB_API_TOKEN) — используются встроенные модели._"; fi
           } > RELEASE.md
@@ -101,18 +100,99 @@ jobs:
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=model::$t" }
           if (-not (Select-String -Path smoke.txt -Pattern '"renderer":true' -Quiet)) { throw "Smoke test failed" }
 
-      - name: Upload artifact
+      - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4
         with:
           name: ZombiesShooter-windows
           path: dist/ZombiesShooter.exe
 
-      - name: Publish GitHub Release
+      - name: Upload release notes
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: RELEASE.md
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Подготовить веб-библиотеки (three.js)
+        run: |
+          npm ci
+          npm run libs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Сгенерировать ключ подписи APK
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/release.keystore \
+            -alias zombiesshooter \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass zombies1325 -keypass zombies1325 \
+            -dname "CN=Alkodimasik, OU=Games, O=Alkodimasik, L=Izhevsk, S=UD, C=RU"
+
+      - name: Собрать подписанный Android APK
+        run: |
+          gradle -p android assembleRelease --no-daemon --stacktrace
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/ZombiesShooter.apk
+          ls -lh dist/ZombiesShooter.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --verbose dist/ZombiesShooter.apk | head -n 20; fi
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZombiesShooter-android
+          path: dist/ZombiesShooter.apk
+
+  release:
+    needs: [build, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows EXE
+        uses: actions/download-artifact@v4
+        with:
+          name: ZombiesShooter-windows
+          path: release-files
+
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: ZombiesShooter-android
+          path: release-files
+
+      - name: Download release notes
+        uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes
+
+      - name: Проверить файлы релиза
+        run: ls -lh release-files release-notes
+
+      - name: Publish GitHub Release (EXE + APK)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Zombies Shooter v1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          body_path: RELEASE.md
-          files: dist/ZombiesShooter.exe
+          body_path: release-notes/RELEASE.md
+          files: |
+            release-files/ZombiesShooter.exe
+            release-files/ZombiesShooter.apk

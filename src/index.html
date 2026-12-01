@@ -2,10 +2,24 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a0406" />
   <title>Zombies Shooter</title>
   <link rel="icon" href="img/icon.png" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    if (window.androidNative && !window.native) {
+      window.native = {
+        setFullscreen: () => { try { window.androidNative.setFullscreen(); } catch (e) {} return Promise.resolve(true); },
+        isFullscreen: () => Promise.resolve(true),
+        quit: () => { try { window.androidNative.quit(); } catch (e) {} },
+        externalModels: () => Promise.resolve({ dir: null, files: [] }),
+        vibrate: (ms) => { try { window.androidNative.vibrate(ms | 0); } catch (e) {} },
+      };
+    }
+  </script>
   <script type="importmap">
     {
       "imports": {
@@ -18,6 +32,15 @@
 <body>
   <canvas id="game"></canvas>
 
+  <!-- подсказка поворота экрана на телефоне в портретном браузере -->
+  <div id="rotateHint" class="rotate-hint hidden">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱↻</div>
+      <div class="rotate-title">Поверните телефон горизонтально</div>
+      <div class="rotate-sub">В альбомной ориентации играть гораздо удобнее (нажмите, чтобы скрыть)</div>
+    </div>
+  </div>
+
   <!-- ===================== ЗАСТАВКА ===================== -->
   <div id="splash" class="screen">
     <div class="splash-stage" id="splash1">
@@ -27,7 +50,7 @@
     </div>
     <div class="splash-stage" id="splash2">
       <div class="studio-sub">в игре используются</div>
-      <div class="tech">THREE.JS · WEB AUDIO · ELECTRON</div>
+      <div class="tech">THREE.JS · WEB AUDIO · PC &amp; ANDROID</div>
     </div>
     <div class="splash-stage" id="splash3">
       <img class="splash-logo" src="img/icon.png" alt="" onerror="this.style.display='none'" />
@@ -35,7 +58,7 @@
       <div class="blood-line"></div>
       <div class="splash-tag">Выживи. Любой ценой.</div>
     </div>
-    <div class="skip-hint">Нажмите любую клавишу, чтобы пропустить</div>
+    <div class="skip-hint">Нажмите или коснитесь экрана, чтобы пропустить</div>
   </div>
 
   <!-- ===================== ГЛАВНОЕ МЕНЮ ===================== -->
@@ -106,6 +129,7 @@
   <div id="controls" class="screen panel-screen hidden">
     <div class="panel">
       <h2>Управление</h2>
+      <div class="controls-sub">ПК (клавиатура и мышь)</div>
       <div class="controls-grid">
         <div><kbd>W A S D</kbd> Движение</div>
         <div><kbd>Мышь</kbd> Обзор</div>
@@ -128,7 +152,18 @@
         <div><kbd>P</kbd> Пауза</div>
         <div><kbd>F11</kbd> Полный экран</div>
       </div>
-      <p class="tip">Совет: выстрел в голову наносит двойной урон. Красные бочки взрываются! На ящики и машины можно запрыгнуть. Аптечки, патроны и деньги с зомби подбираются клавишей E.</p>
+      <div class="controls-sub">Телефон / Android APK (сенсорный экран)</div>
+      <div class="controls-grid">
+        <div><kbd>Левый стик</kbd> Ходьба и авто-бег (вперёд до упора)</div>
+        <div><kbd>Правая часть</kbd> Поворот камеры и прицеливание</div>
+        <div><kbd>🔥 Огонь</kbd> Стрельба (можно вести палец для наводки)</div>
+        <div><kbd>🎯 Прицел</kbd> Вкл / выкл прицел (ADS / оптика)</div>
+        <div><kbd>↻ / Патроны</kbd> Перезарядка оружия</div>
+        <div><kbd>⤒ / ⌄</kbd> Прыжок / присесть</div>
+        <div><kbd>🗡 / 💣 / ✚</kbd> Удар ножом / граната / аптечка</div>
+        <div><kbd>Слоты 1–4 / ⇄</kbd> Выбор или смена оружия касанием</div>
+      </div>
+      <p class="tip">Совет: выстрел в голову наносит двойной урон. Красные бочки взрываются! На ящики и машины можно запрыгнуть. На телефоне подбирайте трофеи нажатием на всплывающую кнопку предмета.</p>
       <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
     </div>
   </div>
@@ -206,11 +241,15 @@
   <!-- ===================== ТЕРМИНАЛ ===================== -->
   <div id="terminal" class="screen terminal hidden">
     <div class="terminal-box">
-      <div class="terminal-title">▍ TERMINAL — Zombies Shooter</div>
+      <div class="terminal-title">
+        <span>▍ TERMINAL — Zombies Shooter</span>
+        <button type="button" class="term-close" id="termClose" title="Закрыть">✕</button>
+      </div>
       <div class="terminal-log" id="termLog"></div>
       <div class="terminal-input-row">
         <span class="terminal-prompt">›</span>
-        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="введите команду…" />
+        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="введите команду… (/help)" />
+        <button type="button" class="btn small primary" id="termSend">Ввод</button>
       </div>
       <div class="terminal-hint">T — открыть/закрыть · ↑↓ — история · /help — список команд</div>
     </div>
@@ -260,11 +299,49 @@
     <div class="hud-br">
       <div class="slots" id="hudSlots"></div>
       <div class="wname" id="hudWeapon"></div>
-      <div class="ammo"><span id="hudMag">0</span><small id="hudReserve">/ 0</small></div>
+      <div class="ammo" id="hudAmmoBox"><span id="hudMag">0</span><small id="hudReserve">/ 0</small></div>
       <div class="reload-bar hidden" id="reloadBar"><div id="reloadFill"></div><span id="reloadStage"></span></div>
     </div>
     <div class="intermission hidden" id="intermission"></div>
     <div class="fps hidden" id="fps"></div>
+
+    <!-- ===================== СЕНСОРНОЕ УПРАВЛЕНИЕ (ТЕЛЕФОН) ===================== -->
+    <div id="touchControls" class="touch-controls hidden">
+      <!-- область обзора пальцем -->
+      <div id="touchLook" class="touch-look"></div>
+
+      <!-- левый виртуальный джойстик движения -->
+      <div id="touchJoyZone" class="touch-joy-zone">
+        <div id="touchJoyBase" class="touch-joy-base">
+          <div id="touchSprintBadge" class="touch-sprint-badge">⚡ БЕГ</div>
+          <div id="touchJoyStick" class="touch-joy-stick"></div>
+        </div>
+      </div>
+
+      <!-- верхняя панель быстрых действий -->
+      <div id="touchTopBar" class="touch-top-bar">
+        <button type="button" class="tbtn top" data-tact="pause" title="Пауза">⏸</button>
+        <button type="button" class="tbtn top" data-tact="inventory" title="Инвентарь">🎒</button>
+        <button type="button" class="tbtn top" data-tact="inspect" title="Осмотр оружия">👁</button>
+        <button type="button" class="tbtn top" data-tact="terminal" title="Терминал">›_</button>
+      </div>
+
+      <!-- дополнительная левая кнопка огня (удобно в прицеле / в 3 пальца) -->
+      <button type="button" id="btnFireLeft" class="tbtn fire-left" aria-label="Огонь">🔥</button>
+
+      <!-- правый боевой блок -->
+      <div id="touchCombat" class="touch-combat">
+        <button type="button" id="btnFire" class="tbtn fire-main" aria-label="Стрельба">🔥</button>
+        <button type="button" id="btnAds" class="tbtn ads" data-tact="ads" aria-label="Прицел">🎯<span>ПРИЦЕЛ</span></button>
+        <button type="button" id="btnReload" class="tbtn reload" data-tact="reload" aria-label="Перезарядка">↻<span>ЗАРЯД</span></button>
+        <button type="button" id="btnJump" class="tbtn jump" data-tact="jump" aria-label="Прыжок">⤒<span>ПРЫЖОК</span></button>
+        <button type="button" id="btnCrouch" class="tbtn crouch" data-tact="crouch" aria-label="Присесть">⌄<span>СИДЯ</span></button>
+        <button type="button" id="btnKnife" class="tbtn util knife" data-tact="knife" aria-label="Нож">🗡</button>
+        <button type="button" id="btnGrenade" class="tbtn util gren" data-tact="grenade" aria-label="Граната">💣<b id="tGrenCnt">0</b></button>
+        <button type="button" id="btnMedkit" class="tbtn util med" data-tact="medkit" aria-label="Аптечка">✚<b id="tMedCnt">0</b></button>
+        <button type="button" id="btnSwap" class="tbtn util swap" data-tact="swap" aria-label="Смена оружия">⇄</button>
+      </div>
+    </div>
   </div>
 
   <!-- ===================== ЗАГРУЗКА: УСТАНОВКА КОМПОНЕНТОВ ===================== -->

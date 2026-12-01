@@ -1,6 +1,6 @@
 // ZOMBIES SHOOTER — главный модуль игры
 import * as THREE from 'three';
-import { settings, saveSettings, save, persist, resetSave, DIFFICULTY } from './settings.js';
+import { settings, saveSettings, save, persist, resetSave, DIFFICULTY, isTouchMode, IS_MOBILE_DEVICE } from './settings.js';
 import { audio } from './audio.js';
 import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF, MOON_OFFSET } from './world.js';
@@ -131,6 +131,7 @@ G.applySettings = (key) => {
   if (all || key === 'brightness') renderer.toneMappingExposure = 1.15 * settings.brightness;
   if (all || key === 'showFps') $('fps').classList.toggle('hidden', !settings.showFps);
   if (all || key === 'crosshairColor') $('crosshair').style.setProperty('--c', settings.crosshairColor);
+  if (all || key === 'touchControls') syncTouchMode();
   if (key === 'fullscreen') setFullscreen(settings.fullscreen);
 };
 
@@ -365,6 +366,7 @@ function selectSlot(i, force = false) {
   W.def = WEAPON_MAP[id];
   addToInventory(id);
   W.switching = 0.35; W.reload = 0; W.spin = 0; W.swing = -1; W.pendingMelee = null; W.inspect = -1;
+  touchState.adsToggle = false;
   audio.stopLoop('flame'); audio.stopLoop('spin');
   audio.switchWeapon();
   buildViewmodel();
@@ -404,6 +406,7 @@ function startReload() {
   if (!w || (w.cat === 'melee' && !w.throwable) || W.reload > 0) return;
   const st = W.inv[w.id];
   if (st.mag >= w.mag || st.reserve <= 0) return;
+  touchState.adsToggle = false;
   const kind = reloadKind(w);
   W.rk = kind;
   W.reloadEmpty = st.mag === 0;
@@ -1075,8 +1078,13 @@ function updateWaves(dt) {
     waveState.intermission -= dt;
     const el = $('intermission');
     el.classList.remove('hidden');
-    el.innerHTML = `<div class="t">Следующая волна (${G.wave + 1}) через ${Math.ceil(waveState.intermission)} с</div>
-      <div class="k"><kbd>B</kbd> Магазин оружия &nbsp;&nbsp; <kbd>Enter</kbd> Начать сейчас</div>`;
+    if (isTouchMode()) {
+      el.innerHTML = `<div class="t">Следующая волна (${G.wave + 1}) через ${Math.ceil(waveState.intermission)} с</div>
+        <div class="inter-actions"><button type="button" class="inter-btn" data-inter="shop">🛒 Магазин</button><button type="button" class="inter-btn alt" data-inter="skip">▶ В бой</button></div>`;
+    } else {
+      el.innerHTML = `<div class="t">Следующая волна (${G.wave + 1}) через ${Math.ceil(waveState.intermission)} с</div>
+        <div class="k"><kbd>B</kbd> Магазин оружия &nbsp;&nbsp; <kbd>Enter</kbd> Начать сейчас</div>`;
+    }
     if (waveState.intermission <= 0) startWave(G.wave + 1);
   }
 }
@@ -1935,13 +1943,15 @@ function updateHud(dt) {
 
 // ======================= УПРАВЛЕНИЕ СОСТОЯНИЯМИ =======================
 function lockPointer() {
+  if (isTouchMode()) return;
   const c = $('game');
   try {
-    const p = c.requestPointerLock();
+    const p = c.requestPointerLock?.();
     if (p && p.catch) p.catch(() => { /* пауза включается только клавишей P */ });
   } catch (e) { /* ignore */ }
 }
 function onCanvasClick() {
+  if (isTouchMode()) return;
   if (G.state === 'playing' && document.pointerLockElement !== $('game')) lockPointer();
 }
 document.addEventListener('pointerlockchange', () => {

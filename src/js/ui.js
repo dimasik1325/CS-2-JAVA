@@ -140,6 +140,9 @@ export const ui = {
       { key: 'sfxVol', label: 'Звуковые эффекты', type: 'range', min: 0, max: 1, step: 0.01, pct: true },
       { section: 'Управление' },
       { key: 'sensitivity', label: 'Чувствительность мыши', type: 'range', min: 0.1, max: 3, step: 0.05, fmt: (v) => v.toFixed(2) },
+      { key: 'touchControls', label: 'Сенсорное управление (телефон)', type: 'select', options: [['auto', 'Авто'], ['on', 'Включено'], ['off', 'Выключено']] },
+      { key: 'touchSens', label: 'Чувствительность сенсора', type: 'range', min: 0.2, max: 3, step: 0.05, fmt: (v) => v.toFixed(2) },
+      { key: 'touchAutoSprint', label: 'Авто-бег стиком вперёд', type: 'check' },
       { key: 'invertY', label: 'Инвертировать ось Y', type: 'check' },
       { key: 'fov', label: 'Поле зрения (FOV)', type: 'range', min: 60, max: 110, step: 1, fmt: (v) => v + '°' },
       { section: 'Игра' },
@@ -434,9 +437,10 @@ export const inventory = {
     if (!this.renderer) {
       this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
       this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-      this.renderer.setSize(this.canvas.clientWidth || 380, 200, false);
-      this.camera.aspect = (this.canvas.clientWidth || 380) / 200; this.camera.updateProjectionMatrix();
     }
+    const cw = this.canvas.clientWidth || 380, ch = this.canvas.clientHeight || 200;
+    this.renderer.setSize(cw, ch, false);
+    this.camera.aspect = cw / ch; this.camera.updateProjectionMatrix();
     $('invHint').textContent = 'Нажмите слот, чтобы его выбрать. Нажмите оружие из купленного — оно займёт слот (старое вернётся в инвентарь). Или перетащите оружие на слот.';
     this.render();
     this.running = true;

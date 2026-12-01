@@ -375,7 +375,9 @@ kbd { display: inline-block; min-width: 110px; background: #222; border: 1px sol
 .terminal-box { width: min(820px, 94vw); background: #05080a; border: 1px solid #1a3a2a; border-top: 3px solid #2ecc66;
   box-shadow: 0 0 40px rgba(46,204,102,0.2), 0 10px 40px rgba(0,0,0,0.8); font-family: 'Consolas', 'Courier New', monospace;
   display: flex; flex-direction: column; max-height: 80vh; }
-.terminal-title { color: #2ecc66; font-size: 15px; padding: 12px 16px; border-bottom: 1px solid #1a3a2a; letter-spacing: 1px; text-shadow: 0 0 8px rgba(46,204,102,0.5); }
+.terminal-title { display: flex; align-items: center; justify-content: space-between; color: #2ecc66; font-size: 15px; padding: 10px 16px; border-bottom: 1px solid #1a3a2a; letter-spacing: 1px; text-shadow: 0 0 8px rgba(46,204,102,0.5); }
+.term-close { background: rgba(255,60,60,0.16); color: #ff7777; border: 1px solid rgba(255,80,80,0.45); border-radius: 5px; padding: 3px 10px; font-size: 14px; line-height: 1.2; }
+.term-close:hover, .term-close:active { background: #c11; color: #fff; }
 .terminal-log { flex: 1; overflow-y: auto; padding: 14px 16px; font-size: 14px; line-height: 1.55; color: #9fd8b0; min-height: 180px; max-height: 52vh; }
 .terminal-log .ln { white-space: pre-wrap; word-break: break-word; }
 .terminal-log .cmd { color: #2ecc66; }
@@ -385,6 +387,309 @@ kbd { display: inline-block; min-width: 110px; background: #222; border: 1px sol
 .terminal-log .dim { color: #5a7a68; }
 .terminal-input-row { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid #1a3a2a; }
 .terminal-prompt { color: #2ecc66; font-size: 16px; font-weight: 700; }
-#termInput { flex: 1; background: transparent; border: none; outline: none; color: #cfe; font-family: 'Consolas', 'Courier New', monospace; font-size: 15px; }
+#termInput { flex: 1; background: transparent; border: none; outline: none; color: #cfe; font-family: 'Consolas', 'Courier New', monospace; font-size: 15px; user-select: text; -webkit-user-select: text; }
 #termInput::placeholder { color: #3a5a48; }
 .terminal-hint { padding: 8px 16px 12px; color: #4a6a58; font-size: 12px; border-top: 1px solid #1a3a2a; }
+
+.controls-sub { color: #e33; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; margin: 14px 0 8px; }
+.controls-sub:first-of-type { margin-top: 0; }
+
+/* ---------- ПОДСКАЗКА ПОВОРОТА ЭКРАНА ---------- */
+.rotate-hint {
+  position: fixed; inset: 0; z-index: 240;
+  background: rgba(8, 3, 5, 0.92);
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
+}
+.rotate-card {
+  max-width: 320px; padding: 24px 20px; border-radius: 14px;
+  background: rgba(24, 10, 12, 0.95); border: 1px solid rgba(225, 30, 30, 0.45);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+}
+.rotate-icon { font-size: 46px; margin-bottom: 10px; color: #ff4444; }
+.rotate-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+.rotate-sub { font-size: 13px; color: #aaa; line-height: 1.4; }
+
+/* ---------- СЕНСОРНОЕ УПРАВЛЕНИЕ НА ТЕЛЕФОНЕ ---------- */
+html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+#game { touch-action: none; }
+
+.touch-controls {
+  position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+
+/* Правая половина экрана — свободный обзор пальцем */
+.touch-look {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 56%;
+  pointer-events: auto; touch-action: none;
+}
+
+/* Левая зона виртуального джойстика */
+.touch-joy-zone {
+  position: absolute; left: 0; bottom: 0; width: 44%; height: 68%;
+  pointer-events: auto; touch-action: none;
+}
+.touch-joy-base {
+  position: absolute;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 128px; height: 128px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, rgba(16,8,10,0.42) 72%, rgba(225,35,35,0.22) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 24px rgba(0,0,0,0.45), inset 0 0 18px rgba(225,25,25,0.14);
+  pointer-events: none;
+}
+.touch-joy-stick {
+  position: absolute; left: 50%; top: 50%;
+  width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, rgba(255,110,110,0.92), rgba(185,20,25,0.88));
+  border: 2px solid rgba(255,230,230,0.72);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 14px rgba(235,30,30,0.45);
+  transition: transform 0.03s linear;
+}
+.touch-sprint-badge {
+  position: absolute; left: 50%; top: -26px; transform: translateX(-50%);
+  padding: 2px 9px; border-radius: 10px;
+  background: rgba(255, 180, 30, 0.22); border: 1px solid rgba(255, 200, 60, 0.55);
+  color: #ffd866; font-size: 10px; font-weight: 800; letter-spacing: 1px; white-space: nowrap;
+  opacity: 0; transition: opacity 0.15s;
+}
+.touch-sprint-badge.on { opacity: 1; background: rgba(255, 150, 20, 0.85); color: #111; }
+
+/* Кнопки тач-интерфейса */
+.tbtn {
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(16, 10, 12, 0.56);
+  border: 1.5px solid rgba(255, 255, 255, 0.26);
+  color: #f2f2f2; font-weight: 800; font-size: 20px; line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+}
+.tbtn span { font-size: 8px; letter-spacing: 0.6px; margin-top: 2px; color: #ccc; font-weight: 700; }
+.tbtn:active, .tbtn.pressed {
+  transform: scale(0.92);
+  background: rgba(215, 28, 34, 0.72);
+  border-color: rgba(255, 160, 160, 0.9);
+  color: #fff;
+}
+.tbtn.active {
+  background: rgba(220, 95, 20, 0.78);
+  border-color: #ffd266;
+  box-shadow: 0 0 16px rgba(255, 150, 30, 0.55);
+}
+
+/* Верхняя панель: Пауза, Инвентарь, Осмотр, Терминал */
+.touch-top-bar {
+  position: absolute; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; pointer-events: auto; z-index: 8;
+}
+.tbtn.top {
+  width: 38px; height: 38px; border-radius: 10px; font-size: 16px;
+  background: rgba(14, 10, 12, 0.62);
+}
+
+/* Левая дополнительная кнопка стрельбы */
+.tbtn.fire-left {
+  position: absolute;
+  left: calc(34px + env(safe-area-inset-left, 0px));
+  bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+  width: 56px; height: 56px; font-size: 22px;
+  background: radial-gradient(circle, rgba(225,40,35,0.58), rgba(90,10,12,0.62));
+  border: 2px solid rgba(255, 120, 110, 0.65);
+}
+
+/* Правый боевой кластер */
+.touch-combat {
+  position: absolute;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: 220px; height: 196px;
+  pointer-events: none;
+}
+.tbtn.fire-main {
+  position: absolute; right: 16px; bottom: 18px;
+  width: 84px; height: 84px; font-size: 32px;
+  background: radial-gradient(circle at 38% 35%, rgba(255,75,55,0.82), rgba(145,12,18,0.78));
+  border: 2.5px solid rgba(255, 155, 140, 0.82);
+  box-shadow: 0 0 24px rgba(235, 25, 25, 0.42), 0 6px 18px rgba(0,0,0,0.6);
+}
+.tbtn.ads { position: absolute; right: 6px; bottom: 116px; width: 54px; height: 54px; font-size: 19px; }
+.tbtn.jump { position: absolute; right: 72px; bottom: 112px; width: 52px; height: 52px; font-size: 18px; }
+.tbtn.reload { position: absolute; right: 114px; bottom: 58px; width: 52px; height: 52px; font-size: 19px; }
+.tbtn.crouch { position: absolute; right: 112px; bottom: 2px; width: 48px; height: 48px; font-size: 18px; }
+.tbtn.util { width: 42px; height: 42px; font-size: 16px; position: absolute; }
+.tbtn.util b {
+  position: absolute; right: -3px; bottom: -3px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 9px; background: #141416; border: 1px solid rgba(255,255,255,0.35);
+  color: #ffcc33; font-size: 10px; line-height: 15px; text-align: center;
+}
+.tbtn.knife { right: 172px; bottom: 48px; }
+.tbtn.gren { right: 172px; bottom: 98px; }
+.tbtn.med { right: 134px; bottom: 138px; }
+.tbtn.swap { right: 172px; bottom: 0px; }
+
+/* На сенсорном режиме разводим информационные блоки HUD из углов больших пальцев */
+body.touch-mode .hud-tl { left: calc(14px + env(safe-area-inset-left, 0px)); top: 10px; }
+body.touch-mode .hud-tl .wave { font-size: 24px; letter-spacing: 2px; }
+body.touch-mode .hud-tl .zleft { font-size: 12px; }
+body.touch-mode .hud-tl .score { font-size: 11px; margin-top: 2px; }
+
+body.touch-mode .hud-bl {
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  top: 72px; bottom: auto; width: 178px;
+}
+body.touch-mode .hud-bl .bar-row { margin-top: 3px; gap: 5px; }
+body.touch-mode .hud-bl .bar { height: 9px; }
+body.touch-mode .hud-bl .bar-row.small .bar { height: 4px; }
+body.touch-mode .hud-bl .bar-row b { font-size: 12px; width: 28px; }
+body.touch-mode .hud-bl .items { display: none; }
+
+body.touch-mode .hud-tr { right: calc(12px + env(safe-area-inset-right, 0px)); top: 8px; }
+body.touch-mode #radar { width: 92px; height: 92px; }
+body.touch-mode .money { font-size: 17px; margin-top: 4px; }
+body.touch-mode .killfeed div { font-size: 11px; padding: 2px 7px; }
+
+body.touch-mode .hud-br {
+  right: auto; left: 50%; transform: translateX(-50%);
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  text-align: center; pointer-events: auto; z-index: 8;
+}
+body.touch-mode .slots { justify-content: center; margin-bottom: 3px; gap: 5px; }
+body.touch-mode .slots div {
+  padding: 6px 10px; font-size: 12px; border-radius: 6px;
+  background: rgba(14, 10, 12, 0.72); border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer; pointer-events: auto;
+}
+body.touch-mode .slots div.on {
+  background: rgba(185, 22, 26, 0.82); border-color: #ff6666; color: #fff;
+}
+body.touch-mode .wname { font-size: 12px; }
+body.touch-mode .ammo { cursor: pointer; pointer-events: auto; line-height: 1; }
+body.touch-mode .ammo span { font-size: 30px; }
+body.touch-mode .ammo small { font-size: 15px; }
+body.touch-mode .reload-bar { width: 170px; margin: 3px auto 0; }
+
+body.touch-mode .use-prompt {
+  top: 48%; pointer-events: auto; cursor: pointer;
+  background: rgba(185, 24, 24, 0.82); border-color: #ff9966;
+  padding: 9px 18px; font-size: 15px; font-weight: 700;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+}
+body.touch-mode .intermission {
+  bottom: auto; top: 52px; padding: 8px 14px; border-radius: 8px;
+  pointer-events: auto; z-index: 9;
+}
+body.touch-mode .intermission .t { font-size: 14px; }
+.inter-actions { display: flex; gap: 8px; justify-content: center; margin-top: 6px; pointer-events: auto; }
+.inter-btn {
+  background: #8f1111; color: #fff; border: 1px solid #ff5555; border-radius: 6px;
+  padding: 6px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase;
+}
+.inter-btn.alt { background: #222; border-color: #777; }
+.inter-btn:active { transform: scale(0.95); }
+
+body.touch-mode .boss-bar { top: 48px; width: min(320px, 54vw); }
+body.touch-mode .boss-bar .boss-name { font-size: 14px; }
+body.touch-mode .center-msg { font-size: clamp(28px, 6vw, 54px); top: 28%; }
+body.touch-mode .center-msg small { font-size: clamp(13px, 2.8vw, 18px); }
+
+/* ---------- АДАПТИВНОСТЬ ЭКРАНОВ МЕНЮ, МАГАЗИНА И ПАНЕЛЕЙ ДЛЯ ТЕЛЕФОНА ---------- */
+@media (max-width: 960px), (max-height: 560px) {
+  .install-box { width: min(500px, 94vw); padding: 16px 18px; max-height: 94vh; overflow-y: auto; }
+  .install-title { font-size: 24px; }
+  .install-sub { margin: 2px 0 10px; font-size: 10px; }
+  .install-list { gap: 6px; }
+  .install-row { padding: 5px 7px; grid-template-columns: 10px 1fr 90px 54px; gap: 8px; }
+  .ir-name { font-size: 12px; }
+  .ir-detail { font-size: 10px; }
+
+  .splash-logo { width: 88px; height: 88px; margin-bottom: 8px; }
+  .title-big { font-size: clamp(44px, 10vw, 76px); }
+  .title-big span { font-size: clamp(30px, 7vw, 52px); letter-spacing: 10px; }
+  .studio-icon { font-size: 54px; }
+  .studio-name { font-size: 22px; letter-spacing: 7px; }
+  .tech { font-size: 16px; letter-spacing: 4px; padding: 0 14px; }
+  @keyframes grow { to { width: min(320px, 80vw); } }
+  .skip-hint { bottom: 14px; font-size: 11px; }
+
+  #menu { padding: 12px calc(16px + env(safe-area-inset-right, 0px)) 12px calc(18px + env(safe-area-inset-left, 0px)); overflow-y: auto; }
+  .menu-left { margin-left: 2vw; max-width: 64vw; }
+  .logo { font-size: clamp(36px, 7vw, 56px); margin-bottom: 12px; }
+  .logo span { font-size: clamp(24px, 4.8vw, 38px); letter-spacing: 8px; }
+  .menu-buttons {
+    display: grid; grid-template-columns: repeat(2, minmax(145px, 210px));
+    gap: 6px; width: auto;
+  }
+  .mbtn { padding: 9px 12px; font-size: 13px; }
+  .mbtn:hover { padding-left: 16px; }
+  .menu-stats {
+    right: calc(16px + env(safe-area-inset-right, 0px)); top: 14px; bottom: auto;
+    padding: 10px 14px; font-size: 12px; line-height: 1.45;
+  }
+  .version { bottom: 8px; right: 14px; font-size: 10px; }
+
+  .panel {
+    width: min(740px, 96vw); max-height: 94vh; padding: 14px 18px;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  }
+  .panel.narrow { width: min(440px, 94vw); }
+  .panel h2 { font-size: 22px; margin-bottom: 10px; }
+  .panel-footer { margin-top: 12px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; font-size: 13px; }
+  .row { grid-template-columns: 1fr minmax(120px, 190px) 52px; gap: 8px; padding: 6px 8px; }
+  .row label { font-size: 13px; }
+  input[type=range] { height: 26px; }
+  input[type=checkbox] { width: 22px; height: 22px; }
+  .diff-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .diff-card { padding: 10px 8px; }
+  .diff-card .skull { font-size: 22px; margin-bottom: 2px; }
+  .diff-card .dn { font-size: 15px; margin-bottom: 4px; }
+  .diff-card .dd { font-size: 11px; }
+  .controls-grid { grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 12px; }
+  kbd { min-width: 82px; font-size: 11px; padding: 2px 5px; }
+
+  /* Магазин и инвентарь на экране телефона */
+  .shop, .shop.inv {
+    width: 98vw; height: 96vh; padding: 10px 14px;
+  }
+  .shop-top { gap: 8px; flex-wrap: wrap; }
+  .shop-top h2 { font-size: 20px; }
+  .wallet { font-size: 18px; }
+  .loadout { gap: 4px; flex-wrap: wrap; }
+  .lslot, .inv .lslot { width: 96px; height: 38px; padding: 2px 6px; font-size: 10px; }
+  .lslot b { font-size: 11px; }
+  .shop-tabs { margin: 6px 0; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .shop-tabs button { padding: 6px 10px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+  .shop-body { grid-template-columns: 1fr minmax(230px, 42vw); gap: 10px; }
+  .shop-list {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  }
+  .wcard { padding: 7px 9px; min-height: 60px; }
+  .wcard .wn { font-size: 13px; }
+  .shop-detail { padding: 8px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  #previewCanvas, #invPreviewCanvas { height: 105px; }
+  #detailInfo h3, #invInfo h3 { font-size: 17px; }
+  .dead-title { font-size: 32px !important; }
+  .go-stats { font-size: 13px; gap: 4px 14px; }
+
+  #terminal { padding: 10px 3vw; }
+  .terminal-box { max-height: 92vh; }
+  .terminal-log { min-height: 90px; max-height: 44vh; font-size: 12px; padding: 8px 12px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  .terminal-input-row { padding: 8px 12px; }
+}
+
+@media (max-width: 640px) {
+  .menu-left { max-width: 100%; width: 100%; margin-left: 0; }
+  .menu-buttons { grid-template-columns: 1fr 1fr; width: 100%; }
+  .menu-stats { position: static; margin-top: 10px; text-align: left; border-right: none; border-left: 3px solid #b00; }
+  #menu { flex-direction: column; justify-content: center; align-items: stretch; }
+  .shop-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .shop-detail { max-height: 44vh; }
+  .controls-grid { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr 130px 44px; }
+}
+

@@ -1,0 +1,79 @@
+plugins {
+    id 'com.android.application'
+}
+
+def webAssetsOut = layout.buildDirectory.dir("generated-web-assets")
+
+tasks.register("syncWebAssets", Sync) {
+    into(webAssetsOut)
+    from("../../src") {
+        into("src")
+    }
+    from("../../models") {
+        into("models")
+        exclude("_diag.json", "_fixlog.txt", "*.md")
+    }
+}
+
+android {
+    namespace 'com.dimasik1325.zombiesshooter'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.dimasik1325.zombiesshooter"
+        minSdk 24
+        targetSdk 34
+        versionCode 110
+        versionName "1.1.0"
+    }
+
+    signingConfigs {
+        release {
+            def ks = file("release.keystore")
+            if (ks.exists()) {
+                storeFile ks
+                storePassword "zombies1325"
+                keyAlias "zombiesshooter"
+                keyPassword "zombies1325"
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (file("release.keystore").exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        noCompress += ['glb', 'gltf', 'bin', 'mp3', 'wav', 'ogg', 'jpg', 'jpeg', 'png']
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(webAssetsOut)
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+tasks.configureEach { t ->
+    if (t.name != "syncWebAssets" && t.name.contains("Assets")) {
+        t.dependsOn("syncWebAssets")
+    }
+}
