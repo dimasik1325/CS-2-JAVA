@@ -1934,11 +1934,11 @@ function updateHud(dt) {
 }
 
 // ======================= УПРАВЛЕНИЕ СОСТОЯНИЯМИ =======================
-function lockPointer(pauseOnFail = true) {
+function lockPointer() {
   const c = $('game');
   try {
     const p = c.requestPointerLock();
-    if (p && p.catch) p.catch(() => { if (pauseOnFail && G.state === 'playing') pauseGame(); });
+    if (p && p.catch) p.catch(() => { /* пауза включается только клавишей P */ });
   } catch (e) { /* ignore */ }
 }
 function onCanvasClick() {
@@ -1946,7 +1946,7 @@ function onCanvasClick() {
 }
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === $('game');
-  if (!locked && G.state === 'playing') pauseGame();
+  if (!locked) { mouse.left = false; mouse.right = false; }
 });
 
 function clearEntities() {
@@ -1998,8 +1998,10 @@ G.startGame = (diffKey) => {
 function pauseGame() {
   if (G.state !== 'playing') return;
   G.state = 'paused';
+  keys.clear();
   audio.stopAllLoops();
   mouse.left = mouse.right = false;
+  document.exitPointerLock?.();
   ui.showBase('pause');
 }
 G.resume = () => {
@@ -2046,9 +2048,7 @@ function closeTerminal() {
   if (_termWasPlaying) {
     _termWasPlaying = false;
     G.state = 'playing';
-    // Попытка захвата указателя, но если не удалось — НЕ уходить в паузу,
-    // иначе нажатие Escape с открытого терминала перекидывает в паузу.
-    lockPointer(false);
+    lockPointer();
   }
 }
 G.openTerminal = openTerminal;
@@ -2209,6 +2209,10 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (G.state === 'playing') {
+    if (!e.repeat && e.code === 'KeyP') {
+      pauseGame();
+      return;
+    }
     keys.add(e.code);
     if (e.repeat) return;
     if (/^Digit[1-4]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
@@ -2236,13 +2240,12 @@ window.addEventListener('keydown', (e) => {
       if (terminal.opened) closeTerminal();
       else openTerminal();
     }
+  } else if (!e.repeat && e.code === 'KeyP' && G.state === 'paused' && ui.stack[0] === 'pause') {
+    G.resume();
   } else if (e.code === 'Escape' || e.code === 'Tab' || e.code === 'KeyT') {
     if (terminal.opened) { closeTerminal(); return; }
     else if (ui.top() === 'inventory') ui.back();
-    else if (e.code === 'Escape') {
-      if (G.state === 'paused' && ui.stack.length === 1) G.resume();
-      else if (ui.stack.length > 1) ui.back();
-    }
+    else if (e.code === 'Escape' && ui.stack.length > 1) ui.back();
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -2252,6 +2255,10 @@ window.addEventListener('mousemove', (e) => {
 });
 window.addEventListener('mousedown', (e) => {
   audio.init();
+  if (G.state === 'playing' && document.pointerLockElement !== $('game')) {
+    lockPointer();
+    return;
+  }
   if (G.state !== 'playing' || !document.pointerLockElement) return;
   if (e.button === 0) { mouse.left = true; W.firedThisPress = false; }
   if (e.button === 2) mouse.right = true;
