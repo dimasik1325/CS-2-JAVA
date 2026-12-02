@@ -316,5 +316,51 @@
       "uid": "cbd897c1e1554fae9a5302a79ed59640",
       "offset": [0, 0.075, 0]
     }
+  },
+  "props": {
+    "prop_house_1": {
+      "query": "abandoned old house low poly",
+      "uid": "a0c01ce35a474545b805c0739806aace"
+    },
+    "prop_house_2": {
+      "query": "lowpoly urban brick house",
+      "uid": "789ae66d60154b74900f3586457abb9b"
+    },
+    "prop_building_brick": {
+      "query": "brick apartment building low poly",
+      "uid": "0774fde532ee4b479f5dcca139b31abb"
+    },
+    "prop_building_old": {
+      "query": "abandoned downtown apartment building",
+      "uid": "a2a27bec2e364496b34ae399ee93cb67"
+    },
+    "prop_building_tower": {
+      "query": "derelict concrete apartment tower low poly",
+      "uid": "694adf5094fa41f99a245ed822293f47"
+    },
+    "prop_warehouse": {
+      "query": "industrial derelict warehouse low poly",
+      "uid": "316a80fb28c04e14933b8b1b40187c90"
+    },
+    "prop_streetlight": {
+      "query": "low poly street lamp post",
+      "uid": "c466684e819a4428b6d8ed50537615e4",
+      "isolate": true
+    },
+    "prop_lantern": {
+      "query": "street lantern lamp low poly",
+      "uid": "1a38842082494b0cb62f74e630a00043",
+      "isolate": true
+    },
+    "prop_barrel": {
+      "query": "explosive red metal barrel",
+      "uid": "9578b86b4c6147c3982e38811109dd91",
+      "isolate": true
+    },
+    "prop_barrel_bio": {
+      "query": "biohazard oil drum barrel low poly",
+      "uid": "2aea0b7d48104e5683f3b788965c4232",
+      "isolate": true
+    }
   }
 }

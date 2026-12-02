@@ -52,8 +52,21 @@ export const ui = {
     let credits = {};
     try { const r = await fetch('../models/credits.json'); if (r.ok) credits = await r.json(); } catch (e) { /* нет */ }
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const PROP_LABELS = {
+      house_1: '🏢 Заброшенный дом',
+      house_2: '🏢 Кирпичный городской дом',
+      building_brick: '🏢 Кирпичная многоэтажка',
+      building_old: '🏢 Старый жилой квартал',
+      building_tower: '🏢 Бетонная высотка',
+      warehouse: '🏭 Промсклад',
+      streetlight: '💡 Уличный фонарь',
+      lantern: '💡 Парковый фонарь',
+      barrel: '🛢️ Взрывная бочка',
+      barrel_bio: '☣️ Бочка биохазард',
+    };
     const label = (k) => {
       const [kind, id] = k.split(/_(.+)/);
+      if (kind === 'prop') return PROP_LABELS[id] || ('🏗️ ' + id);
       return kind === 'zombie' ? '🧟 ' + (ZOMBIE_TYPES[id]?.name || id) : '🔫 ' + (WEAPON_MAP[id]?.name || id);
     };
     const rows = Object.entries(credits).map(([k, c]) => `<tr><td>${esc(label(k))}</td><td>«${esc(c.name)}»</td><td>${esc(c.author)}</td><td>${esc(c.license)}</td></tr>`).join('');

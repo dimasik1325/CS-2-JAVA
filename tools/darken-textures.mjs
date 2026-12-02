@@ -15,7 +15,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'models', 'sketchfab.json'), 'utf8'));
-const conf = { ...(cfg.zombies || {}), ...(cfg.weapons || {}) };
+const conf = { ...(cfg.zombies || {}), ...(cfg.weapons || {}), ...(cfg.props || {}) };
 
 // текстуры по умолчанию: определяем по sampler/mime — основная цветовая карта.
 // Пользуемся списком material→baseColorTexture из glTF, чтобы не трогать другие карты.

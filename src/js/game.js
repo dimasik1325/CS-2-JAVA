@@ -6,7 +6,7 @@ import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF, MOON_OFFSET } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
-import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, setModelEnvMap, boxGeo } from './models.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, modelInfo, setModelEnvMap, PROP_IDS, boxGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ui, shop, hud, terminal } from './ui.js';
 
@@ -154,7 +154,7 @@ let world, effects;
 function buildLevel() {
   if (world) {
     scene.remove(world.group);
-    world.group.traverse((o) => { if (o.geometry && !o.geometry.parameters?.cached) o.geometry.dispose?.(); });
+    world.group.traverse((o) => { if (o.geometry && !o.geometry.parameters?.cached && !o.geometry.userData?.shared) o.geometry.dispose?.(); });
     // убрать свет/небо, добавленные напрямую в сцену
     for (const o of [...scene.children]) if (o !== camera && o !== muzzleLight && !o.userData.keep) scene.remove(o);
   }
@@ -3124,11 +3124,10 @@ async function boot() {
     try {
       audio.init();
     } catch (e) { console.warn('[boot] audio:', e); }
-    _installCompleteStep(1, 28, 'Генерация карты и освещения…');
+    _installCompleteStep(1, 24, 'Загрузка 3D-домов, фонарей и бочек…');
     await nextFrame();
 
     try {
-      buildLevel();
       if (renderer) {
         try {
           const pm = new THREE.PMREMGenerator(renderer);
@@ -3136,6 +3135,18 @@ async function boot() {
           pm.dispose();
         } catch (e) { console.warn('[boot] envMap:', e); }
       }
+      const propPromise = loadCustomModels(PROP_IDS, (done, total) => {
+        const ratio = total > 0 ? done / total : 1;
+        _installSetPct(24 + ratio * 14);
+        const fill = _installRows[2]?.querySelector('.ir-fill');
+        if (fill && !_installRows[2]?.classList.contains('done')) fill.style.width = Math.round(25 + ratio * 65) + '%';
+        const st = $('installStatus');
+        if (st) st.textContent = `Загрузка 3D-архитектуры города (${done}/${total})…`;
+      });
+      await Promise.race([propPromise, new Promise((r) => setTimeout(() => r([]), 5000))]);
+      const st = $('installStatus');
+      if (st) st.textContent = 'Сборка кварталов и освещения…';
+      buildLevel();
     } catch (e) { console.error('[boot] buildLevel:', e); }
     _installCompleteStep(2, 44, 'Загрузка 3D-моделей оружия и зомби…');
     await nextFrame();

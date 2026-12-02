@@ -347,40 +347,56 @@ export function buildPickup(kind) {
 export const customModels = {};
 export const modelCfg = {};
 export const modelInfo = {}; // диагностика (для CI smoke-теста)
+export const PROP_IDS = [
+  'prop_house_1', 'prop_house_2',
+  'prop_building_brick', 'prop_building_old', 'prop_building_tower', 'prop_warehouse',
+  'prop_streetlight', 'prop_lantern',
+  'prop_barrel', 'prop_barrel_bio',
+];
+export function getPropTemplate(name) {
+  return customModels[name]?.userData?.propTemplate || null;
+}
 let envMap = null; // карта окружения для PBR-материалов моделей (иначе металл выглядит чёрным)
 export function setModelEnvMap(tex) { envMap = tex; }
 const _bv = new THREE.Vector3();
+let _sourcesPromise = null;
+
+async function getModelSources() {
+  if (_sourcesPromise) return _sourcesPromise;
+  _sourcesPromise = (async () => {
+    const sources = [];
+    try {
+      const r = await fetch('../models/sketchfab.json');
+      if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}, cfg.props || {}); }
+    } catch (e) { /* нет конфига */ }
+    try {
+      if (window.native?.externalModels) {
+        const ext = await window.native.externalModels();
+        if (ext?.dir) for (const f of ext.files) sources.push({ name: f.replace(/\.glb$/i, ''), url: ext.dir + '/' + f });
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      const r = await fetch('../models/manifest.json');
+      if (r.ok) {
+        const list = await r.json();
+        for (const f of list) if (!sources.find((s) => s.name === f.replace(/\.glb$/i, ''))) sources.push({ name: f.replace(/\.glb$/i, ''), url: '../models/' + f });
+      }
+    } catch (e) { /* нет манифеста */ }
+    return sources;
+  })();
+  return _sourcesPromise;
+}
 
 export async function loadCustomModels(ids, onProgress) {
   const loader = new GLTFLoader();
-  const sources = [];
-  // настройки ориентации моделей
-  try {
-    const r = await fetch('../models/sketchfab.json');
-    if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}); }
-  } catch (e) { /* нет конфига */ }
-  // 1) папка рядом с .exe (Electron) — имеет приоритет
-  try {
-    if (window.native?.externalModels) {
-      const ext = await window.native.externalModels();
-      if (ext?.dir) for (const f of ext.files) sources.push({ name: f.replace(/\.glb$/i, ''), url: ext.dir + '/' + f });
-    }
-  } catch (e) { /* ignore */ }
-  // 2) встроенная папка models/ (список в models/manifest.json)
-  try {
-    const r = await fetch('../models/manifest.json');
-    if (r.ok) {
-      const list = await r.json();
-      for (const f of list) if (!sources.find((s) => s.name === f.replace(/\.glb$/i, ''))) sources.push({ name: f.replace(/\.glb$/i, ''), url: '../models/' + f });
-    }
-  } catch (e) { /* нет манифеста */ }
-  const queue = sources.filter((s) => ids.includes(s.name));
+  const sources = await getModelSources();
+  const queue = sources.filter((s) => ids.includes(s.name) && !customModels[s.name]);
   const total = queue.length;
   if (!total) return Object.keys(customModels);
   const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
   const concurrency = isMobile ? 4 : 12;
   let cursor = 0, done = 0, aborted = false;
-  const overallTimer = setTimeout(() => { aborted = true; }, 7500);
+  const overallTimer = setTimeout(() => { aborted = true; }, 9500);
   const loadOne = (s) => new Promise((res) => {
     if (aborted) { res(); return; }
     let settled = false;
@@ -505,29 +521,152 @@ function isolateMainObject(scene) {
   return removed;
 }
 
+// Убрать случайные плоские подложки/фоны (ground/shadow plane) у скачанных пропсов и домов
+function cleanPropScene(scene) {
+  scene.updateMatrixWorld(true);
+  const items = [];
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    const bb = new THREE.Box3().setFromObject(o);
+    if (bb.isEmpty()) return;
+    const sz = bb.getSize(new THREE.Vector3());
+    items.push({ mesh: o, sz, area: Math.max(0.0001, sz.x * sz.z) });
+  });
+  if (items.length < 2) return 0;
+  let tallest = items[0];
+  for (const it of items) if (it.sz.y > tallest.sz.y) tallest = it;
+  let hidden = 0;
+  const bgRe = /^(ground|floor_plane|shadow_plane|shadowcatcher|backdrop|background|sky|dome|hdri|stage|pedestal|plane(\.\d+)?)$/i;
+  for (const it of items) {
+    if (it === tallest) continue;
+    const flatBackdrop = it.sz.y < tallest.sz.y * 0.022 && it.area > tallest.area * 2.4;
+    const namedPlane = bgRe.test(it.mesh.name || '') && it.sz.y < tallest.sz.y * 0.05;
+    if (flatBackdrop || namedPlane) {
+      it.mesh.visible = false;
+      hidden++;
+    }
+  }
+  return hidden;
+}
+
+// Нормализованный шаблон пропса (центрирован по X/Z, низ стоит ровно на y = 0) для InstancedMesh и разрушаемых объектов
+function buildPropTemplate(scene, name) {
+  scene.updateMatrixWorld(true);
+  const yaw = ((modelCfg[name]?.yaw || 0) * Math.PI) / 180;
+  const rotY = new THREE.Matrix4().makeRotationY(yaw);
+  const meshes = [];
+  scene.traverse((o) => { if (o.isMesh && o.visible && o.geometry?.attributes?.position) meshes.push(o); });
+  if (!meshes.length) return null;
+
+  const bb = new THREE.Box3();
+  const tmpM = new THREE.Matrix4();
+  for (const m of meshes) {
+    tmpM.multiplyMatrices(rotY, m.matrixWorld);
+    const pos = m.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) {
+      _bv.fromBufferAttribute(pos, i).applyMatrix4(tmpM);
+      bb.expandByPoint(_bv);
+    }
+  }
+  if (bb.isEmpty()) return null;
+  const w = Math.max(0.01, bb.max.x - bb.min.x);
+  const h = Math.max(0.01, bb.max.y - bb.min.y);
+  const d = Math.max(0.01, bb.max.z - bb.min.z);
+  const cx = (bb.min.x + bb.max.x) / 2;
+  const cz = (bb.min.z + bb.max.z) / 2;
+  const norm = new THREE.Matrix4().makeTranslation(-cx, -bb.min.y, -cz).multiply(rotY);
+
+  const parts = [];
+  let baseX = 0, baseZ = 0, baseN = 0;
+  const topPts = [];
+  const isLamp = name === 'prop_streetlight' || name === 'prop_lantern';
+
+  for (const m of meshes) {
+    const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+    if (!mat) continue;
+    const partMat = norm.clone().multiply(m.matrixWorld);
+    m.geometry.userData.shared = true;
+    parts.push({ geometry: m.geometry, material: mat, matrix: partMat });
+    if (isLamp) {
+      const pos = m.geometry.attributes.position;
+      const step = Math.max(1, Math.floor(pos.count / 1500));
+      for (let i = 0; i < pos.count; i += step) {
+        _bv.fromBufferAttribute(pos, i).applyMatrix4(partMat);
+        if (_bv.y < h * 0.22) { baseX += _bv.x; baseZ += _bv.z; baseN++; }
+        else if (_bv.y > h * 0.72) topPts.push(_bv.x, _bv.y, _bv.z);
+      }
+    }
+  }
+  if (!parts.length) return null;
+
+  let lampHead = { angle: 0, reach: 0, heightRatio: 0.9, baseX: 0, baseZ: 0 };
+  if (isLamp) {
+    const bx = baseN ? baseX / baseN : 0;
+    const bz = baseN ? baseZ / baseN : 0;
+    let bestR = 0, bestX = bx, bestY = h * 0.9, bestZ = bz;
+    for (let i = 0; i < topPts.length; i += 3) {
+      const dx = topPts[i] - bx, dz = topPts[i + 2] - bz;
+      const r = Math.hypot(dx, dz);
+      if (r > bestR) { bestR = r; bestX = topPts[i]; bestY = topPts[i + 1]; bestZ = topPts[i + 2]; }
+    }
+    const reach = bestR > h * 0.06 ? bestR * 0.85 : 0;
+    const angle = reach > 0 ? Math.atan2(bestX - bx, bestZ - bz) : 0;
+    lampHead = { angle, reach, heightRatio: Math.min(0.96, Math.max(0.75, bestY / h)), baseX: bx, baseZ: bz };
+  }
+
+  return { w, h, d, parts, lampHead };
+}
+
 function prepareGltf(gltf, name) {
+  const isProp = name.startsWith('prop_');
+  const isLamp = name === 'prop_streetlight' || name === 'prop_lantern';
   gltf.scene.traverse((o) => {
     if (o.isMesh) {
+      if (o.geometry) o.geometry.userData.shared = true;
       o.castShadow = true;
-      o.receiveShadow = false;
+      o.receiveShadow = isProp;
       if (o.isSkinnedMesh) o.frustumCulled = false;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of ms) {
         if (!m) continue;
         if (m.transparent && m.opacity > 0.95) m.transparent = false;
-        if (envMap && 'envMap' in m && !m.envMap) { m.envMap = envMap; m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : 0.35; }
+        if (envMap && 'envMap' in m && !m.envMap) {
+          m.envMap = envMap;
+          m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : (isProp ? 0.55 : 0.35);
+        }
+        if (isLamp && /glass|bulb|light|emis|glow|lantern_glass|lamp_head/i.test((m.name || '') + ' ' + (o.name || ''))) {
+          if ('emissive' in m) {
+            m.emissive = new THREE.Color(name === 'prop_lantern' ? 0xff8248 : 0xffd48e);
+            m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 2.0);
+          }
+        }
       }
     }
   });
   const info = modelInfo[name] = {};
+  if (isProp) {
+    try { info.hiddenBackdrops = cleanPropScene(gltf.scene); } catch (e) { /* ignore */ }
+    if (modelCfg[name]?.isolate) {
+      try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
+    }
+  }
   const bb = new THREE.Box3().setFromObject(gltf.scene);
   info.size = bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toPrecision(3));
   let meshes = 0, tris = 0;
-  gltf.scene.traverse((o) => { if (o.isMesh) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
+  gltf.scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
   info.meshes = meshes; info.tris = Math.round(tris);
   info.anims = gltf.animations.map((a) => a.name + '(' + a.duration.toFixed(1) + 's)');
   if (name.startsWith('weapon_') && modelCfg[name]?.isolate !== false) {
     try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
+  }
+  if (isProp) {
+    gltf.userData.propTemplate = buildPropTemplate(gltf.scene, name);
+    if (gltf.userData.propTemplate) {
+      const t = gltf.userData.propTemplate;
+      info.propSize = [+t.w.toFixed(2), +t.h.toFixed(2), +t.d.toFixed(2)];
+      info.parts = t.parts.length;
+    }
   }
   if (name.startsWith('zombie_')) {
     info.rootMotion = [];

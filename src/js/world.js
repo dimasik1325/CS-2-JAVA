@@ -2,7 +2,7 @@
 // (карантинная площадь, центр, жилой квартал, промзона с биохазардом, готический парк, парковки с крушением вертолёта, АЗС)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { boxGeo, cylGeo } from './models.js';
+import { boxGeo, cylGeo, getPropTemplate, modelInfo } from './models.js';
 
 export const HALF = 130; // половина размера карты (карта 260×260 м)
 const ROAD_W = 9;
@@ -265,8 +265,37 @@ export function buildWorld(scene, opts) {
 
   // ---------- слияние статичной геометрии (меньше вызовов отрисовки) ----------
   const buckets = new Map(); // material -> {geos:[], shadow}
-  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
+  const propBuckets = new Map(); // `${propName}:${partIdx}:${variant}` -> { geo, mat, matrices: [] }
+  const propStats = { houses: 0, buildings: 0, streetlights: 0, lanterns: 0, barrels: 0, fireBarrels: 0, bioBarrels: 0, fallbackProcedural: 0 };
+  const _m4 = new THREE.Matrix4(), _pm = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  unitBox.userData.shared = true;
+  const addPropInstance = (propName, tpl, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0, matsOverride = null, variantKey = '') => {
+    _m4.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
+    for (let i = 0; i < tpl.parts.length; i++) {
+      const part = tpl.parts[i];
+      const mat = matsOverride ? matsOverride[i] : part.material;
+      const key = `${propName}:${i}:${variantKey}`;
+      let b = propBuckets.get(key);
+      if (!b) { b = { geo: part.geometry, mat, matrices: [] }; propBuckets.set(key, b); }
+      _pm.multiplyMatrices(_m4, part.matrix);
+      b.matrices.push(_pm.clone());
+    }
+  };
+  const flushPropInstances = () => {
+    for (const { geo, mat, matrices } of propBuckets.values()) {
+      if (!matrices.length) continue;
+      const im = new THREE.InstancedMesh(geo, mat, matrices.length);
+      for (let i = 0; i < matrices.length; i++) im.setMatrixAt(i, matrices[i]);
+      im.instanceMatrix.needsUpdate = true;
+      im.castShadow = true;
+      im.receiveShadow = true;
+      if (im.computeBoundingSphere) im.computeBoundingSphere();
+      else im.frustumCulled = false;
+      group.add(im);
+    }
+    propBuckets.clear();
+  };
   const addStatic = (geo, mat, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, shadow = true, rx = 0, rz = 0) => {
     _m4.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -645,7 +674,15 @@ export function buildWorld(scene, opts) {
     addStatic(unitBox, redBulbMat, x, y + 5.5, z, 0, 0.24, 0.24, 0.24, false);
   };
 
-  const building = (x, z, w, d, h, style = 'office') => {
+  const pickAvailProp = (candidates) => {
+    const avail = candidates.filter((k) => getPropTemplate(k));
+    if (!avail.length) return null;
+    const name = avail[Math.floor(R() * avail.length)];
+    return { name, tpl: getPropTemplate(name) };
+  };
+
+  const buildingProcedural = (x, z, w, d, h, style = 'office') => {
+    propStats.fallbackProcedural++;
     const rep = new THREE.Vector2(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
     const em = windowVariants[Math.floor(R() * windowVariants.length)].clone(); em.repeat.copy(rep);
     const base = style === 'brick' ? brickTex : wallColorTex;
@@ -663,60 +700,98 @@ export function buildWorld(scene, opts) {
     m.matrixAutoUpdate = false; m.updateMatrix();
     group.add(m); rayMeshes.push(m);
     addCollider(x, z, w, d, h, m);
-
-    // цоколь по низу и карниз/парапет наверху
     addStatic(unitBox, parapetMat, x, 0.45, z, 0, w + 0.26, 0.9, d + 0.26, false);
     addStatic(unitBox, parapetMat, x, h + 0.32, z, 0, w + 0.45, 0.64, d + 0.45, false);
+  };
 
-    // входной козырёк и стальная дверь со стороны ближайшей дороги
+  const addFacadeExtras = (x, z, actualW, actualD, actualH, style) => {
     const dirZ = z > 0 ? -1 : 1;
-    const doorZ = z + dirZ * (d / 2 + 0.06);
-    if (w > 6) {
-      addStatic(unitBox, darkIronMat, x, 1.25, doorZ, 0, 1.9, 2.4, 0.12, false);
-      addStatic(unitBox, parapetMat, x, 2.65, z + dirZ * (d / 2 + 0.55), 0, 2.8, 0.18, 1.1, false);
-      if (R() < 0.55) addStatic(unitBox, lampHeadMat, x, 2.48, z + dirZ * (d / 2 + 0.35), 0, 0.45, 0.1, 0.2, false);
-    }
-
-    // наружные пожарные балконы на средних/высоких домах
-    if (h > 9 && style !== 'warehouse' && R() < 0.65) {
-      const sideX = x + (x > 0 ? -1 : 1) * (w / 2 + 0.42);
-      const floors = Math.min(4, Math.floor((h - 3) / 3.4));
-      for (let f = 1; f <= floors; f++) {
-        const fy = f * 3.2;
-        addStatic(unitBox, darkIronMat, sideX, fy, z, 0, 0.85, 0.1, Math.min(d * 0.45, 4.2), false);
-        addStatic(unitBox, darkIronMat, sideX + (x > 0 ? -0.38 : 0.38), fy + 0.48, z, 0, 0.06, 0.85, Math.min(d * 0.45, 4.2), false);
-      }
-      addStatic(unitBox, darkIronMat, sideX, (floors * 3.2) / 2 + 1, z + 1.2, 0, 0.08, floors * 3.2, 0.42, false);
-    }
-
-    // оснащение крыш: вентиляция, водонапорные башни, радиомачты с красным маячком
-    if (h > 8) {
-      if (R() < 0.65) addStatic(unitBox, containerMats[4], x + (R() - 0.5) * w * 0.45, h + 0.9, z + (R() - 0.5) * d * 0.45, 0, 2.6, 1.5, 2.0, false);
-      if (h > 13 && R() < 0.42) addWaterTower(x + (R() - 0.5) * w * 0.35, h, z + (R() - 0.5) * d * 0.35);
-      if (h > 15 && R() < 0.55) addRoofAntenna(x + (R() - 0.5) * w * 0.4, h, z + (R() - 0.5) * d * 0.4);
-    }
-
-    // читаемая неоновая вывеска с текстом
-    if (style !== 'warehouse' && R() < 0.58) {
+    if (actualH > 15 && R() < 0.55) addRoofAntenna(x + (R() - 0.5) * actualW * 0.35, actualH, z + (R() - 0.5) * actualD * 0.35);
+    if (style !== 'warehouse' && style !== 'house' && R() < 0.58) {
       const def = signDefs[Math.floor(R() * signDefs.length)];
-      const sw = Math.min(w * 0.68, 5.6);
+      const sw = Math.min(actualW * 0.68, 5.6);
       const signMat = new THREE.MeshBasicMaterial({ map: def.tex });
       const sign = new THREE.Mesh(boxGeo(sw, 0.95, 0.16), signMat);
-      const faceZ = z + dirZ * (d / 2 + 0.14);
-      sign.position.set(x, 3.65, faceZ);
+      const faceZ = z + dirZ * (actualD / 2 + 0.14);
+      sign.position.set(x, Math.min(3.65, actualH * 0.68), faceZ);
       group.add(sign);
       flickers.push({ obj: sign, base: 0xffffff, off: 0x282024, kind: 'neon', t: R() * 10 });
     }
   };
 
+  const building = (x, z, w, d, h, style = 'office') => {
+    let cands;
+    if (style === 'warehouse') cands = ['prop_warehouse', 'prop_building_old', 'prop_building_brick'];
+    else if (h < 7) cands = ['prop_house_2', 'prop_building_brick', 'prop_house_1'];
+    else if (style === 'brick' || h < 13.5) cands = ['prop_building_brick', 'prop_building_old'];
+    else cands = ['prop_building_tower', 'prop_building_old', 'prop_building_brick'];
+
+    const picked = pickAvailProp(cands);
+    if (!picked) {
+      buildingProcedural(x, z, w, d, h, style);
+      addFacadeExtras(x, z, w, d, h, style);
+      return;
+    }
+    const { name, tpl } = picked;
+    const dirZ = z > 0 ? -1 : 1;
+    const needSwap = (w > d * 1.15) !== (tpl.w > tpl.d * 1.15);
+    const ry = needSwap ? (x > 0 ? -Math.PI / 2 : Math.PI / 2) : (dirZ > 0 ? 0 : Math.PI);
+    const rotQuarter = Math.round(Math.abs(ry) / (Math.PI / 2)) % 2 === 1;
+    const natW = rotQuarter ? tpl.d : tpl.w;
+    const natD = rotQuarter ? tpl.w : tpl.d;
+    const rawWorldX = w / natW;
+    const rawWorldZ = d / natD;
+    const minHScale = Math.min(rawWorldX, rawWorldZ);
+    const useWorldX = Math.min(rawWorldX, minHScale * 1.32);
+    const useWorldZ = Math.min(rawWorldZ, minHScale * 1.32);
+    const sx = rotQuarter ? useWorldZ : useWorldX;
+    const sz = rotQuarter ? useWorldX : useWorldZ;
+    const maxNatH = style === 'warehouse' ? 11.2 : Math.max(8.5, tpl.h * minHScale * 1.48);
+    const targetH = Math.max(4.6, Math.min(h, maxNatH));
+    const sy = targetH / tpl.h;
+    const actualW = natW * useWorldX;
+    const actualD = natD * useWorldZ;
+    const actualH = tpl.h * sy;
+
+    addPropInstance(name, tpl, x, 0, z, ry, sx, sy, sz);
+    const proxy = rayProxy(x, actualH / 2, z, actualW, actualH, actualD);
+    addCollider(x, z, actualW, actualD, actualH, proxy);
+    propStats.buildings++;
+    addFacadeExtras(x, z, actualW, actualD, actualH, style);
+  };
+
   const house = (x, z, w, d) => {
-    const h = 3.6 + R() * 2.5;
-    building(x, z, w, d, h, 'brick');
-    const roof = new THREE.CylinderGeometry(0.01, Math.SQRT1_2, 1, 4, 1);
-    roof.rotateY(Math.PI / 4);
-    addStatic(roof, houseRoofMats[Math.floor(R() * houseRoofMats.length)], x, h + 1.15, z, 0, w * 1.45, 2.3, d * 1.45);
-    // печная труба на крыше частного дома
-    addStatic(unitBox, parapetMat, x + w * 0.22, h + 1.9, z - d * 0.18, 0, 0.65, 1.5, 0.65, false);
+    const picked = pickAvailProp(['prop_house_1', 'prop_house_2', 'prop_building_brick']);
+    if (!picked) {
+      const h = 3.6 + R() * 2.5;
+      buildingProcedural(x, z, w, d, h, 'brick');
+      const roof = new THREE.CylinderGeometry(0.01, Math.SQRT1_2, 1, 4, 1);
+      roof.rotateY(Math.PI / 4);
+      addStatic(roof, houseRoofMats[Math.floor(R() * houseRoofMats.length)], x, h + 1.15, z, 0, w * 1.45, 2.3, d * 1.45);
+      addStatic(unitBox, parapetMat, x + w * 0.22, h + 1.9, z - d * 0.18, 0, 0.65, 1.5, 0.65, false);
+      return;
+    }
+    const { name, tpl } = picked;
+    const rotStep = Math.floor(R() * 4);
+    const ry = rotStep * (Math.PI / 2);
+    const rotQuarter = rotStep % 2 === 1;
+    const natW = rotQuarter ? tpl.d : tpl.w;
+    const natD = rotQuarter ? tpl.w : tpl.d;
+    const baseS = Math.min(w / natW, d / natD);
+    const useWorldX = baseS * (0.95 + R() * 0.1);
+    const useWorldZ = baseS * (0.95 + R() * 0.1);
+    const sx = rotQuarter ? useWorldZ : useWorldX;
+    const sz = rotQuarter ? useWorldX : useWorldZ;
+    const targetH = Math.max(4.6, Math.min(8.2, tpl.h * baseS * (0.94 + R() * 0.14)));
+    const sy = targetH / tpl.h;
+    const actualW = natW * useWorldX;
+    const actualD = natD * useWorldZ;
+    const actualH = tpl.h * sy;
+
+    addPropInstance(name, tpl, x, 0, z, ry, sx, sy, sz);
+    const proxy = rayProxy(x, actualH / 2, z, actualW, actualH, actualD);
+    addCollider(x, z, actualW, actualD, actualH, proxy);
+    propStats.houses++;
   };
 
   // ---------- кварталы и тротуары ----------
@@ -745,19 +820,53 @@ export function buildWorld(scene, opts) {
   };
 
   // ---------- декорации улиц, укрытия и объекты окружения ----------
-  const lamp = (x, z) => {
+  const lamp = (x, z, faceYaw = null) => {
     if (occupied(x, z, 0.5)) return;
+    const yaw = faceYaw != null ? faceYaw : (x > 0 ? -Math.PI / 2 : Math.PI / 2);
+    const tpl = getPropTemplate('prop_streetlight') || getPropTemplate('prop_lantern');
+    if (tpl) {
+      const targetH = 6.2;
+      const s = targetH / tpl.h;
+      const ry = yaw - tpl.lampHead.angle;
+      const bx = tpl.lampHead.baseX * s, bz = tpl.lampHead.baseZ * s;
+      const offX = Math.cos(ry) * bx + Math.sin(ry) * bz;
+      const offZ = -Math.sin(ry) * bx + Math.cos(ry) * bz;
+      addPropInstance('prop_streetlight', tpl, x - offX, 0, z - offZ, ry, s, s, s);
+      const reach = Math.max(0.25, tpl.lampHead.reach * s);
+      const lx = x + Math.sin(yaw) * reach;
+      const lz = z + Math.cos(yaw) * reach;
+      const ly = targetH * tpl.lampHead.heightRatio;
+      addStatic(unitBox, lampHeadMat, lx, ly - 0.06, lz, yaw, 0.26, 0.08, 0.18, false);
+      addCollider(x, z, 0.36, 0.36, targetH, rayProxy(x, targetH / 2, z, 0.32, targetH, 0.32));
+      lightSources.push({ x: lx, y: ly - 0.22, z: lz, color: 0xffcf8c, intensity: 10.5, distance: 23, decay: 1.4, kind: 'lamp', on: true, flicker: R() < 0.32, t: R() * 10 });
+      propStats.streetlights++;
+      return;
+    }
+    propStats.fallbackProcedural++;
     addStatic(cylGeo(0.14, 0.2, 0.7, 8), darkIronMat, x, 0.35, z);
     addStatic(cylGeo(0.075, 0.1, 5.8, 8), poleMat, x, 3.1, z);
-    const armDir = x > 0 ? -1 : 1;
-    addStatic(unitBox, poleMat, x + armDir * 0.45, 5.95, z, 0, 1.0, 0.1, 0.1, false);
-    addStatic(unitBox, lampHeadMat, x + armDir * 0.85, 5.86, z, 0, 0.55, 0.14, 0.28, false);
+    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    addStatic(unitBox, poleMat, x + dx * 0.45, 5.95, z + dz * 0.45, yaw, 0.1, 0.1, 1.0, false);
+    addStatic(unitBox, lampHeadMat, x + dx * 0.85, 5.86, z + dz * 0.85, yaw, 0.28, 0.14, 0.55, false);
     addCollider(x, z, 0.32, 0.32, 6, rayProxy(x, 3, z, 0.28, 6, 0.28));
-    lightSources.push({ x: x + armDir * 0.8, y: 5.5, z, color: 0xffcf8c, intensity: 10.5, distance: 23, decay: 1.4, kind: 'lamp', on: true, flicker: R() < 0.32, t: R() * 10 });
+    lightSources.push({ x: x + dx * 0.8, y: 5.5, z: z + dz * 0.8, color: 0xffcf8c, intensity: 10.5, distance: 23, decay: 1.4, kind: 'lamp', on: true, flicker: R() < 0.32, t: R() * 10 });
   };
 
   const parkLantern = (x, z) => {
     if (occupied(x, z, 0.5)) return;
+    const tpl = getPropTemplate('prop_lantern') || getPropTemplate('prop_streetlight');
+    if (tpl) {
+      const targetH = 4.05;
+      const s = targetH / tpl.h;
+      const ry = R() * Math.PI * 2;
+      addPropInstance('prop_lantern', tpl, x, 0, z, ry, s, s, s);
+      addStatic(unitBox, parkLampMat, x, targetH * 0.84, z, 0, 0.22, 0.28, 0.22, false);
+      addCollider(x, z, 0.38, 0.38, targetH, rayProxy(x, targetH / 2, z, 0.34, targetH, 0.34));
+      lightSources.push({ x, y: targetH * 0.88, z, color: 0xff7a52, intensity: 7.5, distance: 17, decay: 1.5, kind: 'lamp', on: true, flicker: R() < 0.25, t: R() * 10 });
+      propStats.lanterns++;
+      return;
+    }
+    propStats.fallbackProcedural++;
     addStatic(cylGeo(0.12, 0.18, 3.6, 8), darkIronMat, x, 1.8, z);
     addStatic(unitBox, parkLampMat, x, 3.78, z, 0, 0.42, 0.52, 0.42, false);
     addStatic(new THREE.ConeGeometry(0.36, 0.28, 6), darkIronMat, x, 4.16, z, 0, 1, 1, 1, false);
@@ -876,10 +985,70 @@ export function buildWorld(scene, opts) {
     poolGeo.rotateX(-Math.PI / 2);
     addStatic(poolGeo, toxicPoolMat, x, 0.025, z, 0, 1, 1, 1, false);
     // поваленная биохазард-бочка у края лужи
-    addStatic(cylGeo(0.38, 0.38, 1.1, 12), bioBarrelMat, x + rad * 0.55, 0.38, z, R() * 3, 1, 1, 1, true, 0, Math.PI / 2);
-    addCollider(x + rad * 0.55, z, 1.1, 0.8, 0.8, rayProxy(x + rad * 0.55, 0.4, z, 1.1, 0.8, 0.8));
+    const bx = x + rad * 0.55;
+    const bioName = getPropTemplate('prop_barrel_bio') ? 'prop_barrel_bio' : (getPropTemplate('prop_barrel') ? 'prop_barrel' : null);
+    const bioTpl = bioName ? getPropTemplate(bioName) : null;
+    if (bioTpl) {
+      const sy = 1.12 / bioTpl.h;
+      const sr = 0.78 / Math.max(bioTpl.w, bioTpl.d);
+      const yaw = R() * 3;
+      const halfLen = 0.56;
+      addPropInstance(bioName, bioTpl, bx + Math.cos(yaw) * halfLen, 0.4, z - Math.sin(yaw) * halfLen, yaw, sr, sy, sr, 0, Math.PI / 2);
+      propStats.bioBarrels++;
+    } else {
+      addStatic(cylGeo(0.38, 0.38, 1.1, 12), bioBarrelMat, bx, 0.38, z, R() * 3, 1, 1, 1, true, 0, Math.PI / 2);
+    }
+    addCollider(bx, z, 1.1, 0.8, 0.8, rayProxy(bx, 0.4, z, 1.1, 0.8, 0.8));
     lightSources.push({ x, y: 0.7, z, color: 0x55ff33, intensity: 5.5, distance: 12, decay: 1.7, kind: 'lamp', on: true, flicker: false, t: 0 });
   };
+
+  // ---------- взрывные бочки (отдельные меши — их можно уничтожить) ----------
+  const expBarrelName = getPropTemplate('prop_barrel') ? 'prop_barrel' : (getPropTemplate('prop_barrel_bio') ? 'prop_barrel_bio' : null);
+  const expBarrelTpl = expBarrelName ? getPropTemplate(expBarrelName) : null;
+  const expBarrelMats = expBarrelTpl ? expBarrelTpl.parts.map((p) => {
+    const m = p.material.clone();
+    if ('emissive' in m) {
+      m.emissive = new THREE.Color(0x3a0705);
+      m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.42);
+    }
+    return m;
+  }) : null;
+
+  function addBarrel(x, z) {
+    if (occupied(x, z, 0.8)) return;
+    const targetH = 1.2;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    if (expBarrelTpl) {
+      const sy = targetH / expBarrelTpl.h;
+      const sr = 0.84 / Math.max(expBarrelTpl.w, expBarrelTpl.d);
+      const wrap = new THREE.Group();
+      wrap.rotation.y = R() * Math.PI * 2;
+      wrap.scale.set(sr, sy, sr);
+      for (let i = 0; i < expBarrelTpl.parts.length; i++) {
+        const part = expBarrelTpl.parts[i];
+        const pm = new THREE.Mesh(part.geometry, expBarrelMats[i]);
+        pm.matrixAutoUpdate = false;
+        pm.matrix.copy(part.matrix);
+        pm.castShadow = true;
+        pm.receiveShadow = true;
+        wrap.add(pm);
+      }
+      g.add(wrap);
+      propStats.barrels++;
+    } else {
+      propStats.fallbackProcedural++;
+      const bMesh = new THREE.Mesh(cylGeo(0.42, 0.42, targetH, 14), barrelMat);
+      bMesh.position.y = targetH / 2; bMesh.castShadow = true; g.add(bMesh);
+      const s = new THREE.Mesh(cylGeo(0.43, 0.43, 0.15, 14), stripe); s.position.y = 0.8; g.add(s);
+    }
+    group.add(g);
+    const hitMesh = rayProxy(x, targetH / 2, z, 0.86, targetH, 0.86);
+    const barrel = { group: g, mesh: hitMesh, hp: 40, alive: true, x, z };
+    hitMesh.userData.barrel = barrel;
+    barrel.collider = addCollider(x, z, 0.84, 0.84, targetH, hitMesh);
+    barrels.push(barrel);
+  }
 
   // ---------- транспорт (легковые, полиция с мигалками, скорая, автобусы, сбитый вертолёт) ----------
   function addCar(x, z, rotated, variant = 'civil') {
@@ -1067,6 +1236,8 @@ export function buildWorld(scene, opts) {
         if (!occupied(tx, tz, 0.7)) box(tx, 0.55, tz, 0.65, 1.1, 0.22, concrete);
       }
 
+      parkLantern(cx + 6.5, cz + 6.5); parkLantern(cx - 6.5, cz - 6.5);
+      parkLantern(cx + 6.5, cz - 6.5); parkLantern(cx - 6.5, cz + 6.5);
       for (let i = 0; i < 28; i++) tree(ix0 + 2.5 + R() * (iw - 5), iz0 + 2.5 + R() * (id - 5), true);
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2, x = cx + Math.cos(a) * 9.4, z = cz + Math.sin(a) * 9.4;
@@ -1075,8 +1246,6 @@ export function buildWorld(scene, opts) {
         box(x, 0.45, z, rot ? 0.6 : 2.1, 0.15, rot ? 2.1 : 0.6, woodDarkMat);
         box(x + (rot ? 0.3 * Math.sign(Math.cos(a)) : 0), 0.8, z + (rot ? 0 : 0.3 * Math.sign(Math.sin(a))), rot ? 0.1 : 2.1, 0.55, rot ? 2.1 : 0.1, woodDarkMat, { collide: false });
       }
-      parkLantern(cx + 6.5, cz + 6.5); parkLantern(cx - 6.5, cz - 6.5);
-      parkLantern(cx + 6.5, cz - 6.5); parkLantern(cx - 6.5, cz + 6.5);
     } else if (type === 'parking') {
       const cx = (ix0 + ix1) / 2, cz = (iz0 + iz1) / 2;
       if (!heliPlaced) {
@@ -1186,19 +1355,6 @@ export function buildWorld(scene, opts) {
     crate(x, z, R() < 0.35);
   }
 
-  // ---------- взрывные бочки (отдельные меши — их можно уничтожить) ----------
-  function addBarrel(x, z) {
-    if (occupied(x, z, 0.8)) return;
-    const g = new THREE.Group(); g.position.set(x, 0, z);
-    const b = new THREE.Mesh(cylGeo(0.42, 0.42, 1.2, 14), barrelMat); b.position.y = 0.6; b.castShadow = true; g.add(b);
-    const s = new THREE.Mesh(cylGeo(0.43, 0.43, 0.15, 14), stripe); s.position.y = 0.8; g.add(s);
-    group.add(g);
-    const barrel = { group: g, mesh: b, hp: 40, alive: true, x, z };
-    b.userData.barrel = barrel;
-    rayMeshes.push(b);
-    barrel.collider = addCollider(x, z, 0.84, 0.84, 1.2, b);
-    barrels.push(barrel);
-  }
   for (let i = 0; i < 52; i++) {
     const x = (R() * 2 - 1) * (HALF - 5), z = (R() * 2 - 1) * (HALF - 5);
     if (plazaFree(x, z, 0)) continue;
@@ -1208,11 +1364,27 @@ export function buildWorld(scene, opts) {
   // ---------- горящие бочки с огнём ----------
   const fireMat = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85 });
   const rustMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 1 });
+  const fireBarrelName = getPropTemplate('prop_barrel_bio') ? 'prop_barrel_bio' : (getPropTemplate('prop_barrel') ? 'prop_barrel' : null);
+  const fireBarrelTpl = fireBarrelName ? getPropTemplate(fireBarrelName) : null;
+  const fireBarrelMats = fireBarrelTpl ? fireBarrelTpl.parts.map((p) => {
+    const m = p.material.clone();
+    if (m.color) m.color.multiplyScalar(0.55);
+    if ('emissive' in m) { m.emissive = new THREE.Color(0x280d03); m.emissiveIntensity = 0.55; }
+    if ('roughness' in m) m.roughness = Math.max(m.roughness || 0, 0.85);
+    return m;
+  }) : null;
   const firePos = [[8.5, 8.5], [-8.5, -8.5], [8.5, -8.5], [-8.5, 8.5], [30, -8], [-32, 9], [8, 34], [-9, -36], [40, 40], [-42, -44],
     [96, 8], [-98, -6], [8, 100], [-6, -96], [100, 100], [-100, 96], [96, -100], [-96, -98], [60, -30], [-30, 62]];
   for (const [x, z] of firePos) {
     if (occupied(x, z, 0.7)) continue;
-    addStatic(cylGeo(0.42, 0.42, 1.02, 12), rustMat, x, 0.51, z);
+    if (fireBarrelTpl) {
+      const sy = 1.04 / fireBarrelTpl.h;
+      const sr = 0.84 / Math.max(fireBarrelTpl.w, fireBarrelTpl.d);
+      addPropInstance(fireBarrelName, fireBarrelTpl, x, 0, z, R() * Math.PI * 2, sr, sy, sr, 0, 0, fireBarrelMats, 'charred');
+      propStats.fireBarrels++;
+    } else {
+      addStatic(cylGeo(0.42, 0.42, 1.02, 12), rustMat, x, 0.51, z);
+    }
     addCollider(x, z, 0.84, 0.84, 1.05, rayProxy(x, 0.52, z, 0.84, 1.05, 0.84));
     const f = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 8), fireMat.clone());
     f.position.set(x, 1.38, z); group.add(f);
@@ -1226,8 +1398,8 @@ export function buildWorld(scene, opts) {
     for (let t = -HALF + 10; t < HALF - 5; t += 26) {
       const side = (Math.round(t / 26) % 2 ? 1 : -1) * (ROAD_W / 2 + 0.9);
       if (Math.abs(t - ROADS[0]) < 8 || Math.abs(t - ROADS[1]) < 8 || Math.abs(t - ROADS[2]) < 8) continue;
-      lamp(rd + side, t);
-      lamp(t, rd - side);
+      lamp(rd + side, t, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      lamp(t, rd - side, -side > 0 ? Math.PI : 0);
     }
   }
 
@@ -1239,6 +1411,8 @@ export function buildWorld(scene, opts) {
   }
 
   flushStatic();
+  flushPropInstances();
+  modelInfo._worldProps = { ...propStats };
 
   // ---------- точки появления зомби ----------
   const spawnPoints = [];
@@ -1390,5 +1564,5 @@ export function buildWorld(scene, opts) {
     }
   }
 
-  return { group, skyGroup, colliders, rayMeshes, barrels, spawnPoints, grid, hgrid, N, markGrid, near, rayHits, update, setDynLights, moonLight, hemi, ambient, ground };
+  return { group, skyGroup, colliders, rayMeshes, barrels, spawnPoints, grid, hgrid, N, markGrid, near, rayHits, update, setDynLights, moonLight, hemi, ambient, ground, propStats };
 }
