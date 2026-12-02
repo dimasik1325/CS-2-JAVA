@@ -655,13 +655,47 @@ G.thirdPersonState = () => {
   if (playerAvatar?.weaponMount) {
     playerAvatar.weaponMount.traverse((o) => { if (o.isMesh && o.visible) weaponMeshes++; });
   }
+  let meleeKnifeGripSpan = 0, meleeKnifeTipSpan = 0, meleeKatanaTipSpan = 0;
+  if (playerAvatar) {
+    const prevDef = W.def;
+    const measureSwing = (wDef) => {
+      playerAvatar.setWeapon(wDef);
+      playerAvatar.update(0, { speed: 0, pitch: 0 });
+      playerAvatar.root.updateMatrixWorld(true);
+      const gPts = [], tPts = [];
+      playerAvatar.triggerAction('melee', wDef);
+      for (let i = 0; i < 26; i++) {
+        playerAvatar.update(0.02, { speed: 0, pitch: 0 });
+        playerAvatar.root.updateMatrixWorld(true);
+        gPts.push(playerAvatar.weaponMount.getWorldPosition(new THREE.Vector3()));
+        tPts.push(playerAvatar.muzzle.getWorldPosition(new THREE.Vector3()));
+      }
+      let gMax = 0, tMax = 0;
+      for (let i = 0; i < tPts.length; i++) {
+        for (let j = i + 1; j < tPts.length; j++) {
+          gMax = Math.max(gMax, gPts[i].distanceTo(gPts[j]));
+          tMax = Math.max(tMax, tPts[i].distanceTo(tPts[j]));
+        }
+      }
+      return { gMax: +gMax.toFixed(3), tMax: +tMax.toFixed(3) };
+    };
+    const kRes = measureSwing(WEAPON_MAP.knife);
+    const katRes = measureSwing(WEAPON_MAP.katana);
+    meleeKnifeGripSpan = kRes.gMax;
+    meleeKnifeTipSpan = kRes.tMax;
+    meleeKatanaTipSpan = katRes.tMax;
+    playerAvatar.setWeapon(prevDef);
+    playerAvatar.update(0, { speed: 0, pitch: player.pitch, ads: W.ads || 0 });
+    playerAvatar.root.updateMatrixWorld(true);
+  }
   const cross = $('crosshair');
   const avatarInScene = !!(playerAvatar && playerAvatar.root.parent === scene && playerAvatar.root.visible);
   const fpsGunHidden = !(W.view && W.view.visible) && settings.cameraMode === 'third';
   const crosshairShown = !!(cross && cross.style.opacity !== '0');
   const camDist = +camera.position.distanceTo(player.pos).toFixed(2);
+  const meleeAnimOk = meleeKnifeGripSpan > 0.4 && meleeKnifeTipSpan > 0.8 && meleeKatanaTipSpan > 1.5;
   return {
-    tpOk: settings.cameraMode === 'third' && avatarInScene && fpsGunHidden && crosshairShown && weaponMeshes > 0 && camDist > 1.8,
+    tpOk: settings.cameraMode === 'third' && avatarInScene && fpsGunHidden && crosshairShown && weaponMeshes > 0 && camDist > 1.8 && meleeAnimOk,
     cameraMode: settings.cameraMode,
     avatarInScene,
     avatarCustom: !!playerAvatar?.isCustom,
@@ -670,6 +704,9 @@ G.thirdPersonState = () => {
     weaponId: W.def?.id || null,
     weaponMeshes,
     camDist,
+    meleeKnifeGripSpan,
+    meleeKnifeTipSpan,
+    meleeKatanaTipSpan,
   };
 };
 G.materialAudit = () => {
@@ -900,7 +937,7 @@ function meleeAttack(w, quick = false) {
   W.cd = quick ? 0.5 : 1 / w.rate;
   if (quick) { W.quick = 0; } else { W.swing = 0; W.swingDur = Math.min(0.4, 0.85 / w.rate); }
   audio.melee(null);
-  playerAvatar?.triggerAction('melee');
+  playerAvatar?.triggerAction('melee', w);
   W.pendingMelee = { t: (quick ? 0.4 : W.swingDur) * 0.35, w };
 }
 function applyMelee(w) {
@@ -1173,7 +1210,7 @@ function throwSnowball(w) {
   const vel = d.multiplyScalar(14); vel.y += 2.5;
   vel.add(_v1.set(player.vel.x, 0, player.vel.z).multiplyScalar(0.4));
   G.projectiles.push({ type: 'snowball', mesh: m, vel, life: 2.5, dmg: w.dmg * upgradeMult(save.upgrades[w.id]), w });
-  playerAvatar?.triggerAction('throw');
+  playerAvatar?.triggerAction('throw', w);
   audio.shot(w.sound, null);
   if (st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 300);
 }

@@ -1164,20 +1164,23 @@ function detectHumanoidYaw(model, limbs) {
 function isTwoHandedWeaponDef(wDef) {
   if (!wDef) return false;
   if (wDef.cat === 'pistol') return false;
-  if (wDef.cat === 'melee') return wDef.id === 'chainsaw' || wDef.id === 'sledgehammer';
+  if (wDef.cat === 'melee') return wDef.id === 'chainsaw';
   return true;
 }
 
 function findPlayerHandNodes(model, limbs) {
-  let handR = null, handL = null, armRUpper = null, armRLower = null, armLUpper = null, ikHandR = null, ikHandL = null, tipR = null, tipL = null;
+  let handR = null, handL = null, armRUpper = null, armRLower = null, armLUpper = null, armLLower = null;
+  let ikHandR = null, ikHandL = null, tipR = null, tipL = null;
+  let wristR = null, wristL = null, rMid = null, rIndex = null, rPinky = null, rThumb = null, lMid = null;
+
   if (limbs?.armR) {
     armRUpper = model.getObjectByName(limbs.armR[0]) || null;
     armRLower = model.getObjectByName(limbs.armR[1]) || null;
     if (armRLower) {
       handR = armRLower.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)) || armRLower.children.find((c) => c.isBone) || null;
       let cur = handR || armRLower;
-      for (let i = 0; i < 3 && cur; i++) {
-        const next = cur.children.find((c) => c.isBone && /fix|wrist|hand/i.test(c.name) && !/end|thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name));
+      for (let i = 0; i < 4 && cur; i++) {
+        const next = cur.children.find((c) => c.isBone && /fix|wrist|hand/i.test(c.name) && !/thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name));
         if (!next) break;
         cur = next;
       }
@@ -1186,26 +1189,73 @@ function findPlayerHandNodes(model, limbs) {
   }
   if (limbs?.armL) {
     armLUpper = model.getObjectByName(limbs.armL[0]) || null;
-    const armLLower = model.getObjectByName(limbs.armL[1]) || null;
+    armLLower = model.getObjectByName(limbs.armL[1]) || null;
     if (armLLower) {
       handL = armLLower.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)) || armLLower.children.find((c) => c.isBone) || null;
       let cur = handL || armLLower;
-      for (let i = 0; i < 3 && cur; i++) {
-        const next = cur.children.find((c) => c.isBone && /fix|wrist|hand/i.test(c.name) && !/end|thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name));
+      for (let i = 0; i < 4 && cur; i++) {
+        const next = cur.children.find((c) => c.isBone && /fix|wrist|hand/i.test(c.name) && !/thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name));
         if (!next) break;
         cur = next;
       }
       tipL = cur;
     }
   }
+
   model.traverse((b) => {
     if (!b.isBone) return;
-    if (/^ikarmr/i.test(b.name)) ikHandR = b;
-    if (/^ikarml/i.test(b.name)) ikHandL = b;
-    if (!handR && /(righthand|r_wrist|handr)/i.test(b.name) && !/thumb|index|middle|ring|pinky|end/i.test(b.name)) handR = b;
-    if (!handL && /(lefthand|l_wrist|handl)/i.test(b.name) && !/thumb|index|middle|ring|pinky|end/i.test(b.name)) handL = b;
+    const n = b.name;
+    if (/^ikarmr/i.test(n)) ikHandR = b;
+    if (/^ikarml/i.test(n)) ikHandL = b;
+    if (!wristR && /(righthand|r_wrist|^handr)/i.test(n) && !/thumb|index|middle|ring|pinky|end/i.test(n)) wristR = b;
+    if (!wristL && /(lefthand|l_wrist|^handl)/i.test(n) && !/thumb|index|middle|ring|pinky|end/i.test(n)) wristL = b;
+    if (!rMid && /(righthandmiddle1|^r_middle1|^f_middle01r)/i.test(n)) rMid = b;
+    if (!rIndex && /(righthandindex1|^r_index1|^f_index01r)/i.test(n)) rIndex = b;
+    if (!rPinky && /(righthandpinky1|^r_pinky1|^f_pinky01r)/i.test(n)) rPinky = b;
+    if (!rThumb && /(righthandthumb2|^r_thumb2|^thumb02r)/i.test(n)) rThumb = b;
+    if (!lMid && /(lefthandmiddle1|^l_middle1|^f_middle01l)/i.test(n)) lMid = b;
   });
-  return { handR: tipR || handR || armRLower, handL: tipL || handL || null, armRUpper, armRLower, armLUpper, ikHandR, ikHandL, tipR, tipL };
+  if (!rThumb) {
+    model.traverse((b) => {
+      if (b.isBone && !rThumb && /(righthandthumb1|^r_thumb1|^thumb01r|^metacarpals0r)/i.test(b.name)) rThumb = b;
+    });
+  }
+  if (!wristR) wristR = handR || tipR || armRLower;
+  if (!wristL) wristL = handL || tipL || armLLower;
+
+  const fingerBonesR = [];
+  if (wristR) {
+    wristR.traverse((b) => {
+      if (!b.isBone || b === wristR) return;
+      const n = b.name;
+      if (/(end|tip|4_|_04$|4$)/i.test(n)) return;
+      if (/(thumb|index|middle|ring|pinky|f_)/i.test(n)) {
+        const isThumb = /thumb|metacarpals0/i.test(n);
+        fingerBonesR.push({ bone: b, bindQ: b.quaternion.clone(), isThumb });
+      }
+    });
+  }
+
+  return {
+    handR: wristR || tipR || handR || armRLower,
+    handL: wristL || tipL || handL || null,
+    wristR,
+    wristL,
+    rMid,
+    rIndex,
+    rPinky,
+    rThumb,
+    lMid,
+    fingerBonesR,
+    armRUpper,
+    armRLower,
+    armLUpper,
+    armLLower,
+    ikHandR,
+    ikHandL,
+    tipR,
+    tipL,
+  };
 }
 
 function setupPlayerProcRig(model, limbs, root, handNodes) {
@@ -1255,34 +1305,67 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
     }
   };
 
-  let curTwoHanded = null;
-  const setStance = (twoHanded) => {
-    if (curTwoHanded === twoHanded) return;
-    curTwoHanded = twoHanded;
-    if (twoHanded) {
-      // Двуручный хват автомата/винтовки: правая рука чуть правее корпуса (видна из-за правого плеча), левая поддерживает цевьё
-      poseArm(P.armR, new THREE.Vector3(-0.18, -0.44, 0.80), new THREE.Vector3(0.04, 0.12, 0.99));
-      poseArm(P.armL, new THREE.Vector3(-0.42, -0.48, 0.76), new THREE.Vector3(-0.46, 0.14, 0.88));
+  let curStanceMode = '';
+  const setStance = (mode) => {
+    const m = typeof mode === 'string' ? mode : (mode ? 'two' : 'pistol');
+    if (curStanceMode === m) return;
+    curStanceMode = m;
+    if (m === 'two') {
+      // Двуручный хват автомата/винтовки: правая рука чуть правее корпуса, левая поддерживает цевьё
+      poseArm(P.armR, new THREE.Vector3(-0.22, -0.46, 0.78), new THREE.Vector3(0.05, 0.14, 0.99));
+      poseArm(P.armL, new THREE.Vector3(-0.40, -0.48, 0.76), new THREE.Vector3(-0.46, 0.14, 0.88));
+    } else if (m === 'melee') {
+      // Боевая стойка ближнего боя: правая рука вынесена вправо наготове, левая в защитной стойке
+      poseArm(P.armR, new THREE.Vector3(-0.28, -0.46, 0.74), new THREE.Vector3(0.04, 0.22, 0.97));
+      poseArm(P.armL, new THREE.Vector3(0.18, -0.78, 0.42), new THREE.Vector3(-0.18, -0.10, 0.98));
     } else {
-      // Одноручный хват пистолета / ножа: правая рука вынесена вперёд-вправо (отлично читается из-за правого плеча)
-      poseArm(P.armR, new THREE.Vector3(-0.24, -0.36, 0.86), new THREE.Vector3(-0.04, 0.14, 0.99));
-      poseArm(P.armL, new THREE.Vector3(0.14, -0.84, 0.34), new THREE.Vector3(-0.12, -0.32, 0.92));
+      // Одноручный хват пистолета: правая рука вынесена вперёд-вправо
+      poseArm(P.armR, new THREE.Vector3(-0.24, -0.38, 0.85), new THREE.Vector3(-0.02, 0.12, 0.99));
+      poseArm(P.armL, new THREE.Vector3(0.16, -0.84, 0.34), new THREE.Vector3(-0.12, -0.30, 0.92));
     }
   };
-  setStance(true);
+  setStance('two');
 
   const _ikTmp = new THREE.Vector3();
+  const _ikElbow = new THREE.Vector3();
+  const _ikTip = new THREE.Vector3();
+  const _ikFore = new THREE.Vector3();
+  const _ikWrist = new THREE.Vector3();
+  const _ikMid = new THREE.Vector3();
+  const _ikCur = new THREE.Vector3();
+  const _ikParentQ = new THREE.Quaternion();
+  const _ikDeltaQ = new THREE.Quaternion();
+  const ikBindR = handNodes?.ikHandR ? handNodes.ikHandR.quaternion.clone() : null;
+  const ikBindL = handNodes?.ikHandL ? handNodes.ikHandL.quaternion.clone() : null;
+
+  const syncSingleIkHand = (ikBone, ikBindQ, elbowBone, tipBone, wristBone, midBone) => {
+    if (!ikBone || !tipBone || !ikBone.parent) return;
+    if (ikBindQ) ikBone.quaternion.copy(ikBindQ);
+    tipBone.getWorldPosition(_ikTmp);
+    ikBone.parent.worldToLocal(_ikTmp);
+    ikBone.position.copy(_ikTmp);
+    if (elbowBone && wristBone && midBone) {
+      ikBone.updateMatrixWorld(true);
+      elbowBone.getWorldPosition(_ikElbow);
+      tipBone.getWorldPosition(_ikTip);
+      _ikFore.subVectors(_ikTip, _ikElbow);
+      wristBone.getWorldPosition(_ikWrist);
+      midBone.getWorldPosition(_ikMid);
+      _ikCur.subVectors(_ikMid, _ikWrist);
+      if (_ikFore.lengthSq() > 1e-6 && _ikCur.lengthSq() > 1e-6) {
+        _ikFore.normalize();
+        _ikCur.normalize();
+        _ikDeltaQ.setFromUnitVectors(_ikCur, _ikFore);
+        ikBone.parent.getWorldQuaternion(_ikParentQ);
+        ikBone.quaternion.premultiply(_ikParentQ.clone().invert().multiply(_ikDeltaQ).multiply(_ikParentQ));
+        ikBone.updateMatrixWorld(true);
+      }
+    }
+  };
+
   const syncIkHands = () => {
-    if (handNodes?.ikHandR && handNodes.tipR && handNodes.ikHandR.parent) {
-      handNodes.tipR.getWorldPosition(_ikTmp);
-      handNodes.ikHandR.parent.worldToLocal(_ikTmp);
-      handNodes.ikHandR.position.copy(_ikTmp);
-    }
-    if (handNodes?.ikHandL && handNodes.tipL && handNodes.ikHandL.parent) {
-      handNodes.tipL.getWorldPosition(_ikTmp);
-      handNodes.ikHandL.parent.worldToLocal(_ikTmp);
-      handNodes.ikHandL.position.copy(_ikTmp);
-    }
+    syncSingleIkHand(handNodes?.ikHandR, ikBindR, P.armR?.b, handNodes?.tipR, handNodes?.wristR, handNodes?.rMid);
+    syncSingleIkHand(handNodes?.ikHandL, ikBindL, P.armL?.b, handNodes?.tipL, handNodes?.wristL, handNodes?.lMid);
   };
   syncIkHands();
 
@@ -1291,7 +1374,9 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
     moveBlend: 0,
     breath: Math.random() * 6,
     setStance,
-    update(dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0, meleeK = 0) {
+    syncIkHands,
+    P,
+    update(dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0) {
       proc.breath += dt * 2.2;
       const targetBlend = Math.min(1.35, Math.max(0, moveK));
       proc.moveBlend += (targetBlend - proc.moveBlend) * Math.min(1, dt * 10);
@@ -1307,14 +1392,17 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
       swing(P.legR.a, P.legR.a0, ax, s * 0.52 - crouchHip);
       swing(P.legL.b, P.legL.b0, ax, Math.max(0, c) * 0.82 + crouchKnee);
       swing(P.legR.b, P.legR.b0, ax, Math.max(0, -c) * 0.82 + crouchKnee);
-      const aimPitch = -Math.max(-0.75, Math.min(0.75, pitch)) * 0.58;
+      const twoHanded = curStanceMode === 'two';
+      const aimPitch = -Math.max(-0.75, Math.min(0.75, pitch)) * (curStanceMode === 'melee' ? 0.35 : 0.58);
       const idleSway = Math.sin(proc.breath) * 0.022;
       if (P.armR) {
-        swing(P.armR.a, P.armR.a0, ax, aimPitch - actionKick * 0.28 - meleeK * 0.92 + s * 0.06 + idleSway);
+        P.armR.b.quaternion.copy(P.armR.b0);
+        swing(P.armR.a, P.armR.a0, ax, aimPitch - actionKick * 0.28 + s * 0.06 + idleSway);
       }
       if (P.armL) {
-        const lMul = curTwoHanded ? 0.85 : 0.22;
-        swing(P.armL.a, P.armL.a0, ax, aimPitch * lMul - actionKick * (curTwoHanded ? 0.18 : 0.04) + meleeK * 0.20 - s * (curTwoHanded ? 0.08 : 0.28) - idleSway);
+        P.armL.b.quaternion.copy(P.armL.b0);
+        const lMul = twoHanded ? 0.85 : 0.20;
+        swing(P.armL.a, P.armL.a0, ax, aimPitch * lMul - actionKick * (twoHanded ? 0.18 : 0.04) - s * (twoHanded ? 0.08 : 0.26) - idleSway);
       }
       syncIkHands();
     },
@@ -1368,42 +1456,147 @@ function buildProceduralPlayer(palette = {}, height = 1.78) {
   };
   const armL = makeArm(0.26), armR = makeArm(-0.26);
 
-  let phase = 0, blend = 0, breath = 0, twoHanded = true;
-  const updateProc = (dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0, meleeK = 0) => {
+  let phase = 0, blend = 0, breath = 0, stanceMode = 'two';
+  const updateProc = (dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0, meleePose = null) => {
     breath += dt * 2.2;
     blend += (Math.min(1.35, Math.max(0, moveK)) - blend) * Math.min(1, dt * 10);
     if (blend > 0.02) phase += dt * (4.8 + blend * 3.4);
     const amp = blend * (1 - airK * 0.5);
     const sw = Math.sin(phase) * amp, cw = Math.cos(phase) * amp;
+    const twoHanded = stanceMode === 'two';
     hip.position.y = (0.92 - crouchK * 0.28) * s + Math.abs(sw) * 0.025 * s;
-    torso.rotation.x = crouchK * 0.25 + blend * 0.08;
+    torso.rotation.x = crouchK * 0.25 + blend * 0.08 + (meleePose ? meleePose.torsoLean : 0);
+    torso.rotation.y = meleePose ? meleePose.torsoYaw : 0;
     legL.u.rotation.x = -sw * 0.55 - crouchK * 0.55;
     legR.u.rotation.x = sw * 0.55 - crouchK * 0.55;
     legL.l.rotation.x = Math.max(0, cw) * 0.8 + crouchK * 0.95;
     legR.l.rotation.x = Math.max(0, -cw) * 0.8 + crouchK * 0.95;
-    const aim = -Math.max(-0.75, Math.min(0.75, pitch)) * 0.65;
-    armR.u.rotation.x = (twoHanded ? -1.05 : -1.18) + aim - actionKick * 0.32 - meleeK * 0.95 + Math.sin(breath) * 0.02;
-    armR.u.rotation.z = twoHanded ? 0.04 : -0.04;
-    armR.l.rotation.x = twoHanded ? -0.38 : -0.26;
+    const aim = -Math.max(-0.75, Math.min(0.75, pitch)) * (stanceMode === 'melee' ? 0.35 : 0.65);
+    const basePitch = twoHanded ? -1.05 : (stanceMode === 'melee' ? -0.92 : -1.16);
+    armR.u.rotation.x = basePitch + aim - actionKick * 0.32 + (meleePose ? meleePose.armPitch : 0) + Math.sin(breath) * 0.02;
+    armR.u.rotation.y = (stanceMode === 'melee' ? -0.18 : 0) + (meleePose ? meleePose.armYaw : 0);
+    armR.u.rotation.z = twoHanded ? 0.04 : -0.06;
+    armR.l.rotation.x = (twoHanded ? -0.38 : (stanceMode === 'melee' ? -0.46 : -0.26)) + (meleePose ? meleePose.lunge * 0.38 : 0);
     if (twoHanded) {
-      armL.u.rotation.x = -1.0 + aim * 0.85 - actionKick * 0.2 + meleeK * 0.2;
+      armL.u.rotation.x = -1.0 + aim * 0.85 - actionKick * 0.2;
       armL.u.rotation.y = -0.46;
       armL.l.rotation.x = -0.45;
     } else {
-      armL.u.rotation.x = -0.38 - sw * 0.28;
-      armL.u.rotation.y = -0.12;
-      armL.l.rotation.x = -0.32;
+      armL.u.rotation.x = -0.42 - sw * 0.26;
+      armL.u.rotation.y = -0.14;
+      armL.l.rotation.x = -0.34;
     }
   };
-  updateProc(0, 0, 0, 0, 0, 0, 0);
+  updateProc(0, 0, 0, 0, 0, 0, null);
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
-  return { root, body, handR: armR.hand, handL: armL.hand, setStance: (v) => { twoHanded = v; }, updateProc };
+  return {
+    root,
+    body,
+    handR: armR.hand,
+    handL: armL.hand,
+    armRUpper: armR.u,
+    armRLower: armR.l,
+    setStance: (m) => { stanceMode = typeof m === 'string' ? m : (m ? 'two' : 'pistol'); },
+    updateProc,
+  };
 }
 
 const _handWorld = new THREE.Vector3();
+const _knuckleWorld = new THREE.Vector3();
+const _thumbWorld = new THREE.Vector3();
+const _pinkyWorld = new THREE.Vector3();
+const _elbowWorld = new THREE.Vector3();
+const _shoulderWorld = new THREE.Vector3();
 const _leftHandWorld = new THREE.Vector3();
+const _handFwd = new THREE.Vector3();
+const _thumbSide = new THREE.Vector3();
+const _palmIn = new THREE.Vector3();
+const _upperVec = new THREE.Vector3();
+const _foreVec = new THREE.Vector3();
+const _hingeAxis = new THREE.Vector3();
+const _curlAxis = new THREE.Vector3();
+const _gripWorld = new THREE.Vector3();
 const _worldAxisX = new THREE.Vector3();
 const _worldAxisY = new THREE.Vector3();
+const _rootRight = new THREE.Vector3();
+const _rootUp = new THREE.Vector3();
+const _rootFwd = new THREE.Vector3();
+
+function computeMeleeStrikePose(u, wDef, combo) {
+  let swing = 0;
+  let lunge = 0;
+  if (u < 0.20) {
+    const kW = Math.sin((u / 0.20) * (Math.PI * 0.5));
+    swing = -0.48 * kW;
+    lunge = -0.18 * kW;
+  } else if (u < 0.58) {
+    const tS = (u - 0.20) / 0.38;
+    const kS = tS * tS * (3 - 2 * tS);
+    swing = -0.48 + 1.48 * kS;
+    lunge = -0.18 * (1 - kS) + Math.sin(tS * Math.PI) * 0.82;
+  } else {
+    const tR = (u - 0.58) / 0.42;
+    const kR = 1 - tR * tR * (3 - 2 * tR);
+    swing = kR;
+    lunge = kR * 0.16;
+  }
+
+  const wid = wDef?.id || 'knife';
+  const heavyChop = wid === 'axe' || wid === 'sledgehammer';
+  if (heavyChop) {
+    return {
+      swing,
+      lunge,
+      armPitch: swing < 0 ? swing * 1.45 : swing * 0.72,
+      armYaw: swing * 0.48,
+      torsoYaw: swing * 0.30,
+      torsoLean: Math.max(0, swing) * 0.18 - (swing < 0 ? -swing * 0.08 : 0),
+      wristPitch: swing * 1.24,
+      wristYaw: swing * 0.34,
+      wristRoll: -0.16 + swing * 0.24,
+    };
+  }
+  if (combo === 1) {
+    if (wid === 'knife') {
+      // Второй удар ножом — стремительный выпад/обратный порез вперёд
+      return {
+        swing,
+        lunge: lunge * 1.15 + Math.max(0, swing) * 0.25,
+        armPitch: swing * 0.32,
+        armYaw: 0.22 - swing * 0.54,
+        torsoYaw: swing * 0.24,
+        torsoLean: Math.max(0, swing) * 0.16,
+        wristPitch: swing * 1.18,
+        wristYaw: -swing * 0.36,
+        wristRoll: 0.38 * Math.max(0, swing),
+      };
+    }
+    // Обратный рубящий взмах слева направо (катана, мачете, бита)
+    return {
+      swing,
+      lunge,
+      armPitch: swing * 0.54,
+      armYaw: 0.32 - swing * 0.88,
+      torsoYaw: -swing * 0.32,
+      torsoLean: Math.max(0, swing) * 0.14,
+      wristPitch: swing * 1.12,
+      wristYaw: -swing * 0.66,
+      wristRoll: 0.48 * Math.max(0, swing),
+    };
+  }
+  // Диагональный рубящий удар сверху-справа налево
+  return {
+    swing,
+    lunge,
+    armPitch: swing < 0 ? swing * 1.12 : swing * 0.64,
+    armYaw: swing * 0.86,
+    torsoYaw: swing * 0.34,
+    torsoLean: Math.max(0, swing) * 0.15,
+    wristPitch: swing * 1.18,
+    wristYaw: swing * 0.64,
+    wristRoll: -0.34 * Math.max(0, swing),
+  };
+}
 
 export function clonePlayerModel(outfit, height = 1.78) {
   const id = typeof outfit === 'string' ? outfit : (outfit?.id || 'ksk');
@@ -1460,7 +1653,7 @@ export function clonePlayerModel(outfit, height = 1.78) {
       mixer.update(0);
     } else if (limbs) {
       procRig = setupPlayerProcRig(model, limbs, root, handNodes);
-      if (procRig) procRig.update(0, 0, 0, 0, 0, 0, 0);
+      if (procRig) procRig.update(0, 0, 0, 0, 0, 0);
     } else if (gltf.animations[0]) {
       mixer = new THREE.AnimationMixer(model);
       actions.idle = mixer.clipAction(gltf.animations[0]);
@@ -1469,6 +1662,27 @@ export function clonePlayerModel(outfit, height = 1.78) {
     }
 
     holder.updateMatrixWorld(true);
+    // Игнорировать крошечные оторванные детали высоко над шлемом (например, маячок на player_hazmat), чтобы рост персонажа был точным
+    const meshBoxes = [];
+    holder.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      const mb = new THREE.Box3().setFromObject(o);
+      if (!mb.isEmpty()) {
+        const verts = o.geometry?.attributes?.position?.count || 0;
+        meshBoxes.push({ o, mb, verts });
+      }
+    });
+    if (meshBoxes.length > 2) {
+      const sortedTops = meshBoxes.filter((m) => m.verts >= 80).map((m) => m.mb.max.y).sort((a, b) => a - b);
+      const bodyTop = sortedTops.length ? sortedTops[sortedTops.length - 1] : Infinity;
+      for (const m of meshBoxes) {
+        if (m.verts < 160 && m.mb.min.y > bodyTop + 0.25) {
+          m.o.visible = false;
+          m.o.removeFromParent();
+        }
+      }
+    }
+
     const bx = visibleBox(holder);
     const sz = bx.getSize(new THREE.Vector3());
     if (sz.y > 1e-3) {
@@ -1485,15 +1699,23 @@ export function clonePlayerModel(outfit, height = 1.78) {
     body = built.body;
     fallbackProc = built.updateProc;
     fallbackStance = built.setStance;
-    handNodes = { handR: built.handR, handL: built.handL };
+    handNodes = {
+      handR: built.handR,
+      handL: built.handL,
+      wristR: built.handR,
+      wristL: built.handL,
+      armRUpper: built.armRUpper,
+      armRLower: built.armRLower,
+      fingerBonesR: [],
+    };
   }
 
-  // Крепление текущего оружия прямо в правой кисти персонажа (персонаж смотрит в +Z, правая рука на -X)
+  // Крепление рукояти текущего оружия точно в ладони правой руки персонажа (персонаж смотрит в +Z, правая рука на -X)
   const weaponMount = new THREE.Group();
-  weaponMount.position.set(-0.24, height * 0.70, 0.34);
+  weaponMount.position.set(-0.22, height * 0.72, 0.42);
   body.add(weaponMount);
   const weaponPivot = new THREE.Group();
-  weaponPivot.rotation.y = Math.PI; // оружие строится стволом в -Z → разворачиваем в +Z
+  weaponPivot.rotation.y = Math.PI; // оружие строится стволом/клинком в -Z → разворачиваем в +Z
   weaponMount.add(weaponPivot);
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.04, -0.55);
@@ -1520,49 +1742,121 @@ export function clonePlayerModel(outfit, height = 1.78) {
   tpFlash.visible = false;
 
   let curWeaponKey = '';
-  let curWeaponDef = null;
+  let equippedWeaponDef = null;
+  let quickMeleeDef = null;
+  let activeWeaponDef = null;
   let curTwoHanded = true;
   let actionKick = 0;
   let meleeSwingT = 0;
+  let meleeSwingDur = 0.38;
+  let meleeCombo = 1;
+  let chainsawRevT = 0;
   let flashTimer = 0;
   let strideBob = 0;
 
-  function setWeapon(wDef) {
-    curWeaponDef = wDef || null;
+  function applyStanceForWeapon(wDef) {
     curTwoHanded = isTwoHandedWeaponDef(wDef);
-    if (procRig?.setStance) procRig.setStance(curTwoHanded);
-    if (fallbackStance) fallbackStance(curTwoHanded);
+    const mode = !wDef ? 'pistol' : (curTwoHanded ? 'two' : (wDef.cat === 'melee' ? 'melee' : 'pistol'));
+    if (procRig?.setStance) procRig.setStance(mode);
+    if (fallbackStance) fallbackStance(mode);
+  }
 
-    const nextId = wDef?.id || null;
-    const hasCustomWeapon = wDef ? !!customModels['weapon_' + wDef.id] : false;
+  function rebuildMountedWeapon(wDef) {
+    activeWeaponDef = wDef || null;
+    applyStanceForWeapon(activeWeaponDef);
+
+    const nextId = activeWeaponDef?.id || null;
+    const hasCustomWeapon = activeWeaponDef ? !!customModels['weapon_' + activeWeaponDef.id] : false;
     const nextKey = nextId ? `${nextId}|${hasCustomWeapon ? 'glb' : 'proc'}` : '';
     if (nextKey === curWeaponKey) return;
     curWeaponKey = nextKey;
     while (weaponPivot.children.length) weaponPivot.remove(weaponPivot.children[0]);
-    if (!wDef) {
+    if (!activeWeaponDef) {
       muzzle.position.set(0, 0.04, -0.45);
       weaponPivot.add(muzzle);
       tpFlash.visible = false;
       return;
     }
-    const wName = 'weapon_' + wDef.id;
+    const wName = 'weapon_' + activeWeaponDef.id;
     const cm = customModels[wName];
-    const tpLen = Math.min(1.08, Math.max(0.36, (wDef.vmLen || 0.65) * 0.96));
-    const wm = cm ? cloneCustomWeapon(cm, tpLen, wName, wDef.cat === 'melee') : buildWeapon(wDef);
+    const minLen = activeWeaponDef.cat === 'pistol' ? 0.27 : 0.34;
+    const tpLen = Math.min(1.08, Math.max(minLen, (activeWeaponDef.vmLen || 0.65) * 0.94));
+    const wm = cm ? cloneCustomWeapon(cm, tpLen, wName, activeWeaponDef.cat === 'melee') : buildWeapon(activeWeaponDef);
     wm.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+
+    // Смещаем локальный центр (0,0,0) модели точно в рукоять, чтобы ствол/клинок лежал СНАРУЖИ ладони, а не внутри текстуры руки
+    wm.group.updateMatrixWorld(true);
+    const wb = visibleBox(wm.group);
+    let shiftX = 0, shiftY = 0, shiftZ = 0;
+    if (!wb.isEmpty()) {
+      const wLen = Math.max(0.12, wb.max.z - wb.min.z);
+      const wH = Math.max(0.06, wb.max.y - wb.min.y);
+      const gripX = (wb.min.x + wb.max.x) * 0.5;
+      let gripY = 0;
+      let gripZ = 0;
+      if (activeWeaponDef.cat === 'melee') {
+        if (activeWeaponDef.id === 'chainsaw') {
+          gripZ = wb.max.z - Math.min(0.18, wLen * 0.24);
+          gripY = wb.max.y - wH * 0.32;
+        } else {
+          // Рукоять ножа / биты / топора / катаны находится у заднего края (+Z), лезвие уходит вперёд (-Z)
+          gripZ = wb.max.z - Math.min(0.11, Math.max(0.044, wLen * 0.14));
+          gripY = (wb.min.y + wb.max.y) * 0.5;
+        }
+      } else if (activeWeaponDef.cat === 'pistol') {
+        gripZ = wb.max.z - Math.min(0.088, wLen * 0.18);
+        gripY = wb.max.y - Math.min(0.115, Math.max(0.068, wH * 0.58));
+      } else {
+        // Пистолетная рукоять автомата / дробовика / пулемёта расположена под ствольной коробкой
+        gripZ = Math.min(0.055, wb.max.z - Math.min(0.24, wLen * 0.28));
+        gripY = wb.max.y - 0.072;
+      }
+      shiftX = -gripX;
+      shiftY = -gripY;
+      shiftZ = -gripZ;
+      wm.group.position.x += shiftX;
+      wm.group.position.y += shiftY;
+      wm.group.position.z += shiftZ;
+    }
+
     weaponPivot.add(wm.group);
-    muzzle.position.copy(wm.muzzle.position);
+    muzzle.position.set(
+      wm.muzzle.position.x + shiftX,
+      wm.muzzle.position.y + shiftY,
+      wm.muzzle.position.z + shiftZ,
+    );
     tpFlash.position.copy(muzzle.position);
     tpFlash.visible = false;
     weaponPivot.add(muzzle, tpFlash);
   }
 
-  function triggerAction(kind = 'shoot') {
+  function setWeapon(wDef) {
+    equippedWeaponDef = wDef || null;
+    const shown = (meleeSwingT > 0 && quickMeleeDef) ? quickMeleeDef : equippedWeaponDef;
+    rebuildMountedWeapon(shown);
+  }
+
+  function triggerAction(kind = 'shoot', actionWeaponDef = null) {
     if (kind === 'melee' || kind === 'throw') {
+      const strikeW = actionWeaponDef || equippedWeaponDef;
+      if (strikeW?.id === 'chainsaw') {
+        chainsawRevT = 0.22;
+        return;
+      }
+      if (actionWeaponDef && actionWeaponDef !== equippedWeaponDef) {
+        quickMeleeDef = actionWeaponDef;
+      }
+      meleeCombo = (meleeCombo + 1) % 2;
+      const wid = strikeW?.id || 'knife';
+      if (wid === 'knife') meleeSwingDur = 0.33;
+      else if (wid === 'axe' || wid === 'sledgehammer') meleeSwingDur = 0.48;
+      else if (wid === 'bat') meleeSwingDur = 0.42;
+      else meleeSwingDur = 0.38;
       meleeSwingT = 1.0;
+      rebuildMountedWeapon(quickMeleeDef || equippedWeaponDef);
     } else {
       actionKick = Math.min(1.0, actionKick + 0.65);
-      if (curWeaponDef && curWeaponDef.cat !== 'melee' && curWeaponDef.projectile !== 'flame') {
+      if (activeWeaponDef && activeWeaponDef.cat !== 'melee' && activeWeaponDef.projectile !== 'flame') {
         flashTimer = 0.055;
       }
     }
@@ -1576,6 +1870,28 @@ export function clonePlayerModel(outfit, height = 1.78) {
     bone.quaternion.premultiply(_q3);
   };
 
+  const adjustElbowExtension = (shoulderBone, elbowBone, wristBone, lungeAmount) => {
+    if (!shoulderBone || !elbowBone || !wristBone || Math.abs(lungeAmount) < 1e-4) return;
+    elbowBone.updateMatrixWorld(true);
+    shoulderBone.getWorldPosition(_shoulderWorld);
+    elbowBone.getWorldPosition(_elbowWorld);
+    wristBone.getWorldPosition(_handWorld);
+    _upperVec.subVectors(_elbowWorld, _shoulderWorld);
+    _foreVec.subVectors(_handWorld, _elbowWorld);
+    if (_upperVec.lengthSq() < 1e-6 || _foreVec.lengthSq() < 1e-6) return;
+    _upperVec.normalize();
+    _foreVec.normalize();
+    _hingeAxis.crossVectors(_foreVec, _upperVec);
+    if (_hingeAxis.lengthSq() < 1e-6) return;
+    _hingeAxis.normalize();
+    const curBend = Math.acos(Math.max(-1, Math.min(1, _upperVec.dot(_foreVec))));
+    const deltaAngle = lungeAmount > 0
+      ? Math.min(curBend * 0.78, curBend * lungeAmount * 0.75)
+      : Math.max(-0.55, lungeAmount * 0.65);
+    rotateBoneWorldAxis(elbowBone, _hingeAxis, deltaAngle);
+    elbowBone.updateMatrixWorld(true);
+  };
+
   function update(dt, state = {}) {
     const speed = state.speed || 0;
     const sprint = !!state.sprint;
@@ -1584,15 +1900,26 @@ export function clonePlayerModel(outfit, height = 1.78) {
     const pitch = state.pitch || 0;
     const ads = state.ads || 0;
     const moveK = speed / 4.6;
-    const isMelee = curWeaponDef?.cat === 'melee';
 
     actionKick = Math.max(0, actionKick - dt * 5.5);
-    meleeSwingT = Math.max(0, meleeSwingT - dt * 3.4);
+    if (meleeSwingT > 0) {
+      meleeSwingT = Math.max(0, meleeSwingT - dt / Math.max(0.2, meleeSwingDur));
+      if (meleeSwingT === 0 && quickMeleeDef) {
+        quickMeleeDef = null;
+        rebuildMountedWeapon(equippedWeaponDef);
+      }
+    }
+    chainsawRevT = Math.max(0, chainsawRevT - dt);
     flashTimer = Math.max(0, flashTimer - dt);
-    const meleeArc = meleeSwingT > 0 ? Math.sin(meleeSwingT * Math.PI) : 0;
+
+    const shownDef = (meleeSwingT > 0 && quickMeleeDef) ? quickMeleeDef : equippedWeaponDef;
+    if (shownDef !== activeWeaponDef) rebuildMountedWeapon(shownDef);
+
+    const isMelee = activeWeaponDef?.cat === 'melee';
+    const meleePose = meleeSwingT > 0 ? computeMeleeStrikePose(1 - meleeSwingT, activeWeaponDef, meleeCombo) : null;
 
     if (tpFlash.parent) {
-      const showFlash = flashTimer > 0 && !!curWeaponDef && !isMelee;
+      const showFlash = flashTimer > 0 && !!activeWeaponDef && !isMelee;
       tpFlash.visible = showFlash;
       if (showFlash) {
         tpFlash.rotation.z = Math.random() * Math.PI * 2;
@@ -1603,10 +1930,13 @@ export function clonePlayerModel(outfit, height = 1.78) {
     if (state.dead) {
       const fall = Math.min(1, (state.deadT || 0) * 2.2);
       body.rotation.x = -fall * 1.42;
+      body.rotation.y = 0;
       body.position.y = fall * 0.12;
       tpFlash.visible = false;
       return;
     }
+
+    const clampedPitch = Math.max(-0.8, Math.min(0.8, pitch));
 
     if (mixer) {
       const moving = speed > 0.22;
@@ -1636,84 +1966,185 @@ export function clonePlayerModel(outfit, height = 1.78) {
         mixer.update(dt);
       }
 
-      // Плавное приседание и наклон корпуса при беге для клиповых моделей
+      // Плавное приседание, наклон корпуса и разворот плеч при ударе ближним оружием
       const targetScaleY = state.crouch ? 0.76 : 1.0;
       body.scale.y += (targetScaleY - body.scale.y) * Math.min(1, dt * 10);
-      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + (state.crouch ? 0.12 : 0);
+      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + (state.crouch ? 0.12 : 0) + (meleePose ? meleePose.torsoLean : 0);
+      body.rotation.y = meleePose ? meleePose.torsoYaw : 0;
       body.position.y = 0;
 
-      // Наводка правой руки по вертикали, вынос вправо из-за корпуса и замах в ближнем бою
       if (handNodes?.armRUpper) {
-        root.updateMatrixWorld(true);
-        root.getWorldQuaternion(_q1);
+        body.updateMatrixWorld(true);
+        body.getWorldQuaternion(_q1);
         _worldAxisX.set(1, 0, 0).applyQuaternion(_q1);
         _worldAxisY.set(0, 1, 0).applyQuaternion(_q1);
-        const aimAngle = -Math.max(-0.75, Math.min(0.75, pitch)) * 0.55 - actionKick * 0.26 - meleeArc * 0.88;
-        const outboardYaw = curTwoHanded ? -0.16 : -0.32;
-        rotateBoneWorldAxis(handNodes.armRUpper, _worldAxisY, outboardYaw + meleeArc * 0.38);
+        const meleeGuardPitch = (isMelee && !curTwoHanded) ? 0.16 : 0;
+        const aimAngle = -clampedPitch * (isMelee ? 0.35 : 0.55) - actionKick * 0.26 + meleeGuardPitch + (meleePose ? meleePose.armPitch : 0);
+        const outboardYaw = curTwoHanded ? -0.18 : (isMelee ? -0.34 : -0.30);
+        rotateBoneWorldAxis(handNodes.armRUpper, _worldAxisY, outboardYaw + (meleePose ? meleePose.armYaw : 0));
         rotateBoneWorldAxis(handNodes.armRUpper, _worldAxisX, aimAngle);
+        if (meleePose && handNodes.armRLower && (handNodes.tipR || handNodes.wristR)) {
+          adjustElbowExtension(handNodes.armRUpper, handNodes.armRLower, handNodes.tipR || handNodes.wristR, meleePose.lunge);
+        }
         if (!curTwoHanded && handNodes.armLUpper) {
-          rotateBoneWorldAxis(handNodes.armLUpper, _worldAxisY, 0.34);
-          rotateBoneWorldAxis(handNodes.armLUpper, _worldAxisX, 0.42);
+          rotateBoneWorldAxis(handNodes.armLUpper, _worldAxisY, 0.38);
+          rotateBoneWorldAxis(handNodes.armLUpper, _worldAxisX, 0.48);
         }
       }
     } else if (procRig) {
-      procRig.update(dt, moveK, pitch, crouchK, airK, actionKick, meleeArc);
+      procRig.update(dt, moveK, pitch, crouchK, airK, actionKick);
       const targetY = -crouchK * 0.24 * height;
       body.position.y += (targetY - body.position.y) * Math.min(1, dt * 10);
-      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + crouchK * 0.14;
+      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + crouchK * 0.14 + (meleePose ? meleePose.torsoLean : 0);
+      body.rotation.y = meleePose ? meleePose.torsoYaw : 0;
       body.scale.y = 1;
+      if (meleePose && procRig.P?.armR) {
+        body.updateMatrixWorld(true);
+        body.getWorldQuaternion(_q1);
+        _worldAxisX.set(1, 0, 0).applyQuaternion(_q1);
+        _worldAxisY.set(0, 1, 0).applyQuaternion(_q1);
+        rotateBoneWorldAxis(procRig.P.armR.a, _worldAxisY, meleePose.armYaw);
+        rotateBoneWorldAxis(procRig.P.armR.a, _worldAxisX, meleePose.armPitch);
+        adjustElbowExtension(procRig.P.armR.a, procRig.P.armR.b, handNodes?.tipR || handNodes?.wristR, meleePose.lunge);
+        procRig.syncIkHands?.();
+      }
     } else if (fallbackProc) {
-      fallbackProc(dt, moveK, pitch, crouchK, airK, actionKick, meleeArc);
+      fallbackProc(dt, moveK, pitch, crouchK, airK, actionKick, meleePose);
       body.position.y = 0;
       body.rotation.x = 0;
+      body.rotation.y = 0;
     } else {
       if (speed > 0.2) strideBob += dt * (5 + moveK * 3);
       body.position.y = speed > 0.2 ? Math.abs(Math.sin(strideBob)) * 0.04 : 0;
     }
 
-    // Привязка рукояти оружия точно к положению правой кисти персонажа в каждом кадре
+    // Расчёт анатомического базиса правой ладони, сгибание пальцев вокруг рукояти и жёсткая привязка оружия к центру хвата
     body.updateMatrixWorld(true);
-    let hx = -0.24, hy = height * (state.crouch ? 0.56 : 0.69), hz = 0.34;
-    if (handNodes?.handR) {
-      handNodes.handR.getWorldPosition(_handWorld);
-      body.worldToLocal(_handWorld);
-      hx = Math.min(-0.18, _handWorld.x - 0.02);
-      hy = Math.max(height * 0.38, Math.min(height * 0.88, _handWorld.y + 0.015));
-      hz = Math.max(0.16, _handWorld.z + 0.045);
+    body.getWorldQuaternion(_q1);
+    _rootRight.set(-1, 0, 0).applyQuaternion(_q1);
+    _rootUp.set(0, 1, 0).applyQuaternion(_q1);
+    _rootFwd.set(0, 0, 1).applyQuaternion(_q1);
+
+    let gripLocalX = -0.22, gripLocalY = height * (state.crouch ? 0.56 : 0.71), gripLocalZ = 0.42;
+    const wristBone = handNodes?.wristR || handNodes?.handR;
+
+    if (wristBone) {
+      // На процедурных скелетах сбрасываем пальцы к bind-позе перед сгибанием, чтобы углы не накапливались
+      if (!mixer && handNodes?.fingerBonesR?.length) {
+        for (const fb of handNodes.fingerBonesR) fb.bone.quaternion.copy(fb.bindQ);
+        wristBone.updateMatrixWorld(true);
+      }
+
+      wristBone.getWorldPosition(_handWorld);
+      if (handNodes?.rMid) {
+        handNodes.rMid.getWorldPosition(_knuckleWorld);
+        _handFwd.subVectors(_knuckleWorld, _handWorld);
+      } else if (handNodes?.armRLower) {
+        handNodes.armRLower.getWorldPosition(_elbowWorld);
+        _handFwd.subVectors(_handWorld, _elbowWorld);
+        _knuckleWorld.copy(_handWorld).addScaledVector(_handFwd.lengthSq() > 1e-6 ? _handFwd.normalize() : _rootFwd, 0.09);
+      } else {
+        _handFwd.copy(_rootFwd);
+        _knuckleWorld.copy(_handWorld).addScaledVector(_rootFwd, 0.09);
+      }
+      if (_handFwd.lengthSq() < 1e-6) _handFwd.copy(_rootFwd);
+      else _handFwd.normalize();
+
+      // Направление к большому пальцу / верхнему краю кулака (от мизинца к указательному/большому)
+      if (handNodes?.rIndex && handNodes?.rPinky) {
+        handNodes.rIndex.getWorldPosition(_thumbWorld);
+        handNodes.rPinky.getWorldPosition(_pinkyWorld);
+        _thumbSide.subVectors(_thumbWorld, _pinkyWorld);
+      } else if (handNodes?.rThumb) {
+        handNodes.rThumb.getWorldPosition(_thumbWorld);
+        _thumbSide.subVectors(_thumbWorld, _handWorld);
+      } else {
+        _thumbSide.copy(_rootUp);
+      }
+      _thumbSide.addScaledVector(_handFwd, -_thumbSide.dot(_handFwd));
+      if (_thumbSide.lengthSq() < 1e-6) {
+        _thumbSide.copy(_rootUp).addScaledVector(_handFwd, -_rootUp.dot(_handFwd));
+      }
+      if (_thumbSide.lengthSq() < 1e-6) _thumbSide.copy(_rootUp);
+      else _thumbSide.normalize();
+
+      // Внутренняя нормаль правой ладони: thumbSide × handFwd (направлена ВНУТРЬ ладони, прочь от тыльной стороны кисти!)
+      _palmIn.crossVectors(_thumbSide, _handFwd);
+      if (_palmIn.lengthSq() < 1e-6) _palmIn.copy(_rootRight).negate();
+      else _palmIn.normalize();
+
+      // Сгибаем пальцы правой кисти вокруг рукояти оружия, чтобы открытые пальцы не проходили сквозь меш оружия
+      if (activeWeaponDef && handNodes?.fingerBonesR?.length) {
+        _curlAxis.copy(_thumbSide).negate();
+        const curlAngle = isMelee ? 0.72 : 0.62;
+        for (const fb of handNodes.fingerBonesR) {
+          if (fb.isThumb) {
+            rotateBoneWorldAxis(fb.bone, _handFwd, -0.35);
+          } else {
+            rotateBoneWorldAxis(fb.bone, _curlAxis, curlAngle);
+          }
+        }
+        wristBone.updateMatrixWorld(true);
+      }
+
+      // Точка хвата лежит в ложбинке ладони у костяшек + смещена по внутренней нормали ладони (снаружи текстуры кисти и предплечья!)
+      _gripWorld.lerpVectors(_handWorld, _knuckleWorld, 0.76);
+      _gripWorld.addScaledVector(_palmIn, 0.032);
+      _gripWorld.addScaledVector(_thumbSide, 0.008);
+      body.worldToLocal(_gripWorld);
+      gripLocalX = _gripWorld.x;
+      gripLocalY = _gripWorld.y;
+      gripLocalZ = _gripWorld.z;
     }
+
+    const revBuzz = chainsawRevT > 0 ? Math.sin(performance.now() * 0.09) * 0.012 : 0;
     weaponMount.position.set(
-      hx + ads * 0.02,
-      hy + ads * 0.025,
-      hz - actionKick * 0.06 + meleeArc * 0.14,
+      gripLocalX + ads * 0.02 + revBuzz,
+      gripLocalY + ads * 0.02 + revBuzz * 0.6,
+      gripLocalZ - actionKick * 0.055 + (chainsawRevT > 0 ? 0.09 : 0),
     );
 
-    const clampedPitch = Math.max(-0.8, Math.min(0.8, pitch));
     if (isMelee && !curTwoHanded) {
+      // В ближнем бою оружие вращается синхронно с предплечьем и кистью: в стойке клинок поднят ~50° вверх, при ударе сечёт широкой дугой!
+      let forePitch = -0.18;
+      let foreYaw = 0.08;
+      if (handNodes?.armRLower) {
+        handNodes.armRLower.getWorldPosition(_elbowWorld);
+        body.worldToLocal(_elbowWorld);
+        const fdx = gripLocalX - _elbowWorld.x;
+        const fdy = gripLocalY - _elbowWorld.y;
+        const fdz = gripLocalZ - _elbowWorld.z;
+        const fh = Math.hypot(fdx, fdz);
+        if (fh > 0.03) {
+          forePitch = -Math.atan2(fdy, fh);
+          foreYaw = Math.atan2(fdx, fdz);
+        }
+      }
+      const guardTilt = activeWeaponDef?.id === 'knife' ? -0.72 : -0.88;
       weaponMount.rotation.set(
-        -0.38 - clampedPitch * 0.45 + meleeArc * 1.15,
-        -0.06 + meleeArc * 0.58,
-        meleeArc * 0.32,
+        guardTilt + forePitch * 0.85 - clampedPitch * 0.32 + (meleePose ? meleePose.wristPitch : 0),
+        foreYaw * 0.85 + 0.08 + (meleePose ? meleePose.wristYaw : 0),
+        -0.10 + (meleePose ? meleePose.wristRoll : 0),
       );
     } else {
-      let yawInward = curTwoHanded ? 0.07 * (1 - ads * 0.7) : 0.02 * (1 - ads);
-      if (curTwoHanded && handNodes?.handL && handNodes?.handR) {
+      let yawInward = curTwoHanded ? 0.06 * (1 - ads * 0.7) : 0.02 * (1 - ads);
+      if (curTwoHanded && handNodes?.handL && wristBone) {
         handNodes.handL.getWorldPosition(_leftHandWorld);
         body.worldToLocal(_leftHandWorld);
-        const dz = _leftHandWorld.z - hz;
-        const dx = _leftHandWorld.x - hx;
+        const dz = _leftHandWorld.z - gripLocalZ;
+        const dx = _leftHandWorld.x - gripLocalX;
         if (dz > 0.05) {
-          yawInward = Math.max(-0.12, Math.min(0.28, Math.atan2(dx, dz) * 0.35)) * (1 - ads * 0.65);
+          yawInward = Math.max(-0.12, Math.min(0.26, Math.atan2(dx, dz) * 0.34)) * (1 - ads * 0.65);
         }
       }
       weaponMount.rotation.set(
-        -clampedPitch * 0.68 - actionKick * 0.20 + meleeArc * 0.75,
-        yawInward + meleeArc * 0.42,
+        -clampedPitch * 0.68 - actionKick * 0.20 + (chainsawRevT > 0 ? 0.08 : 0),
+        yawInward,
         0,
       );
     }
   }
 
-  return { root, body, weaponMount, muzzle, setWeapon, triggerAction, update, isCustom, id };
+  return { root, body, weaponMount, weaponPivot, muzzle, setWeapon, triggerAction, update, isCustom, id };
 }
 
