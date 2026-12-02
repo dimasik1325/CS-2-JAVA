@@ -18,7 +18,7 @@
 | weapon_machete | [Kukri knife](https://sketchfab.com/3d-models/model-1964c05fd5b9462791219c90fa2d24a0) | [maxij174](https://sketchfab.com/maxij174) | CC Attribution |
 | weapon_axe | [Fire Axe](https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0) | [denis_cliofas](https://sketchfab.com/denis_cliofas) | CC Attribution |
 | weapon_katana | [No Name - Katana](https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1) | [Wawann](https://sketchfab.com/Wawann) | CC Attribution |
-| weapon_glock | [Glock-17](https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366) | [Nikitos](https://sketchfab.com/5Nikitos5) | CC Attribution |
+| weapon_glock | [Ps1 pistol (Glock 17)](https://sketchfab.com/models/95e526076c4743fc96245100f8227273) | [FRANGOZO1](https://sketchfab.com/FRANGOZO1) | CC Attribution |
 | weapon_deagle | [Desert Eagle - 50AE](https://sketchfab.com/models/577374c350394be1879c0ab7865f7e0b) | [CurtoG](https://sketchfab.com/CurtoG) | CC Attribution |
 | weapon_revolver | [GameReady: Colt Python Revolver](https://sketchfab.com/models/3def6e3980e64dfa832f298004ce1b94) | [HYQQM](https://sketchfab.com/HYQQM) | CC Attribution |
 | weapon_uzi | [Low-Poly IMI Uzi](https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
@@ -50,7 +50,7 @@
 | weapon_cz75 | [Cz 75 classic and modern editions](https://sketchfab.com/models/60e9d1a73be84cdbb20a4f606aea3a67) | [e.belous](https://sketchfab.com/egorbelous) | CC Attribution |
 | weapon_m16 | [low-poly M16A4 [remade from scratch]](https://sketchfab.com/models/ccfef9f2093c46ba95e71d4a0f417c74) | [notcplkerry](https://sketchfab.com/notcplkerry) | CC Attribution |
 | weapon_sks | [Low-Poly SKS](https://sketchfab.com/models/7d7a27cf2c7a45ceb671701c8fa7c2e9) | [TastyTony](https://sketchfab.com/TastyTony) | CC Attribution |
-| weapon_mosin | [Knife Bayonet for Mosin-Nagant Rifle 1927](https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd) | [J_W](https://sketchfab.com/Jack_W) | Free Standard |
+| weapon_mosin | [low-poly Mosin Nagant 1891/30](https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37) | [D_U](https://sketchfab.com/DU1701) | CC Attribution |
 | weapon_m60 | [M60 LMG](https://sketchfab.com/models/f98276531d5948598ebbafe0913c7820) | [iedalton](https://sketchfab.com/iedalton) | CC Attribution |
 | weapon_saiga12 | [KOMRAD 12 SAIGA 12](https://sketchfab.com/models/2bd3f94f5ba34188a7dfb02fe45445c1) | [Danya](https://sketchfab.com/dsamuta) | CC Attribution |
 | weapon_m1014 | [Benelli M4 (Low-Poly)](https://sketchfab.com/models/cf1616c17626429b99cfbdd3d42a713e) | [GoldbergR](https://sketchfab.com/GoldbergR) | CC Attribution |
@@ -68,3 +68,8 @@
 | prop_lantern | [Medieval Street lantern](https://sketchfab.com/models/1a38842082494b0cb62f74e630a00043) | [Alexey.inc](https://sketchfab.com/Alexey.inc) | CC Attribution |
 | prop_barrel | [Metal Barrel](https://sketchfab.com/models/9578b86b4c6147c3982e38811109dd91) | [rvh](https://sketchfab.com/rvh) | CC Attribution |
 | prop_barrel_bio | [Combine Barrel](https://sketchfab.com/models/2aea0b7d48104e5683f3b788965c4232) | [Invisiprim](https://sketchfab.com/invisiprim3d) | CC Attribution |
+| prop_grenade | [M67 Fragmentation Grenade](https://sketchfab.com/models/05e2a29118c3408eaa574bcec6997aba) | [Vextin](https://sketchfab.com/vextin) | CC Attribution |
+| player_ksk | [German KSK operator - rigged](https://sketchfab.com/models/110daf3d1884412989e41dc95866c579) | [42manako](https://sketchfab.com/42manako) | CC Attribution |
+| player_swat | [Game Ready Swat Character](https://sketchfab.com/models/15e16f4b988f4dd1b0e71eeff4362e5c) | [dolon56](https://sketchfab.com/dolon56) | CC Attribution |
+| player_specops | [female specops](https://sketchfab.com/models/367a37bf5c0b48e688195d915c5496a2) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| player_hazmat | [Employee](https://sketchfab.com/models/9d1098bc72a74bb1b6371aef4b987100) | [dotflare](https://sketchfab.com/Dotflare) | CC Attribution |

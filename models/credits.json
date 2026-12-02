@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
+    "uid": "95e526076c4743fc96245100f8227273",
+    "name": "Ps1 pistol (Glock 17)",
+    "author": "FRANGOZO1",
+    "authorUrl": "https://sketchfab.com/FRANGOZO1",
+    "url": "https://sketchfab.com/models/95e526076c4743fc96245100f8227273",
     "license": "CC Attribution",
-    "sizeKB": 175,
+    "sizeKB": 55,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -480,13 +480,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mosin": {
-    "uid": "ba8e47b3359c49a49ce34a7ab4a603dd",
-    "name": "Knife Bayonet for Mosin-Nagant Rifle 1927",
-    "author": "J_W",
-    "authorUrl": "https://sketchfab.com/Jack_W",
-    "url": "https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd",
-    "license": "Free Standard",
-    "sizeKB": 76,
+    "uid": "2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "name": "low-poly Mosin Nagant 1891/30",
+    "author": "D_U",
+    "authorUrl": "https://sketchfab.com/DU1701",
+    "url": "https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "license": "CC Attribution",
+    "sizeKB": 445,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m60": {
@@ -657,6 +657,56 @@
     "url": "https://sketchfab.com/models/2aea0b7d48104e5683f3b788965c4232",
     "license": "CC Attribution",
     "sizeKB": 105,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_grenade": {
+    "uid": "05e2a29118c3408eaa574bcec6997aba",
+    "name": "M67 Fragmentation Grenade",
+    "author": "Vextin",
+    "authorUrl": "https://sketchfab.com/vextin",
+    "url": "https://sketchfab.com/models/05e2a29118c3408eaa574bcec6997aba",
+    "license": "CC Attribution",
+    "sizeKB": 117,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "player_ksk": {
+    "uid": "110daf3d1884412989e41dc95866c579",
+    "name": "German KSK operator - rigged",
+    "author": "42manako",
+    "authorUrl": "https://sketchfab.com/42manako",
+    "url": "https://sketchfab.com/models/110daf3d1884412989e41dc95866c579",
+    "license": "CC Attribution",
+    "sizeKB": 2057,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "player_swat": {
+    "uid": "15e16f4b988f4dd1b0e71eeff4362e5c",
+    "name": "Game Ready Swat Character",
+    "author": "dolon56",
+    "authorUrl": "https://sketchfab.com/dolon56",
+    "url": "https://sketchfab.com/models/15e16f4b988f4dd1b0e71eeff4362e5c",
+    "license": "CC Attribution",
+    "sizeKB": 2659,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "player_specops": {
+    "uid": "367a37bf5c0b48e688195d915c5496a2",
+    "name": "female specops",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/367a37bf5c0b48e688195d915c5496a2",
+    "license": "CC Attribution",
+    "sizeKB": 1789,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "player_hazmat": {
+    "uid": "9d1098bc72a74bb1b6371aef4b987100",
+    "name": "Employee",
+    "author": "dotflare",
+    "authorUrl": "https://sketchfab.com/Dotflare",
+    "url": "https://sketchfab.com/models/9d1098bc72a74bb1b6371aef4b987100",
+    "license": "CC Attribution",
+    "sizeKB": 2194,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }

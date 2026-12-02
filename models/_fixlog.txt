@@ -1,8 +1,13 @@
+— player_hazmat.glb: spec/gloss не найден
+— player_ksk.glb: spec/gloss не найден
+— player_specops.glb: spec/gloss не найден
+— player_swat.glb: spec/gloss не найден
 — prop_barrel.glb: spec/gloss не найден
 — prop_barrel_bio.glb: spec/gloss не найден
 — prop_building_brick.glb: spec/gloss не найден
 — prop_building_old.glb: spec/gloss не найден
 — prop_building_tower.glb: spec/gloss не найден
+— prop_grenade.glb: spec/gloss не найден
 — prop_house_1.glb: spec/gloss не найден
 — prop_house_2.glb: spec/gloss не найден
 — prop_lantern.glb: spec/gloss не найден
