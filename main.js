@@ -51,12 +51,36 @@ function createWindow() {
   if (process.env.ZS_SMOKE) {
     const logs = [];
     win.webContents.on('console-message', (...args) => { const e = args[0]; logs.push(e && e.message ? e.message : String(args[2])); });
-    win.webContents.on('did-finish-load', () => setTimeout(async () => {
-      let res = 'no-result';
-      try { res = await win.webContents.executeJavaScript('JSON.stringify({state: G.state, loadingHidden: document.getElementById("loading").classList.contains("hidden"), zombies: G.zombies.length, renderer: !!G.renderer})'); try { const mi = JSON.parse(await win.webContents.executeJavaScript('JSON.stringify(G.modelReport())')); res += '\n' + Object.entries(mi).map(([k, v]) => 'MODEL ' + k + ' ' + JSON.stringify(v)).join('\n'); } catch (e) { res += '\nMODEL-ERROR ' + e.message; } } catch (e) { res = 'ERROR ' + e.message; }
-      fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
-      app.exit(0);
-    }, 15000));
+    win.webContents.on('did-finish-load', () => {
+      const started = Date.now();
+      const poll = async () => {
+        try {
+          const ready = await win.webContents.executeJavaScript(
+            'Boolean(window.G && G.state !== "loading" && document.getElementById("loading")?.classList.contains("hidden"))',
+          );
+          if (!ready && Date.now() - started < 32000) {
+            setTimeout(poll, 500);
+            return;
+          }
+        } catch (e) {
+          if (Date.now() - started < 32000) { setTimeout(poll, 500); return; }
+        }
+        await new Promise((r) => setTimeout(r, 400));
+        let res = 'no-result';
+        try {
+          res = await win.webContents.executeJavaScript(
+            'JSON.stringify({state: G.state, loadingHidden: document.getElementById("loading").classList.contains("hidden"), zombies: G.zombies.length, renderer: !!G.renderer, cameraMode: G.settings.cameraMode, wardrobeReady: !!document.getElementById("wardrobe")})',
+          );
+          try {
+            const mi = JSON.parse(await win.webContents.executeJavaScript('JSON.stringify(G.modelReport())'));
+            res += '\n' + Object.entries(mi).map(([k, v]) => 'MODEL ' + k + ' ' + JSON.stringify(v)).join('\n');
+          } catch (e) { res += '\nMODEL-ERROR ' + e.message; }
+        } catch (e) { res = 'ERROR ' + e.message; }
+        fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
+        app.exit(0);
+      };
+      setTimeout(poll, 3500);
+    });
   }
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }

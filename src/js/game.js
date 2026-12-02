@@ -3323,7 +3323,7 @@ async function boot() {
       console.warn('[boot] сработал страховочный таймер завершения загрузки');
       finishInstall();
     }
-  }, 11000);
+  }, 15000);
 
   try {
     startInstall();
@@ -3391,7 +3391,7 @@ async function boot() {
           }
         }
       });
-      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 7500))]);
+      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 9500))]);
       if (loaded.length) console.log('Пользовательские модели:', loaded.length);
       if (playerAvatar) ensurePlayerAvatar(true);
     } catch (e) { console.warn('[boot] models:', e); }

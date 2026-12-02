@@ -432,7 +432,7 @@ export async function loadCustomModels(ids, onProgress) {
   const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
   const concurrency = isMobile ? 4 : 12;
   let cursor = 0, done = 0, aborted = false;
-  const overallTimer = setTimeout(() => { aborted = true; }, 9500);
+  const overallTimer = setTimeout(() => { aborted = true; }, 12500);
   const loadOne = (s) => new Promise((res) => {
     if (aborted) { res(); return; }
     let settled = false;
