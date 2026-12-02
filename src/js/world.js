@@ -285,13 +285,17 @@ export function buildWorld(scene, opts) {
   const flushPropInstances = () => {
     for (const { geo, mat, matrices } of propBuckets.values()) {
       if (!matrices.length) continue;
+      if (!mat.transparent) {
+        mat.depthWrite = true;
+        mat.depthTest = true;
+      }
       const im = new THREE.InstancedMesh(geo, mat, matrices.length);
       for (let i = 0; i < matrices.length; i++) im.setMatrixAt(i, matrices[i]);
       im.instanceMatrix.needsUpdate = true;
       im.castShadow = true;
       im.receiveShadow = true;
+      im.frustumCulled = false;
       if (im.computeBoundingSphere) im.computeBoundingSphere();
-      else im.frustumCulled = false;
       group.add(im);
     }
     propBuckets.clear();
@@ -318,8 +322,13 @@ export function buildWorld(scene, opts) {
     for (const { mat, geos, shadow } of buckets.values()) {
       const merged = mergeGeometries(geos, false);
       if (!merged) continue;
+      if (!mat.transparent) {
+        mat.depthWrite = true;
+        mat.depthTest = true;
+      }
       merged.computeBoundingSphere();
       const m = new THREE.Mesh(merged, mat);
+      if (mat.userData?.renderOrder != null) m.renderOrder = mat.userData.renderOrder;
       m.castShadow = shadow; m.receiveShadow = true;
       m.matrixAutoUpdate = false; m.updateMatrix();
       group.add(m);
@@ -366,6 +375,7 @@ export function buildWorld(scene, opts) {
     map: crosswalkTex, transparent: true, roughness: 0.9,
     polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false,
   });
+  crossMat.userData.renderOrder = 1;
   const crossPlane = new THREE.PlaneGeometry(ROAD_W - 0.8, 3.4);
   crossPlane.rotateX(-Math.PI / 2);
   for (const rx of ROADS) {
@@ -380,6 +390,7 @@ export function buildWorld(scene, opts) {
     new THREE.PlaneGeometry(15.5, 15.5),
     new THREE.MeshStandardMaterial({ map: plazaDecalTex, transparent: true, roughness: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }),
   );
+  plazaDecal.renderOrder = 1;
   plazaDecal.rotation.x = -Math.PI / 2;
   plazaDecal.position.set(0, 0.02, 0);
   plazaDecal.receiveShadow = true;
@@ -577,18 +588,44 @@ export function buildWorld(scene, opts) {
     moonClouds.push({ sprite: spCloud, phase: i * 1.6, speed: 0.025 + i * 0.008, yOff: -12 + (i - 1.5) * 9 });
   }
 
-  // силуэты далёких небоскрёбов за периметром + мигающие красные авиационные маячки на шпилях
-  const skyMat = new THREE.MeshBasicMaterial({ color: 0x0b050a, fog: false });
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2028, fog: false });
+  // силуэты далёких домов/небоскрёбов за картой рендерятся строго в фоновом небесном слое (skyGroup, renderOrder < 0, depthWrite: false),
+  // поэтому они физически НЕ МОГУТ перекрыть ни фонари, ни дома на карте, ни оружие, ни персонажей
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0x0b050a, fog: false, depthWrite: false, depthTest: false });
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2028, fog: false, depthWrite: false, depthTest: false });
+  const skyGeos = [];
+  const beaconGeos = [];
+  const pushSkyGeo = (list, geo, x, y, z, ry, sx, sy, sz) => {
+    _m4.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, ry, 0, 'YXZ')), _s.set(sx, sy, sz));
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    g.applyMatrix4(_m4);
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    list.push(g);
+  };
   for (let i = 0; i < 82; i++) {
-    const a = (i / 82) * Math.PI * 2 + R() * 0.05, dist = 295 + R() * 55;
-    const w = 14 + R() * 26, h = 32 + R() * 98;
+    const a = (i / 82) * Math.PI * 2 + R() * 0.05, dist = 258 + R() * 26;
+    const w = 13 + R() * 24, h = 28 + R() * 86;
     const sx = Math.cos(a) * dist, sz = Math.sin(a) * dist;
-    addStatic(unitBox, skyMat, sx, h / 2, sz, -a, w, h, w, false);
-    if (h > 82) {
-      addStatic(cylGeo(0.35, 0.6, 14, 5), skyMat, sx, h + 7, sz, 0, 1, 1, 1, false);
-      addStatic(unitBox, beaconMat, sx, h + 14.5, sz, 0, 1.4, 1.4, 1.4, false);
+    pushSkyGeo(skyGeos, unitBox, sx, h / 2 - 4, sz, -a, w, h, w);
+    if (h > 74) {
+      pushSkyGeo(skyGeos, cylGeo(0.35, 0.6, 13, 5), sx, h + 2.5, sz, 0, 1, 1, 1);
+      pushSkyGeo(beaconGeos, unitBox, sx, h + 9.5, sz, 0, 1.35, 1.35, 1.35);
     }
+  }
+  const mergedSkyline = skyGeos.length ? mergeGeometries(skyGeos, false) : null;
+  for (const g of skyGeos) g.dispose();
+  if (mergedSkyline) {
+    const skylineMesh = new THREE.Mesh(mergedSkyline, skyMat);
+    skylineMesh.renderOrder = -14;
+    skylineMesh.frustumCulled = false;
+    skyGroup.add(skylineMesh);
+  }
+  const mergedBeacons = beaconGeos.length ? mergeGeometries(beaconGeos, false) : null;
+  for (const g of beaconGeos) g.dispose();
+  if (mergedBeacons) {
+    const beaconMesh = new THREE.Mesh(mergedBeacons, beaconMat);
+    beaconMesh.renderOrder = -13;
+    beaconMesh.frustumCulled = false;
+    skyGroup.add(beaconMesh);
   }
 
   // ---------- освещение Кровавой Луны ----------
@@ -642,13 +679,15 @@ export function buildWorld(scene, opts) {
   const busYellowMat = new THREE.MeshStandardMaterial({ color: 0xa87c24, roughness: 0.62, metalness: 0.35 });
   const milOliveMat = new THREE.MeshStandardMaterial({ color: 0x343d2a, roughness: 0.72, metalness: 0.35 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x0b1018, roughness: 0.12, metalness: 0.82 });
-  const shelterGlass = new THREE.MeshStandardMaterial({ color: 0x1a2630, roughness: 0.15, metalness: 0.5, transparent: true, opacity: 0.55 });
+  const shelterGlass = new THREE.MeshStandardMaterial({ color: 0x1a2630, roughness: 0.15, metalness: 0.5, transparent: true, opacity: 0.55, depthWrite: false });
+  shelterGlass.userData.renderOrder = 2;
   const tire = new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.92 });
   const headOn = new THREE.MeshBasicMaterial({ color: 0xfff0be }), headOff = new THREE.MeshBasicMaterial({ color: 0x2d2d32 });
   const tailOn = new THREE.MeshBasicMaterial({ color: 0xff2424 });
   const barrelMat = new THREE.MeshStandardMaterial({ color: 0xa31c12, roughness: 0.55, metalness: 0.4 });
   const bioBarrelMat = new THREE.MeshStandardMaterial({ color: 0x9aa81e, roughness: 0.55, metalness: 0.38 });
-  const toxicPoolMat = new THREE.MeshBasicMaterial({ color: 0x56ff2e, transparent: true, opacity: 0.72 });
+  const toxicPoolMat = new THREE.MeshBasicMaterial({ color: 0x56ff2e, transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  toxicPoolMat.userData.renderOrder = 1;
   const bloodWaterMat = new THREE.MeshStandardMaterial({ color: 0x5c070e, emissive: 0x380308, roughness: 0.18, metalness: 0.65 });
   const stripe = new THREE.MeshStandardMaterial({ color: 0xe0c020, roughness: 0.6 });
   const redBulbMat = new THREE.MeshBasicMaterial({ color: 0xff2824 });
@@ -821,7 +860,7 @@ export function buildWorld(scene, opts) {
 
   // ---------- декорации улиц, укрытия и объекты окружения ----------
   const lamp = (x, z, faceYaw = null) => {
-    if (occupied(x, z, 0.5)) return;
+    if (occupied(x, z, 1.15)) return;
     const yaw = faceYaw != null ? faceYaw : (x > 0 ? -Math.PI / 2 : Math.PI / 2);
     const tpl = getPropTemplate('prop_streetlight') || getPropTemplate('prop_lantern');
     if (tpl) {
@@ -1134,7 +1173,7 @@ export function buildWorld(scene, opts) {
     addStatic(unitBox, darkIronMat, x, 2.58, z, 1.75, 8.4, 0.08, 0.32, true, 0.09, 0);
     addCollider(x, z, 4.6, 7.2, 2.6, rayProxy(x, 1.3, z, 4.6, 2.6, 7.2));
     // огонь у двигателя вертолёта
-    const fireCone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.45, 8), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.88 }));
+    const fireCone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.45, 8), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.88, depthWrite: false }));
     fireCone.position.set(x + 0.4, 2.4, z + 0.6);
     group.add(fireCone);
     const src = { x: x + 0.4, y: 3.0, z: z + 0.6, color: 0xff6a1f, intensity: 9, distance: 19, decay: 1.45, kind: 'fire', on: true, k: 1 };
@@ -1362,7 +1401,7 @@ export function buildWorld(scene, opts) {
   }
 
   // ---------- горящие бочки с огнём ----------
-  const fireMat = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85 });
+  const fireMat = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85, depthWrite: false });
   const rustMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 1 });
   const fireBarrelName = getPropTemplate('prop_barrel_bio') ? 'prop_barrel_bio' : (getPropTemplate('prop_barrel') ? 'prop_barrel' : null);
   const fireBarrelTpl = fireBarrelName ? getPropTemplate(fireBarrelName) : null;

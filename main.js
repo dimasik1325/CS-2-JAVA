@@ -85,6 +85,10 @@ function createWindow() {
             })()`);
             res += '\nTP-CHECK ' + tpCheck;
           } catch (e) { res += '\nTP-ERROR ' + e.message; }
+          try {
+            const matCheck = await win.webContents.executeJavaScript('JSON.stringify(G.materialAudit())');
+            res += '\nMAT-CHECK ' + matCheck;
+          } catch (e) { res += '\nMAT-ERROR ' + e.message; }
         } catch (e) { res = 'ERROR ' + e.message; }
         fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
         app.exit(0);

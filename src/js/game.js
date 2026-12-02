@@ -19,7 +19,7 @@ const G = {
   state: 'loading',
   settings,
   scene: new THREE.Scene(),
-  camera: new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.05, 400),
+  camera: new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.22, 380),
   zombies: [],
   pickups: [],
   projectiles: [],
@@ -167,7 +167,8 @@ function buildLevel() {
   G.effects = effects;
   applyShadowSettings();
   scene.fog = new THREE.Fog(0x14070c, 10, settings.viewDist);
-  camera.far = Math.max(640, settings.viewDist + 460);
+  camera.near = 0.22;
+  camera.far = Math.max(360, settings.viewDist + 150);
   camera.updateProjectionMatrix();
   flow.dist = new Int16Array(world.N * world.N);
   flow.queue = new Int32Array(world.N * world.N);
@@ -203,7 +204,12 @@ G.applySettings = (key) => {
     world.setDynLights(settings.dynLights ? lightCountFor() : 0);
     world.builtWithLights = `${settings.dynLights}${lightCountFor()}`;
   }
-  if (all || key === 'viewDist') { if (scene.fog) scene.fog.far = settings.viewDist; camera.far = Math.max(640, settings.viewDist + 460); camera.updateProjectionMatrix(); }
+  if (all || key === 'viewDist') {
+    if (scene.fog) scene.fog.far = settings.viewDist;
+    camera.near = 0.22;
+    camera.far = Math.max(360, settings.viewDist + 150);
+    camera.updateProjectionMatrix();
+  }
   if ((all || key === 'brightness') && renderer) renderer.toneMappingExposure = 1.15 * settings.brightness;
   if (all || key === 'showFps') $('fps')?.classList.toggle('hidden', !settings.showFps);
   if (all || key === 'crosshairColor') $('crosshair')?.style.setProperty('--c', settings.crosshairColor);
@@ -664,6 +670,59 @@ G.thirdPersonState = () => {
     weaponId: W.def?.id || null,
     weaponMeshes,
     camDist,
+  };
+};
+G.materialAudit = () => {
+  let glbBadOpaque = 0, glbBadSide = 0, glbBadTrans = 0, glbChecked = 0;
+  for (const [name, gltf] of Object.entries(customModels)) {
+    if (!gltf?.scene) continue;
+    glbChecked++;
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of ms) {
+        if (!m) continue;
+        const label = ((m.name || '') + ' ' + (o.name || '')).toLowerCase();
+        const isAllowedLens = name.startsWith('weapon_') && /(rds.*glass|optic.*glass|scope.*glass|lens)/i.test(label);
+        if (!m.transparent && (!m.depthWrite || !m.depthTest || m.opacity < 1)) glbBadOpaque++;
+        if (m.transparent && !isAllowedLens) glbBadTrans++;
+        if (m.side !== THREE.DoubleSide) glbBadSide++;
+      }
+    });
+  }
+  let worldBadOpaque = 0, worldTransWriteDepth = 0;
+  if (world?.group) {
+    world.group.traverse((o) => {
+      if (!o.isMesh) return;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of ms) {
+        if (!m || !m.visible) continue;
+        if (!m.transparent && (!m.depthWrite || !m.depthTest)) worldBadOpaque++;
+        if (m.transparent && m.depthWrite) worldTransWriteDepth++;
+      }
+    });
+  }
+  let skyOutskirtsOk = 0, skyOutskirtsBad = 0;
+  if (world?.skyGroup) {
+    world.skyGroup.traverse((o) => {
+      if (!o.isMesh || (o.renderOrder !== -14 && o.renderOrder !== -13)) return;
+      if (!o.material.depthWrite && !o.material.depthTest && o.renderOrder < 0) skyOutskirtsOk++;
+      else skyOutskirtsBad++;
+    });
+  }
+  const depthRatio = +(camera.far / camera.near).toFixed(1);
+  return {
+    matOk: glbChecked >= 60 && glbBadOpaque === 0 && glbBadSide === 0 && glbBadTrans === 0
+      && worldBadOpaque === 0 && worldTransWriteDepth === 0 && skyOutskirtsOk === 2 && skyOutskirtsBad === 0
+      && camera.near >= 0.2 && depthRatio < 2200,
+    glbChecked,
+    glbBadOpaque,
+    glbBadSide,
+    glbBadTrans,
+    worldBadOpaque,
+    worldTransWriteDepth,
+    skyOutskirtsOk,
+    depthRatio,
   };
 };
 

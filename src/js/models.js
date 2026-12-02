@@ -230,7 +230,7 @@ export function buildWeapon(w) {
       break;
     case 'p90':
       P(boxGeo(0.065, 0.1, 0.45), metal, 0, 0.0, -0.05);
-      P(boxGeo(0.05, 0.03, 0.3), mat(0x222222, { transparent: true, opacity: 0.7 }), 0, 0.065, -0.08);
+      P(boxGeo(0.05, 0.03, 0.3), mat(0x28231e), 0, 0.065, -0.08);
       barrel(0.012, 0.06, -0.3, 0.01);
       muzzle.position.set(0, 0.01, -0.33);
       break;
@@ -608,12 +608,20 @@ function buildPropTemplate(scene, name) {
     }
   }
   if (bb.isEmpty()) return null;
-  const w = Math.max(0.01, bb.max.x - bb.min.x);
-  const h = Math.max(0.01, bb.max.y - bb.min.y);
-  const d = Math.max(0.01, bb.max.z - bb.min.z);
+  const rawW = Math.max(0.01, bb.max.x - bb.min.x);
+  const rawH = Math.max(0.01, bb.max.y - bb.min.y);
+  const rawD = Math.max(0.01, bb.max.z - bb.min.z);
   const cx = (bb.min.x + bb.max.x) / 2;
   const cz = (bb.min.z + bb.max.z) / 2;
-  const norm = new THREE.Matrix4().makeTranslation(-cx, -bb.min.y, -cz).multiply(rotY);
+  // Нормализуем высоту каждого шаблона к 1.0 м, чтобы в InstancedMesh не попадали экстремальные масштабы (0.005 или 180)
+  const unitScale = 1 / rawH;
+  const w = rawW * unitScale;
+  const h = 1;
+  const d = rawD * unitScale;
+  const norm = new THREE.Matrix4()
+    .makeScale(unitScale, unitScale, unitScale)
+    .multiply(new THREE.Matrix4().makeTranslation(-cx, -bb.min.y, -cz))
+    .multiply(rotY);
 
   const rawParts = [];
   let baseX = 0, baseZ = 0, baseN = 0;
@@ -638,7 +646,7 @@ function buildPropTemplate(scene, name) {
   }
   if (!rawParts.length) return null;
 
-  // Слить суб-меши с одинаковым материалом в один BufferGeometry (например, 644 доски дома → 1 draw call)
+  // Слить суб-меши с одинаковым материалом в один BufferGeometry и запечь нормализованную матрицу в вершины
   const byMat = new Map();
   for (const p of rawParts) {
     let list = byMat.get(p.material);
@@ -649,7 +657,13 @@ function buildPropTemplate(scene, name) {
   const parts = [];
   for (const [material, list] of byMat) {
     if (list.length === 1) {
-      parts.push(list[0]);
+      const g = list[0].geometry.clone();
+      g.applyMatrix4(list[0].matrix);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      g.userData.shared = true;
+      parts.push({ geometry: g, material, matrix: identM.clone() });
       continue;
     }
     try {
@@ -668,12 +682,22 @@ function buildPropTemplate(scene, name) {
       for (const g of geos) g.dispose();
       if (merged) {
         if (!merged.attributes.normal) merged.computeVertexNormals();
+        merged.computeBoundingBox();
+        merged.computeBoundingSphere();
         merged.userData.shared = true;
         parts.push({ geometry: merged, material, matrix: identM.clone() });
         continue;
       }
     } catch {}
-    parts.push(...list);
+    for (const p of list) {
+      const g = p.geometry.clone();
+      g.applyMatrix4(p.matrix);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      g.userData.shared = true;
+      parts.push({ geometry: g, material: p.material, matrix: identM.clone() });
+    }
   }
 
   let lampHead = { angle: 0, reach: 0, heightRatio: 0.9, baseX: 0, baseZ: 0 };
@@ -694,6 +718,54 @@ function buildPropTemplate(scene, name) {
   return { w, h, d, parts, lampHead };
 }
 
+function sanitizeModelMaterial(m, o, name) {
+  if (!m) return;
+  const isProp = name.startsWith('prop_');
+  const label = ((m.name || '') + ' ' + (o?.name || '')).toLowerCase();
+  // Единственное допустимое полупрозрачное стекло — крошечная линза коллиматорного прицела оружия
+  const isOpticLens = name.startsWith('weapon_')
+    && /(rds.*glass|optic.*glass|scope.*glass|lens)/i.test(label)
+    && m.transparent && m.opacity > 0.02 && m.opacity < 0.4;
+  if (isOpticLens) {
+    m.transparent = true;
+    m.opacity = Math.min(m.opacity, 0.14);
+    m.depthWrite = false;
+    m.depthTest = true;
+    m.side = THREE.DoubleSide;
+    m.needsUpdate = true;
+    return;
+  }
+
+  const wasBlend = !!m.transparent;
+  if (wasBlend && /decal/i.test(label)) {
+    m.alphaTest = Math.max(m.alphaTest || 0, 0.25);
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -1;
+    m.polygonOffsetUnits = -1;
+  } else if (wasBlend && /reticle/i.test(label)) {
+    m.alphaTest = Math.max(m.alphaTest || 0, 0.35);
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -1;
+    m.polygonOffsetUnits = -1;
+  } else if (wasBlend && m.map && !isProp) {
+    if (/esta_hair/i.test(label)) m.alphaTest = 0;
+    else if (/hair|zombiegirl/i.test(label)) m.alphaTest = Math.max(m.alphaTest || 0, 0.22);
+    else m.alphaTest = Math.max(m.alphaTest || 0, 0.1);
+  }
+  if (m.alphaTest > 0.55) m.alphaTest = 0.5;
+
+  // Гарантируем полную непрозрачность, запись в Z-буфер и двусторонний рендер (исправляет вывернутые нормали и перекрытие фоном)
+  m.transparent = false;
+  m.opacity = 1;
+  m.depthWrite = true;
+  m.depthTest = true;
+  m.colorWrite = true;
+  m.blending = THREE.NormalBlending;
+  if ('transmission' in m && m.transmission > 0) m.transmission = 0;
+  m.side = THREE.DoubleSide;
+  m.needsUpdate = true;
+}
+
 function prepareGltf(gltf, name) {
   const isProp = name.startsWith('prop_');
   const isLamp = name === 'prop_streetlight' || name === 'prop_lantern';
@@ -704,9 +776,14 @@ function prepareGltf(gltf, name) {
       o.receiveShadow = isProp;
       if (o.isSkinnedMesh) o.frustumCulled = false;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
+      // Скрыть служебные/коллизионные пустышки с нулевой непрозрачностью (например, rig-кольца и капсулы в zombie_armored)
+      if (ms.length && ms.every((m) => m && m.transparent && m.opacity <= 0.02)) {
+        o.visible = false;
+        return;
+      }
       for (const m of ms) {
         if (!m) continue;
-        if (m.transparent && m.opacity > 0.95) m.transparent = false;
+        sanitizeModelMaterial(m, o, name);
         if (envMap && 'envMap' in m && !m.envMap) {
           m.envMap = envMap;
           m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : (isProp ? 0.55 : 0.35);
