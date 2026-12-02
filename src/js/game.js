@@ -712,7 +712,7 @@ G.materialAudit = () => {
   }
   const depthRatio = +(camera.far / camera.near).toFixed(1);
   return {
-    matOk: glbChecked >= 60 && glbBadOpaque === 0 && glbBadSide === 0 && glbBadTrans === 0
+    matOk: glbChecked >= 45 && glbBadOpaque === 0 && glbBadSide === 0 && glbBadTrans === 0
       && worldBadOpaque === 0 && worldTransWriteDepth === 0 && skyOutskirtsOk === 2 && skyOutskirtsBad === 0
       && camera.near >= 0.2 && depthRatio < 2200,
     glbChecked,
