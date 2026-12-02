@@ -802,6 +802,18 @@ function findLimbs(scene) {
     if (!best[key] || d < best[key].d) best[key] = { d, names: [upper.name, lower.name] };
   });
   if (!best.legL || !best.legR) return null;
+  // Запасной поиск плеча → предплечья для ригов с IK-кистями (например, shoulderL → arm1L → arm3L)
+  if (!best.armL || !best.armR) {
+    scene.traverse((o) => {
+      if (!o.isBone) return;
+      const t = tokens(o.name);
+      if (!t.some((x) => x === 'shoulder' || x === 'clavicle' || x === 'collar')) return;
+      const side = sideOf(o.name); if (!side || best['arm' + side]) return;
+      const upper = o.children.find((c) => c.isBone && !/ik|pole|ctrl|target|end|twist/i.test(c.name));
+      const lower = upper?.children.find((c) => c.isBone && !/ik|pole|ctrl|target|end|twist/i.test(c.name));
+      if (upper && lower) best['arm' + side] = { d: depth(lower), names: [upper.name, lower.name] };
+    });
+  }
   return Object.fromEntries(Object.entries(best).map(([k, v]) => [k, v.names]));
 }
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _ax = new THREE.Vector3();
@@ -1035,6 +1047,8 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
 // ======================= 3D-ПЕРСОНАЖ ИГРОКА (3-е ЛИЦО И МАГАЗИН ОДЕЖДЫ) =======================
 function clipHasLegStride(clip, limbs) {
   if (!clip) return false;
+  // Исключаем клипы в T-позе ("tpose walk") и танцевальные эмоуты ("groovy", "dance"), чтобы руки персонажа держали оружие
+  if (/tpose|t[-_ ]pose|dance|emote|groovy|taunt/i.test(clip.name || '')) return false;
   const legNames = new Set([...(limbs?.legL || []), ...(limbs?.legR || [])].map((s) => s.toLowerCase()));
   let maxDelta = 0;
   for (const tr of clip.tracks) {
