@@ -361,6 +361,29 @@
       "query": "biohazard oil drum barrel low poly",
       "uid": "2aea0b7d48104e5683f3b788965c4232",
       "isolate": true
+    },
+    "prop_grenade": {
+      "query": "m67 fragmentation grenade",
+      "uid": "05e2a29118c3408eaa574bcec6997aba",
+      "isolate": true
+    }
+  },
+  "players": {
+    "player_ksk": {
+      "query": "tactical soldier rigged",
+      "uid": "110daf3d1884412989e41dc95866c579"
+    },
+    "player_swat": {
+      "query": "swat character",
+      "uid": "15e16f4b988f4dd1b0e71eeff4362e5c"
+    },
+    "player_specops": {
+      "query": "special forces character",
+      "uid": "367a37bf5c0b48e688195d915c5496a2"
+    },
+    "player_hazmat": {
+      "query": "hazmat suit character",
+      "uid": "9d1098bc72a74bb1b6371aef4b987100"
     }
   }
 }

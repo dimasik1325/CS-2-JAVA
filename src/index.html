@@ -69,6 +69,7 @@
       <div class="menu-buttons">
         <button class="mbtn primary" data-action="play">▶ Играть</button>
         <button class="mbtn" data-action="shop">🛒 Магазин оружия</button>
+        <button class="mbtn" data-action="wardrobe">👕 Магазин одежды</button>
         <button class="mbtn" data-action="bestiary">☠ Бестиарий</button>
         <button class="mbtn" data-action="settings">⚙ Настройки</button>
         <button class="mbtn" data-action="graphics">🖥 Графика</button>
@@ -147,7 +148,8 @@
         <div><kbd>I</kbd> Просмотр оружия</div>
         <div><kbd>G</kbd> Граната</div>
         <div><kbd>H</kbd> Аптечка</div>
-        <div><kbd>B</kbd> Магазин (между волнами)</div>
+        <div><kbd>B</kbd> Магазин оружия (между волнами)</div>
+        <div><kbd>O</kbd> Магазин одежды (между волнами)</div>
         <div><kbd>Enter</kbd> Начать волну сразу</div>
         <div><kbd>P</kbd> Пауза</div>
         <div><kbd>F11</kbd> Полный экран</div>
@@ -200,6 +202,36 @@
     </div>
   </div>
 
+  <!-- ===================== МАГАЗИН ОДЕЖДЫ ===================== -->
+  <div id="wardrobe" class="screen panel-screen hidden">
+    <div class="shop wardrobe-box">
+      <div class="shop-top">
+        <h2>Магазин одежды</h2>
+        <div class="wardrobe-cur" id="wardrobeCur"></div>
+        <div class="wallet" id="wardrobeWallet"></div>
+      </div>
+      <div class="shop-body wardrobe-body">
+        <div class="shop-list wardrobe-list" id="wardrobeList"></div>
+        <div class="shop-detail wardrobe-detail" id="wardrobeDetail">
+          <div class="wardrobe-stage-wrap">
+            <canvas id="wardrobeCanvas" width="460" height="290"></canvas>
+            <div class="wardrobe-pose-bar" id="wardrobePoseBar">
+              <button type="button" class="btn small active" data-wpose="idle">Стойка</button>
+              <button type="button" class="btn small" data-wpose="run">Бег</button>
+              <button type="button" class="btn small active" data-wgun="toggle">С оружием</button>
+              <span class="wardrobe-drag-hint">↻ Вращайте мышью / пальцем</span>
+            </div>
+          </div>
+          <div id="wardrobeInfo"></div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <span class="hint" id="wardrobeHint"></span>
+        <button class="btn primary" data-back id="wardrobeBack">Назад</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== ПАУЗА ===================== -->
   <div id="pause" class="screen panel-screen hidden">
     <div class="panel narrow">
@@ -207,6 +239,7 @@
       <div class="menu-buttons center">
         <button class="mbtn primary" data-action="resume">▶ Продолжить [P]</button>
         <button class="mbtn" data-action="inventory">🎒 Инвентарь</button>
+        <button class="mbtn" data-action="wardrobe">👕 Магазин одежды</button>
         <button class="mbtn" data-action="settings">⚙ Настройки</button>
         <button class="mbtn" data-action="graphics">🖥 Графика</button>
         <button class="mbtn" data-action="controls">⌨ Управление</button>
@@ -262,7 +295,8 @@
       <div class="go-stats" id="goStats"></div>
       <div class="menu-buttons center">
         <button class="mbtn primary" data-action="retry">↻ Ещё раз</button>
-        <button class="mbtn" data-action="shop">🛒 Магазин</button>
+        <button class="mbtn" data-action="shop">🛒 Магазин оружия</button>
+        <button class="mbtn" data-action="wardrobe">👕 Магазин одежды</button>
         <button class="mbtn" data-action="quitToMenu">⌂ Главное меню</button>
       </div>
     </div>

@@ -964,3 +964,79 @@ body.touch-mode .center-msg small { font-size: clamp(13px, 2.8vw, 18px); }
   .row { grid-template-columns: 1fr 130px 44px; }
 }
 
+/* ---------- МАГАЗИН ОДЕЖДЫ ---------- */
+.wardrobe-cur {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #3c2222;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #ccc;
+}
+.wardrobe-cur b { color: #5dff8a; margin-left: 4px; }
+.wardrobe-list {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.wcard.outfit-card {
+  min-height: 98px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.wcard.outfit-card .odesc {
+  font-size: 12px;
+  color: #8f8f96;
+  margin: 5px 0 20px;
+  line-height: 1.35;
+}
+.wcard .equipped-tag {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  color: #5dff8a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.wardrobe-stage-wrap {
+  position: relative;
+  border: 1px solid #281a1c;
+  background: radial-gradient(ellipse at 50% 35%, #2d181d 0%, #120b0e 62%, #080608 100%);
+  margin-bottom: 8px;
+}
+#wardrobeCanvas {
+  width: 100%;
+  height: 270px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+#wardrobeCanvas:active { cursor: grabbing; }
+.wardrobe-pose-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  background: rgba(10, 8, 10, 0.86);
+  border-top: 1px solid #24181a;
+}
+.wardrobe-pose-bar .btn.small.active {
+  background: #8a0d0d;
+  border-color: #e22;
+  color: #fff;
+}
+.wardrobe-drag-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: #888;
+}
+#wardrobeInfo h3 { font-size: 23px; margin: 6px 0 2px; }
+#wardrobeInfo .cat { color: #e33; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; }
+#wardrobeInfo p { color: #aaa; font-size: 13px; margin: 6px 0 10px; line-height: 1.4; }
+@media (max-height: 560px), (max-width: 920px) {
+  #wardrobeCanvas { height: 145px; }
+  .wardrobe-cur { font-size: 11px; padding: 4px 8px; }
+  .wardrobe-drag-hint { display: none; }
+}
+
+

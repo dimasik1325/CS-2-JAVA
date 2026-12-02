@@ -41,13 +41,14 @@ async function search(entry, kind) {
 }
 
 async function searchOne(entry, kind, q) {
+  const isChar = kind === 'zombies' || kind === 'players';
   const p = new URLSearchParams({
     type: 'models', q, downloadable: 'true', sort_by: '-likeCount', count: '24',
-    max_face_count: String(entry.maxFaces || (kind === 'zombies' ? 40000 : kind === 'props' ? 35000 : 25000)),
+    max_face_count: String(entry.maxFaces || (isChar ? 40000 : kind === 'props' ? 35000 : 25000)),
   });
-  if (kind === 'zombies') p.set('animated', 'true');
+  if (isChar) p.set('animated', 'true');
   const res = await api(`${API}/search?${p}`);
-  const maxSize = (entry.maxMB || (kind === 'zombies' ? 40 : kind === 'props' ? 60 : 25)) * 1e6;
+  const maxSize = (entry.maxMB || (isChar ? 45 : kind === 'props' ? 60 : 25)) * 1e6;
   for (const m of res.results) {
     if (used.has(m.uid)) continue;
     if (m.isAgeRestricted) continue;
@@ -89,7 +90,7 @@ async function main() {
   const tmp = path.join(ROOT, '.sketchfab-tmp');
   fs.mkdirSync(tmp, { recursive: true });
   let ok = 0, fail = 0;
-  for (const kind of ['zombies', 'weapons', 'props']) {
+  for (const kind of ['zombies', 'weapons', 'props', 'players']) {
     if (!CFG[kind]) continue;
     for (const [name, entry] of Object.entries(CFG[kind])) {
       if (ONLY && !ONLY.includes(name)) continue;
@@ -119,7 +120,7 @@ async function main() {
         if (!r.ok) throw new Error('Ошибка скачивания ' + r.status);
         const raw = path.join(tmp, name + '.raw.glb');
         fs.writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
-        const texSize = (kind === 'zombies' || /^prop_(house|building|warehouse)/.test(name)) ? 1024 : 512;
+        const texSize = (kind === 'zombies' || kind === 'players' || /^prop_(house|building|warehouse)/.test(name)) ? 1024 : 512;
         optimize(raw, out, texSize);
         postProcess(out, entry);
         if (prev) used.delete(prev.uid);

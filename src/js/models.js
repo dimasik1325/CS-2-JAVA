@@ -337,9 +337,44 @@ export function buildPickup(kind) {
   } else if (kind === 'armor') {
     part(boxGeo(0.4, 0.45, 0.15), mat(0x3a4a5a, { metalness: 0.3 }), 0, 0.3, 0, g);
   } else if (kind === 'grenade') {
-    part(sphGeo(0.12, 10), mat(0x3d4a2a), 0, 0.15, 0, g);
+    const gr = cloneGrenadeModel(0.26, false);
+    gr.position.y = 0.03;
+    gr.rotation.z = 0.18;
+    g.add(gr);
   }
   return g;
+}
+
+export function cloneGrenadeModel(targetHeight = 0.22, centerPivot = false) {
+  const wrap = new THREE.Group();
+  const tpl = getPropTemplate('prop_grenade');
+  if (tpl && tpl.parts.length) {
+    const s = targetHeight / Math.max(0.01, tpl.h);
+    const holder = new THREE.Group();
+    for (const p of tpl.parts) {
+      const m = new THREE.Mesh(p.geometry, p.material);
+      m.applyMatrix4(p.matrix);
+      m.castShadow = false;
+      m.receiveShadow = false;
+      holder.add(m);
+    }
+    holder.scale.setScalar(s);
+    if (centerPivot) holder.position.y = -targetHeight * 0.5;
+    wrap.add(holder);
+    return wrap;
+  }
+  // Запасная процедурная граната M67 (до загрузки prop_grenade.glb)
+  const holder = new THREE.Group();
+  const r = targetHeight * 0.38;
+  const body = part(sphGeo(r, 12), mat(0x3f4d2b, { roughness: 0.55, metalness: 0.25 }), 0, r, 0, holder);
+  body.scale.set(1, 1.08, 1);
+  part(cylGeo(r * 0.34, r * 0.42, r * 0.42, 10), mat(0x6e7378, { metalness: 0.75, roughness: 0.32 }), 0, r * 2.08, 0, holder);
+  part(boxGeo(r * 0.24, r * 1.25, r * 0.55), mat(0x565c49, { metalness: 0.6, roughness: 0.4 }), 0, r * 1.48, r * 0.62, holder);
+  const ring = part(cylGeo(r * 0.28, r * 0.28, r * 0.06, 10), mat(0xc8b464, { metalness: 0.85, roughness: 0.25 }), -r * 0.38, r * 2.05, 0, holder);
+  ring.rotation.x = Math.PI / 2;
+  if (centerPivot) holder.position.y = -targetHeight * 0.5;
+  wrap.add(holder);
+  return wrap;
 }
 
 // ======================= .GLB МОДЕЛИ (Sketchfab) =======================
@@ -352,7 +387,7 @@ export const PROP_IDS = [
   'prop_house_1', 'prop_house_2',
   'prop_building_brick', 'prop_building_old', 'prop_building_tower', 'prop_warehouse',
   'prop_streetlight', 'prop_lantern',
-  'prop_barrel', 'prop_barrel_bio',
+  'prop_barrel', 'prop_barrel_bio', 'prop_grenade',
 ];
 export function getPropTemplate(name) {
   return customModels[name]?.userData?.propTemplate || null;
@@ -368,7 +403,7 @@ async function getModelSources() {
     const sources = [];
     try {
       const r = await fetch('../models/sketchfab.json');
-      if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}, cfg.props || {}); }
+      if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}, cfg.props || {}, cfg.players || {}); }
     } catch (e) { /* нет конфига */ }
     try {
       if (window.native?.externalModels) {
@@ -686,11 +721,33 @@ function prepareGltf(gltf, name) {
     }
   });
   const info = modelInfo[name] = {};
-  if (isProp) {
+  if (isProp || name.startsWith('player_')) {
     try { info.hiddenBackdrops = cleanPropScene(gltf.scene); } catch (e) { /* ignore */ }
-    if (modelCfg[name]?.isolate) {
+    if (isProp && modelCfg[name]?.isolate) {
       try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
     }
+  }
+  if (name.startsWith('player_')) {
+    // Скрыть вшитое мелкое оружие в руках персонажа, чтобы не пересекалось с реальным экипированным оружием игрока
+    let allTris = 0;
+    const meshList = [];
+    gltf.scene.traverse((o) => {
+      if (o.isMesh && o.visible && o.geometry?.attributes?.position) {
+        const tc = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+        allTris += tc;
+        meshList.push({ o, tc });
+      }
+    });
+    let hiddenProps = 0;
+    for (const { o, tc } of meshList) {
+      const mNames = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => m?.name || '').join(' ');
+      const label = (o.name || '') + ' ' + mNames;
+      if (tc < allTris * 0.35 && /(?:^|[^a-z])(gun|rifle|pistol|weapon|carbine|smg|shotgun|ak47|m4a1|knife_blade)(?:$|[^a-z])/i.test(label)) {
+        o.visible = false;
+        hiddenProps++;
+      }
+    }
+    if (hiddenProps) info.hiddenHeldProps = hiddenProps;
   }
   const bb = new THREE.Box3().setFromObject(gltf.scene);
   info.size = bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toPrecision(3));
@@ -709,13 +766,14 @@ function prepareGltf(gltf, name) {
       info.parts = t.parts.length;
     }
   }
-  if (name.startsWith('zombie_')) {
+  if (name.startsWith('zombie_') || name.startsWith('player_')) {
     info.rootMotion = [];
     for (const c of gltf.animations) inPlace(c, info.rootMotion);
     const find = (re) => gltf.animations.find((a) => re.test(a.name));
     gltf.userData.clips = {
-      walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|death|die|attack|punch|bite|hit|slash|swing|claw|strike|scream|skill|spotted|pose/i.test(a.name)) || null,
-      run: find(/run|sprint/i) || null,
+      idle: find(/idle|stand|breath|wait/i) || null,
+      walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|stand|breath|wait|death|die|attack|punch|bite|hit|slash|swing|claw|strike|scream|skill|spotted|pose/i.test(a.name)) || null,
+      run: find(/run|sprint|jog/i) || null,
       attack: find(/attack|punch|bite|hit|slash|swing|claw|strike/i) || null,
       death: find(/death|die|dying|dead/i) || null,
     };
@@ -973,3 +1031,374 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   g.add(muzzle);
   return { group: g, muzzle, spinner: null };
 }
+
+// ======================= 3D-ПЕРСОНАЖ ИГРОКА (3-е ЛИЦО И МАГАЗИН ОДЕЖДЫ) =======================
+function clipHasLegStride(clip, limbs) {
+  if (!clip) return false;
+  const legNames = new Set([...(limbs?.legL || []), ...(limbs?.legR || [])].map((s) => s.toLowerCase()));
+  let maxDelta = 0;
+  for (const tr of clip.tracks) {
+    if (!tr.name.endsWith('.quaternion')) continue;
+    const boneName = tr.name.slice(0, -11).split(/[/.]/).pop().toLowerCase();
+    const isLeg = legNames.has(boneName) || /upleg|thigh|calf|shin|leg|hip/i.test(boneName);
+    if (!isLeg) continue;
+    const v = tr.values;
+    if (v.length < 8) continue;
+    for (let i = 4; i < v.length; i += 4) {
+      const dot = Math.abs(v[0] * v[i] + v[1] * v[i + 1] + v[2] * v[i + 2] + v[3] * v[i + 3]);
+      const ang = 2 * Math.acos(Math.min(1, dot));
+      if (ang > maxDelta) maxDelta = ang;
+    }
+  }
+  return maxDelta > 0.16;
+}
+
+function detectHumanoidYaw(model, limbs) {
+  if (!limbs) return 0;
+  model.updateMatrixWorld(true);
+  const pair = (limbs.armL && limbs.armR) ? [limbs.armL[0], limbs.armR[0]] : (limbs.legL && limbs.legR ? [limbs.legL[0], limbs.legR[0]] : null);
+  if (!pair) return 0;
+  const bL = model.getObjectByName(pair[0]), bR = model.getObjectByName(pair[1]);
+  if (!bL || !bR) return 0;
+  const pL = bL.getWorldPosition(new THREE.Vector3());
+  const pR = bR.getWorldPosition(new THREE.Vector3());
+  const left = pL.sub(pR); left.y = 0;
+  if (left.lengthSq() < 1e-6) return 0;
+  left.normalize();
+  // В правой системе координат: LEFT × UP = направление ВПЕРЁД (грудь/лицо персонажа)
+  const fwd = new THREE.Vector3().crossVectors(left, new THREE.Vector3(0, 1, 0)).normalize();
+  return -Math.atan2(fwd.x, fwd.z);
+}
+
+function setupPlayerProcRig(model, limbs, root) {
+  const P = {};
+  for (const k of ['legL', 'legR', 'armL', 'armR']) {
+    const l = limbs?.[k]; if (!l) continue;
+    const a = model.getObjectByName(l[0]), b = model.getObjectByName(l[1]);
+    if (a && b) P[k] = { a, b, a0: a.quaternion.clone(), b0: b.quaternion.clone() };
+  }
+  if (!P.legL || !P.legR) return null;
+  root.updateMatrixWorld(true);
+  // Поставить руки из T/A-позы в боевую стойку стрелка (персонаж смотрит в +Z, правая рука на -X, левая на +X)
+  const poseArm = (L, upperDir, foreDir) => {
+    if (!L) return;
+    const pa = L.a.getWorldPosition(new THREE.Vector3()), pb = L.b.getWorldPosition(new THREE.Vector3());
+    const cur = pb.sub(pa);
+    if (cur.lengthSq() > 1e-6) {
+      cur.normalize();
+      const qw = new THREE.Quaternion().setFromUnitVectors(cur, upperDir.clone().normalize());
+      const qp = L.a.parent.getWorldQuaternion(new THREE.Quaternion());
+      L.a.quaternion.premultiply(qp.clone().invert().multiply(qw).multiply(qp));
+      L.a0.copy(L.a.quaternion);
+      root.updateMatrixWorld(true);
+    }
+    const hand = L.b.children.find((c) => c.isBone);
+    if (hand) {
+      const pc = L.b.getWorldPosition(new THREE.Vector3()), ph = hand.getWorldPosition(new THREE.Vector3());
+      const cur2 = ph.sub(pc);
+      if (cur2.lengthSq() > 1e-6) {
+        cur2.normalize();
+        const qw2 = new THREE.Quaternion().setFromUnitVectors(cur2, foreDir.clone().normalize());
+        const qp2 = L.b.parent.getWorldQuaternion(new THREE.Quaternion());
+        L.b.quaternion.premultiply(qp2.clone().invert().multiply(qw2).multiply(qp2));
+        L.b0.copy(L.b.quaternion);
+        root.updateMatrixWorld(true);
+      }
+    }
+  };
+  poseArm(P.armR, new THREE.Vector3(-0.06, -0.58, 0.72), new THREE.Vector3(0.08, -0.02, 0.98));
+  poseArm(P.armL, new THREE.Vector3(-0.34, -0.62, 0.68), new THREE.Vector3(-0.42, 0.04, 0.90));
+
+  const proc = {
+    phase: 0,
+    moveBlend: 0,
+    breath: Math.random() * 6,
+    update(dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0, meleeK = 0) {
+      proc.breath += dt * 2.2;
+      const targetBlend = Math.min(1.35, Math.max(0, moveK));
+      proc.moveBlend += (targetBlend - proc.moveBlend) * Math.min(1, dt * 10);
+      if (proc.moveBlend > 0.02) proc.phase += dt * (4.6 + proc.moveBlend * 3.4);
+      const amp = proc.moveBlend * (1 - airK * 0.55);
+      const s = Math.sin(proc.phase) * amp;
+      const c = Math.cos(proc.phase) * amp;
+      root.getWorldQuaternion(_q1);
+      const ax = _ax.set(1, 0, 0).applyQuaternion(_q1).clone();
+      const crouchHip = crouchK * 0.55 + airK * 0.35;
+      const crouchKnee = crouchK * 0.95 + airK * 0.65;
+      swing(P.legL.a, P.legL.a0, ax, -s * 0.52 - crouchHip);
+      swing(P.legR.a, P.legR.a0, ax, s * 0.52 - crouchHip);
+      swing(P.legL.b, P.legL.b0, ax, Math.max(0, c) * 0.82 + crouchKnee);
+      swing(P.legR.b, P.legR.b0, ax, Math.max(0, -c) * 0.82 + crouchKnee);
+      const aimPitch = -Math.max(-0.75, Math.min(0.75, pitch)) * 0.55;
+      const idleSway = Math.sin(proc.breath) * 0.025;
+      if (P.armR) {
+        swing(P.armR.a, P.armR.a0, ax, aimPitch - actionKick * 0.28 - meleeK * 0.85 + s * 0.06 + idleSway);
+      }
+      if (P.armL) {
+        swing(P.armL.a, P.armL.a0, ax, aimPitch * 0.85 - actionKick * 0.18 + meleeK * 0.25 - s * 0.08 - idleSway);
+      }
+    },
+  };
+  return proc;
+}
+
+function buildProceduralPlayer(palette = {}, height = 1.78) {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const s = height / 1.78;
+  const mCloth = mat(palette.cloth ?? 0x4b5838, { roughness: 0.78 });
+  const mVest = mat(palette.vest ?? 0x2a3122, { roughness: 0.65, metalness: 0.2 });
+  const mPants = mat(palette.pants ?? 0x343d29, { roughness: 0.82 });
+  const mHelmet = mat(palette.helmet ?? 0x3b462e, { roughness: 0.5, metalness: 0.3 });
+  const mVisor = mat(palette.visor ?? 0x24343f, { roughness: 0.2, metalness: 0.75, emissive: palette.visor ?? 0x112233, emissiveIntensity: 0.25 });
+  const mSkin = mat(palette.skin ?? 0xd2a684, { roughness: 0.75 });
+  const mBoot = mat(0x181a1d, { roughness: 0.7 });
+
+  const hip = new THREE.Group(); hip.position.y = 0.92 * s; body.add(hip);
+  part(boxGeo(0.36 * s, 0.16 * s, 0.22 * s), mPants, 0, 0, 0, hip);
+  const torso = new THREE.Group(); torso.position.y = 0.08 * s; hip.add(torso);
+  part(boxGeo(0.40 * s, 0.48 * s, 0.24 * s), mCloth, 0, 0.24 * s, 0, torso);
+  part(boxGeo(0.43 * s, 0.36 * s, 0.27 * s), mVest, 0, 0.25 * s, 0.01 * s, torso);
+  // тактический рюкзак / баллон на спине (-Z, так как лицо в +Z)
+  part(boxGeo(0.28 * s, 0.34 * s, 0.13 * s), mVest, 0, 0.26 * s, -0.18 * s, torso);
+
+  const head = new THREE.Group(); head.position.y = 0.52 * s; torso.add(head);
+  part(boxGeo(0.22 * s, 0.24 * s, 0.22 * s), mSkin, 0, 0.12 * s, 0, head);
+  part(boxGeo(0.25 * s, 0.15 * s, 0.25 * s), mHelmet, 0, 0.19 * s, -0.01 * s, head);
+  part(boxGeo(0.21 * s, 0.08 * s, 0.04 * s), mVisor, 0, 0.14 * s, 0.115 * s, head);
+
+  const makeLeg = (x) => {
+    const u = new THREE.Group(); u.position.set(x * s, -0.04 * s, 0); hip.add(u);
+    part(boxGeo(0.15 * s, 0.44 * s, 0.16 * s), mPants, 0, -0.22 * s, 0, u);
+    const l = new THREE.Group(); l.position.y = -0.44 * s; u.add(l);
+    part(boxGeo(0.13 * s, 0.40 * s, 0.14 * s), mPants, 0, -0.20 * s, 0, l);
+    part(boxGeo(0.14 * s, 0.10 * s, 0.22 * s), mBoot, 0, -0.41 * s, 0.03 * s, l);
+    return { u, l };
+  };
+  const legL = makeLeg(0.10), legR = makeLeg(-0.10);
+
+  const makeArm = (x) => {
+    const u = new THREE.Group(); u.position.set(x * s, 0.44 * s, 0); torso.add(u);
+    part(boxGeo(0.12 * s, 0.30 * s, 0.12 * s), mCloth, 0, -0.15 * s, 0, u);
+    const l = new THREE.Group(); l.position.y = -0.28 * s; u.add(l);
+    part(boxGeo(0.10 * s, 0.28 * s, 0.10 * s), mCloth, 0, -0.14 * s, 0, l);
+    return { u, l };
+  };
+  const armL = makeArm(0.26), armR = makeArm(-0.26);
+
+  let phase = 0, blend = 0, breath = 0;
+  const updateProc = (dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0, meleeK = 0) => {
+    breath += dt * 2.2;
+    blend += (Math.min(1.35, Math.max(0, moveK)) - blend) * Math.min(1, dt * 10);
+    if (blend > 0.02) phase += dt * (4.8 + blend * 3.4);
+    const amp = blend * (1 - airK * 0.5);
+    const sw = Math.sin(phase) * amp, cw = Math.cos(phase) * amp;
+    hip.position.y = (0.92 - crouchK * 0.28) * s + Math.abs(sw) * 0.025 * s;
+    torso.rotation.x = crouchK * 0.25 + blend * 0.08;
+    legL.u.rotation.x = -sw * 0.55 - crouchK * 0.55;
+    legR.u.rotation.x = sw * 0.55 - crouchK * 0.55;
+    legL.l.rotation.x = Math.max(0, cw) * 0.8 + crouchK * 0.95;
+    legR.l.rotation.x = Math.max(0, -cw) * 0.8 + crouchK * 0.95;
+    const aim = -Math.max(-0.75, Math.min(0.75, pitch)) * 0.65;
+    armR.u.rotation.x = -1.05 + aim - actionKick * 0.32 - meleeK * 0.9 + Math.sin(breath) * 0.02;
+    armR.u.rotation.z = 0.08;
+    armR.l.rotation.x = -0.38;
+    armL.u.rotation.x = -1.0 + aim * 0.85 - actionKick * 0.2 + meleeK * 0.2;
+    armL.u.rotation.y = -0.42;
+    armL.l.rotation.x = -0.45;
+  };
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  return { root, body, updateProc };
+}
+
+export function clonePlayerModel(outfit, height = 1.78) {
+  const id = typeof outfit === 'string' ? outfit : (outfit?.id || 'ksk');
+  const name = 'player_' + id;
+  const gltf = customModels[name];
+  const cfg = modelCfg[name] || {};
+
+  let root, body, mixer = null, procRig = null, fallbackProc = null, isCustom = false;
+  const actions = {};
+
+  if (gltf) {
+    isCustom = true;
+    root = new THREE.Group();
+    body = new THREE.Group(); root.add(body);
+    const holder = new THREE.Group(); body.add(holder);
+    const model = SkeletonUtils.clone(gltf.scene);
+    holder.add(model);
+    model.traverse((o) => {
+      if (o.isSkinnedMesh) { o.boundingBox = null; o.boundingSphere = null; o.frustumCulled = false; }
+      if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; }
+    });
+
+    const limbs = gltf.userData.limbs;
+    const autoYaw = cfg.rotY !== undefined ? cfg.rotY : detectHumanoidYaw(model, limbs);
+    holder.rotation.set(cfg.rotX || 0, autoYaw, cfg.rotZ || 0);
+
+    const clips = gltf.userData.clips || {};
+    const hasWalkStride = clipHasLegStride(clips.walk, limbs) || clipHasLegStride(clips.run, limbs);
+
+    if (hasWalkStride && !cfg.procedural) {
+      mixer = new THREE.AnimationMixer(model);
+      const walkClip = clipHasLegStride(clips.walk, limbs) ? clips.walk : clips.run;
+      if (walkClip) actions.walk = mixer.clipAction(walkClip);
+      if (clips.run && clips.run !== walkClip && clipHasLegStride(clips.run, limbs)) actions.run = mixer.clipAction(clips.run);
+      if (clips.idle && clips.idle !== walkClip) actions.idle = mixer.clipAction(clips.idle);
+      if (actions.idle) {
+        actions.idle.play();
+        if (actions.walk) { actions.walk.play(); actions.walk.setEffectiveWeight(0); }
+        if (actions.run) { actions.run.play(); actions.run.setEffectiveWeight(0); }
+      } else if (actions.walk) {
+        actions.walk.play();
+      }
+      mixer.update(0);
+    } else if (limbs) {
+      procRig = setupPlayerProcRig(model, limbs, root);
+      if (procRig) procRig.update(0, 0, 0, 0, 0, 0, 0);
+    } else if (gltf.animations[0]) {
+      mixer = new THREE.AnimationMixer(model);
+      actions.idle = mixer.clipAction(gltf.animations[0]);
+      actions.idle.play();
+      mixer.update(0);
+    }
+
+    holder.updateMatrixWorld(true);
+    const bx = visibleBox(holder);
+    const sz = bx.getSize(new THREE.Vector3());
+    if (sz.y > 1e-3) {
+      const k = (height / sz.y) * (cfg.scale || 1);
+      holder.scale.setScalar(k);
+      holder.updateMatrixWorld(true);
+      const bx2 = visibleBox(holder);
+      const c = bx2.getCenter(new THREE.Vector3());
+      holder.position.set(-c.x, -bx2.min.y, -c.z);
+    }
+  } else {
+    const built = buildProceduralPlayer(outfit?.palette, height);
+    root = built.root;
+    body = built.body;
+    fallbackProc = built.updateProc;
+  }
+
+  // Крепление текущего оружия в руках персонажа (персонаж смотрит в +Z, правая рука на -X)
+  const weaponMount = new THREE.Group();
+  weaponMount.position.set(-0.19, height * 0.66, 0.24);
+  body.add(weaponMount);
+  const weaponPivot = new THREE.Group();
+  weaponPivot.rotation.y = Math.PI; // оружие строится стволом в -Z → разворачиваем в +Z
+  weaponMount.add(weaponPivot);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.04, -0.55);
+  weaponPivot.add(muzzle);
+
+  let curWeaponId = null;
+  let actionKick = 0;
+  let meleeSwingT = 0;
+  let strideBob = 0;
+
+  function setWeapon(wDef) {
+    const nextId = wDef?.id || null;
+    if (nextId === curWeaponId) return;
+    curWeaponId = nextId;
+    while (weaponPivot.children.length) weaponPivot.remove(weaponPivot.children[0]);
+    if (!wDef) {
+      muzzle.position.set(0, 0.04, -0.45);
+      weaponPivot.add(muzzle);
+      return;
+    }
+    const wName = 'weapon_' + wDef.id;
+    const cm = customModels[wName];
+    const tpLen = Math.min(1.05, Math.max(0.32, (wDef.vmLen || 0.65) * 0.92));
+    const wm = cm ? cloneCustomWeapon(cm, tpLen, wName, wDef.cat === 'melee') : buildWeapon(wDef);
+    wm.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    weaponPivot.add(wm.group);
+    muzzle.position.copy(wm.muzzle.position);
+    weaponPivot.add(muzzle);
+  }
+
+  function triggerAction(kind = 'shoot') {
+    if (kind === 'melee' || kind === 'throw') meleeSwingT = 1.0;
+    else actionKick = Math.min(1.0, actionKick + 0.65);
+  }
+
+  function update(dt, state = {}) {
+    const speed = state.speed || 0;
+    const sprint = !!state.sprint;
+    const crouchK = state.crouch ? 1 : 0;
+    const airK = state.onGround === false ? 1 : 0;
+    const pitch = state.pitch || 0;
+    const moveK = speed / 4.6;
+
+    actionKick = Math.max(0, actionKick - dt * 5.5);
+    meleeSwingT = Math.max(0, meleeSwingT - dt * 3.4);
+    const meleeArc = meleeSwingT > 0 ? Math.sin(meleeSwingT * Math.PI) : 0;
+
+    if (state.dead) {
+      const fall = Math.min(1, (state.deadT || 0) * 2.2);
+      body.rotation.x = -fall * 1.42;
+      body.position.y = fall * 0.12;
+      return;
+    }
+
+    if (mixer) {
+      const moving = speed > 0.22;
+      if (actions.idle) {
+        const wMove = moving ? Math.min(1, speed / 2.2) : 0;
+        const useRun = sprint && !!actions.run && speed > 5.0;
+        actions.idle.setEffectiveWeight(1 - wMove);
+        if (actions.walk) {
+          actions.walk.setEffectiveWeight(useRun ? 0 : wMove);
+          actions.walk.timeScale = Math.max(0.65, Math.min(1.65, speed / 3.8));
+        }
+        if (actions.run) {
+          actions.run.setEffectiveWeight(useRun ? wMove : 0);
+          actions.run.timeScale = Math.max(0.75, Math.min(1.45, speed / 6.2));
+        }
+        mixer.update(dt);
+      } else if (actions.walk) {
+        if (moving) {
+          actions.walk.timeScale = Math.max(0.55, Math.min(1.75, speed / 4.0));
+          mixer.update(dt);
+        } else {
+          // Плавно довести шаг до спокойной стойки, чтобы не шагал на месте
+          actions.walk.timeScale = 0;
+        }
+      } else {
+        mixer.update(dt);
+      }
+      // Плавное приседание и наклон корпуса при беге для клиповых моделей
+      const targetScaleY = state.crouch ? 0.76 : 1.0;
+      body.scale.y += (targetScaleY - body.scale.y) * Math.min(1, dt * 10);
+      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + (state.crouch ? 0.12 : 0);
+      body.position.y = 0;
+    } else if (procRig) {
+      procRig.update(dt, moveK, pitch, crouchK, airK, actionKick, meleeArc);
+      const targetY = -crouchK * 0.24 * height;
+      body.position.y += (targetY - body.position.y) * Math.min(1, dt * 10);
+      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + crouchK * 0.14;
+      body.scale.y = 1;
+    } else if (fallbackProc) {
+      fallbackProc(dt, moveK, pitch, crouchK, airK, actionKick, meleeArc);
+      body.position.y = 0;
+      body.rotation.x = 0;
+    } else {
+      if (speed > 0.2) strideBob += dt * (5 + moveK * 3);
+      body.position.y = speed > 0.2 ? Math.abs(Math.sin(strideBob)) * 0.04 : 0;
+    }
+
+    // Положение и наклон оружия в руках
+    const ads = state.ads || 0;
+    const baseY = height * (state.crouch ? 0.53 : 0.66);
+    weaponMount.position.set(
+      -0.19 + ads * 0.05,
+      baseY + ads * 0.04,
+      0.24 - actionKick * 0.07 + meleeArc * 0.16,
+    );
+    weaponMount.rotation.x = -Math.max(-0.8, Math.min(0.8, pitch)) * 0.65 - actionKick * 0.18 + meleeArc * 0.75;
+    weaponMount.rotation.y = meleeArc * 0.45;
+  }
+
+  return { root, body, weaponMount, muzzle, setWeapon, triggerAction, update, isCustom, id };
+}
+

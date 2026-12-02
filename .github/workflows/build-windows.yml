@@ -111,6 +111,7 @@ jobs:
           $firstLine = (Get-Content smoke.txt -TotalCount 1) -replace '%', '%25'
           Write-Output "::notice title=smoke::$firstLine"
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL (_worldProps|prop_)' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=prop::$t" }
+          Get-Content smoke.txt | Where-Object { $_ -match '^MODEL player_' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=player::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL (zombie_|weapon_)' } | Select-Object -First 6 | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=model::$t" }
           if (-not (Select-String -Path smoke.txt -Pattern '"renderer":true' -Quiet)) { throw "Smoke test failed: renderer not ready" }
           if (-not (Select-String -Path smoke.txt -Pattern '"loadingHidden":true' -Quiet)) { throw "Smoke test failed: loading screen stuck" }

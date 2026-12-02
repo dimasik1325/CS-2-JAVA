@@ -32,6 +32,7 @@ const DEFAULTS = {
   showHitmarkers: true,
   cameraShake: true,
   // графика
+  cameraMode: 'first', // 'first' | 'third'
   quality: INITIAL_QUALITY,
   ...GRAPHICS_PRESETS[INITIAL_QUALITY],
   brightness: 1.0,
@@ -84,3 +85,54 @@ const SAVE_DEFAULTS = {
 export const save = load('zs_save_v1', SAVE_DEFAULTS);
 export function persist() { localStorage.setItem('zs_save_v1', JSON.stringify(save)); }
 export function resetSave() { Object.assign(save, structuredClone(SAVE_DEFAULTS)); persist(); }
+
+export const PLAYER_OUTFITS = [
+  {
+    id: 'ksk',
+    name: 'Оперативник KSK',
+    cat: 'Штурмовой отряд',
+    price: 0,
+    desc: 'Армейский камуфляж «Флектарн», тактический шлем и полевой ранец бойца спецназначения. Базовый комплект зачистки.',
+    palette: { cloth: 0x4b5838, vest: 0x2f3824, pants: 0x38422b, helmet: 0x3b462e, skin: 0xd2a684, visor: 0x1b221a },
+  },
+  {
+    id: 'swat',
+    name: 'Штурмовик SWAT',
+    cat: 'Городской спецназ',
+    price: 500,
+    desc: 'Тёмно-синяя городская форма спецподразделения с усиленным бронежилетом, наколенниками и штурмовой балаклавой.',
+    palette: { cloth: 0x1e2838, vest: 0x12161f, pants: 0x18202c, helmet: 0x151a24, skin: 0xc89e7e, visor: 0x22364a },
+  },
+  {
+    id: 'specops',
+    name: 'Агент Разведки',
+    cat: 'Ночные операции',
+    price: 1200,
+    desc: 'Облегчённый стелс-комбинезон секретного подразделения с тактическими очками ночного видения и разгрузкой.',
+    palette: { cloth: 0x2b2d35, vest: 0x1b1d24, pants: 0x20222a, helmet: 0x24343f, skin: 0xdcb294, visor: 0x2ce89a },
+  },
+  {
+    id: 'hazmat',
+    name: 'Ликвидатор РХБЗ',
+    cat: 'Биозащита',
+    price: 2200,
+    desc: 'Герметичный оранжевый скафандр биозащиты с панорамным забралом и баллонами дыхательной смеси для красной зоны.',
+    palette: { cloth: 0xd45b18, vest: 0x3a322c, pants: 0xb84a12, helmet: 0xe07020, skin: 0xc89e7e, visor: 0x38d4ff },
+  },
+];
+export const OUTFIT_MAP = Object.fromEntries(PLAYER_OUTFITS.map((o) => [o.id, o]));
+
+const WARDROBE_DEFAULTS = {
+  owned: ['ksk'],
+  equipped: 'ksk',
+};
+export const wardrobe = load('zs_wardrobe_v1', WARDROBE_DEFAULTS);
+if (!Array.isArray(wardrobe.owned) || !wardrobe.owned.includes('ksk')) {
+  wardrobe.owned = ['ksk', ...(Array.isArray(wardrobe.owned) ? wardrobe.owned : [])];
+}
+if (!OUTFIT_MAP[wardrobe.equipped] || !wardrobe.owned.includes(wardrobe.equipped)) {
+  wardrobe.equipped = 'ksk';
+}
+export function persistWardrobe() { localStorage.setItem('zs_wardrobe_v1', JSON.stringify(wardrobe)); }
+export function resetWardrobe() { Object.assign(wardrobe, structuredClone(WARDROBE_DEFAULTS)); persistWardrobe(); }
+

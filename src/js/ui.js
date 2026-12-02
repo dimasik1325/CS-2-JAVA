@@ -1,9 +1,9 @@
 // Интерфейс: экраны меню, настройки, графика, магазин, бестиарий, HUD
 import * as THREE from 'three';
-import { settings, saveSettings, resetSettings, applyPreset, GRAPHICS_PRESETS, DIFFICULTY, save, persist, resetSave } from './settings.js';
+import { settings, saveSettings, resetSettings, applyPreset, GRAPHICS_PRESETS, DIFFICULTY, save, persist, resetSave, PLAYER_OUTFITS, OUTFIT_MAP, wardrobe, persistWardrobe, resetWardrobe } from './settings.js';
 import { WEAPONS, WEAPON_MAP, CATEGORIES, statBars, upgradeCost, upgradeMult, UPGRADE_MAX, SUPPLIES } from './weapons.js';
 import { ZOMBIE_TYPES } from './zombies.js';
-import { buildWeapon, buildZombie, customModels, cloneCustomWeapon } from './models.js';
+import { buildWeapon, buildZombie, customModels, cloneCustomWeapon, clonePlayerModel, cloneGrenadeModel } from './models.js';
 import { audio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +25,7 @@ export const ui = {
     this.buildDifficulty();
     this.buildBestiary();
     shop.init(G);
+    wardrobeShop.init(G);
     inventory.init(G);
     terminal.init(G);
   },
@@ -42,6 +43,7 @@ export const ui = {
     this.stack.push(id);
     $(id).classList.remove('hidden');
     if (id === 'shop') shop.open();
+    if (id === 'wardrobe') wardrobeShop.open();
     if (id === 'inventory') inventory.open();
     if (id === 'graphics') this.refreshGraphics();
     if (id === 'settings') this.refreshSettings();
@@ -63,10 +65,12 @@ export const ui = {
       lantern: '💡 Парковый фонарь',
       barrel: '🛢️ Взрывная бочка',
       barrel_bio: '☣️ Бочка биохазард',
+      grenade: '💣 Осколочная граната M67',
     };
     const label = (k) => {
       const [kind, id] = k.split(/_(.+)/);
       if (kind === 'prop') return PROP_LABELS[id] || ('🏗️ ' + id);
+      if (kind === 'player') return '👕 ' + (OUTFIT_MAP[id]?.name || id);
       return kind === 'zombie' ? '🧟 ' + (ZOMBIE_TYPES[id]?.name || id) : '🔫 ' + (WEAPON_MAP[id]?.name || id);
     };
     const rows = Object.entries(credits).map(([k, c]) => `<tr><td>${esc(label(k))}</td><td>«${esc(c.name)}»</td><td>${esc(c.author)}</td><td>${esc(c.license)}</td></tr>`).join('');
@@ -87,6 +91,7 @@ export const ui = {
     const id = this.stack.pop();
     $(id).classList.add('hidden');
     if (id === 'shop') shop.close();
+    if (id === 'wardrobe') wardrobeShop.close();
     if (id === 'inventory') inventory.close();
     const cur = this.stack[this.stack.length - 1];
     if (cur && $(cur)) $(cur).classList.remove('hidden');
@@ -96,9 +101,11 @@ export const ui = {
   top() { return this.stack[this.stack.length - 1]; },
 
   updateMenuStats() {
+    const eq = OUTFIT_MAP[wardrobe.equipped]?.name || 'Оперативник KSK';
     $('menuStats').innerHTML = `
       Деньги: <b>$${fmt(save.money)}</b><br>
       Оружия открыто: <b>${save.owned.length} / ${WEAPONS.length}</b><br>
+      Одежда открыта: <b>${wardrobe.owned.length} / ${PLAYER_OUTFITS.length}</b> (${eq})<br>
       Рекорд волн: <b>${save.best.wave}</b><br>
       Рекорд очков: <b>${fmt(save.best.score)}</b><br>
       Всего убито зомби: <b>${fmt(save.totalKills)}</b>`;
@@ -167,7 +174,7 @@ export const ui = {
     for (const it of this.settingsItems) this._row(form, it);
     $('resetSettings').onclick = () => { resetSettings(); this.refreshSettings(); this.refreshGraphics(); this.G.applySettings('all'); };
     $('resetProgress').onclick = () => {
-      if (confirm('Сбросить весь прогресс (деньги, оружие, рекорды)?')) { resetSave(); this.G.notifySaveReset?.(); }
+      if (confirm('Сбросить весь прогресс (деньги, оружие, одежду, рекорды)?')) { resetSave(); resetWardrobe(); this.G.notifySaveReset?.(); }
     };
   },
   refreshSettings() { for (const it of this.settingsItems) it.refresh?.(); },
@@ -181,7 +188,8 @@ export const ui = {
       row.appendChild(b);
     }
     this.gfxItems = [
-      { section: 'Изображение' },
+      { section: 'Камера и изображение' },
+      { key: 'cameraMode', label: 'Вид камеры', type: 'select', options: [['first', 'От первого лица'], ['third', 'От третьего лица']] },
       { key: 'resScale', label: 'Масштаб разрешения', type: 'range', min: 0.5, max: 1.5, step: 0.05, pct: true, gfx: true },
       { key: 'antialias', label: 'Сглаживание (MSAA)', type: 'check', gfx: true },
       { key: 'brightness', label: 'Яркость', type: 'range', min: 0.5, max: 2, step: 0.05, pct: true },
@@ -386,7 +394,10 @@ export const shop = {
 
   renderSupplies(list) {
     this.holder.clear();
-    $('detailInfo').innerHTML = `<h3>Снаряжение</h3><p>Расходники помогают пережить поздние волны. Аптечки и гранаты сохраняются между забегами.</p>`;
+    const gr = cloneGrenadeModel(0.95, true);
+    gr.rotation.z = 0.22;
+    this.holder.add(gr);
+    $('detailInfo').innerHTML = `<div class="cat">Снаряжение</div><h3>Осколочная граната M67 и расходники</h3><p>Расходники помогают пережить поздние волны. На витрине — 3D-модель осколочной гранаты M67 (клавиша <kbd>G</kbd> или кнопка 💣).</p>`;
     const G = this.G;
     for (const s of SUPPLIES) {
       const have = s.id === 'medkit' ? save.supplies.medkits : s.id === 'grenade' ? save.supplies.grenades : s.id === 'armor' ? (G.inGame ? Math.round(G.player.armor) : (save.supplies.armor ? 100 : 0)) : '';
@@ -846,3 +857,250 @@ export const hud = {
     ctx.restore();
   },
 };
+
+// ======================= МАГАЗИН ОДЕЖДЫ (ГАРДЕРОБ) =======================
+export const wardrobeShop = {
+  G: null,
+  selected: 'ksk',
+  pose: 'idle', // 'idle' | 'run'
+  showGun: true,
+  renderer: null,
+  canvas: null,
+  scene: null,
+  camera: null,
+  holder: null,
+  avatar: null,
+  avatarKey: '',
+  running: false,
+  dragging: false,
+  dragX: 0,
+  spinYaw: 0.35,
+  lastT: 0,
+
+  init(G) {
+    this.G = G;
+    this.selected = wardrobe.equipped || 'ksk';
+    const canvas = $('wardrobeCanvas');
+    this.canvas = canvas;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(34, canvas.width / canvas.height, 0.05, 50);
+    this.camera.position.set(0, 1.05, 2.95);
+    this.camera.lookAt(0, 0.90, 0);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x382026, 1.55));
+    const key = new THREE.DirectionalLight(0xfff4ea, 2.3); key.position.set(2.4, 3.6, 2.8); this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0xff3838, 1.45); rim.position.set(-2.5, 1.8, -2.2); this.scene.add(rim);
+    // подиум под ногами персонажа
+    const pad = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.68, 0.76, 0.05, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1a1216, metalness: 0.55, roughness: 0.42 }),
+    );
+    pad.position.y = -0.025;
+    this.scene.add(pad);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.60, 0.66, 36),
+      new THREE.MeshBasicMaterial({ color: 0xd92626, side: THREE.DoubleSide }),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.002;
+    this.scene.add(ring);
+
+    this.holder = new THREE.Group();
+    this.scene.add(this.holder);
+
+    // вращение персонажа мышью или пальцем
+    canvas.addEventListener('pointerdown', (e) => {
+      this.dragging = true;
+      this.dragX = e.clientX;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.dragging) return;
+      const dx = e.clientX - this.dragX;
+      this.dragX = e.clientX;
+      this.spinYaw += dx * 0.014;
+    });
+    const endDrag = () => { this.dragging = false; };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    // переключатели позы и оружия на витрине
+    const poseBar = $('wardrobePoseBar');
+    if (poseBar) {
+      poseBar.addEventListener('click', (e) => {
+        const pb = e.target.closest('[data-wpose]');
+        if (pb) {
+          this.pose = pb.dataset.wpose;
+          this.syncPoseButtons();
+          return;
+        }
+        const gb = e.target.closest('[data-wgun]');
+        if (gb) {
+          this.showGun = !this.showGun;
+          this.updatePreviewWeapon();
+          this.syncPoseButtons();
+        }
+      });
+    }
+  },
+
+  syncPoseButtons() {
+    const bar = $('wardrobePoseBar');
+    if (!bar) return;
+    for (const b of bar.querySelectorAll('[data-wpose]')) {
+      b.classList.toggle('active', b.dataset.wpose === this.pose);
+    }
+    const gb = bar.querySelector('[data-wgun]');
+    if (gb) {
+      gb.classList.toggle('active', this.showGun);
+      gb.textContent = this.showGun ? 'С оружием' : 'Без оружия';
+    }
+  },
+
+  open() {
+    this.selected = wardrobe.equipped || 'ksk';
+    if (!this.renderer) {
+      try {
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+        this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      } catch (e) { console.warn('wardrobe preview renderer', e); }
+    }
+    if (this.renderer) {
+      const cw = this.canvas.clientWidth || 460, ch = this.canvas.clientHeight || 270;
+      this.renderer.setSize(cw, ch, false);
+      this.camera.aspect = cw / ch;
+      this.camera.updateProjectionMatrix();
+    }
+    $('wardrobeHint').textContent = 'Купленные костюмы сохраняются навсегда. Включите вид от 3-го лица в Графике или кнопкой справа!';
+    this.avatarKey = ''; // пересобрать с актуальными .glb
+    this.syncPoseButtons();
+    this.render();
+    this.running = true;
+    this.lastT = performance.now();
+    const loop = (now) => {
+      if (!this.running) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastT) / 1000));
+      this.lastT = now;
+      if (!this.dragging) this.spinYaw += dt * 0.45;
+      this.holder.rotation.y = this.spinYaw;
+      if (this.avatar) {
+        const isRun = this.pose === 'run';
+        this.avatar.update(dt, { speed: isRun ? 5.6 : 0, sprint: isRun, crouch: false, onGround: true, pitch: 0, ads: 0 });
+      }
+      if (this.renderer) this.renderer.render(this.scene, this.camera);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  },
+
+  close() {
+    this.running = false;
+    persist();
+    persistWardrobe();
+    this.G?.onOutfitChanged?.();
+  },
+
+  previewWeaponDef() {
+    if (!this.showGun) return null;
+    const activeId = this.G?.activeWeaponId?.() || save.loadout.find((id) => id && WEAPON_MAP[id]?.cat !== 'melee') || save.loadout.find(Boolean) || 'glock';
+    return WEAPON_MAP[activeId] || WEAPON_MAP.glock;
+  },
+
+  updatePreviewWeapon() {
+    if (this.avatar) this.avatar.setWeapon(this.previewWeaponDef());
+  },
+
+  render() {
+    const eqOutfit = OUTFIT_MAP[wardrobe.equipped] || PLAYER_OUTFITS[0];
+    $('wardrobeWallet').textContent = '$' + fmt(save.money);
+    $('wardrobeCur').innerHTML = `Надето: <b>${eqOutfit.name}</b>`;
+
+    const list = $('wardrobeList');
+    list.innerHTML = '';
+    for (const o of PLAYER_OUTFITS) {
+      const owned = wardrobe.owned.includes(o.id);
+      const isEq = wardrobe.equipped === o.id;
+      const card = document.createElement('div');
+      card.className = 'wcard outfit-card' + (this.selected === o.id ? ' sel' : '') + (owned ? '' : ' locked');
+      card.innerHTML = `
+        <div>
+          <div class="wc">${o.cat}</div>
+          <div class="wn">${o.name}</div>
+          <div class="odesc">${o.desc}</div>
+        </div>
+        ${isEq
+          ? '<span class="equipped-tag">★ НАДЕТО</span>'
+          : owned
+            ? '<span class="owned">✔ ОТКРЫТО</span>'
+            : `<span class="wp">$${fmt(o.price)}</span>`}`;
+      card.onclick = () => { this.selected = o.id; this.render(); };
+      list.appendChild(card);
+    }
+    this.renderDetail();
+  },
+
+  renderDetail() {
+    const o = OUTFIT_MAP[this.selected] || PLAYER_OUTFITS[0];
+    const hasGlb = !!customModels['player_' + o.id];
+    const key = o.id + '|' + (hasGlb ? 'glb' : 'proc');
+    if (this.avatarKey !== key) {
+      this.holder.clear();
+      this.avatar = clonePlayerModel(o, 1.76);
+      this.holder.add(this.avatar.root);
+      this.avatarKey = key;
+    }
+    this.updatePreviewWeapon();
+
+    const owned = wardrobe.owned.includes(o.id);
+    const isEq = wardrobe.equipped === o.id;
+    const camIsThird = settings.cameraMode === 'third';
+
+    let html = `<div class="cat">${o.cat}</div><h3>${o.name}</h3><p>${o.desc}</p><div class="actions">`;
+    if (!owned) {
+      html += `<button class="btn gold" id="buyOutfitBtn" ${save.money < o.price ? 'disabled' : ''}>Купить и надеть за $${fmt(o.price)}</button>`;
+    } else if (!isEq) {
+      html += `<button class="btn primary" id="equipOutfitBtn">Надеть костюм</button>`;
+    } else {
+      html += `<span style="color:#5dff8a;font-weight:700;font-size:13px;align-self:center">★ Этот костюм сейчас на вашем персонаже</span>`;
+    }
+    html += `<button class="btn small ${camIsThird ? 'primary' : ''}" id="toggleTpFromWardrobe">${camIsThird ? '✔ Вид: От 3-го лица' : '🎥 Включить вид от 3-го лица'}</button>`;
+    html += `</div>`;
+    $('wardrobeInfo').innerHTML = html;
+
+    const buyBtn = $('buyOutfitBtn');
+    if (buyBtn) buyBtn.onclick = () => {
+      if (save.money < o.price) return audio.denied();
+      save.money -= o.price;
+      if (!wardrobe.owned.includes(o.id)) wardrobe.owned.push(o.id);
+      wardrobe.equipped = o.id;
+      audio.buy();
+      persist();
+      persistWardrobe();
+      this.G?.onOutfitChanged?.();
+      this.hint(`Костюм «${o.name}» куплен и надет!`);
+      this.render();
+    };
+
+    const eqBtn = $('equipOutfitBtn');
+    if (eqBtn) eqBtn.onclick = () => {
+      wardrobe.equipped = o.id;
+      audio.uiClick();
+      persistWardrobe();
+      this.G?.onOutfitChanged?.();
+      this.hint(`Надет костюм: «${o.name}»`);
+      this.render();
+    };
+
+    const tpBtn = $('toggleTpFromWardrobe');
+    if (tpBtn) tpBtn.onclick = () => {
+      settings.cameraMode = settings.cameraMode === 'third' ? 'first' : 'third';
+      saveSettings();
+      ui.refreshGraphics?.();
+      this.G?.applySettings?.('cameraMode');
+      this.hint(settings.cameraMode === 'third' ? 'Включён вид от третьего лица!' : 'Включён вид от первого лица.');
+      this.render();
+    };
+  },
+
+  hint(t) { $('wardrobeHint').textContent = t; },
+};
+
