@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { settings, saveSettings, resetSettings, applyPreset, GRAPHICS_PRESETS, DIFFICULTY, save, persist, resetSave, PLAYER_OUTFITS, OUTFIT_MAP, wardrobe, persistWardrobe, resetWardrobe } from './settings.js';
 import { WEAPONS, WEAPON_MAP, CATEGORIES, statBars, upgradeCost, upgradeMult, UPGRADE_MAX, SUPPLIES } from './weapons.js';
 import { ZOMBIE_TYPES } from './zombies.js';
-import { buildWeapon, buildZombie, customModels, cloneCustomWeapon, clonePlayerModel, cloneGrenadeModel } from './models.js';
+import { buildWeapon, buildZombie, customModels, loadCustomModels, cloneCustomWeapon, clonePlayerModel, cloneGrenadeModel } from './models.js';
 import { audio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -149,6 +149,7 @@ export const ui = {
     settings[item.key] = v;
     if (item.gfx) { settings.quality = 'custom'; this.refreshPresets(); }
     saveSettings();
+    if (item.key === 'cameraMode') { this.refreshSettings(); this.refreshGraphics(); }
     this.G.applySettings(item.key);
   },
 
@@ -166,6 +167,7 @@ export const ui = {
       { key: 'invertY', label: 'Инвертировать ось Y', type: 'check' },
       { key: 'fov', label: 'Поле зрения (FOV)', type: 'range', min: 60, max: 110, step: 1, fmt: (v) => v + '°' },
       { section: 'Игра' },
+      { key: 'cameraMode', label: 'Вид камеры (или F5 / 🎥)', type: 'select', options: [['first', 'От первого лица'], ['third', 'От третьего лица']] },
       { key: 'crosshairColor', label: 'Цвет прицела', type: 'color' },
       { key: 'showHitmarkers', label: 'Маркеры попаданий', type: 'check' },
       { key: 'cameraShake', label: 'Тряска камеры', type: 'check' },
@@ -970,10 +972,20 @@ export const wardrobeShop = {
       this.camera.aspect = cw / ch;
       this.camera.updateProjectionMatrix();
     }
-    $('wardrobeHint').textContent = 'Купленные костюмы сохраняются навсегда. Включите вид от 3-го лица в Графике или кнопкой справа!';
+    $('wardrobeHint').textContent = 'Купленные костюмы сохраняются навсегда. Переключение вида 1-е / 3-е лицо — кнопкой справа, F5 или 🎥!';
     this.avatarKey = ''; // пересобрать с актуальными .glb
     this.syncPoseButtons();
     this.render();
+    const missingPlayers = PLAYER_OUTFITS.map((o) => 'player_' + o.id).filter((k) => !customModels[k]);
+    if (missingPlayers.length) {
+      loadCustomModels(missingPlayers).then(() => {
+        if (this.running) {
+          this.avatarKey = '';
+          this.render();
+          this.G?.onOutfitChanged?.();
+        }
+      }).catch(() => {});
+    }
     this.running = true;
     this.lastT = performance.now();
     const loop = (now) => {
@@ -1094,6 +1106,7 @@ export const wardrobeShop = {
     if (tpBtn) tpBtn.onclick = () => {
       settings.cameraMode = settings.cameraMode === 'third' ? 'first' : 'third';
       saveSettings();
+      ui.refreshSettings?.();
       ui.refreshGraphics?.();
       this.G?.applySettings?.('cameraMode');
       this.hint(settings.cameraMode === 'third' ? 'Включён вид от третьего лица!' : 'Включён вид от первого лица.');

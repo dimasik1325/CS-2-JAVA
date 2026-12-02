@@ -536,11 +536,14 @@ function ensurePlayerAvatar(force = false) {
   const hasGlb = !!customModels['player_' + outfit.id];
   const key = outfit.id + '|' + (hasGlb ? 'glb' : 'proc');
   if (!force && playerAvatar && playerAvatarKey === key) {
+    playerAvatar.root.userData.keep = true;
+    if (playerAvatar.root.parent !== scene) scene.add(playerAvatar.root);
     playerAvatar.setWeapon(W.def);
     return playerAvatar;
   }
   if (playerAvatar) scene.remove(playerAvatar.root);
   playerAvatar = clonePlayerModel(outfit, 1.78);
+  playerAvatar.root.userData.keep = true;
   playerAvatarKey = key;
   playerAvatar.setWeapon(W.def);
   scene.add(playerAvatar.root);
@@ -548,14 +551,39 @@ function ensurePlayerAvatar(force = false) {
   return playerAvatar;
 }
 
+function toggleCameraMode() {
+  settings.cameraMode = settings.cameraMode === 'third' ? 'first' : 'third';
+  saveSettings();
+  ui.refreshSettings?.();
+  ui.refreshGraphics?.();
+  syncPlayerAvatarVisibility();
+  if (G.inGame) {
+    hud.notify(
+      settings.cameraMode === 'third' ? '🎥 Вид от третьего лица' : '🎥 Вид от первого лица',
+      '#66ccff',
+    );
+  }
+}
+G.toggleCameraMode = toggleCameraMode;
+
 function syncPlayerAvatarVisibility() {
-  if (settings.cameraMode === 'third' && !playerAvatar) ensurePlayerAvatar();
+  if (settings.cameraMode === 'third') ensurePlayerAvatar();
   if (!playerAvatar) return;
   const visible = G.inGame && isThirdPersonView() && G.state !== 'menu' && G.state !== 'splash';
   playerAvatar.root.visible = visible;
   if (visible) {
     playerAvatar.root.position.set(player.pos.x, player.feet, player.pos.z);
     playerAvatar.root.rotation.y = player.yaw + Math.PI;
+    playerAvatar.setWeapon(W.def);
+    playerAvatar.update(0, {
+      speed: 0,
+      sprint: false,
+      crouch: !!player.crouch,
+      onGround: !!player.onGround,
+      pitch: player.pitch,
+      ads: W.ads || 0,
+      dead: !!G.playerDead,
+    });
     if (!G.playerDead && G.state !== 'playing') {
       // Пересчитать камеру сразу, если переключили вид на паузе / в гардеробе
       positionThirdPersonCamera(player.pos.x, player.feet + player.eye, player.pos.z, player.pitch, player.yaw, 0);
@@ -571,9 +599,9 @@ function positionThirdPersonCamera(eyeX, eyeY, eyeZ, pitch, yaw, roll) {
   cameraDir(_tpFwd, 0);
   const rx = Math.cos(yaw), rz = -Math.sin(yaw);
   const ads = W.ads || 0;
-  const distBack = lerp(2.65, 1.52, ads);
-  const sideOff = lerp(0.56, 0.44, ads);
-  const upOff = lerp(0.20, 0.12, ads);
+  const distBack = lerp(2.48, 1.48, ads);
+  const sideOff = lerp(0.66, 0.48, ads);
+  const upOff = lerp(0.16, 0.08, ads);
 
   _tpPivot.set(eyeX, eyeY - 0.08, eyeZ);
   _tpDesired.set(
@@ -616,6 +644,28 @@ G.onOutfitChanged = () => {
   syncPlayerAvatarVisibility();
 };
 G.activeWeaponId = () => W.def?.id || null;
+G.thirdPersonState = () => {
+  let weaponMeshes = 0;
+  if (playerAvatar?.weaponMount) {
+    playerAvatar.weaponMount.traverse((o) => { if (o.isMesh && o.visible) weaponMeshes++; });
+  }
+  const cross = $('crosshair');
+  const avatarInScene = !!(playerAvatar && playerAvatar.root.parent === scene && playerAvatar.root.visible);
+  const fpsGunHidden = !(W.view && W.view.visible) && settings.cameraMode === 'third';
+  const crosshairShown = !!(cross && cross.style.opacity !== '0');
+  const camDist = +camera.position.distanceTo(player.pos).toFixed(2);
+  return {
+    tpOk: settings.cameraMode === 'third' && avatarInScene && fpsGunHidden && crosshairShown && weaponMeshes > 0 && camDist > 1.8,
+    cameraMode: settings.cameraMode,
+    avatarInScene,
+    avatarCustom: !!playerAvatar?.isCustom,
+    fpsGunHidden,
+    crosshairShown,
+    weaponId: W.def?.id || null,
+    weaponMeshes,
+    camDist,
+  };
+};
 
 function muzzleWorld(out) {
   if (isThirdPersonView() && playerAvatar) {
@@ -1715,9 +1765,10 @@ function updateWeapon(dt) {
   // ---- анимация оружия в руках ----
   const v = W.view;
   if (!v) return;
+  const tp = isThirdPersonView();
   const scoped = w.scope && W.ads > 0.85;
   $('scope').style.display = scoped ? 'block' : 'none';
-  v.visible = !scoped;
+  v.visible = !scoped && !tp;
   const melee = w.cat === 'melee';
   const hip = melee ? [0.3, -0.32, -0.5] : [0.24, -0.24, -0.5];
   const adsP = [0, -0.15 + (w.cat === 'pistol' ? -0.02 : 0) - (W.muzzleLocal?.y || 0), -0.38];
@@ -1776,12 +1827,15 @@ function updateWeapon(dt) {
   v.rotation.set(rx, ry, rz);
   if (W.flash) {
     const on = W.flashT > 0;
-    W.flash.visible = on;
-    if (on) { W.flash.rotation.z = Math.random() * 6; W.flash.scale.setScalar(0.8 + Math.random() * 0.6); }
-    viewFlashLight.intensity = on ? 4 : 0;
+    W.flash.visible = on && !tp;
+    if (on && !tp) { W.flash.rotation.z = Math.random() * 6; W.flash.scale.setScalar(0.8 + Math.random() * 0.6); }
+    viewFlashLight.intensity = (on && !tp) ? 4 : 0;
     viewFlashLight.position.set(px, py + 0.05, pz - 0.5);
     muzzleLight.intensity = on ? 12 : 0;
-    muzzleLight.position.copy(camera.position);
+    if (on) {
+      if (tp) muzzleWorld(muzzleLight.position);
+      else muzzleLight.position.copy(camera.position);
+    }
   }
 }
 
@@ -2231,11 +2285,16 @@ function updateHud(dt) {
       e.reloadFill.style.width = `${(1 - W.reload / W.reloadTotal) * 100}%`;
       e.reloadStage.textContent = reloadStageName(W.rk, W.reloadEmpty);
     }
-    // прицел
+    // прицел: в виде от 3-го лица прицел остаётся на экране всегда (кроме снайперского оптического прицела #scope)
     const spread = w.cat === 'melee' ? 0 : currentSpread(w);
     const gap = w.cat === 'melee' ? 3 : 5 + spread * 500 + W.kick * 8;
     e.cross.style.setProperty('--gap', `${gap}px`);
-    e.cross.style.opacity = (W.ads > 0.6 && w.cat !== 'pistol' && w.cat !== 'shotgun') || G.sprinting ? '0' : '1';
+    if (settings.cameraMode === 'third') {
+      const scopedNow = w.scope && W.ads > 0.85;
+      e.cross.style.opacity = scopedNow ? '0' : '1';
+    } else {
+      e.cross.style.opacity = (W.ads > 0.6 && w.cat !== 'pistol' && w.cat !== 'shotgun') || G.sprinting ? '0' : '1';
+    }
   }
   hud.dmgFlash = Math.max(0, hud.dmgFlash - dt * 1.5);
   e.dmg.style.opacity = hud.dmgFlash;
@@ -2778,6 +2837,7 @@ function initTouchControls() {
       audio.init();
       if (act === 'pause') { pauseGame(); haptic(14); return; }
       if (act === 'inventory') { openInventory(); haptic(12); return; }
+      if (act === 'camera') { toggleCameraMode(); haptic(12); return; }
       if (act === 'terminal') { if (terminal.opened) closeTerminal(); else openTerminal(); haptic(12); return; }
       if (G.state !== 'playing') return;
       haptic(10);
@@ -2924,6 +2984,11 @@ window.addEventListener('keydown', (e) => {
   // чтобы не перехватывать букву «t» при наборе команд (напр. toxic, butcher).
   if (terminal.opened) {
     if (e.code === 'Escape') { closeTerminal(); }
+    return;
+  }
+  if (e.code === 'F5') {
+    e.preventDefault();
+    if (!e.repeat && G.state !== 'loading' && G.state !== 'splash') toggleCameraMode();
     return;
   }
   if (G.state === 'playing') {
@@ -3128,7 +3193,8 @@ function loop(now) {
   if (renderer) {
     renderer.clear();
     renderer.render(scene, camera);
-    if (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop') {
+    // В виде от 3-го лица руки/оружие от 1-го лица НЕ рисуются на экране — оружие находится только в руках 3D-персонажа
+    if (!isThirdPersonView() && settings.cameraMode !== 'third' && (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop' || G.state === 'wardrobe')) {
       renderer.clearDepth();
       renderer.render(viewScene, viewCamera);
     }
@@ -3323,7 +3389,7 @@ async function boot() {
       console.warn('[boot] сработал страховочный таймер завершения загрузки');
       finishInstall();
     }
-  }, 15000);
+  }, 22000);
 
   try {
     startInstall();
@@ -3370,7 +3436,11 @@ async function boot() {
     await nextFrame();
 
     try {
-      const ids = [...WEAPONS.map((w) => 'weapon_' + w.id), ...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t)];
+      const ids = [
+        ...WEAPONS.map((w) => 'weapon_' + w.id),
+        ...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t),
+        ...PLAYER_OUTFITS.map((o) => 'player_' + o.id),
+      ];
       const modelPromise = loadCustomModels(ids, (done, total) => {
         const ratio = total > 0 ? done / total : 1;
         _installSetPct(44 + ratio * 42);
@@ -3381,9 +3451,9 @@ async function boot() {
           if (st) st.textContent = `Загрузка 3D-арсенала (${done}/${total})…`;
         } else {
           if (_installRows[3] && !_installRows[3].classList.contains('done')) {
-            _installCompleteStep(3, 44 + ratio * 42, `Загрузка моделей мутантов (${done}/${total})…`);
+            _installCompleteStep(3, 44 + ratio * 42, `Загрузка персонажей и мутантов (${done}/${total})…`);
           } else if (st) {
-            st.textContent = `Загрузка моделей мутантов (${done}/${total})…`;
+            st.textContent = `Загрузка персонажей и мутантов (${done}/${total})…`;
           }
           const fill = _installRows[4]?.querySelector('.ir-fill');
           if (fill && !_installRows[4]?.classList.contains('done')) {
@@ -3391,9 +3461,9 @@ async function boot() {
           }
         }
       });
-      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 9500))]);
+      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 14000))]);
       if (loaded.length) console.log('Пользовательские модели:', loaded.length);
-      if (playerAvatar) ensurePlayerAvatar(true);
+      if (playerAvatar || settings.cameraMode === 'third') ensurePlayerAvatar(true);
     } catch (e) { console.warn('[boot] models:', e); }
     _installCompleteStep(4, 88, 'Компиляция шейдеров…');
     await nextFrame();

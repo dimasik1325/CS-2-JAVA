@@ -58,12 +58,12 @@ function createWindow() {
           const ready = await win.webContents.executeJavaScript(
             'Boolean(window.G && G.state !== "loading" && document.getElementById("loading")?.classList.contains("hidden"))',
           );
-          if (!ready && Date.now() - started < 32000) {
+          if (!ready && Date.now() - started < 38000) {
             setTimeout(poll, 500);
             return;
           }
         } catch (e) {
-          if (Date.now() - started < 32000) { setTimeout(poll, 500); return; }
+          if (Date.now() - started < 38000) { setTimeout(poll, 500); return; }
         }
         await new Promise((r) => setTimeout(r, 400));
         let res = 'no-result';
@@ -75,6 +75,16 @@ function createWindow() {
             const mi = JSON.parse(await win.webContents.executeJavaScript('JSON.stringify(G.modelReport())'));
             res += '\n' + Object.entries(mi).map(([k, v]) => 'MODEL ' + k + ' ' + JSON.stringify(v)).join('\n');
           } catch (e) { res += '\nMODEL-ERROR ' + e.message; }
+          try {
+            const tpCheck = await win.webContents.executeJavaScript(`(async () => {
+              G.settings.cameraMode = 'first';
+              G.startGame('normal');
+              G.toggleCameraMode();
+              await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+              return JSON.stringify(G.thirdPersonState());
+            })()`);
+            res += '\nTP-CHECK ' + tpCheck;
+          } catch (e) { res += '\nTP-ERROR ' + e.message; }
         } catch (e) { res = 'ERROR ' + e.message; }
         fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
         app.exit(0);
