@@ -43,25 +43,20 @@ function glbParse(buf) {
 function serializeGlb(json, bin) {
   const jb = new TextEncoder().encode(JSON.stringify(json));
   const jp = (4 - (jb.length % 4)) % 4;
-  // подсчёт полной длины с учётом 4-байтной граничной выравнивания BIN-чанка
-  let total = 12 + 8 + jb.length + jp;
-  if (bin.length) {
-    const binOff = total;
-    const align = (4 - (binOff % 4)) % 4;
-    total += align + 8 + bin.length;
-  }
+  const bp = bin.length ? (4 - (bin.length % 4)) % 4 : 0;
+  const binChunkLen = bin.length + bp;
+  const total = 12 + 8 + jb.length + jp + (bin.length ? 8 + binChunkLen : 0);
   const out = new Uint8Array(total);
   const dv = new DataView(out.buffer);
   dv.setUint32(0, 0x46546c67, true); // 'glTF'
   dv.setUint32(4, 2, true);          // version
   dv.setUint32(8, total, true);      // length
   let p = 12;
-  dv.setUint32(p, jb.length, true); dv.setUint32(p + 4, 0x4e4f534a, true); p += 8;
+  dv.setUint32(p, jb.length + jp, true); dv.setUint32(p + 4, 0x4e4f534a, true); p += 8;
   out.set(jb, p); p += jb.length;
   for (let i = 0; i < jp; i++) out[p++] = 0x20;
   if (bin.length) {
-    p += (4 - (p % 4)) % 4; // выравнивание BIN на 4 байта
-    dv.setUint32(p, bin.length, true); dv.setUint32(p + 4, 0x004e4942, true); p += 8;
+    dv.setUint32(p, binChunkLen, true); dv.setUint32(p + 4, 0x004e4942, true); p += 8;
     out.set(bin, p);
   }
   return out;
@@ -82,8 +77,12 @@ function convertViaRaw(file) {
       pbr.baseColorFactor = d;
       pbr.metallicFactor = 0;
       pbr.roughnessFactor = Math.min(1, Math.max(0.35, 1 - (sg.glossinessFactor ?? 1) * 0.6));
-      if (sg.diffuseTexture) {
-        pbr.baseColorTexture = { texCoord: sg.diffuseTexture.texCoord ?? 0 };
+      if (sg.diffuseTexture && typeof sg.diffuseTexture.index === 'number') {
+        pbr.baseColorTexture = {
+          index: sg.diffuseTexture.index,
+          ...(sg.diffuseTexture.texCoord !== undefined ? { texCoord: sg.diffuseTexture.texCoord } : {}),
+          ...(sg.diffuseTexture.extensions ? { extensions: sg.diffuseTexture.extensions } : {}),
+        };
       }
       delete mat.extensions[SPEC_GLOSS];
       if (mat.extensions && Object.keys(mat.extensions).length === 0) delete mat.extensions;
@@ -93,6 +92,10 @@ function convertViaRaw(file) {
   if (json.extensionsUsed) {
     json.extensionsUsed = json.extensionsUsed.filter((e) => e !== SPEC_GLOSS);
     if (json.extensionsUsed.length === 0) delete json.extensionsUsed;
+  }
+  if (json.extensionsRequired) {
+    json.extensionsRequired = json.extensionsRequired.filter((e) => e !== SPEC_GLOSS);
+    if (json.extensionsRequired.length === 0) delete json.extensionsRequired;
   }
   if (n) {
     const out = serializeGlb(json, bin || new Uint8Array(0));
@@ -185,7 +188,7 @@ async function convertFile(file) {
 
   // Проверка: если после raw spec/gloss остался (или raw упал), пробуем gltf-transform
   let clean = false;
-  if (rawErr === null && n > 0) {
+  if (rawErr === null) {
     try { clean = verifyClean(file); } catch (e) {
       console.warn(`  ! verify упал для ${path.basename(file)}: ${e.message}; фолбэк gltf-transform`);
     }

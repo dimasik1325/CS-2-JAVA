@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const geoCache = new Map();
 export function boxGeo(w, h, d) {
@@ -524,23 +525,25 @@ function isolateMainObject(scene) {
 // Убрать случайные плоские подложки/фоны (ground/shadow plane) у скачанных пропсов и домов
 function cleanPropScene(scene) {
   scene.updateMatrixWorld(true);
+  const sceneBox = new THREE.Box3();
   const items = [];
   scene.traverse((o) => {
     if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
     const bb = new THREE.Box3().setFromObject(o);
     if (bb.isEmpty()) return;
+    sceneBox.union(bb);
     const sz = bb.getSize(new THREE.Vector3());
-    items.push({ mesh: o, sz, area: Math.max(0.0001, sz.x * sz.z) });
+    items.push({ mesh: o, bb, sz, area: Math.max(0.0001, sz.x * sz.z) });
   });
-  if (items.length < 2) return 0;
-  let tallest = items[0];
-  for (const it of items) if (it.sz.y > tallest.sz.y) tallest = it;
+  if (items.length < 2 || sceneBox.isEmpty()) return 0;
+  const sceneSz = sceneBox.getSize(new THREE.Vector3());
+  const sceneArea = Math.max(0.0001, sceneSz.x * sceneSz.z);
   let hidden = 0;
   const bgRe = /^(ground|floor_plane|shadow_plane|shadowcatcher|backdrop|background|sky|dome|hdri|stage|pedestal|plane(\.\d+)?)$/i;
   for (const it of items) {
-    if (it === tallest) continue;
-    const flatBackdrop = it.sz.y < tallest.sz.y * 0.022 && it.area > tallest.area * 2.4;
-    const namedPlane = bgRe.test(it.mesh.name || '') && it.sz.y < tallest.sz.y * 0.05;
+    const nearBottom = it.bb.min.y <= sceneBox.min.y + sceneSz.y * 0.08;
+    const flatBackdrop = nearBottom && it.sz.y < sceneSz.y * 0.028 && it.area > sceneArea * 0.65;
+    const namedPlane = bgRe.test(it.mesh.name || '') && it.sz.y < sceneSz.y * 0.04 && it.area > sceneArea * 0.45;
     if (flatBackdrop || namedPlane) {
       it.mesh.visible = false;
       hidden++;
@@ -577,7 +580,7 @@ function buildPropTemplate(scene, name) {
   const cz = (bb.min.z + bb.max.z) / 2;
   const norm = new THREE.Matrix4().makeTranslation(-cx, -bb.min.y, -cz).multiply(rotY);
 
-  const parts = [];
+  const rawParts = [];
   let baseX = 0, baseZ = 0, baseN = 0;
   const topPts = [];
   const isLamp = name === 'prop_streetlight' || name === 'prop_lantern';
@@ -587,7 +590,7 @@ function buildPropTemplate(scene, name) {
     if (!mat) continue;
     const partMat = norm.clone().multiply(m.matrixWorld);
     m.geometry.userData.shared = true;
-    parts.push({ geometry: m.geometry, material: mat, matrix: partMat });
+    rawParts.push({ geometry: m.geometry, material: mat, matrix: partMat });
     if (isLamp) {
       const pos = m.geometry.attributes.position;
       const step = Math.max(1, Math.floor(pos.count / 1500));
@@ -598,7 +601,45 @@ function buildPropTemplate(scene, name) {
       }
     }
   }
-  if (!parts.length) return null;
+  if (!rawParts.length) return null;
+
+  // Слить суб-меши с одинаковым материалом в один BufferGeometry (например, 644 доски дома → 1 draw call)
+  const byMat = new Map();
+  for (const p of rawParts) {
+    let list = byMat.get(p.material);
+    if (!list) byMat.set(p.material, (list = []));
+    list.push(p);
+  }
+  const identM = new THREE.Matrix4();
+  const parts = [];
+  for (const [material, list] of byMat) {
+    if (list.length === 1) {
+      parts.push(list[0]);
+      continue;
+    }
+    try {
+      const hasIdx = list.every((p) => !!p.geometry.index);
+      const noIdx = list.every((p) => !p.geometry.index);
+      const keepAttrs = ['position', 'normal', 'uv'].filter((k) => list.every((p) => !!p.geometry.attributes[k]));
+      const geos = list.map((p) => {
+        const g = (hasIdx || noIdx) ? p.geometry.clone() : p.geometry.toNonIndexed();
+        g.applyMatrix4(p.matrix);
+        for (const k of Object.keys(g.attributes)) {
+          if (!keepAttrs.includes(k)) g.deleteAttribute(k);
+        }
+        return g;
+      });
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (merged) {
+        if (!merged.attributes.normal) merged.computeVertexNormals();
+        merged.userData.shared = true;
+        parts.push({ geometry: merged, material, matrix: identM.clone() });
+        continue;
+      }
+    } catch {}
+    parts.push(...list);
+  }
 
   let lampHead = { angle: 0, reach: 0, heightRatio: 0.9, baseX: 0, baseZ: 0 };
   if (isLamp) {
