@@ -29,6 +29,7 @@ const G = {
   diffKey: 'normal',
   inGame: false,
   playerDead: true,
+  infiniteAmmo: false,
   hud,
   stats: null,
 };
@@ -437,11 +438,33 @@ G.refillAmmo = () => {
     if (w.cat !== 'melee' || w.throwable) { W.inv[id].reserve = w.reserve; }
   }
 };
+G.setInfiniteAmmo = (on) => {
+  G.infiniteAmmo = !!on;
+  for (const w of WEAPONS) {
+    if (w.cat === 'melee' && !w.throwable) continue;
+    if (G.infiniteAmmo) {
+      if (!W.inv[w.id]) W.inv[w.id] = { mag: w.mag || 0, reserve: w.reserve || 0 };
+      W.inv[w.id].mag = w.mag || 0;
+      W.inv[w.id].reserve = w.reserve || 0;
+    } else if (W.inv[w.id]) {
+      W.inv[w.id].mag = Math.min(w.mag || 0, Math.max(0, W.inv[w.id].mag));
+      W.inv[w.id].reserve = Math.min(w.reserve || 0, Math.max(0, W.inv[w.id].reserve));
+    }
+  }
+  if (G.infiniteAmmo) {
+    W.reload = 0;
+    W.shell = null;
+    W.reloadCommitted = false;
+  }
+  if (G.inGame) updateHud(0);
+};
+G.refreshHud = () => { if (G.inGame) updateHud(0); };
 G.onLoadoutChanged = () => {
   if (!G.inGame) return;
   for (const id of save.loadout) if (id) addToInventory(id);
   if (!save.loadout[W.slot]) { const i = save.loadout.findIndex(Boolean); selectSlot(i, true); }
   else if (save.loadout[W.slot] !== W.def?.id) selectSlot(W.slot, true);
+  updateHud(0);
 };
 
 function selectSlot(i, force = false) {
@@ -489,6 +512,7 @@ const RELOAD_EVENTS = {
   rocket:  { ev: [[0.12, 'cloth'], [0.58, 'rocket'], [0.84, 'close']], commit: 0.66 },
 };
 function startReload() {
+  if (G.infiniteAmmo) return;
   const w = W.def;
   if (!w || (w.cat === 'melee' && !w.throwable) || W.reload > 0) return;
   const st = W.inv[w.id];
@@ -854,12 +878,17 @@ function hitscan(origin, dir, range, dmg, w, camOff = 0) {
 function fireOnce() {
   const w = W.def;
   const st = W.inv[w.id];
-  if (st.mag <= 0) {
-    audio.empty(); W.firedThisPress = true; W.cd = 0.3;
-    if (st.reserve > 0) startReload();
-    return false;
+  if (G.infiniteAmmo) {
+    st.mag = w.mag || 1;
+    st.reserve = w.reserve || 0;
+  } else {
+    if (st.mag <= 0) {
+      audio.empty(); W.firedThisPress = true; W.cd = 0.3;
+      if (st.reserve > 0) startReload();
+      return false;
+    }
+    st.mag--;
   }
-  st.mag--;
   G.stats.shots++;
   const mult = upgradeMult(save.upgrades[w.id]);
   const dmg = w.dmg * mult;
@@ -901,7 +930,7 @@ function fireOnce() {
     W.flashT = 0.05;
     if (w.cat === 'shotgun' || w.id === 'rpg' || w.id === 'awp') G.shake(0.15);
   }
-  if (st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 250);
+  if (!G.infiniteAmmo && st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 250);
   return true;
 }
 
@@ -1192,10 +1221,16 @@ const snowballGeo = new THREE.SphereGeometry(0.09, 12, 10);
 const snowballMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.9, emissive: 0x223344, emissiveIntensity: 0.15 });
 function throwSnowball(w) {
   const st = W.inv[w.id];
-  if (!st || st.mag <= 0) return;
+  if (!st) return;
+  if (G.infiniteAmmo) {
+    st.mag = w.mag || 1;
+    st.reserve = w.reserve || 0;
+  } else {
+    if (st.mag <= 0) return;
+    st.mag--;
+  }
   W.cd = 1 / w.rate;
   W.kick = Math.min(1, W.kick + 0.08);
-  st.mag--;
   const tp = isThirdPersonView();
   let origin, d;
   if (tp) {
@@ -1212,7 +1247,7 @@ function throwSnowball(w) {
   G.projectiles.push({ type: 'snowball', mesh: m, vel, life: 2.5, dmg: w.dmg * upgradeMult(save.upgrades[w.id]), w });
   playerAvatar?.triggerAction('throw', w);
   audio.shot(w.sound, null);
-  if (st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 300);
+  if (!G.infiniteAmmo && st.mag <= 0 && st.reserve > 0) setTimeout(() => { if (W.def === w && W.inv[w.id].mag <= 0) startReload(); }, 300);
 }
 
 function pointInCollider(p) {
@@ -1848,7 +1883,7 @@ function updateWeapon(dt) {
   }
   if (W.cd < 0) W.cd = 0;
   if (w.projectile === 'flame') {
-    if (firing || (mouse.left && canAct && st.mag > 0)) audio.startLoop('flame', 'flame');
+    if (firing || (mouse.left && canAct && (G.infiniteAmmo || st.mag > 0))) audio.startLoop('flame', 'flame');
     else audio.stopLoop('flame');
   }
 
@@ -2371,9 +2406,10 @@ function updateHud(dt) {
   if (w) {
     const st = W.inv[w.id];
     hud.set('wn', e.weapon, w.name + (save.upgrades[w.id] ? ` +${save.upgrades[w.id]}` : ''));
-    if (w.cat === 'melee' && !w.throwable) { hud.set('mag', e.mag, '∞'); hud.set('res', e.reserve, ''); }
+    const showInf = (w.cat === 'melee' && !w.throwable) || G.infiniteAmmo;
+    if (showInf) { hud.set('mag', e.mag, '∞'); hud.set('res', e.reserve, ''); }
     else { hud.set('mag', e.mag, st.mag); hud.set('res', e.reserve, `/ ${st.reserve}`); }
-    e.mag.parentElement.classList.toggle('low', !(w.cat === 'melee' && !w.throwable) && st.mag <= Math.ceil(w.mag * 0.25));
+    e.mag.parentElement.classList.toggle('low', !showInf && st.mag <= Math.ceil(w.mag * 0.25));
     const slots = save.loadout.map((id, i) => `<div data-slot="${i}" class="${i === W.slot ? 'on' : ''}">${i + 1} ${id ? WEAPON_MAP[id].name : '—'}</div>`).join('');
     hud.set('slots', e.slots, slots, 'innerHTML');
     e.reloadBar.classList.toggle('hidden', W.reload <= 0);
@@ -3201,7 +3237,54 @@ G.modelReport = () => {
   }
   return modelInfo;
 };
-G.debugSpawn = (type, x, z) => { const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G); zb.spawnT = 0; zb.mesh.position.y = 0; G.zombies.push(zb); return zb; };
+G.debugSpawn = (type, x, z) => {
+  const zb = new Zombie(type, new THREE.Vector3(x, 0, z), G);
+  zb.spawnT = 0;
+  zb.mesh.position.y = 0;
+  if (world) { zb.resolve(G); zb.resolve(G); }
+  zb.mesh.rotation.y = Math.atan2(player.pos.x - zb.pos.x, player.pos.z - zb.pos.z);
+  for (const m of zb.model.hit) zombieMeshes.push(m);
+  G.zombies.push(zb);
+  if (zb.def?.boss) {
+    G.boss = zb;
+    $('bossBar')?.classList.remove('hidden');
+  }
+  if (G.inGame) updateHud(0);
+  return zb;
+};
+G.terminalAudit = () => {
+  const wasPlaying = G.state === 'playing';
+  if (wasPlaying) openTerminal();
+  const zBefore = G.zombies.length;
+  terminal.execute('/zombie walker');
+  const zAfter = G.zombies.length;
+  const spawnedWhilePaused = G.state === 'paused' && zAfter === zBefore + 1;
+  if (zAfter > zBefore) {
+    const testZ = G.zombies.pop();
+    testZ?.dispose(G);
+  }
+  selectSlot(1, true);
+  terminal.execute('/set infinity ammo on');
+  const infOn = G.infiniteAmmo === true && $('hudMag')?.textContent === '∞';
+  const magFull = W.inv.glock?.mag;
+  fireOnce();
+  const infKeptMag = W.inv.glock?.mag === magFull;
+  terminal.execute('/set infinity ammo off');
+  const infOff = G.infiniteAmmo === false;
+  fireOnce();
+  const normalConsumed = W.inv.glock?.mag === magFull - 1;
+  W.inv.glock.mag = magFull;
+  updateHud(0);
+  if (terminal.opened) closeTerminal();
+  return {
+    termOk: spawnedWhilePaused && infOn && infKeptMag && infOff && normalConsumed,
+    spawnedWhilePaused,
+    infOn,
+    infKeptMag,
+    infOff,
+    normalConsumed,
+  };
+};
 G.cameraDir = (out, spread = 0) => cameraDir(out, spread);
 G.debugDrop = (kind, x, z) => dropPickup(kind, { x, z }, 0);
 G.debugShoot = (x, y, z, dx, dy, dz, range = 200) => {

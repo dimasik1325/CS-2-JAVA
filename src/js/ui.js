@@ -689,6 +689,7 @@ export const terminal = {
       switch (name) {
         case '/help': this.cmdHelp(); break;
         case '/give': this.cmdGive(args); break;
+        case '/set': this.cmdSet(args); break;
         case '/money': this.cmdMoney(args); break;
         case '/grenade': this.cmdGrenade(args); break;
         case '/heal': this.cmdHeal(args); break;
@@ -704,15 +705,41 @@ export const terminal = {
 
   cmdHelp() {
     this.log('dim', '── Доступные команды ──────────────────────────────');
+    this.log('ok', '/set infinity ammo off/on — бесконечные патроны (выкл / вкл для всех оружий)');
     this.log('ok', '/give all weapons   — открыть (разблокировать) всё оружие');
     this.log('ok', '/money <число>      — задать количество монет');
     this.log('ok', '/grenade <число>   — задать количество гранат');
     this.log('ok', '/heal <число>      — задать количество аптечек');
-    this.log('ok', '/zombie <тип>      — заспавнить зомби (типа вводите с ниж. строки)');
+    this.log('ok', '/zombie <тип> [N]  — заспавнить зомби перед собой');
     this.log('ok', '/reset             — сбросить весь прогресс (оружие, деньги, снаряжение)');
     this.log('ok', '/clear             — очистить экран терминала');
     this.log('dim', '── Типы зомби для /zombie ─────────────────────────');
     this.log('dim', Object.keys(ZOMBIE_TYPES).join(', '));
+  },
+
+  cmdSet(args) {
+    const a0 = (args[0] || '').toLowerCase();
+    const a1 = (args[1] || '').toLowerCase();
+    const a2 = (args[2] || '').toLowerCase();
+    let mode = '';
+    if ((a0 === 'infinity' || a0 === 'infinite') && a1 === 'ammo') {
+      mode = a2;
+    } else if (a0 === 'infinityammo' || a0 === 'infiniteammo') {
+      mode = a1;
+    } else {
+      this.log('err', 'Использование: /set infinity ammo off/on');
+      return;
+    }
+
+    if (mode === 'on' || mode === '1' || mode === 'true') {
+      this.G.setInfiniteAmmo?.(true);
+      this.log('ok', 'Бесконечные патроны: ВКЛЮЧЕНЫ (on) — действуют для всех оружий (∞).');
+    } else if (mode === 'off' || mode === '0' || mode === 'false') {
+      this.G.setInfiniteAmmo?.(false);
+      this.log('ok', 'Бесконечные патроны: ВЫКЛЮЧЕНЫ (off) — обычный расход патронов.');
+    } else {
+      this.log('err', 'Использование: /set infinity ammo off/on');
+    }
   },
 
   cmdGive(args) {
@@ -725,6 +752,7 @@ export const terminal = {
     save.loadout = ['knife', 'glock', 'ak47', 'm4a1'];
     persist();
     this.G.onLoadoutChanged?.();
+    if (this.G.infiniteAmmo) this.G.setInfiniteAmmo?.(true);
     this.log('ok', `Открыто всё оружие: ${save.owned.length} ед. Снаряжение обновлено.`);
   },
 
@@ -733,6 +761,7 @@ export const terminal = {
     if (!Number.isFinite(n)) { this.log('err', 'Использование: /money <число>'); return; }
     save.money = Math.max(0, n);
     persist();
+    this.G.refreshHud?.();
     this.log('ok', `Деньги установлены: $${save.money.toLocaleString('ru-RU')}`);
   },
 
@@ -741,6 +770,7 @@ export const terminal = {
     if (!Number.isFinite(n)) { this.log('err', 'Использование: /grenade <число>'); return; }
     save.supplies.grenades = Math.max(0, n);
     persist();
+    this.G.refreshHud?.();
     this.log('ok', `Гранат установлено: ${save.supplies.grenades}`);
   },
 
@@ -749,6 +779,7 @@ export const terminal = {
     if (!Number.isFinite(n)) { this.log('err', 'Использование: /heal <число>'); return; }
     save.supplies.medkits = Math.max(0, n);
     persist();
+    this.G.refreshHud?.();
     this.log('ok', `Аптечек установлено: ${save.supplies.medkits}`);
   },
 
@@ -757,19 +788,34 @@ export const terminal = {
     if (!type) { this.log('err', 'Использование: /zombie <тип>. Типы: ' + Object.keys(ZOMBIE_TYPES).join(', ')); return; }
     if (!ZOMBIE_TYPES[type]) { this.log('err', `Неизвестный тип зомби: «${args[0]}». Доступные: ` + Object.keys(ZOMBIE_TYPES).join(', ')); return; }
     const G = this.G;
-    if (!G.inGame || G.state !== 'playing') { this.log('err', 'Зомби можно заспавнить только во время игры.'); return; }
-    // spawn на 6 м впереди игрока по направлению взгляда
-    const dir = new THREE.Vector3();
-    if (G.cameraDir) G.cameraDir(dir, 0); else dir.set(0, 0, -1);
-    const pos = G.player.pos.clone().addScaledVector(dir, 6);
-    pos.y = 0;
-    const zb = G.debugSpawn(type, pos.x, pos.z);
-    this.log('ok', `Зомби заспавнен: ${ZOMBIE_TYPES[type].name} (${type}) на расстоянии ~6 м.`);
+    // При открытии терминала в бою игра переводится в G.state === 'paused', поэтому проверяем G.inGame и что игрок жив
+    if (!G?.inGame || G.playerDead || G.state === 'menu' || G.state === 'loading' || G.state === 'splash' || G.state === 'dead' || G.state === 'gameover') {
+      this.log('err', 'Зомби можно заспавнить только во время игры.');
+      return;
+    }
+    const rawCount = args[1] !== undefined ? parseInt(args[1], 10) : 1;
+    const count = Number.isFinite(rawCount) ? Math.max(1, Math.min(25, rawCount)) : 1;
+    const yaw = G.player?.yaw || 0;
+    const fx = -Math.sin(yaw);
+    const fz = -Math.cos(yaw);
+    const rx = Math.cos(yaw);
+    const rz = -Math.sin(yaw);
+    for (let i = 0; i < count; i++) {
+      const spreadSide = count > 1 ? (i - (count - 1) * 0.5) * 1.35 : 0;
+      const dist = 6.5 + Math.floor(i / 5) * 1.8;
+      const sx = G.player.pos.x + fx * dist + rx * spreadSide;
+      const sz = G.player.pos.z + fz * dist + rz * spreadSide;
+      G.debugSpawn(type, sx, sz);
+    }
+    this.log('ok', count > 1
+      ? `Заспавнено зомби: ${ZOMBIE_TYPES[type].name} (${type}) ×${count} на расстоянии ~6 м.`
+      : `Зомби заспавнен: ${ZOMBIE_TYPES[type].name} (${type}) на расстоянии ~6 м.`);
   },
 
   cmdReset(args) {
     this.log('info', 'Сброс прогресса…');
     resetSave();
+    this.G.setInfiniteAmmo?.(false);
     this.G.onLoadoutChanged?.();
     this.log('ok', 'Прогресс сброшен: оружие, деньги, снаряжение, улучшения — всё по умолчанию.');
     this.log('dim', 'Начальное оружие: knife, glock. Деньги: $750.');

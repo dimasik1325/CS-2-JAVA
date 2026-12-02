@@ -120,6 +120,7 @@ jobs:
           if (Select-String -Path smoke.txt -Pattern '"state":"loading"' -Quiet) { throw "Smoke test failed: G.state still loading" }
           if (-not (Select-String -Path smoke.txt -Pattern '"tpOk":true' -Quiet)) { throw "Smoke test failed: third-person check failed" }
           if (-not (Select-String -Path smoke.txt -Pattern '"matOk":true' -Quiet)) { throw "Smoke test failed: material/depth audit failed" }
+          if (-not (Select-String -Path smoke.txt -Pattern '"termOk":true' -Quiet)) { throw "Smoke test failed: terminal commands audit failed" }
 
       - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4

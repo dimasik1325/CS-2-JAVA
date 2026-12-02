@@ -68,7 +68,7 @@ export class Zombie {
     this.type = type;
     const wave = G.wave;
     const hpScale = (1 + (wave - 1) * 0.09) * G.diff.zHp;
-    this.maxHp = def.hp * hpScale * (def.boss ? (1 + Math.floor(wave / 5 - 1) * 0.6) : 1);
+    this.maxHp = def.hp * hpScale * (def.boss ? (1 + Math.max(0, Math.floor(wave / 5 - 1)) * 0.6) : 1);
     this.hp = this.maxHp;
     this.speed = def.speed * G.diff.zSpeed * (0.9 + Math.random() * 0.2) * (1 + Math.min(0.35, wave * 0.012));
     this.dmg = def.dmg * G.diff.zDmg;
