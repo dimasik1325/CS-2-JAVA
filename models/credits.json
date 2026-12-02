@@ -160,13 +160,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
+    "uid": "95e526076c4743fc96245100f8227273",
+    "name": "Ps1 pistol (Glock 17)",
+    "author": "FRANGOZO1",
+    "authorUrl": "https://sketchfab.com/FRANGOZO1",
+    "url": "https://sketchfab.com/models/95e526076c4743fc96245100f8227273",
     "license": "CC Attribution",
-    "sizeKB": 175,
+    "sizeKB": 55,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -480,13 +480,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mosin": {
-    "uid": "ba8e47b3359c49a49ce34a7ab4a603dd",
-    "name": "Knife Bayonet for Mosin-Nagant Rifle 1927",
-    "author": "J_W",
-    "authorUrl": "https://sketchfab.com/Jack_W",
-    "url": "https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd",
-    "license": "Free Standard",
-    "sizeKB": 76,
+    "uid": "2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "name": "low-poly Mosin Nagant 1891/30",
+    "author": "D_U",
+    "authorUrl": "https://sketchfab.com/DU1701",
+    "url": "https://sketchfab.com/models/2eb25ee9fdcd4ea38a6cbc5b4e6f9b37",
+    "license": "CC Attribution",
+    "sizeKB": 445,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m60": {
@@ -557,6 +557,106 @@
     "url": "https://sketchfab.com/models/cbd897c1e1554fae9a5302a79ed59640",
     "license": "CC Attribution",
     "sizeKB": 892,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_house_1": {
+    "uid": "a0c01ce35a474545b805c0739806aace",
+    "name": "Abandoned House",
+    "author": "Sengchor",
+    "authorUrl": "https://sketchfab.com/Sengchor",
+    "url": "https://sketchfab.com/models/a0c01ce35a474545b805c0739806aace",
+    "license": "CC Attribution",
+    "sizeKB": 2159,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_house_2": {
+    "uid": "789ae66d60154b74900f3586457abb9b",
+    "name": "Lowpoly Urban House",
+    "author": "AspectStudios",
+    "authorUrl": "https://sketchfab.com/AspectStudio",
+    "url": "https://sketchfab.com/models/789ae66d60154b74900f3586457abb9b",
+    "license": "CC Attribution",
+    "sizeKB": 528,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_building_brick": {
+    "uid": "0774fde532ee4b479f5dcca139b31abb",
+    "name": "Midwestern Apartment 1",
+    "author": "hamma085",
+    "authorUrl": "https://sketchfab.com/hamma085",
+    "url": "https://sketchfab.com/models/0774fde532ee4b479f5dcca139b31abb",
+    "license": "CC Attribution",
+    "sizeKB": 327,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_building_old": {
+    "uid": "a2a27bec2e364496b34ae399ee93cb67",
+    "name": "Old Apartment Building",
+    "author": "jimbogies",
+    "authorUrl": "https://sketchfab.com/jimbogies",
+    "url": "https://sketchfab.com/models/a2a27bec2e364496b34ae399ee93cb67",
+    "license": "CC Attribution",
+    "sizeKB": 916,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_building_tower": {
+    "uid": "694adf5094fa41f99a245ed822293f47",
+    "name": "LOW POLY - ASIAN TOWER BLOCK",
+    "author": "Colin.Greenall",
+    "authorUrl": "https://sketchfab.com/Colin.Greenall",
+    "url": "https://sketchfab.com/models/694adf5094fa41f99a245ed822293f47",
+    "license": "CC Attribution",
+    "sizeKB": 493,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_warehouse": {
+    "uid": "316a80fb28c04e14933b8b1b40187c90",
+    "name": "LOW POLY - INDUSTRIAL WAREHOUSE",
+    "author": "Colin.Greenall",
+    "authorUrl": "https://sketchfab.com/Colin.Greenall",
+    "url": "https://sketchfab.com/models/316a80fb28c04e14933b8b1b40187c90",
+    "license": "CC Attribution",
+    "sizeKB": 371,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_streetlight": {
+    "uid": "c466684e819a4428b6d8ed50537615e4",
+    "name": "Low-Poly Lamp Post",
+    "author": "Memorie",
+    "authorUrl": "https://sketchfab.com/Memorie",
+    "url": "https://sketchfab.com/models/c466684e819a4428b6d8ed50537615e4",
+    "license": "CC Attribution",
+    "sizeKB": 103,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_lantern": {
+    "uid": "1a38842082494b0cb62f74e630a00043",
+    "name": "Medieval Street lantern",
+    "author": "Alexey.inc",
+    "authorUrl": "https://sketchfab.com/Alexey.inc",
+    "url": "https://sketchfab.com/models/1a38842082494b0cb62f74e630a00043",
+    "license": "CC Attribution",
+    "sizeKB": 332,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_barrel": {
+    "uid": "9578b86b4c6147c3982e38811109dd91",
+    "name": "Metal Barrel",
+    "author": "rvh",
+    "authorUrl": "https://sketchfab.com/rvh",
+    "url": "https://sketchfab.com/models/9578b86b4c6147c3982e38811109dd91",
+    "license": "CC Attribution",
+    "sizeKB": 139,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_barrel_bio": {
+    "uid": "2aea0b7d48104e5683f3b788965c4232",
+    "name": "Combine Barrel",
+    "author": "Invisiprim",
+    "authorUrl": "https://sketchfab.com/invisiprim3d",
+    "url": "https://sketchfab.com/models/2aea0b7d48104e5683f3b788965c4232",
+    "license": "CC Attribution",
+    "sizeKB": 105,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }

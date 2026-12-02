@@ -1,3 +1,15 @@
+— prop_barrel.glb: spec/gloss не найден
+— prop_barrel_bio.glb: spec/gloss не найден
+  ! gltf-transform упал для prop_building_brick.glb: start offset of Uint32Array should be a multiple of 4
+✗ prop_building_brick.glb: после обработки в prop_building_brick.glb остался spec/gloss (spec/gloss остался после обработки)
+— prop_building_old.glb: spec/gloss не найден
+— prop_building_tower.glb: spec/gloss не найден
+— prop_house_1.glb: spec/gloss не найден
+— prop_house_2.glb: spec/gloss не найден
+— prop_lantern.glb: spec/gloss не найден
+— prop_streetlight.glb: spec/gloss не найден
+  ! gltf-transform упал для prop_warehouse.glb: Cannot read properties of undefined (reading 'source')
+✗ prop_warehouse.glb: после обработки в prop_warehouse.glb остался spec/gloss (spec/gloss остался после обработки)
 — weapon_aa12.glb: spec/gloss не найден
 — weapon_ak47.glb: spec/gloss не найден
 — weapon_awp.glb: spec/gloss не найден
