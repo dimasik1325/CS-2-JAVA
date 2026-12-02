@@ -1253,8 +1253,48 @@ function setUsePrompt(html, dim) {
   el.classList.toggle('dim', !!dim);
   el.innerHTML = html;
 }
-// Предметы НЕ притягиваются к игроку и НЕ подбираются сами — только клавишей E
+// На ПК — подбор клавишей E; на телефоне (сенсорный режим) — автоматический подбор при приближении!
+const AUTO_PULL_RANGE = 3.2;
+const AUTO_PICK_RANGE = 2.35;
 function updatePickups(dt) {
+  if (touchState.enabled) {
+    let blockedNear = null, blockedDist = Infinity;
+    for (let i = G.pickups.length - 1; i >= 0; i--) {
+      const p = G.pickups[i];
+      p.life -= dt; p.t += dt;
+      const m = p.mesh;
+      m.rotation.y += dt * 2;
+      m.position.y = 0.15 + Math.sin(p.t * 3) * 0.1;
+      m.visible = p.life > 5 || Math.sin(p.t * 20) > 0;
+      if (p.life <= 0) { scene.remove(m); G.pickups.splice(i, 1); continue; }
+      if (player.feet > 1.8 || G.playerDead) continue;
+      let dx = player.pos.x - m.position.x, dz = player.pos.z - m.position.z;
+      let d = Math.hypot(dx, dz);
+      if (d > AUTO_PULL_RANGE) continue;
+      const block = pickupBlock(p.kind);
+      if (!block) {
+        if (d > 0.01 && d > AUTO_PICK_RANGE) {
+          const pull = Math.min(d, 7.5 * dt);
+          m.position.x += (dx / d) * pull;
+          m.position.z += (dz / d) * pull;
+          d -= pull;
+        }
+        if (d <= AUTO_PICK_RANGE) {
+          collectPickup(p);
+          haptic(12);
+          scene.remove(m);
+          G.pickups.splice(i, 1);
+        }
+      } else if (d < 1.65 && d < blockedDist) {
+        blockedDist = d;
+        blockedNear = block;
+      }
+    }
+    setUsePrompt(blockedNear ? blockedNear[0].toUpperCase() + blockedNear.slice(1) : '', true);
+    G.useRequested = false;
+    return;
+  }
+
   let best = null, bestScore = Infinity;
   const fwd = cameraDir(_v1, 0);
   const fl = Math.hypot(fwd.x, fwd.z) || 1;
@@ -1283,10 +1323,7 @@ function updatePickups(dt) {
       setUsePrompt('');
     } else {
       if (G.useRequested && block) hud.notify(block[0].toUpperCase() + block.slice(1), '#f66');
-      const promptLabel = touchState.enabled
-        ? `🖐 Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`
-        : `<kbd>E</kbd>Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`;
-      setUsePrompt(promptLabel, !!block);
+      setUsePrompt(`<kbd>E</kbd>Подобрать ${PICKUP_NAMES[best.kind] || 'предмет'}${block ? ` — ${block}` : ''}`, !!block);
     }
   } else setUsePrompt('');
   G.useRequested = false;
@@ -2673,6 +2710,24 @@ window.__onAndroidBack = () => {
   if (G.state === 'playing') { pauseGame(); return; }
   if (G.state === 'paused' && ui.stack[0] === 'pause') { G.resume(); }
 };
+
+// Сворачивание / разворачивание приложения: останавливаем всю музыку и звуки в фоне!
+window.__onAppVisibility = (visible) => {
+  if (!visible) {
+    resetTouchInputs();
+    keys.clear();
+    mouse.left = mouse.right = false;
+    audio.setAppPaused(true);
+    if (IS_MOBILE_DEVICE && G.state === 'playing') {
+      pauseGame();
+    }
+  } else {
+    audio.setAppPaused(false);
+  }
+};
+document.addEventListener('visibilitychange', () => window.__onAppVisibility(!document.hidden));
+window.addEventListener('pagehide', () => window.__onAppVisibility(false));
+window.addEventListener('pageshow', () => { if (!document.hidden) window.__onAppVisibility(true); });
 
 // ======================= ВВОД =======================
 window.addEventListener('keydown', (e) => {

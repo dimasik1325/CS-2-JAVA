@@ -29,6 +29,8 @@ class TrackPlayer {
     this._gesture = null;
     this.onFail = null; // callback, если все MP3 не грузятся
     this._errCount = 0;
+    this._resumeOnFg = false;
+    this._fadeId = 0;
   }
   _ensure() {
     if (this.el) return this.el;
@@ -77,6 +79,11 @@ class TrackPlayer {
     // дал 0 и fadeIn поднимет его; при переходе к следующей песне плеера
     // volume уже на нужном уровне — иначе 2-я+ песни играли бы на 0 (тишина).
     el.src = url;
+    if (this.e._appPaused) {
+      this._resumeOnFg = true;
+      try { el.pause(); } catch (e) {}
+      return;
+    }
     const p = el.play();
     if (p && p.catch) p.catch(() => this._gestureRetry());
   }
@@ -85,10 +92,11 @@ class TrackPlayer {
     this.idx = (this.idx + 1) % this.list.length; // по кругу
     this._load(this.list[this.idx], this.list.length === 1);
   }
-  // автоплей может быть заблокирован до жеста пользователя — ждем клика
+  // автоплей может быть заблокирован до жеста пользователя — ждем клика/тапа
   _gestureRetry() {
     if (this._gesture) return;
     const tryPlay = () => {
+      if (this.e._appPaused) return;
       const el = this.el;
       if (el && el.paused && this.list.length) {
         const p = el.play();
@@ -96,17 +104,43 @@ class TrackPlayer {
       }
       this._gesture = null;
       window.removeEventListener('pointerdown', tryPlay);
+      window.removeEventListener('touchstart', tryPlay);
       window.removeEventListener('keydown', tryPlay);
     };
     this._gesture = tryPlay;
     window.addEventListener('pointerdown', tryPlay);
+    window.addEventListener('touchstart', tryPlay, { passive: true });
     window.addEventListener('keydown', tryPlay);
+  }
+  pauseForBackground() {
+    this._fadeId++;
+    if (!this.el) {
+      if (this.list.length) this._resumeOnFg = true;
+      return;
+    }
+    if (!this.el.paused || this.list.length) this._resumeOnFg = true;
+    try { this.el.pause(); } catch (e) {}
+  }
+  resumeFromBackground() {
+    if (!this.el || !this.list.length) { this._resumeOnFg = false; return; }
+    if (this._resumeOnFg || this.el.paused) {
+      this._resumeOnFg = false;
+      this.el.volume = this._vol();
+      const p = this.el.play();
+      if (p && p.catch) p.catch(() => this._gestureRetry());
+    }
   }
   fadeOut(cb) {
     const el = this.el;
-    if (!el || el.volume <= 0.001) { cb && cb(); return; }
+    if (!el || el.volume <= 0.001 || this.e._appPaused) {
+      if (el) el.volume = 0;
+      cb && cb();
+      return;
+    }
+    const fid = ++this._fadeId;
     const from = el.volume, t0 = performance.now(), dur = 450;
     const step = () => {
+      if (fid !== this._fadeId) return;
       const k = Math.min(1, (performance.now() - t0) / dur);
       el.volume = from * (1 - k);
       if (k < 1) requestAnimationFrame(step);
@@ -118,9 +152,12 @@ class TrackPlayer {
     const el = this.el;
     if (!el) return;
     const to = this._vol(), from = el.volume;
+    if (this.e._appPaused) { el.volume = to; return; }
     if (from >= to - 0.001) { el.volume = to; return; }
+    const fid = ++this._fadeId;
     const t0 = performance.now(), dur = 600;
     const step = () => {
+      if (fid !== this._fadeId || this.e._appPaused) return;
       const k = Math.min(1, (performance.now() - t0) / dur);
       el.volume = from + (to - from) * k;
       if (k < 1) requestAnimationFrame(step);
@@ -128,6 +165,8 @@ class TrackPlayer {
     requestAnimationFrame(step);
   }
   stop() {
+    this._fadeId++;
+    this._resumeOnFg = false;
     if (!this.el) return;
     try { this.el.pause(); } catch (e) {}
     this.list = [];
@@ -139,13 +178,14 @@ class AudioEngine {
   constructor() {
     this.ctx = null;
     this.ready = false;
+    this._appPaused = false;
     this.listener = { x: 0, z: 0, yaw: 0 };
     this.loops = {};
     this.music = null;
   }
 
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) { if (!this._appPaused && this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
@@ -170,7 +210,28 @@ class AudioEngine {
     this.ready = true;
     this.music = new Music(this);
     this.music.real.setVolume(settings.musicVol * 0.7);
-    if (c.state === 'suspended') c.resume();
+    if (!this._appPaused && c.state === 'suspended') c.resume();
+  }
+
+  setAppPaused(paused) {
+    this._appPaused = !!paused;
+    if (this._appPaused) {
+      this.stopAllLoops();
+      if (this.music?.real) this.music.real.pauseForBackground();
+      if (this.ctx && this.ctx.state === 'running') {
+        try { this.ctx.suspend(); } catch (e) {}
+      }
+    } else {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        try { this.ctx.resume(); } catch (e) {}
+      }
+      if (this.music?.track && this.ctx) {
+        this.music.nextTime = this.ctx.currentTime + 0.05;
+      }
+      if (this.music && (this.music.mode === 'menu' || this.music.mode === 'game')) {
+        this.music.real.resumeFromBackground();
+      }
+    }
   }
 
   applyVolumes() {
@@ -748,6 +809,7 @@ class Music {
     this.real.fadeOut(() => this.real.stop());
   }
   _tick() {
+    if (this.e._appPaused) return;
     const c = this.e.ctx;
     if (!c || !this.track || !this.bus) return;
     const tr = this.track;

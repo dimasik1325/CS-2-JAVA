@@ -573,10 +573,10 @@ body.touch-mode .ammo small { font-size: 15px; }
 body.touch-mode .reload-bar { width: 170px; margin: 3px auto 0; }
 
 body.touch-mode .use-prompt {
-  top: 48%; pointer-events: auto; cursor: pointer;
-  background: rgba(185, 24, 24, 0.82); border-color: #ff9966;
-  padding: 9px 18px; font-size: 15px; font-weight: 700;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+  top: 48%; pointer-events: none; z-index: 9;
+  background: rgba(20, 10, 12, 0.78); border-color: rgba(255, 255, 255, 0.22);
+  padding: 6px 14px; font-size: 13px; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
 }
 body.touch-mode .intermission {
   bottom: auto; top: 52px; padding: 8px 14px; border-radius: 8px;

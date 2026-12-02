@@ -260,15 +260,40 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "if(window.__onAppVisibility){window.__onAppVisibility(false);}else if(window.audio&&window.audio.setAppPaused){window.audio.setAppPaused(true);}",
+                    null
+            );
+            webView.onPause();
+            webView.pauseTimers();
+        }
         super.onPause();
-        if (webView != null) webView.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "if(window.__onAppVisibility){window.__onAppVisibility(false);}else if(window.audio&&window.audio.setAppPaused){window.audio.setAppPaused(true);}",
+                    null
+            );
+        }
+        super.onStop();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         applyImmersive();
-        if (webView != null) webView.onResume();
+        if (webView != null) {
+            webView.resumeTimers();
+            webView.onResume();
+            webView.evaluateJavascript(
+                    "if(window.__onAppVisibility){window.__onAppVisibility(true);}else if(window.audio&&window.audio.setAppPaused){window.audio.setAppPaused(false);}",
+                    null
+            );
+        }
     }
 
     @Override
