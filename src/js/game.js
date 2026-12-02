@@ -2958,14 +2958,38 @@ async function warmup() {
   console.log(`Прогрев шейдеров: ${Math.round(performance.now() - t0)} мс`);
 }
 
-// ======================= УСТАНОВКА КОМПОНЕНТОВ (загрузочный экран) =======================
+// ======================= УСТАНОВКА КОМПОНЕНТОВ (визуальный загрузочный экран) =======================
 const INSTALL_STEPS = [
-  { name: 'Графический рендерер', detail: 'WebGL · контекст' },
-  { name: 'Звуковой движок', detail: 'Web Audio · саунд' },
-  { name: 'Уровень и окружение', detail: 'карта · освещение' },
-  { name: 'Модели оружия', detail: '.glb · Sketchfab' },
-  { name: 'Модели зомби', detail: '16 типов' },
-  { name: 'Шейдеры и материалы', detail: 'прогрев шейдеров' },
+  {
+    name: 'WebGL GPU',
+    detail: 'Рендерер · 3D-сцена',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg>`,
+  },
+  {
+    name: 'Web Audio',
+    detail: 'Звуки · Саундтрек',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>`,
+  },
+  {
+    name: 'Сектор 04',
+    detail: 'Карта · Освещение',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>`,
+  },
+  {
+    name: '3D-Арсенал',
+    detail: 'Модели оружия .glb',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="1" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="23" y2="12"/></svg>`,
+  },
+  {
+    name: 'Орда мутантов',
+    detail: '16 типов · Боссы',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.3"/><path d="M9.5 4.5a5.5 5.5 0 0 1 5 0"/><path d="M4.3 15.5a5.5 5.5 0 0 1 2.5-4.3"/><path d="M19.7 15.5a5.5 5.5 0 0 0-2.5-4.3"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="4 3"/></svg>`,
+  },
+  {
+    name: 'Шейдеры PBR',
+    detail: 'Компиляция GPU',
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  },
 ];
 let _installTimers = [];
 let _installRows = [];
@@ -2983,10 +3007,12 @@ function _installAddRow(step) {
   const row = document.createElement('div');
   row.className = 'install-row';
   row.innerHTML =
-    `<span class="ir-dot"></span>` +
-    `<div class="ir-text"><span class="ir-name">${step.name}</span><span class="ir-detail">${step.detail}</span></div>` +
-    `<div class="ir-bar"><div class="ir-fill"></div></div>` +
-    `<span class="ir-state wait">ОЖИДАНИЕ</span>`;
+    `<div class="ir-head">` +
+      `<span class="ir-icon">${step.icon}</span>` +
+      `<div class="ir-text"><span class="ir-name">${step.name}</span><span class="ir-detail">${step.detail}</span></div>` +
+      `<span class="ir-state wait">ОЖИД.</span>` +
+    `</div>` +
+    `<div class="ir-bar"><div class="ir-fill"></div></div>`;
   list.appendChild(row);
   return row;
 }
@@ -3001,15 +3027,16 @@ function startInstall() {
   const status = $('installStatus');
   if (status) status.textContent = 'Подготовка среды…';
   _installSetPct(0);
-  _installBeginStep(0, 'Инициализация WebGL…');
+  _installBeginStep(0, 'Инициализация графики WebGL…');
 }
 function _installBeginStep(idx, statusText) {
   const row = _installRows[idx];
   if (row && !row.classList.contains('done')) {
+    row.classList.add('active');
     const fill = row.querySelector('.ir-fill');
     const st = row.querySelector('.ir-state');
     if (fill) fill.style.width = '55%';
-    if (st) st.textContent = 'УСТАНОВКА';
+    if (st) { st.classList.remove('wait'); st.textContent = 'ЗАГРУЗКА'; }
   }
   const status = $('installStatus');
   if (status && statusText) status.textContent = statusText;
@@ -3018,11 +3045,12 @@ function _installCompleteStep(idx, pct, nextStatus) {
   for (let k = 0; k <= idx; k++) {
     const row = _installRows[k];
     if (!row) continue;
+    row.classList.remove('active');
     row.classList.add('done');
     const fill = row.querySelector('.ir-fill');
     const st = row.querySelector('.ir-state');
     if (fill) fill.style.width = '100%';
-    if (st) { st.classList.remove('wait'); st.textContent = 'ГОТОВО'; }
+    if (st) { st.classList.remove('wait'); st.textContent = '✓ ГОТОВО'; }
   }
   _installSetPct(pct);
   if (idx + 1 < INSTALL_STEPS.length) _installBeginStep(idx + 1, nextStatus);
@@ -3040,26 +3068,31 @@ function finishInstall() {
     const have = list.querySelectorAll('.install-row').length;
     for (let k = have; k < INSTALL_STEPS.length; k++) _installAddRow(INSTALL_STEPS[k]);
     list.querySelectorAll('.install-row').forEach((row) => {
+      row.classList.remove('active');
       row.classList.add('done');
       const fill = row.querySelector('.ir-fill'); if (fill) fill.style.width = '100%';
       const state = row.querySelector('.ir-state');
-      if (state) { state.classList.remove('wait'); state.textContent = 'ГОТОВО'; }
+      if (state) { state.classList.remove('wait'); state.textContent = '✓ ГОТОВО'; }
     });
   }
   _installSetPct(100);
   const status = $('installStatus');
-  if (status) status.textContent = 'Готово — запуск';
-  const ld = $('loading');
-  if (ld) {
-    ld.classList.add('hidden');
-    ld.style.display = 'none';
-  }
+  if (status) status.textContent = 'Готово к бою!';
   if (!_loopRunning) {
     _loopRunning = true;
     last = performance.now();
     requestAnimationFrame((t) => { last = t; loop(t); });
   }
   if (G.state === 'loading') runSplash();
+  const ld = $('loading');
+  if (ld) {
+    ld.classList.add('fade-out');
+    setTimeout(() => {
+      window.__stopLoadingFx?.();
+      ld.classList.add('hidden');
+      ld.style.display = 'none';
+    }, 340);
+  }
 }
 
 // ======================= ЗАПУСК =======================
@@ -3112,8 +3145,21 @@ async function boot() {
       const modelPromise = loadCustomModels(ids, (done, total) => {
         const ratio = total > 0 ? done / total : 1;
         _installSetPct(44 + ratio * 42);
-        if (ratio >= 0.55 && _installRows[3] && !_installRows[3].classList.contains('done')) {
-          _installCompleteStep(3, 44 + ratio * 42, 'Загрузка моделей зомби…');
+        const st = $('installStatus');
+        if (ratio < 0.55) {
+          const fill = _installRows[3]?.querySelector('.ir-fill');
+          if (fill) fill.style.width = Math.round(15 + (ratio / 0.55) * 85) + '%';
+          if (st) st.textContent = `Загрузка 3D-арсенала (${done}/${total})…`;
+        } else {
+          if (_installRows[3] && !_installRows[3].classList.contains('done')) {
+            _installCompleteStep(3, 44 + ratio * 42, `Загрузка моделей мутантов (${done}/${total})…`);
+          } else if (st) {
+            st.textContent = `Загрузка моделей мутантов (${done}/${total})…`;
+          }
+          const fill = _installRows[4]?.querySelector('.ir-fill');
+          if (fill && !_installRows[4]?.classList.contains('done')) {
+            fill.style.width = Math.round(20 + ((ratio - 0.55) / 0.45) * 80) + '%';
+          }
         }
       });
       const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 7500))]);

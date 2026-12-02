@@ -344,19 +344,188 @@
     </div>
   </div>
 
-  <!-- ===================== ЗАГРУЗКА: УСТАНОВКА КОМПОНЕНТОВ ===================== -->
+  <!-- ===================== ЗАГРУЗКА: ВИЗУАЛЬНЫЙ ЭКРАН ===================== -->
   <div id="loading" class="screen">
-    <div class="install-box">
-      <div class="install-title">ZOMBIES<span>SHOOTER</span></div>
-      <div class="install-sub">УСТАНОВКА КОМПОНЕНТОВ</div>
-      <div class="install-list" id="installList"></div>
-      <div class="install-progress"><div class="install-bar" id="installBar"></div></div>
-      <div class="install-foot">
-        <span class="install-pct" id="installPct">0%</span>
-        <span class="install-status" id="installStatus">Подготовка среды…</span>
-      </div>
+    <div class="load-bg"></div>
+    <canvas id="loadingFx" class="load-fx"></canvas>
+    <div class="load-vignette"></div>
+    <div class="load-scanlines"></div>
+    <span class="load-corner tl"></span>
+    <span class="load-corner tr"></span>
+    <span class="load-corner bl"></span>
+    <span class="load-corner br"></span>
+
+    <div class="load-layout">
+      <!-- верхняя шапка с эмблемой в оптическом прицеле и телеметрией сектора -->
+      <header class="load-top">
+        <div class="load-hero">
+          <div class="load-emblem">
+            <svg class="load-ring outer" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(255,48,48,0.45)" stroke-width="1.5" stroke-dasharray="18 8 4 8" />
+              <line x1="60" y1="0" x2="60" y2="14" stroke="#ff2a2a" stroke-width="2.5" />
+              <line x1="60" y1="106" x2="60" y2="120" stroke="#ff2a2a" stroke-width="2.5" />
+              <line x1="0" y1="60" x2="14" y2="60" stroke="#ff2a2a" stroke-width="2.5" />
+              <line x1="106" y1="60" x2="120" y2="60" stroke="#ff2a2a" stroke-width="2.5" />
+            </svg>
+            <svg class="load-ring inner" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,140,60,0.4)" stroke-width="1.4" stroke-dasharray="32 14" />
+            </svg>
+            <img class="load-logo-img" src="img/icon.png" alt="" onerror="this.style.display='none'" />
+          </div>
+          <div class="load-brand">
+            <div class="load-kicker"><span class="live-dot"></span>КАРАНТИННАЯ ЗОНА · СЕКТОР 04</div>
+            <div class="install-title">ZOMBIES<span>SHOOTER</span></div>
+          </div>
+        </div>
+
+        <div class="load-telemetry">
+          <div class="tele-badge danger"><span class="tele-pulse"></span>УГРОЗА: КРИТИЧЕСКАЯ</div>
+          <div class="tele-sub">3D-АРСЕНАЛ · 16 МУТАНТОВ · БОССЫ</div>
+        </div>
+      </header>
+
+      <!-- нижняя визуальная док-панель: советы, карточки модулей и плазменная шкала -->
+      <footer class="load-dock">
+        <div class="load-tip-card" id="loadTipCard" title="Нажмите для следующего совета">
+          <div class="load-tip-head">
+            <span class="load-tip-tag">⚡ СОВЕТ ВЫЖИВШЕГО</span>
+            <span class="load-tip-idx" id="loadTipIdx">1 / 7 · НАЖМИТЕ</span>
+          </div>
+          <div class="load-tip-text" id="loadTipText">Выстрел в голову наносит двойной урон — цельтесь в голову мутантам и боссам.</div>
+        </div>
+
+        <div class="install-list" id="installList"></div>
+
+        <div class="load-bar-panel">
+          <div class="install-foot">
+            <div class="install-status-wrap">
+              <span class="status-spinner"></span>
+              <span class="install-status" id="installStatus">Подготовка среды…</span>
+            </div>
+            <span class="install-pct" id="installPct">0%</span>
+          </div>
+          <div class="install-progress">
+            <div class="install-ticks"><span></span><span></span><span></span></div>
+            <div class="install-bar" id="installBar"><span class="install-spark"></span></div>
+          </div>
+        </div>
+      </footer>
     </div>
   </div>
+  <script>
+    (function () {
+      const ld = document.getElementById('loading');
+      const cv = document.getElementById('loadingFx');
+      const tipCard = document.getElementById('loadTipCard');
+      const tipText = document.getElementById('loadTipText');
+      const tipIdx = document.getElementById('loadTipIdx');
+      const TIPS = [
+        'Выстрел в голову наносит двойной урон — цельтесь в голову мутантам и боссам.',
+        'Красные бочки взрываются от выстрела и накрывают огненной волной целую толпу зомби.',
+        'Между волнами открывайте магазин, прокачивайте урон оружия и пополняйте броню.',
+        'На телефоне монеты, патроны, броня и аптечки притягиваются и подбираются автоматически.',
+        'Каждую 5-ю волну на арену выходит босс — берегите осколочные гранаты и аптечки.',
+        'На ящики и остовы машин можно запрыгнуть, чтобы выиграть пару секунд на перезарядку.',
+        'Дробовик и огнемёт отлично останавливают быстрых бегунов и ползунов на ближней дистанции.'
+      ];
+      let ti = Math.floor(Math.random() * TIPS.length);
+      const showTip = (idx) => {
+        ti = (idx + TIPS.length) % TIPS.length;
+        if (!tipText || !tipIdx) return;
+        tipText.classList.remove('swap');
+        void tipText.offsetWidth;
+        tipText.textContent = TIPS[ti];
+        tipText.classList.add('swap');
+        tipIdx.textContent = (ti + 1) + ' / ' + TIPS.length + ' · НАЖМИТЕ';
+      };
+      showTip(ti);
+      let tipTimer = setInterval(() => showTip(ti + 1), 3800);
+      if (tipCard) {
+        const nextTip = (e) => {
+          e.preventDefault();
+          showTip(ti + 1);
+          clearInterval(tipTimer);
+          tipTimer = setInterval(() => showTip(ti + 1), 4200);
+        };
+        tipCard.addEventListener('click', nextTip);
+        tipCard.addEventListener('touchstart', nextTip, { passive: false });
+      }
+
+      let raf = 0, alive = true;
+      if (cv && cv.getContext) {
+        const ctx = cv.getContext('2d');
+        let w = 0, h = 0;
+        const resize = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          w = Math.max(1, window.innerWidth);
+          h = Math.max(1, window.innerHeight);
+          cv.width = Math.floor(w * dpr);
+          cv.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const N = 46;
+        const sparks = Array.from({ length: N }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.35) * 26,
+          vy: -(22 + Math.random() * 54),
+          r: 1 + Math.random() * 2.4,
+          a: 0.25 + Math.random() * 0.7,
+          hue: Math.random() < 0.72 ? 12 + Math.random() * 24 : 0,
+          ph: Math.random() * 6.28
+        }));
+        let prev = performance.now();
+        const frame = (now) => {
+          if (!alive || !ld || ld.classList.contains('hidden')) return;
+          const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+          prev = now;
+          ctx.clearRect(0, 0, w, h);
+
+          // пульсация аварийной мигалки спецмашины слева
+          const siren = 0.5 + 0.5 * Math.sin(now * 0.0085);
+          const gx = w * 0.2, gy = h * 0.54;
+          const grad = ctx.createRadialGradient(gx, gy, 4, gx, gy, Math.max(w, h) * 0.28);
+          grad.addColorStop(0, 'rgba(255, 24, 32, ' + (0.14 * siren).toFixed(3) + ')');
+          grad.addColorStop(1, 'rgba(255, 24, 32, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // летящие искры и пепел
+          for (let i = 0; i < N; i++) {
+            const s = sparks[i];
+            s.ph += dt * 3.2;
+            s.x += (s.vx + Math.sin(s.ph) * 14) * dt;
+            s.y += s.vy * dt;
+            if (s.y < -12 || s.x < -20 || s.x > w + 20) {
+              s.x = Math.random() * w;
+              s.y = h + 6 + Math.random() * 24;
+            }
+            const flicker = 0.55 + 0.45 * Math.sin(s.ph * 2.1);
+            const alpha = s.a * flicker;
+            ctx.beginPath();
+            ctx.fillStyle = s.hue > 0
+              ? 'hsla(' + s.hue + ', 100%, 62%, ' + alpha.toFixed(3) + ')'
+              : 'rgba(210, 198, 190, ' + (alpha * 0.45).toFixed(3) + ')';
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+        window.__stopLoadingFx = () => {
+          alive = false;
+          if (raf) cancelAnimationFrame(raf);
+          clearInterval(tipTimer);
+          window.removeEventListener('resize', resize);
+        };
+      } else {
+        window.__stopLoadingFx = () => clearInterval(tipTimer);
+      }
+    })();
+  </script>
 
   <!-- ===================== ВЫНОС ЛИЦА ЗОМБИ (выход / переход в меню) ===================== -->
   <div id="zombiePop" class="screen hidden">
