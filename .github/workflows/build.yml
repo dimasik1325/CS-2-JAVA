@@ -34,10 +34,17 @@ jobs:
       - name: Export Windows .exe
         run: |
           mkdir -p build
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CS2-Java.exe 2>&1 | tee export.log
-          echo "GODOT_EXIT=${PIPESTATUS[0]}" | tee -a export.log
+          set +e
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CS2-Java.exe > export.log 2>&1
+          GODOT_EXIT=$?
+          echo "GODOT_EXIT=$GODOT_EXIT"
           echo "--- build dir ---"
           ls -lh build/ || true
+          echo "--- godot export output (as annotations) ---"
+          while IFS= read -r line; do
+            echo "::error::$line"
+          done < export.log
+          exit $GODOT_EXIT
 
       - name: Upload export diagnostics
         if: always()
