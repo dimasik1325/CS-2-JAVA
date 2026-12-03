@@ -197,9 +197,9 @@ console.log(`  prop templates locally available: ${tplOk} ok, ${tplMiss} missing
     if ((mw.mapStats?.reachable || 0) > 300) ok(`reachable area = ${mw.mapStats.reachable} m²`); else bad(`reachable area too small (${mw.mapStats?.reachable})`);
     if (mw.barrels.length > 0) ok(`map barrels = ${mw.barrels.length}`); else bad("no barrels on map");
     const st = mw.playerStart;
-    const inside = mw.colliders.some((c) => !c.step && st.x + 0.4 > c.minX && st.x - 0.4 < c.maxX && st.z + 0.4 > c.minZ && st.z - 0.4 < c.maxZ);
+    const inside = mw.colliders.some((c) => !c.step && !c.terrain && st.x + 0.4 > c.minX && st.x - 0.4 < c.maxX && st.z + 0.4 > c.minZ && st.z - 0.4 < c.maxZ);
     if (!inside) ok(`player start free (${st.x.toFixed(1)}, ${st.z.toFixed(1)})`); else bad("player start inside collider");
-    const badSpawn = mw.spawnPoints.filter((p) => mw.colliders.some((c) => !c.step && !c.dead && p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ)).length;
+    const badSpawn = mw.spawnPoints.filter((p) => mw.colliders.some((c) => !c.step && !c.dead && !c.terrain && p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ)).length;
     if (badSpawn === 0) ok("all spawn points outside colliders"); else bad(`${badSpawn} spawn points inside colliders`);
     // ASCII-превью сетки проходимости (для ручной проверки)
     const N = mw.N, H = worldMod.HALF, rows = [];
@@ -207,13 +207,45 @@ console.log(`  prop templates locally available: ${tplOk} ok, ${tplMiss} missing
     const sc = Math.floor(st.z + H) * N + Math.floor(st.x + H);
     for (let z = 0; z < N; z += 2) {
       let r = "";
-      for (let x = 0; x < N; x++) { const c = z * N + x; r += c === sc ? "@" : sp.has(c) ? "z" : mw.grid[c] ? (mw.hgrid[c] >= 50 ? " " : "#") : "."; }
+      for (let x = 0; x < N; x++) { const c = z * N + x; r += c === sc ? "@" : sp.has(c) ? "z" : mw.grid[c] ? (mw.hgrid[c] >= 50 ? " " : "#") : mw.terrain ? "0123456789abcdefghijklmnopqrstuvwxyz"[Math.max(0, Math.min(35, Math.round(mw.hgrid[c] / 0.5) + 4))] : "."; }
       rows.push(r);
     }
     fs.writeFileSync("/tmp/mapgrid.txt", rows.join("\n"));
+    if (mw.terrain) {
+      const { Zombie } = await import(pathToFileURL(path.join(root, "src/js/zombies.js")).href);
+      const Gz = { wave: 1, diff: { zHp: 1, zSpeed: 1, zDmg: 1 }, scene: new THREE.Scene(), world: mw, zombies: [] };
+      let okN = 0, badN = 0, maxErr = 0;
+      for (let i = 0; i < 60; i++) {
+        const sp = mw.spawnPoints[(i * 37) % mw.spawnPoints.length];
+        const z = new Zombie("walker", sp.clone(), Gz); z.spawnT = 0; z.pos.y = sp.y; z._dt = 0.016;
+        for (let k = 0; k < 40; k++) z.resolve(Gz);
+        const err = Math.abs(z.pos.y - mw.floorAt(z.pos.x, z.pos.z)); maxErr = Math.max(maxErr, err);
+        if (err < 0.35) okN++; else badN++;
+      }
+      const ys = mw.spawnPoints.map((p) => p.y); const lv = new Set(ys.map((y) => Math.round(y)));
+      console.log(`  terrain: spawn floor levels=${[...lv].sort((a, b) => a - b).join(",")} start.y=${mw.playerStart.y?.toFixed(2)} zombieFloorErr max=${maxErr.toFixed(2)}`);
+      if (badN === 0) ok(`zombies stand on terrain (${okN}/60)`); else bad(`${badN}/60 zombies not on terrain floor`);
+    }
     const am = auditWorld(mw);
     if (am.worldBadOpaque === 0 && am.worldTransWriteDepth === 0) ok("map world materials depth-correct"); else bad(`map world materials bad ${JSON.stringify(am)}`);
   }
+}
+
+// ---------- ZOMBIES ----------
+console.log("\n[ZOMBIE] custom zombie models");
+for (const t of ["boss", "overlord"]) {
+  const cm = models.customModels["zombie_" + t];
+  if (!cm) { bad(`zombie_${t}: нет GLB`); continue; }
+  try {
+    const def = ZOMBIE_TYPES[t];
+    const m = models.cloneCustomZombie(cm, def.build?.h ? 1.8 * def.build.h : 1.85, "zombie_" + t, def);
+    m.mixer?.update(0.5);
+    const bb = new THREE.Box3().setFromObject(m.root); const sz = bb.getSize(new THREE.Vector3());
+    console.log(`  ${t}: height=${m.height?.toFixed(2)} box=${sz.toArray().map((v) => v.toFixed(2)).join("x")} hit=${m.hit.length} actions=${Object.keys(m.actions || {}).join(",")} anims=${JSON.stringify(models.modelInfo["zombie_" + t]?.anims || []).slice(0, 200)}`);
+    if (process.env.RENDERZ) { const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href); for (const h of m.hit) h.visible = false; renderTiles([m.root], `/tmp/zombie_${t}.png`, { tile: 400, cols: 1 }); }
+    if (process.env.RENDERZ) { const nm = []; m.root.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); nm.push(`${o.visible ? "" : "(H)"}${o.name} ${s.x.toFixed(1)}x${s.y.toFixed(1)}x${s.z.toFixed(1)}`); } }); console.log("   meshes:", nm.join(" | ")); }
+    if (m.hit.length && sz.y > 2) ok(`zombie_${t} built`); else bad(`zombie_${t} looks wrong`);
+  } catch (e) { bad(`zombie_${t} threw ${e.message}`); }
 }
 
 // ---------- WEAPONS ----------
@@ -259,6 +291,40 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
     if (flags.length) { gWarn++; console.log("  ! " + line + "  <- " + flags.join(", ")); } else { gOk++; console.log("    " + line); }
   }
   if (process.env.NAMES) for (const id of process.env.NAMES.split(",")) { const nm = []; models.customModels["weapon_" + id].scene.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); nm.push(`${o.name}[${o.parent?.name}] ${s.x.toFixed(2)}x${s.y.toFixed(2)}x${s.z.toFixed(2)}`); } }); console.log("  NAMES", id, nm.join(" | ")); }
+  if (process.env.ANIMINFO) for (const id of process.env.ANIMINFO.split(",")) {
+    const gl = models.customModels["weapon_" + id]; if (!gl) continue;
+    const ms = []; let bones = 0;
+    gl.scene.traverse((o) => { if (o.isBone) bones++; if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); ms.push(`${o.visible ? "" : "(H)"}${o.isSkinnedMesh ? "S:" : ""}${o.name}[${o.parent?.name}] ${s.x.toFixed(2)}x${s.y.toFixed(2)}x${s.z.toFixed(2)} v${o.geometry.attributes.position.count}`); } });
+    console.log(`  ANIM ${id} bones=${bones} info=${JSON.stringify(models.modelInfo["weapon_" + id] || {}).slice(0, 300)}`);
+    console.log("    meshes: " + ms.join(" | "));
+    console.log("    clips: " + (gl.animations || []).map((c) => `${c.name}(${c.duration.toFixed(2)}s,${c.tracks.length}tr)`).join(" | "));
+  }
+  // ---------- анимации перезарядки ----------
+  {
+    const list = [];
+    for (const w of WEAPONS) {
+      const gl = models.customModels["weapon_" + w.id]; if (!gl || w.cat === "melee") continue;
+      const vm = models.cloneCustomWeapon(gl, w.vmLen || 0.6, "weapon_" + w.id, false);
+      if (!vm.anim) continue;
+      const sample = (u) => { models.setWeaponReloadAnim(vm.anim, u); vm.group.updateMatrixWorld(true); const pts = []; vm.group.traverse((o) => { if (!o.isMesh || !o.visible) return; const pa = o.geometry.attributes.position; const st = Math.max(1, Math.floor(pa.count / 1500)); for (let i = 0; i < pa.count; i += st) pts.push(o.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(o.matrixWorld)); }); return pts; };
+      const p0 = sample(0); let maxD = 0, maxC = 0;
+      for (const u of [0.25, 0.5, 0.75]) { const p = sample(u); const c0 = new THREE.Box3().setFromPoints(p0).getCenter(new THREE.Vector3()), c1 = new THREE.Box3().setFromPoints(p).getCenter(new THREE.Vector3()); maxC = Math.max(maxC, c0.distanceTo(c1)); for (let i = 0; i < Math.min(p.length, p0.length); i++) maxD = Math.max(maxD, p[i].distanceTo(p0[i])); }
+      sample(0);
+      const len = w.vmLen || 0.6;
+      list.push(w.id);
+      console.log(`  ANIM-RELOAD ${w.id.padEnd(12)} ${JSON.stringify(models.modelInfo["weapon_" + w.id].reloadAnim)} hidden=${models.modelInfo["weapon_" + w.id].hiddenJunk} centerShift=${(maxC / len).toFixed(2)}L maxVert=${(maxD / len).toFixed(2)}L`);
+    }
+    console.log(`  reload-animated weapons: ${list.length} (${list.join(",")})`);
+    if (process.env.RENDERANIM) {
+      const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
+      const ids = process.env.RENDERANIM.split(",");
+      for (const u of (process.env.ANIMU || '0,0.5').split(',').map(Number)) {
+        const objs = ids.map((id) => { const w = WEAPONS.find((x) => x.id === id); const vm = models.cloneCustomWeapon(models.customModels["weapon_" + id], w.vmLen || 0.6, "weapon_" + id, false); models.setWeaponReloadAnim(vm.anim, u); return vm.group; });
+        renderTiles(objs, `/tmp/anim_${u}.png`, { tile: 240, cols: 4 });
+        console.log(`  render /tmp/anim_${u}.png`);
+      }
+    }
+  }
   if (process.env.RENDER) {
     const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
     const ids = process.env.RENDER === "1" ? WEAPONS.map((w) => w.id) : process.env.RENDER.split(",");

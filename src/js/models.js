@@ -663,6 +663,96 @@ function isolateMainObject(scene) {
   return removed;
 }
 
+// ======================= АНИМАЦИЯ ПЕРЕЗАРЯДКИ ИЗ GLB =======================
+// Узлы, которые двигаются при перезарядке (магазин, патроны, гильзы)
+const RELOAD_PART_RE = /mag|clip|bullet|shell|round|slug|cartridge|ammo|drum|rocket|missile|grenade/i;
+const ARM_BONE_RE = /hand|arm|finger|thumb|index|middle|ring|pinky|wrist|elbow|shoulder|clavicle|palm|knuckle/i;
+function trackNode(tr) { const n = tr.name; const i = n.lastIndexOf('.'); return n.slice(0, i).split(/[/]/).pop(); }
+// Окно перезарядки внутри одной общей дорожки ("allanims", "Scene"): самый длинный отрезок, где двигаются магазин/патроны
+function reloadWindow(clip) {
+  const times = new Set();
+  const parts = clip.tracks.filter((t) => RELOAD_PART_RE.test(trackNode(t)) && !/cylinder|empty/i.test(trackNode(t)) && t.times.length > 1);
+  if (!parts.length) return null;
+  const segs = [];
+  for (const tr of parts) {
+    const sz = tr.getValueSize(), v = tr.values, isQ = tr.name.endsWith('.quaternion');
+    let span = 0;
+    if (!isQ) { for (let i = sz; i < v.length; i += sz) for (let a = 0; a < sz; a++) span = Math.max(span, Math.abs(v[i + a] - v[a])); }
+    const thr = isQ ? 0.12 : Math.max(1e-4, span * 0.25);
+    for (let k = 1; k < tr.times.length; k++) {
+      let d = 0;
+      if (isQ) { const dot = Math.abs(v[0] * v[k * 4] + v[1] * v[k * 4 + 1] + v[2] * v[k * 4 + 2] + v[3] * v[k * 4 + 3]); d = 2 * Math.acos(Math.min(1, dot)); }
+      else for (let a = 0; a < sz; a++) d = Math.max(d, Math.abs(v[k * sz + a] - v[a]));
+      if (d > thr) times.add(+tr.times[k].toFixed(3));
+    }
+  }
+  const ts = [...times].sort((a, b) => a - b);
+  if (!ts.length) return null;
+  let best = null, cur = [ts[0], ts[0]];
+  for (let i = 1; i <= ts.length; i++) {
+    if (i < ts.length && ts[i] - cur[1] < 0.45) { cur[1] = ts[i]; continue; }
+    if (!best || cur[1] - cur[0] > best[1] - best[0]) best = cur;
+    if (i < ts.length) cur = [ts[i], ts[i]];
+  }
+  const a = Math.max(0, best[0] - 0.35), b = Math.min(clip.duration, best[1] + 0.35);
+  return b - a > 0.6 ? [a, b] : null;
+}
+function findReloadAnim(gltf, name) {
+  const cfg = modelCfg[name] || {};
+  const anims = (gltf.animations || []).filter((a) => a.duration > 0.3 && a.tracks.length);
+  if (!anims.length || cfg.reloadAnim === false) return null;
+  let clip = null, range = null;
+  if (cfg.reloadClip) clip = anims.find((a) => a.name === cfg.reloadClip) || null;
+  if (!clip) {
+    const c = anims.filter((a) => /reload/i.test(a.name) && !/crouch|sh_|third|3p|tp_|empty/i.test(a.name));
+    const pool = c.length ? c : anims.filter((a) => /reload/i.test(a.name));
+    pool.sort((a, b) => b.tracks.length - a.tracks.length || a.name.length - b.name.length);
+    clip = pool[0] || null;
+  }
+  if (clip) range = cfg.reloadRange || [0, clip.duration];
+  else if (anims.length <= 2) {
+    const big = anims.reduce((a, b) => (b.duration > a.duration ? b : a));
+    const win = cfg.reloadRange || reloadWindow(big);
+    if (win) { clip = big; range = win; }
+  }
+  if (!clip || !(range[1] - range[0] > 0.3)) return null;
+  return { clip, start: range[0], end: range[1] };
+}
+// Поставить модель в позу первого кадра перезарядки (так её держат в руках)
+function poseAt(root, clip, t) {
+  const mx = new THREE.AnimationMixer(root);
+  const a = mx.clipAction(clip);
+  a.play(); a.paused = true; a.time = t;
+  mx.update(0);
+  root.updateMatrixWorld(true);
+  return { mixer: mx, action: a };
+}
+// Скрыть FPS-руки (вершины скиннинга на костях кистей/рук), вспышки и служебные плоскости
+function hideAnimJunk(scene) {
+  scene.updateMatrixWorld(true);
+  let hidden = 0;
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    const nm = (o.name || '') + ' ' + (o.parent?.name || '');
+    if (/viewer|camera|helper|gizmo|crosshair|reticle|parallax|muzzle_?flash|^flash|^aim/i.test(nm)) { o.visible = false; hidden++; return; }
+    const g = o.geometry; g.computeBoundingBox();
+    const sz = g.boundingBox.getSize(new THREE.Vector3()); const mx = Math.max(sz.x, sz.y, sz.z), mn = Math.min(sz.x, sz.y, sz.z);
+    if (g.attributes.position.count < 300 && mn < mx * 0.01) { o.visible = false; hidden++; return; }
+    if (o.isSkinnedMesh && g.attributes.skinIndex && g.attributes.skinWeight) {
+      const bones = o.skeleton.bones, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      const n = si.count, step = Math.max(1, Math.floor(n / 2000));
+      let arm = 0, tot = 0;
+      for (let i = 0; i < n; i += step) {
+        let bi = 0, bw = -1;
+        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
+        tot++; if (ARM_BONE_RE.test(bones[bi]?.name || '') && !/weapon|gun|mag/i.test(bones[bi]?.name || '')) arm++;
+      }
+      if (tot && arm / tot > 0.5) { o.visible = false; hidden++; }
+    }
+  });
+  return hidden;
+}
+
 // Убрать случайные плоские подложки/фоны (ground/shadow plane) у скачанных пропсов и домов
 function cleanPropScene(scene) {
   scene.updateMatrixWorld(true);
@@ -966,7 +1056,17 @@ function prepareGltf(gltf, name) {
   gltf.scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
   info.meshes = meshes; info.tris = Math.round(tris);
   info.anims = gltf.animations.map((a) => a.name + '(' + a.duration.toFixed(1) + 's)');
-  if (name.startsWith('weapon_') && modelCfg[name]?.isolate !== false) {
+  // оружие с анимацией перезарядки: поза первого кадра, без isolate (магазин/патроны — отдельные детали)
+  const reloadAnim = name.startsWith('weapon_') ? findReloadAnim(gltf, name) : null;
+  if (reloadAnim) {
+    try {
+      poseAt(gltf.scene, reloadAnim.clip, modelCfg[name]?.restAt === 'end' ? reloadAnim.end : reloadAnim.start);
+      gltf.userData.reloadAnim = reloadAnim;
+      info.reloadAnim = { clip: reloadAnim.clip.name, start: +reloadAnim.start.toFixed(2), end: +reloadAnim.end.toFixed(2) };
+      info.hiddenJunk = hideAnimJunk(gltf.scene);
+    } catch (e) { info.reloadAnimError = e.message; gltf.userData.reloadAnim = null; }
+  }
+  if (name.startsWith('weapon_') && modelCfg[name]?.isolate !== false && (!gltf.userData.reloadAnim || modelCfg[name]?.isolate === true)) {
     try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
   }
   if (isProp) {
@@ -1214,12 +1314,42 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const holder = new THREE.Group(); g.add(holder);
   const model = SkeletonUtils.clone(gltf.scene);
   holder.add(model);
+  // анимация перезарядки из модели (магазин выходит/входит, затвор, патроны)
+  let anim = null;
+  const ra = gltf.userData?.reloadAnim;
+  if (ra && !melee) {
+    try { const rest = cfg.restAt === 'end' ? ra.end : ra.start; const pa = poseAt(model, ra.clip, rest); anim = { mixer: pa.mixer, action: pa.action, start: ra.start, end: ra.end, rest, t: rest }; } catch (e) { anim = null; }
+  }
   model.updateMatrixWorld(true);
   model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
   // скрыть лишние части (сложенный приклад, сошки и т.п.) по regex из конфига
   if (cfg.hide) {
     const re = new RegExp(cfg.hide, 'i');
     model.traverse((o) => { if (o.isMesh && re.test(o.name || '')) o.visible = false; });
+  }
+  // кости лишних деталей (запасной магазин рядом с оружием) — схлопнуть в точку
+  if (cfg.hideBones) {
+    const re = new RegExp(cfg.hideBones, 'i'), hb = [];
+    model.traverse((o) => { if (o.isBone && re.test(o.name || '')) hb.push(o); });
+    for (const b of hb) b.scale.setScalar(1e-4);
+    if (anim) anim.hideBones = hb;
+    model.updateMatrixWorld(true);
+    model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+  }
+  // запасные патроны/магазины, которые в позе покоя лежат в стороне от оружия, — показывать только во время перезарядки
+  if (anim) {
+    const main = new THREE.Box3(), parts = [];
+    model.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      const nm = (o.name || '') + ' ' + (o.parent?.name || '');
+      if (RELOAD_PART_RE.test(nm) && !o.isSkinnedMesh) parts.push(o); else main.union(new THREE.Box3().setFromObject(o));
+    });
+    if (!main.isEmpty()) {
+      const ms = main.getSize(new THREE.Vector3());
+      main.expandByScalar(Math.max(ms.x, ms.y, ms.z) * 0.03);
+      anim.loose = [];
+      for (const o of parts) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (!main.containsPoint(c)) { o.visible = false; anim.loose.push(o); } }
+    }
   }
   // собрать вершины
   const pts = [];
@@ -1231,7 +1361,7 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
     const step = Math.max(1, Math.floor(cnt / 4000));
     for (let j = 0; j < cnt; j += step) pts.push(o.getVertexPosition(ix ? ix.getX(j) : j, _bv).applyMatrix4(o.matrixWorld).clone());
   });
-  if (!pts.length) return { group: g, muzzle: new THREE.Object3D(), spinner: null };
+  if (!pts.length) return { group: g, muzzle: new THREE.Object3D(), spinner: null, anim: null };
   const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   for (const p of pts) { min.min(p); max.max(p); }
   const size = new THREE.Vector3().subVectors(max, min);
@@ -1296,7 +1426,17 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
   g.add(muzzle);
-  return { group: g, muzzle, spinner: null };
+  return { group: g, muzzle, spinner: null, anim };
+}
+// Кадр перезарядки: u = 0..1 (0 и 1 — оружие в обычной позе)
+export function setWeaponReloadAnim(anim, u) {
+  if (!anim) return;
+  const t = u <= 0 || u >= 1 ? anim.rest : anim.start + u * (anim.end - anim.start);
+  if (Math.abs(t - anim.t) < 1e-4) return;
+  anim.t = t; anim.action.time = t; anim.mixer.update(0);
+  // запасной магазин скрыт только в позе покоя; во время перезарядки он участвует в анимации
+  if (anim.hideBones && (u <= 0 || u >= 1)) for (const b of anim.hideBones) b.scale.setScalar(1e-4);
+  if (anim.loose?.length) { const show = u > 0.03 && u < 0.97; for (const o of anim.loose) o.visible = show; }
 }
 
 // ======================= 3D-ПЕРСОНАЖ ИГРОКА (3-е ЛИЦО И МАГАЗИН ОДЕЖДЫ) =======================

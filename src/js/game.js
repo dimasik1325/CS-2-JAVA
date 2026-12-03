@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { settings, saveSettings, save, persist, resetSave, DIFFICULTY, isTouchMode, IS_MOBILE_DEVICE, PLAYER_OUTFITS, OUTFIT_MAP, wardrobe } from './settings.js';
 import { audio } from './audio.js';
 import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
-import { buildWorld, HALF, MOON_OFFSET } from './world.js';
+import { buildWorld, HALF, MOON_OFFSET, floorAt } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
-import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, setWeaponReloadAnim, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MAP_ID } from './mapworld.js';
+import { MAP_ID, MAPS, setActiveMap } from './mapworld.js';
 import { ui, shop, hud, terminal } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -272,6 +272,8 @@ function computeFlow() {
       const n = nz * N + nx;
       if (dist[n] !== -1 || grid[n]) continue;
       if (dx && dz && (grid[cz * N + nx] || grid[nz * N + cx])) continue;
+      // рельеф: зомби поднимается максимум на ступеньку, спрыгивает — до 3.5 м
+      if (world.terrain) { const climb = world.hgrid[c] - world.hgrid[n]; if (climb > 0.62 || climb < -3.5) continue; if (dx && dz && (Math.abs(world.hgrid[cz * N + nx] - world.hgrid[c]) > 0.62 || Math.abs(world.hgrid[nz * N + cx] - world.hgrid[c]) > 0.62)) continue; }
       dist[n] = d; q[tail++] = n;
     }
   }
@@ -306,7 +308,8 @@ G.lineOfSight = (a, b) => {
     const x = Math.floor(a.x + dx * t + HALF), z = Math.floor(a.z + dz * t + HALF);
     if (x < 0 || z < 0 || x >= N || z >= N) return false;
     // разрешаем видеть поверх низких препятствий (карта высот)
-    if (world.hgrid[z * N + x] > 1.3) return false;
+    if (world.terrain) { const base = a.y + (b.y - a.y) * t; if (world.hgrid[z * N + x] > base + 1.3) return false; }
+    else if (world.hgrid[z * N + x] > 1.3) return false;
   }
   return true;
 };
@@ -503,7 +506,7 @@ function makeViewmodel(w) {
   const muzzle = vm.muzzle.position.clone();
   const magwell = pistol ? new THREE.Vector3(0.005, -0.15, 0.05) : new THREE.Vector3(0, -0.13, Math.max(-0.12, muzzle.z * 0.18));
   const port = new THREE.Vector3(0.03, -0.05, Math.max(-0.1, muzzle.z * 0.12));
-  return { pivot, flash: fl, spinner: vm.spinner, muzzleLocal: muzzle, lh, item, rest, magwell, port, twoHanded };
+  return { pivot, flash: fl, spinner: vm.spinner, muzzleLocal: muzzle, lh, item, rest, magwell, port, twoHanded, anim: vm.anim || null };
 }
 const _cylCache = new Map();
 function cylGeoVM(r, h) {
@@ -1421,8 +1424,9 @@ function updateProjectiles(dt) {
       if (dp < 0.9) { G.damagePlayer(pr.dmg, m.position); boom = true; }
       else if (m.position.y < 0.05 || pointInCollider(m.position)) {
         boom = true;
-        G.hazards.push({ pos: m.position.clone().setY(0), radius: 1.6, dps: 9 * G.diff.zDmg, life: 4 });
-        effects.addCloud(m.position.clone().setY(0), 1.4, 4, 0x88ff22);
+        const fy = floorAt(m.position.x, m.position.z);
+        G.hazards.push({ pos: m.position.clone().setY(fy), radius: 1.6, dps: 9 * G.diff.zDmg, life: 4 });
+        effects.addCloud(m.position.clone().setY(fy), 1.4, 4, 0x88ff22);
       }
       if (boom) { effects.acid(m.position, 8); audio.splat(m.position, 0.4); }
     } else if (pr.type === 'snowball') {
@@ -1534,6 +1538,8 @@ const waveState = { toSpawn: 0, spawnT: 0, intermission: 0, active: false, bossP
 function startWave(n) {
   G.wave = n;
   const boss = n % 5 === 0;
+  const overlord = n % 20 === 0;
+  waveState.bossType = overlord ? 'overlord' : 'boss';
   let count = Math.round((5 + n * 3 + n * n * 0.12) * G.diff.count);
   if (boss) count = Math.round(count * 0.6);
   waveState.toSpawn = count;
@@ -1544,7 +1550,8 @@ function startWave(n) {
   waveState.bossT = 4;
   waveState.total = count + (boss ? 1 : 0);
   $('intermission').classList.add('hidden');
-  hud.center(`ВОЛНА ${n}`, boss ? '⚠ ПРИБЛИЖАЕТСЯ БОСС ⚠' : 'Они идут…');
+  hud.center(`ВОЛНА ${n}`, overlord ? '☠ ИДЁТ ЦИКЛОП-ПОВЕЛИТЕЛЬ ☠' : boss ? '⚠ ПРИБЛИЖАЕТСЯ БОСС ⚠' : 'Они идут…');
+  if (overlord) waveState.bossT = 6;
   audio.waveStart();
   audio.music?.play(boss ? 'boss' : 'game');
 }
@@ -1561,6 +1568,31 @@ function endWave() {
   persist();
   $('bossBar').classList.add('hidden');
 }
+// Полоса здоровья босса: имя, фаза, цвет (Повелитель — фиолетовая)
+function showBossBar(b) {
+  const bar = $('bossBar'); if (!bar) return;
+  bar.classList.remove('hidden', 'enraged');
+  bar.classList.toggle('overlord', !!b.def.overlord);
+  const nm = bar.querySelector('.boss-name'); if (nm) nm.textContent = (b.def.overlord ? '☠ ' : '☣ ') + b.def.name.toUpperCase();
+  const ph = $('bossPhase'); if (ph) ph.textContent = b.def.overlord ? 'ФАЗА I' : `ВОЛНА ${G.wave}`;
+}
+G.onBossEnrage = () => { $('bossBar')?.classList.add('enraged'); const ph = $('bossPhase'); if (ph) ph.textContent = 'ФАЗА II · ЯРОСТЬ'; };
+// Призыв орды боссом: зомби вылезают из-под земли вокруг него
+G.summonZombies = (center, types) => {
+  const alive = G.zombies.filter((z) => !z.dead).length;
+  const room = Math.max(0, settings.maxZombies + 6 - alive);
+  for (let i = 0; i < Math.min(room, types.length); i++) {
+    const a = (i / types.length) * Math.PI * 2 + Math.random() * 0.5;
+    const pos = new THREE.Vector3(center.x + Math.cos(a) * 3.5, 0, center.z + Math.sin(a) * 3.5);
+    pos.y = floorAt(pos.x, pos.z);
+    const hit = pointInCollider(_v2.set(pos.x, pos.y + 0.5, pos.z));
+    if (hit && !hit.terrain) pos.copy(center);
+    if (Math.abs(pos.y - center.y) > 0.8) pos.copy(center);
+    const z = new Zombie(types[i], pos, G);
+    G.zombies.push(z);
+    effects.smoke(pos.clone(), 4);
+  }
+};
 function spawnZombie(type) {
   const pts = world.spawnPoints;
   let best = null;
@@ -1595,11 +1627,13 @@ function updateWaves(dt) {
       waveState.bossT -= dt;
       if (waveState.bossT <= 0) {
         waveState.bossPending = false;
-        const b = spawnZombie('boss');
+        const bt = waveState.bossType || 'boss';
+        const b = spawnZombie(bt);
         G.boss = b;
         audio.roar(b.pos);
-        hud.notify('☠ МУТАНТ-ТИТАН ПОЯВИЛСЯ ☠', '#ff3333');
-        $('bossBar').classList.remove('hidden');
+        if (bt === 'overlord') { audio.roar(b.pos); G.shake(0.9); }
+        hud.notify(bt === 'overlord' ? '☠ ЦИКЛОП-ПОВЕЛИТЕЛЬ ПРОБУДИЛСЯ ☠' : '☠ МУТАНТ-ТИТАН ПОЯВИЛСЯ ☠', bt === 'overlord' ? '#c266ff' : '#ff3333');
+        showBossBar(b);
       }
     }
     if (waveState.toSpawn <= 0 && !waveState.bossPending && alive === 0) endWave();
@@ -1640,7 +1674,8 @@ G.onZombieKilled = (z, opts) => {
     const r = Math.random();
     if (z.def.boss) {
       for (let i = 0; i < 6; i++) dropPickup(['money', 'ammo', 'health'][i % 3], z.pos, 2);
-      hud.center('БОСС ПОВЕРЖЕН!', `+$${Math.round(z.def.reward * G.diff.money)}`);
+      if (z.def.overlord) for (let i = 0; i < 8; i++) dropPickup(['money', 'armor', 'grenade', 'health'][i % 4], z.pos, 3);
+      hud.center(z.def.overlord ? 'ПОВЕЛИТЕЛЬ ПОВЕРЖЕН!' : 'БОСС ПОВЕРЖЕН!', `+$${Math.round(z.def.reward * G.diff.money)}`);
       $('bossBar').classList.add('hidden');
       G.boss = null;
     } else if (r < 0.12) dropPickup('ammo', z.pos);
@@ -1714,10 +1749,10 @@ function updatePickups(dt) {
       p.life -= dt; p.t += dt;
       const m = p.mesh;
       m.rotation.y += dt * 2;
-      m.position.y = 0.15 + Math.sin(p.t * 3) * 0.1;
+      m.position.y = (p.fy ?? (p.fy = floorAt(m.position.x, m.position.z))) + 0.15 + Math.sin(p.t * 3) * 0.1;
       m.visible = p.life > 5 || Math.sin(p.t * 20) > 0;
       if (p.life <= 0) { scene.remove(m); G.pickups.splice(i, 1); continue; }
-      if (player.feet > 1.8 || G.playerDead) continue;
+      if (player.feet - (p.fy || 0) > 1.8 || G.playerDead) continue;
       let dx = player.pos.x - m.position.x, dz = player.pos.z - m.position.z;
       let d = Math.hypot(dx, dz);
       if (d > AUTO_PULL_RANGE) continue;
@@ -1753,7 +1788,7 @@ function updatePickups(dt) {
     p.life -= dt; p.t += dt;
     const m = p.mesh;
     m.rotation.y += dt * 2;
-    m.position.y = 0.15 + Math.sin(p.t * 3) * 0.1;
+    m.position.y = (p.fy ?? (p.fy = floorAt(m.position.x, m.position.z))) + 0.15 + Math.sin(p.t * 3) * 0.1;
     m.visible = p.life > 5 || Math.sin(p.t * 20) > 0;
     if (p.life <= 0) { scene.remove(m); G.pickups.splice(i, 1); continue; }
     const dx = m.position.x - player.pos.x, dz = m.position.z - player.pos.z;
@@ -1839,7 +1874,7 @@ function updatePlayer(dt) {
     if (col.dead) continue;
     if (p.x + r <= col.minX || p.x - r >= col.maxX || p.z + r <= col.minZ || p.z - r >= col.maxZ) continue;
     if (player.feet >= col.h - 0.05) { ground = Math.max(ground, col.h); continue; }
-    if (col.h - player.feet < 0.45 && player.onGround) { ground = Math.max(ground, col.h); player.feet = col.h; continue; }
+    if (col.h - player.feet < (world.terrain ? 0.62 : 0.45) && (player.onGround || (world.terrain && player.vel.y <= 0 && col.h - player.feet < 0.3))) { ground = Math.max(ground, col.h); player.feet = col.h; continue; }
     const ox1 = p.x + r - col.minX, ox2 = col.maxX - (p.x - r);
     const oz1 = p.z + r - col.minZ, oz2 = col.maxZ - (p.z - r);
     const mx = Math.min(ox1, ox2), mz = Math.min(oz1, oz2);
@@ -1852,6 +1887,9 @@ function updatePlayer(dt) {
     if (!player.onGround && player.vel.y < -12) { G.damagePlayer((-player.vel.y - 12) * 4, null, true); }
     if (!player.onGround && player.vel.y < -4) G.shake(0.06);
     player.feet = ground; player.vel.y = 0; player.onGround = true;
+  } else if (world.terrain && player.onGround && player.vel.y <= 0 && player.feet - ground < 0.65) {
+    // рельеф: спуск по лестнице/пандусу без «подлётов»
+    player.feet = ground; player.vel.y = 0;
   } else if (player.feet > ground + 0.05) player.onGround = false;
 
   // высота глаз + покачивание
@@ -1866,7 +1904,7 @@ function updatePlayer(dt) {
     const h = G.hazards[i];
     h.life -= dt;
     if (h.life <= 0) { G.hazards.splice(i, 1); continue; }
-    if (player.feet < 0.6 && Math.hypot(p.x - h.pos.x, p.z - h.pos.z) < h.radius) G.damagePlayer(h.dps * dt, null, true);
+    if (player.feet - h.pos.y < 0.6 && Math.hypot(p.x - h.pos.x, p.z - h.pos.z) < h.radius) G.damagePlayer(h.dps * dt, null, true);
   }
   player.hurtSoundCd -= dt;
   if (player.hp < 30 && !G.playerDead) {
@@ -2035,8 +2073,11 @@ function updateWeapon(dt) {
   // перезарядка
   const vmc = W.vm;
   if (vmc) { vmc.lh.position.copy(vmc.rest); vmc.lh.rotation.set(0, 0, 0); vmc.lh.visible = vmc.twoHanded; if (vmc.item) vmc.item.visible = false; }
+  // анимация перезарядки самой модели (магазин, затвор, патроны) — синхронно с таймером перезарядки
+  if (vmc?.anim) setWeaponReloadAnim(vmc.anim, W.reload > 0 ? clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1) : 0);
   if (W.reload > 0 && vmc) {
     const o = reloadPose(w, vmc);
+    if (vmc.anim && vmc.item) vmc.item.visible = false;
     px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
     // Лёгкая «рабочая установка»: оружие чуть ниже и ближе, чтобы видно было
     // окно зарядки/руки. Не «парение» к груди — reloadPose уже даёт реальный
@@ -2504,6 +2545,20 @@ function updateHud(dt) {
   hud.set('wave', e.wave, G.wave ? `ВОЛНА ${G.wave}` : 'ПОДГОТОВКА');
   const alive = G.zombies.filter((z) => !z.dead).length;
   hud.set('left', e.left, waveState.active ? `Зомби осталось: ${alive + waveState.toSpawn + (waveState.bossPending ? 1 : 0)}` : 'Передышка');
+  // прогресс волны и счётчик до босса
+  {
+    const remain = alive + waveState.toSpawn + (waveState.bossPending ? 1 : 0);
+    const prog = waveState.active && waveState.total ? clamp(1 - remain / waveState.total, 0, 1) : 1;
+    const pe = $('hudWaveProg'); if (pe && pe._v !== prog) { pe._v = prog; pe.style.width = `${prog * 100}%`; }
+    const nb = $('hudNextBoss');
+    if (nb) {
+      const w = Math.max(1, G.wave + (waveState.active ? 0 : 1));
+      const toOver = (20 - (w % 20)) % 20, toBoss = (5 - (w % 5)) % 5;
+      const txt = toOver === 0 ? '☠ ВОЛНА ПОВЕЛИТЕЛЯ' : toBoss === 0 ? '⚠ ВОЛНА БОССА' : `Босс через ${toBoss} · Повелитель через ${toOver}`;
+      if (nb._t !== txt) { nb._t = txt; nb.textContent = txt; nb.classList.toggle('alert', toBoss === 0); }
+    }
+    const tg = $('hudTag'); if (tg && !tg._set) { tg._set = 1; tg.textContent = `${(MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name} · ${world?.isMap ? 'КАРТА' : 'ГОРОД'}`; }
+  }
   hud.set('score', e.score, `Очки: ${G.stats.score.toLocaleString('ru-RU')} · Убийств: ${G.stats.kills}`);
   if (hud.moneyPlusT > 0) { hud.moneyPlusT -= dt; if (hud.moneyPlusT <= 0) hud.moneyPlus = 0; }
   hud.set('money', e.money, `$${save.money.toLocaleString('ru-RU')}` + (hud.moneyPlus ? `<span class="plus">+${hud.moneyPlus}</span>` : ''), 'innerHTML');
@@ -2549,7 +2604,14 @@ function updateHud(dt) {
   hud.dmgFlash = Math.max(0, hud.dmgFlash - dt * 1.5);
   e.dmg.style.opacity = hud.dmgFlash;
   e.low.style.opacity = player.hp < 35 ? (0.5 + Math.sin(performance.now() / 200) * 0.3) * (1 - player.hp / 35) + 0.2 : 0;
-  if (G.boss && !G.boss.dead) e.bossFill.style.width = `${(G.boss.hp / G.boss.maxHp) * 100}%`;
+  if (G.boss && !G.boss.dead) {
+    const f = Math.max(0, G.boss.hp / G.boss.maxHp);
+    e.bossFill.style.width = `${f * 100}%`;
+    // «отстающая» полоса урона, как в AAA-играх
+    G._bossLag = Math.max(f, (G._bossLag ?? 1) - 0.004);
+    const lag = $('bossLag'); if (lag) lag.style.width = `${G._bossLag * 100}%`;
+    const hp = $('bossHp'); if (hp) hp.textContent = `${Math.ceil(G.boss.hp).toLocaleString('ru-RU')} / ${Math.ceil(G.boss.maxHp).toLocaleString('ru-RU')}`;
+  } else G._bossLag = 1;
   radarT -= dt;
   if (radarT <= 0) { radarT = 1 / 20; hud.radar(player.pos, player.yaw, G.zombies, G.pickups); }
 }
@@ -2605,7 +2667,8 @@ G.startGame = (diffKey) => {
   Object.assign(player, { hp: 100, armor: save.supplies.armor ? 100 : 0, stamina: 100, feet: 0, yaw: 0, pitch: 0, onGround: true, eye: 1.7, bob: 0 });
   save.supplies.armor = 0;
   const ps = world?.playerStart;
-  player.pos.set(ps ? ps.x : 0, 1.7, ps ? ps.z : 0); player.vel.set(0, 0, 0);
+  player.feet = ps ? ps.y || 0 : 0;
+  player.pos.set(ps ? ps.x : 0, player.feet + 1.7, ps ? ps.z : 0); player.vel.set(0, 0, 0);
   if (!save.loadout.some(Boolean)) save.loadout[0] = 'knife';
   initInventory();
   W.slot = -1; W.def = null;
@@ -2814,12 +2877,13 @@ function updateMenu(dt) {
   const a = Math.PI * 0.39 + menuT * 0.04;
   const mc = world?.playerStart || _v0Menu;
   const mr = world?.isMap ? 7 : 14;
-  camera.position.set(mc.x + Math.cos(a) * mr, (world?.isMap ? 3.4 : 5.2) + Math.sin(menuT * 0.2) * 0.8, mc.z + Math.sin(a) * mr);
+  const my = mc.y || 0;
+  camera.position.set(mc.x + Math.cos(a) * mr, my + (world?.isMap ? 3.4 : 5.2) + Math.sin(menuT * 0.2) * 0.8, mc.z + Math.sin(a) * mr);
   camera.fov = 60; camera.updateProjectionMatrix();
-  camera.lookAt(mc.x, 2.2, mc.z);
+  camera.lookAt(mc.x, my + 2.2, mc.z);
   // цель для зомби — бродячая точка
-  player.pos.set(mc.x + Math.cos(menuT * 0.1) * (mr - 2), 1.7, mc.z + Math.sin(menuT * 0.13) * (mr - 2));
-  player.feet = 0;
+  player.pos.set(mc.x + Math.cos(menuT * 0.1) * (mr - 2), my + 1.7, mc.z + Math.sin(menuT * 0.13) * (mr - 2));
+  player.feet = my;
   audio.listener.x = camera.position.x; audio.listener.z = camera.position.z;
   audio.listener.yaw = Math.atan2(-(0 - camera.position.x), -(0 - camera.position.z));
   for (let i = G.zombies.length - 1; i >= 0; i--) {
@@ -3318,6 +3382,26 @@ window.addEventListener('resize', () => {
   updateRotateHint();
 });
 
+// ---- выбор карты ----
+const MAP_INFO = {
+  map_dust2: { size: '≈112 × 110 м', area: 'многоуровневая', tag: 'НОВАЯ · БОЛЬШАЯ', desc: 'Легендарная пустынная карта: длинные коридоры, арки, рампы, площадки A и B. Перепады высот и простреливаемые дистанции.' },
+  map_city: { size: '≈73 × 90 м', area: 'плоская', tag: 'КЛАССИКА', desc: 'Заброшенная городская улица: машины, мусор и тесные переулки для ближнего боя.' },
+};
+function renderMapCards() {
+  const box = $('mapCards'); if (!box) return;
+  box.innerHTML = MAPS.map((m) => {
+    const inf = MAP_INFO[m.id] || {};
+    const cur = m.id === MAP_ID;
+    return `<button class="map-card${cur ? ' current' : ''}" data-action="pickMap" data-map="${m.id}">
+      <div class="mc-art ${m.id}"><span class="mc-icon">${m.icon}</span><span class="mc-tag">${inf.tag || ''}</span></div>
+      <div class="mc-body"><div class="mc-name">${m.name}</div><div class="mc-sub">${m.sub}</div>
+      <div class="mc-desc">${inf.desc || ''}</div>
+      <div class="mc-meta"><span>📐 ${inf.size || '—'}</span><span>⛰ ${inf.area || '—'}</span></div>
+      <div class="mc-state">${cur ? '✔ ВЫБРАНА' : 'ВЫБРАТЬ ►'}</div></div></button>`;
+  }).join('');
+}
+{ const el = $('menuMapName'); if (el) el.textContent = (MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name; }
+
 // кнопки меню
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-action]');
@@ -3326,6 +3410,16 @@ document.addEventListener('click', (e) => {
   const a = b.dataset.action;
   switch (a) {
     case 'play': ui.open('difficulty'); break;
+    case 'maps': renderMapCards(); ui.open('maps'); break;
+    case 'pickMap': {
+      const id = b.dataset.map;
+      if (id && id !== MAP_ID) {
+        setActiveMap(id, true);
+        const card = b.closest('.map-card'); if (card) card.classList.add('loading');
+        setTimeout(() => location.reload(), 350);
+      } else ui.back?.();
+      break;
+    }
     case 'shop': case 'wardrobe': case 'bestiary': case 'settings': case 'graphics': case 'controls': case 'credits': case 'inventory': ui.open(a); break;
     case 'exit': zombieScreamer(() => { if (window.native?.quit) window.native.quit(); else window.close(); }); break;
     case 'resume': G.resume(); break;
@@ -3369,7 +3463,7 @@ G.debugSpawn = (type, x, z) => {
   G.zombies.push(zb);
   if (zb.def?.boss) {
     G.boss = zb;
-    $('bossBar')?.classList.remove('hidden');
+    showBossBar(zb);
   }
   if (G.inGame) updateHud(0);
   return zb;
@@ -3759,8 +3853,15 @@ async function boot() {
       // готовая карта Sketchfab: если скачана — заменяет процедурный город, и тяжёлые здания/машины не нужны
       try {
         const st0 = $('installStatus');
-        if (st0) st0.textContent = 'Загрузка 3D-карты «Заброшенный город»…';
-        await Promise.race([loadCustomModels([MAP_ID], (d, t, n) => _installSetTelemetry(n, d, t)), new Promise((r) => setTimeout(r, 22000))]);
+        if (st0) st0.textContent = `Загрузка 3D-карты «${(MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name}»…`;
+        await Promise.race([loadCustomModels([MAP_ID], (d, t, n) => _installSetTelemetry(n, d, t)), new Promise((r) => setTimeout(r, 30000))]);
+        // запасной вариант: если выбранная карта не загрузилась — старая карта улицы
+        if (!customModels[MAP_ID] && MAP_ID !== 'map_city') {
+          console.warn('[boot] карта', MAP_ID, 'не загрузилась — map_city');
+          setActiveMap('map_city');
+          { const el = $('menuMapName'); if (el) el.textContent = (MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name; }
+          await Promise.race([loadCustomModels([MAP_ID], (d, t, n) => _installSetTelemetry(n, d, t)), new Promise((r) => setTimeout(r, 15000))]);
+        }
       } catch (e) { console.warn('[boot] map:', e); }
       const propIds = customModels[MAP_ID] ? MAP_PROP_IDS : PROP_IDS;
       const propPromise = loadCustomModels(propIds, (done, total, name) => {

@@ -72,6 +72,7 @@
       <div class="menu-edition">REALISTIC 3D PBR EDITION · КАРАНТИННЫЙ ГОРОД</div>
       <div class="menu-buttons">
         <button class="mbtn primary" data-action="play">▶ В БОЙ · ИГРАТЬ</button>
+        <button class="mbtn map-btn" data-action="maps">🗺 Карта: <b id="menuMapName">DUST II</b></button>
         <button class="mbtn" data-action="shop">🛒 Оружейная</button>
         <button class="mbtn" data-action="wardrobe">👕 Экипировка</button>
         <button class="mbtn" data-action="bestiary">☠ Бестиарий</button>
@@ -83,7 +84,17 @@
       </div>
     </div>
     <div class="menu-stats" id="menuStats"></div>
-    <div class="version">v1.1.7 · Realistic PBR Edition · Zombies Shooter</div>
+    <div class="version">v1.2.0 · MASSIVE UPDATE · DUST II · Циклоп-Повелитель</div>
+  </div>
+
+  <!-- выбор карты -->
+  <div id="maps" class="screen panel-screen hidden">
+    <div class="panel maps-panel">
+      <h2>Выбор карты</h2>
+      <div class="maps-sub">Карта загружается при запуске игры — после выбора игра перезапустится.</div>
+      <div class="map-cards" id="mapCards"></div>
+      <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
+    </div>
   </div>
 
   <!-- авторы -->
@@ -318,9 +329,11 @@
     <div id="hitmarker"></div>
     <div id="dmgDirs"></div>
     <div class="hud-tl">
-      <div class="hud-tag">ПЕРИМЕТР · СЕКТОР 04</div>
+      <div class="hud-tag" id="hudTag">ПЕРИМЕТР · СЕКТОР 04</div>
       <div class="wave" id="hudWave">ВОЛНА 1</div>
       <div class="zleft" id="hudLeft"></div>
+      <div class="wave-prog"><i id="hudWaveProg"></i></div>
+      <div class="next-boss" id="hudNextBoss"></div>
       <div class="score" id="hudScore"></div>
     </div>
     <div class="hud-tr">
@@ -332,8 +345,8 @@
       <div class="killfeed" id="killfeed"></div>
     </div>
     <div class="boss-bar hidden" id="bossBar">
-      <div class="boss-name">☣ МУТАНТ-ТИТАН</div>
-      <div class="bar"><div id="bossFill"></div></div>
+      <div class="boss-head"><span class="boss-phase" id="bossPhase">БОСС</span><div class="boss-name">☣ МУТАНТ-ТИТАН</div><span class="boss-hp" id="bossHp"></span></div>
+      <div class="bar"><div class="boss-lag" id="bossLag"></div><div id="bossFill"></div><i class="seg"></i></div>
     </div>
     <div class="notify" id="notify"></div>
     <div class="center-msg" id="centerMsg"></div>

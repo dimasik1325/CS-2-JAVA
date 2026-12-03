@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { buildZombie, customModels, cloneCustomZombie } from './models.js';
 import { audio } from './audio.js';
-import { HALF } from './world.js';
+import { HALF, floorAt } from './world.js';
 
 export const ZOMBIE_TYPES = {
   walker:   { id: 'walker', name: 'Ходок', hp: 100, speed: 1.7, dmg: 12, reward: 50, score: 100, minWave: 1, weight: 10,
@@ -50,9 +50,13 @@ export const ZOMBIE_TYPES = {
   butcher:  { id: 'butcher', name: 'Мясник', hp: 1500, speed: 1.6, dmg: 38, reward: 600, score: 900, minWave: 10, weight: 1,
               skin: 0x8a6a5a, cloth: 0x5a2020, pants: 0x2a2a2a, eyes: 0xff2200, radius: 0.95, attackRange: 2.4, attackRate: 0.65, pitch: 0.5, build: { w: 1.8, h: 1.5 },
               knock: 10, charge: { cd: 7, min: 6, max: 22, dur: 1.2, mult: 3.5 }, desc: 'Огромный мясник. Разбегается и сносит всё на пути.' },
-  boss:     { id: 'boss', name: 'Мутант-Титан', hp: 6000, speed: 2.0, dmg: 45, reward: 2500, score: 5000, minWave: 999, weight: 0,
+  boss:     { id: 'boss', name: 'Мутант-Титан', hp: 12000, speed: 2.0, dmg: 45, reward: 2500, score: 5000, minWave: 999, weight: 0,
               skin: 0x6a3a3a, cloth: 0x2a1515, pants: 0x1a0f0f, eyes: 0xff1100, radius: 1.3, attackRange: 3.2, attackRate: 0.6, pitch: 0.4, build: { w: 2.4, h: 2.2 }, headScale: 1.6,
               tint: 0xff5533, knock: 14, boss: true, desc: 'Босс каждые 5 волн. Удар по земле и рывок.' },
+  overlord: { id: 'overlord', name: 'Циклоп-Повелитель', hp: 50000, speed: 2.25, dmg: 70, reward: 12000, score: 25000, minWave: 999, weight: 0,
+              skin: 0x3a2a4a, cloth: 0x1a0f22, pants: 0x120a18, eyes: 0xffcc00, radius: 2.0, attackRange: 4.6, attackRate: 0.75, pitch: 0.3, build: { w: 3.2, h: 1.95 }, headScale: 1.8,
+              tint: 0xaa55ff, knock: 20, boss: true, overlord: true, armor: 0.85,
+              desc: 'Главный босс 20-й волны. Ударная волна, кислотный залп, призыв орды и ярость на половине здоровья.' },
 };
 
 const _v = new THREE.Vector3();
@@ -68,7 +72,10 @@ export class Zombie {
     this.type = type;
     const wave = G.wave;
     const hpScale = (1 + (wave - 1) * 0.09) * G.diff.zHp;
-    this.maxHp = def.hp * hpScale * (def.boss ? (1 + Math.max(0, Math.floor(wave / 5 - 1)) * 0.6) : 1);
+    this.maxHp = def.hp * hpScale * (def.boss && !def.overlord ? (1 + Math.max(0, Math.floor(wave / 5 - 1)) * 0.6) : 1) * (def.overlord ? 1 + Math.max(0, Math.floor(wave / 20) - 1) * 0.8 : 1);
+    this.enraged = false;
+    this.summonCd = 10;
+    this.barrageCd = 5;
     this.hp = this.maxHp;
     this.speed = def.speed * G.diff.zSpeed * (0.9 + Math.random() * 0.2) * (1 + Math.min(0.35, wave * 0.012));
     this.dmg = def.dmg * G.diff.zDmg;
@@ -97,7 +104,8 @@ export class Zombie {
     this.charge = 0;
     this.radius = def.radius;
     this.spawnT = 0.6; // вылезает из-под земли
-    this.mesh.position.y = -this.height * 0.8;
+    this.baseY = pos.y || 0;
+    this.mesh.position.y = this.baseY - this.height * 0.8;
   }
 
   get pos() { return this.mesh.position; }
@@ -126,14 +134,14 @@ export class Zombie {
     this.deathT = 0;
     this.burn = 0;
     audio.zombieDie(this.pos, this.def.pitch);
-    G.effects.blood(_v.copy(this.pos).setY(this.height * 0.6), null, this.def.boss ? 5 : 2);
+    G.effects.blood(_v.copy(this.pos).setY(this.pos.y + this.height * 0.6), null, this.def.boss ? 5 : 2);
     G.effects.bloodDecal(this.pos.x, this.pos.z, this.def.boss ? 3 : 1.2);
     this.fallDir = Math.random() < 0.5 ? 1 : -1;
     const ac = this.model.actions;
     if (ac?.death) { ac.walk?.fadeOut(0.15); ac.attack?.stop(); ac.death.reset().fadeIn(0.15).play(); this.animDeath = true; }
     else if (ac?.walk) ac.walk.paused = true;
     if (this.def.explode) {
-      G.explode(this.pos.clone().setY(0.8), this.def.explode.radius, this.def.explode.dmg * G.diff.zDmg * 3, { source: 'zombie', playerDmg: this.def.explode.dmg * G.diff.zDmg, color: 0x99ff33 });
+      G.explode(this.pos.clone().setY(this.pos.y + 0.8), this.def.explode.radius, this.def.explode.dmg * G.diff.zDmg * 3, { source: 'zombie', playerDmg: this.def.explode.dmg * G.diff.zDmg, color: 0x99ff33 });
       this.mesh.visible = false;
       this.deathT = 10;
     }
@@ -148,6 +156,7 @@ export class Zombie {
   update(dt, G) {
     const p = this.pos;
     const def = this.def;
+    this._dt = dt;
     const anim = this.model.parts;
     if (this.model.mixer) {
       const ac = this.model.actions;
@@ -189,16 +198,16 @@ export class Zombie {
     // появление из-под земли
     if (this.spawnT > 0) {
       this.spawnT -= dt;
-      p.y = -this.height * 0.8 * Math.max(0, this.spawnT / 0.6);
-      if (Math.random() < 0.3) G.effects.solid.emit(p.x + (Math.random() - 0.5), 0.1, p.z + (Math.random() - 0.5), (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 0.6, 0.08, 0x3a2e22);
-      if (this.spawnT <= 0) p.y = 0;
+      p.y = this.baseY - this.height * 0.8 * Math.max(0, this.spawnT / 0.6);
+      if (Math.random() < 0.3) G.effects.solid.emit(p.x + (Math.random() - 0.5), this.baseY + 0.1, p.z + (Math.random() - 0.5), (Math.random() - 0.5) * 2, 2 + Math.random() * 2, (Math.random() - 0.5) * 2, 0.6, 0.08, 0x3a2e22);
+      if (this.spawnT <= 0) p.y = this.baseY;
       return true;
     }
 
     // горение
     if (this.burn > 0) {
       this.burn -= dt;
-      if (Math.random() < 0.6 * G.settings.particles) G.effects.fire(_v.set(p.x + (Math.random() - 0.5) * 0.5, this.height * (0.3 + Math.random() * 0.6), p.z + (Math.random() - 0.5) * 0.5), _d.set(0, 1.5, 0), 0.18);
+      if (Math.random() < 0.6 * G.settings.particles) G.effects.fire(_v.set(p.x + (Math.random() - 0.5) * 0.5, p.y + this.height * (0.3 + Math.random() * 0.6), p.z + (Math.random() - 0.5) * 0.5), _d.set(0, 1.5, 0), 0.18);
       if (this.damage(this.burnDps * dt, G, { fire: true, weapon: G.lastFireWeapon })) return true;
     }
     if (this.buff > 0) this.buff -= dt;
@@ -219,7 +228,7 @@ export class Zombie {
       if (this.specialCd <= 0) {
         this.specialCd = def.ranged.cd * (0.8 + Math.random() * 0.4);
         this.attackAnim = 0.4;
-        const from = p.clone().setY(this.height * 0.85);
+        const from = p.clone().setY(p.y + this.height * 0.85);
         const target = pl.clone().setY(pl.y - 0.4);
         const flight = from.distanceTo(target) / def.ranged.speed;
         const vel = target.sub(from).divideScalar(flight); vel.y += 9.8 * flight * 0.5;
@@ -231,9 +240,9 @@ export class Zombie {
       if (this.leaping > 0) {
         this.leaping -= dt;
         p.addScaledVector(this.leapVel, dt);
-        p.y = Math.max(0, Math.sin((1 - this.leaping / this.leapDur) * Math.PI) * 2.2);
+        p.y = this.baseY + Math.max(0, Math.sin((1 - this.leaping / this.leapDur) * Math.PI) * 2.2);
         this.resolve(G);
-        if (this.leaping <= 0) p.y = 0;
+        if (this.leaping <= 0) p.y = this.baseY;
         this.face(toP, dt, 12);
         if (dist < 1.6 && this.attackCd <= 0) { this.attackCd = 1; G.damagePlayer(this.dmg * 1.3, p); }
         this.attackCd -= dt;
@@ -256,7 +265,7 @@ export class Zombie {
     }
     if (def.aura) {
       if (Math.random() < 0.35 * G.settings.particles) G.effects.glow.emit(p.x + (Math.random() - 0.5) * 3, 0.2 + Math.random(), p.z + (Math.random() - 0.5) * 3, 0, 0.5, 0, 0.8, 0.2, def.aura.color ?? 0x33ff55, -0.2, 0.5);
-      if (def.fireImmune && Math.random() < 0.5 * G.settings.particles) G.effects.fire(_v.set(p.x + (Math.random() - 0.5) * 0.6, this.height * (0.2 + Math.random() * 0.7), p.z + (Math.random() - 0.5) * 0.6), _d2.set(0, 1.6, 0), 0.2);
+      if (def.fireImmune && Math.random() < 0.5 * G.settings.particles) G.effects.fire(_v.set(p.x + (Math.random() - 0.5) * 0.6, p.y + this.height * (0.2 + Math.random() * 0.7), p.z + (Math.random() - 0.5) * 0.6), _d2.set(0, 1.6, 0), 0.2);
       if (dist < def.aura.radius && !G.playerDead) G.damagePlayer(def.aura.dps * G.diff.zDmg * dt, null, true);
     }
     if (def.heal && this.specialCd <= 0) {
@@ -275,7 +284,7 @@ export class Zombie {
         speed = this.speed * def.charge.mult;
         moveDir = this.chargeDir;
         wantMove = true;
-        if (Math.random() < 0.4) G.effects.smoke(p.clone().setY(0.2), 1);
+        if (Math.random() < 0.4) G.effects.smoke(p.clone().setY(p.y + 0.2), 1);
         if (dist < 2.3 && this.attackCd <= 0) { this.attackCd = 1.2; G.damagePlayer(this.dmg * 1.2, p, false, def.knock * 1.3); G.shake(0.5); this.charge = 0; }
       } else if (this.specialCd <= 0 && dist > def.charge.min && dist < def.charge.max && G.lineOfSight(p, pl)) {
         this.specialCd = def.charge.cd;
@@ -285,32 +294,69 @@ export class Zombie {
         G.hud.notify('МЯСНИК РАЗБЕГАЕТСЯ!', '#ff5533');
       }
     }
+    // ---- Циклоп-Повелитель: ярость, кислотный залп, призыв орды ----
+    if (def.overlord && !G.playerDead) {
+      if (!this.enraged && this.hp < this.maxHp * 0.5) {
+        this.enraged = true;
+        this.speed *= 1.35;
+        this.dmg *= 1.25;
+        audio.roar(p); audio.roar(p);
+        G.shake(1);
+        G.effects.explosion(p.clone(), 7);
+        G.hud.notify('☠ ПОВЕЛИТЕЛЬ В ЯРОСТИ! ☠', '#c266ff');
+        G.onBossEnrage?.(this);
+      }
+      const cdk = this.enraged ? 0.65 : 1;
+      this.barrageCd -= dt; this.summonCd -= dt;
+      if (this.barrageCd <= 0 && dist > 7 && dist < 45 && G.lineOfSight(p, pl)) {
+        this.barrageCd = 6.5 * cdk;
+        this.attackAnim = 0.6;
+        const n = this.enraged ? 9 : 6;
+        for (let i = 0; i < n; i++) {
+          const from = p.clone().setY(p.y + this.height * 0.8);
+          const target = pl.clone().setY(pl.y - 0.6);
+          target.x += (Math.random() - 0.5) * 6; target.z += (Math.random() - 0.5) * 6;
+          const flight = Math.max(0.5, from.distanceTo(target) / 16);
+          const vel = target.sub(from).divideScalar(flight); vel.y += 9.8 * flight * 0.5;
+          G.spawnAcid(from, vel, 14 * G.diff.zDmg);
+        }
+        audio.spit(p); audio.roar(p);
+        G.hud.notify('ПОВЕЛИТЕЛЬ ИЗВЕРГАЕТ КИСЛОТУ!', '#9dff3a');
+      }
+      if (this.summonCd <= 0 && G.summonZombies) {
+        this.summonCd = 18 * cdk;
+        G.summonZombies(p, this.enraged ? ['runner', 'runner', 'brute', 'leaper', 'runner', 'butcher'] : ['runner', 'walker', 'runner', 'brute']);
+        audio.scream(p);
+        G.hud.notify('ПОВЕЛИТЕЛЬ ПРИЗЫВАЕТ ОРДУ!', '#ff9933');
+      }
+    }
     if (def.boss && !G.playerDead) {
       if (this.charge > 0) {
         this.charge -= dt;
         speed = this.speed * 4.2;
         moveDir = this.chargeDir;
         wantMove = true;
-        if (Math.random() < 0.5) G.effects.smoke(p.clone().setY(0.2), 1);
+        if (Math.random() < 0.5) G.effects.smoke(p.clone().setY(p.y + 0.2), 1);
         if (dist < 2.5 && this.attackCd <= 0) { this.attackCd = 1.2; G.damagePlayer(this.dmg * 1.2, p, false, def.knock * 1.5); G.shake(0.6); }
       } else if (this.specialCd <= 0) {
-        if (dist < 7) {
-          // удар по земле
-          this.specialCd = 4.5;
+        const slamR = def.overlord ? (this.enraged ? 11 : 9) : 7;
+        if (dist < slamR) {
+          // удар по земле (у Повелителя — ударная волна большего радиуса)
+          this.specialCd = def.overlord ? (this.enraged ? 2.8 : 3.8) : 4.5;
           this.attackAnim = 0.8;
           setTimeout(() => {
             if (this.dead) return;
-            G.effects.explosion(p.clone().setY(0), 5);
-            audio.explosion(p, 0.7);
-            G.shake(0.8);
-            if (G.player.pos.distanceTo(p) < 7 && G.player.pos.y < 1.9) G.damagePlayer(this.dmg * 0.9, p, false, 12);
+            G.effects.explosion(p.clone(), def.overlord ? 8 : 5);
+            audio.explosion(p, def.overlord ? 1.1 : 0.7);
+            G.shake(def.overlord ? 1 : 0.8);
+            if (Math.hypot(G.player.pos.x - p.x, G.player.pos.z - p.z) < slamR && G.player.feet - p.y < 1.9) G.damagePlayer(this.dmg * 0.9, p, false, def.overlord ? 18 : 12);
           }, 450);
-        } else if (dist < 30) {
-          this.specialCd = 6;
+        } else if (dist < (def.overlord ? 40 : 30)) {
+          this.specialCd = def.overlord ? 5 : 6;
           this.charge = 1.4;
           this.chargeDir = toP.clone();
           audio.roar(p);
-          G.hud.notify('ТИТАН ДЕЛАЕТ РЫВОК!', '#ff3333');
+          G.hud.notify(def.overlord ? 'ПОВЕЛИТЕЛЬ НЕСЁТСЯ НА ВАС!' : 'ТИТАН ДЕЛАЕТ РЫВОК!', '#ff3333');
         }
       }
     }
@@ -411,9 +457,14 @@ export class Zombie {
   resolve(G) {
     const p = this.pos;
     const r = this.radius;
+    const terrain = G.world.terrain;
+    let fl = 0;
+    const fy = this.leaping > 0 ? this.baseY : p.y;
     for (const c of G.world.near(p.x, p.z)) {
       if (c.dead || c.step) continue;
       if (p.x + r < c.minX || p.x - r > c.maxX || p.z + r < c.minZ || p.z - r > c.maxZ) continue;
+      // рельеф: на ступеньку/пандус зомби поднимается, выше — стена
+      if (terrain && c.h <= fy + 0.62) { if (c.h > fl && p.x > c.minX - r * 0.4 && p.x < c.maxX + r * 0.4 && p.z > c.minZ - r * 0.4 && p.z < c.maxZ + r * 0.4) fl = c.h; continue; }
       if (p.y > c.h) continue;
       const ox1 = p.x + r - c.minX, ox2 = c.maxX - (p.x - r);
       const oz1 = p.z + r - c.minZ, oz2 = c.maxZ - (p.z - r);
@@ -424,6 +475,13 @@ export class Zombie {
     const lim = HALF - r;
     p.x = Math.max(-lim, Math.min(lim, p.x));
     p.z = Math.max(-lim, Math.min(lim, p.z));
+    if (terrain) {
+      this.baseY = fl;
+      if (this.leaping <= 0 && this.spawnT <= 0 && !this.dead) {
+        // подъём — сразу (ступенька), спуск — плавно, как падение
+        p.y = fl > p.y ? fl : Math.max(fl, p.y - 9 * (this._dt || 0.016));
+      }
+    }
   }
 
   dispose(G) {

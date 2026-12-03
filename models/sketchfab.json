@@ -87,7 +87,8 @@
         "monster walk animated",
         "tyrant"
       ],
-      "reject": "cute|kid|baby|robot|mech|dragon|dinosaur|horse|spider|insect|plant|fish|bird|car|tank|vehicle|anime|girl|woman|elf|lady"
+      "reject": "cute|kid|baby|robot|mech|dragon|dinosaur|horse|spider|insect|plant|fish|bird|car|tank|vehicle|anime|girl|woman|elf|lady",
+      "rotY": -1.5708
     }
   },
   "weapons": {
@@ -254,7 +255,8 @@
         "revolver animated",
         "magnum revolver reload",
         "magnum revolver reload animation"
-      ]
+      ],
+      "reloadAnim": false
     },
     "weapon_m9": {
       "query": "beretta m9",
@@ -345,7 +347,8 @@
         "uzi animated",
         "mac 10 reload",
         "mac 10 reload animation"
-      ]
+      ],
+      "reloadAnim": false
     },
     "weapon_mp5": {
       "query": "mp5",
@@ -365,7 +368,8 @@
         "mp5 reload animation",
         "mp5 fps animation",
         "mp5 animated"
-      ]
+      ],
+      "reloadAnim": false
     },
     "weapon_mp7": {
       "query": "mp7",
@@ -445,7 +449,8 @@
         "remington 870 animated",
         "pump shotgun reload",
         "pump shotgun reload animation"
-      ]
+      ],
+      "up": "y"
     },
     "weapon_dbarrel": {
       "query": "double barrel shotgun",
@@ -468,7 +473,8 @@
         "sawed off shotgun reload",
         "sawed off shotgun reload animation"
       ],
-      "animAnyPart": true
+      "animAnyPart": true,
+      "hide": "_2_sawnoff"
     },
     "weapon_spas12": {
       "query": "spas 12",
@@ -581,7 +587,10 @@
         "ak47 animated",
         "akm reload",
         "akm reload animation"
-      ]
+      ],
+      "isolate": false,
+      "restAt": "end",
+      "hideBones": "^mag2"
     },
     "weapon_m4a1": {
       "query": "m4a1",
@@ -618,8 +627,6 @@
         "b98364cb50dc4647a503c1dd69743984"
       ],
       "up": "y",
-      "hide": "^Stock",
-      "flipUp": true,
       "anim": true,
       "animQuery": [
         "scar reload",
@@ -628,7 +635,8 @@
         "scar animated",
         "scar-h reload",
         "scar-h reload animation"
-      ]
+      ],
+      "reloadAnim": false
     },
     "weapon_m16": {
       "query": "m16a4",
@@ -712,7 +720,8 @@
         "svd dragunov animated",
         "dragunov reload",
         "dragunov reload animation"
-      ]
+      ],
+      "reloadAnim": false
     },
     "weapon_awp": {
       "query": "awp sniper rifle",
@@ -825,7 +834,8 @@
         "rpg 7 reload",
         "rpg 7 reload animation"
       ],
-      "animAnyPart": true
+      "animAnyPart": true,
+      "reloadAnim": false
     },
     "weapon_m32": {
       "query": "m32 grenade launcher",
@@ -1191,7 +1201,8 @@
       "uid": "935c47ecc9574a29a72df694c4f84d5d",
       "texSize": 512,
       "maxMB": 400,
-      "terrain": true
+      "terrain": true,
+      "scale": 3.1
     }
   }
 }

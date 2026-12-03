@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boxGeo, cylGeo, capGeo, getPropTemplate, modelInfo, modelCfg } from './models.js';
 import { prepareMap, buildMapColliders, MAP_ID } from './mapworld.js';
+export let floorAt = () => 0; // высота пола (рельефные карты); на плоских картах 0
 
 export let HALF = 130; // половина размера карты (процедурный город 260×260 м; для карты Sketchfab — по её габаритам)
 const PROC_HALF = 130;
@@ -53,7 +54,9 @@ export function buildWorld(scene, opts) {
     try { mapPrep = prepareMap(opts.map, modelCfg[MAP_ID] || {}); } catch (e) { console.warn('[map] не подготовлена:', e); mapPrep = null; }
   }
   const MAP = !!mapPrep;
+  const TERRAIN = !!mapPrep?.terrain;
   HALF = MAP ? mapPrep.half : PROC_HALF;
+  floorAt = TERRAIN ? mapPrep.floorAt : () => 0;
   const group = new THREE.Group();
   scene.add(group);
   const colliders = [];
@@ -366,7 +369,7 @@ export function buildWorld(scene, opts) {
     const m = ray ? rayProxy(cx, cy, cz, cw, h, cd) : null;
     if (collide) addCollider(cx, cz, cw, cd, cy + h / 2, m);
   };
-  const occupied = (x, z, r) => colliders.some((c) => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
+  const occupied = (x, z, r) => colliders.some((c) => !c.terrain && x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
   const onRoad = (x, z, r = 0) => ROADS.some((rd) => Math.abs(x - rd) < ROAD_W / 2 + r || Math.abs(z - rd) < ROAD_W / 2 + r);
 
   // ---------- земля и дороги (мокрый ночной асфальт с отражением огней и мигалок) ----------
@@ -726,11 +729,11 @@ export function buildWorld(scene, opts) {
     return m;
   }) : null;
 
-  function addBarrel(x, z) {
+  function addBarrel(x, z, by = 0) {
     if (occupied(x, z, 0.8)) return;
     const targetH = 1.2;
     const g = new THREE.Group();
-    g.position.set(x, 0, z);
+    g.position.set(x, by, z);
     if (expBarrelTpl) {
       const sy = targetH / expBarrelTpl.h;
       const sr = 0.84 / Math.max(expBarrelTpl.w, expBarrelTpl.d);
@@ -755,10 +758,10 @@ export function buildWorld(scene, opts) {
       const s = new THREE.Mesh(cylGeo(0.43, 0.43, 0.15, 14), stripe); s.position.y = 0.8; g.add(s);
     }
     group.add(g);
-    const hitMesh = rayProxy(x, targetH / 2, z, 0.86, targetH, 0.86);
-    const barrel = { group: g, mesh: hitMesh, hp: 40, alive: true, x, z };
+    const hitMesh = rayProxy(x, by + targetH / 2, z, 0.86, targetH, 0.86);
+    const barrel = { group: g, mesh: hitMesh, hp: 40, alive: true, x, z, y: by };
     hitMesh.userData.barrel = barrel;
-    barrel.collider = addCollider(x, z, 0.84, 0.84, targetH, hitMesh);
+    barrel.collider = addCollider(x, z, 0.84, 0.84, by + targetH, hitMesh);
     barrels.push(barrel);
   }
 
@@ -1639,9 +1642,11 @@ export function buildWorld(scene, opts) {
     grid.fill(0); hgrid.fill(0);
     for (const c of colliders) {
       if (c.dead || c.step) continue;
-      const x0 = Math.max(0, Math.floor(c.minX - GPAD + HALF)), x1 = Math.min(N - 1, Math.floor(c.maxX + GPAD + HALF - 1e-4));
-      const z0 = Math.max(0, Math.floor(c.minZ - GPAD + HALF)), z1 = Math.min(N - 1, Math.floor(c.maxZ + GPAD + HALF - 1e-4));
-      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const i = z * N + x; grid[i] = 1; if (c.h > hgrid[i]) hgrid[i] = c.h; }
+      // рельеф: ячейка не блокируется, а получает высоту пола (проходимость решает перепад высот)
+      const pad = c.terrain ? 0 : GPAD;
+      const x0 = Math.max(0, Math.floor(c.minX - pad + HALF)), x1 = Math.min(N - 1, Math.floor(c.maxX + pad + HALF - 1e-4));
+      const z0 = Math.max(0, Math.floor(c.minZ - pad + HALF)), z1 = Math.min(N - 1, Math.floor(c.maxZ + pad + HALF - 1e-4));
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const i = z * N + x; if (!c.terrain) grid[i] = 1; if (c.h > hgrid[i]) hgrid[i] = c.h; }
     }
   };
   markGrid();
@@ -1654,12 +1659,13 @@ export function buildWorld(scene, opts) {
     for (let s0 = 0, id = 0; s0 < N * N; s0++) {
       if (grid[s0] || comp[s0] !== -1) continue;
       let head = 0, tail = 0; q[tail++] = s0; comp[s0] = id;
+      const ok = (c, n) => !grid[n] && comp[n] === -1 && (!TERRAIN || Math.abs(hgrid[n] - hgrid[c]) <= 0.62);
       while (head < tail) {
         const c = q[head++], cx = c % N, cz = (c / N) | 0;
-        if (cx > 0 && !grid[c - 1] && comp[c - 1] === -1) { comp[c - 1] = id; q[tail++] = c - 1; }
-        if (cx < N - 1 && !grid[c + 1] && comp[c + 1] === -1) { comp[c + 1] = id; q[tail++] = c + 1; }
-        if (cz > 0 && !grid[c - N] && comp[c - N] === -1) { comp[c - N] = id; q[tail++] = c - N; }
-        if (cz < N - 1 && !grid[c + N] && comp[c + N] === -1) { comp[c + N] = id; q[tail++] = c + N; }
+        if (cx > 0 && ok(c, c - 1)) { comp[c - 1] = id; q[tail++] = c - 1; }
+        if (cx < N - 1 && ok(c, c + 1)) { comp[c + 1] = id; q[tail++] = c + 1; }
+        if (cz > 0 && ok(c, c - N)) { comp[c - N] = id; q[tail++] = c - N; }
+        if (cz < N - 1 && ok(c, c + N)) { comp[c + N] = id; q[tail++] = c + N; }
       }
       if (tail > bestSize) { bestSize = tail; best = id; }
       id++;
@@ -1670,10 +1676,13 @@ export function buildWorld(scene, opts) {
       const cx = c % N, cz = (c / N) | 0;
       if (cx < 2 || cz < 2 || cx > N - 3 || cz > N - 3) continue;
       let clear = true;
-      for (let dz = -1; dz <= 1 && clear; dz++) for (let dx = -1; dx <= 1; dx++) if (grid[c + dz * N + dx]) { clear = false; break; }
+      for (let dz = -1; dz <= 1 && clear; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const n = c + dz * N + dx;
+        if (grid[n] || (TERRAIN && Math.abs(hgrid[n] - hgrid[c]) > 0.3)) { clear = false; break; }
+      }
       if (clear) open.push(c);
     }
-    const pos = (c) => new THREE.Vector3((c % N) + 0.5 - HALF, 0, ((c / N) | 0) + 0.5 - HALF);
+    const pos = (c) => new THREE.Vector3((c % N) + 0.5 - HALF, TERRAIN ? floorAt((c % N) + 0.5 - HALF, ((c / N) | 0) + 0.5 - HALF) : 0, ((c / N) | 0) + 0.5 - HALF);
     if (open.length) {
       let bc = open[0], bd = Infinity;
       for (const c of open) { const p = pos(c); const d = p.x * p.x + p.z * p.z; if (d < bd) { bd = d; bc = c; } }
@@ -1682,7 +1691,7 @@ export function buildWorld(scene, opts) {
       const pool = open.slice();
       for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
       for (const c of pool) {
-        if (spawnPoints.length >= 260) break;
+        if (spawnPoints.length >= (TERRAIN ? 700 : 260)) break;
         const p = pos(c);
         if (p.distanceTo(playerStart) > 10) spawnPoints.push(p);
       }
@@ -1691,18 +1700,18 @@ export function buildWorld(scene, opts) {
       let nb = 0, nf = 0;
       const fireMatM = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85, depthWrite: false });
       const charMat = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 1, metalness: 0.2 });
-      const barrelTarget = Math.min(18, Math.max(8, Math.round(bestSize / 450)));
+      const barrelTarget = Math.min(TERRAIN ? 34 : 18, Math.max(8, Math.round(bestSize / (TERRAIN ? 180 : 450))));
       for (const c of pool) {
         const p = pos(c);
         if (p.distanceTo(playerStart) < 7) continue;
-        if (nb < barrelTarget) { addBarrel(p.x, p.z); nb++; continue; }
+        if (nb < barrelTarget) { addBarrel(p.x, p.z, p.y); nb++; continue; }
         if (nf < 8) {
           if (occupied(p.x, p.z, 0.8)) continue;
-          addStatic(cylGeo(0.42, 0.42, 1.02, 12), charMat, p.x, 0.51, p.z);
-          addCollider(p.x, p.z, 0.84, 0.84, 1.05, rayProxy(p.x, 0.52, p.z, 0.84, 1.05, 0.84));
+          addStatic(cylGeo(0.42, 0.42, 1.02, 12), charMat, p.x, p.y + 0.51, p.z);
+          addCollider(p.x, p.z, 0.84, 0.84, p.y + 1.05, rayProxy(p.x, p.y + 0.52, p.z, 0.84, 1.05, 0.84));
           const f = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 8), fireMatM.clone());
-          f.position.set(p.x, 1.38, p.z); group.add(f);
-          const src = { x: p.x, y: 2, z: p.z, color: 0xff7a2a, intensity: 6.5, distance: 15, decay: 1.55, kind: 'fire', on: true, k: 1 };
+          f.position.set(p.x, p.y + 1.38, p.z); group.add(f);
+          const src = { x: p.x, y: p.y + 2, z: p.z, color: 0xff7a2a, intensity: 6.5, distance: 15, decay: 1.55, kind: 'fire', on: true, k: 1 };
           lightSources.push(src);
           flickers.push({ obj: f, src, kind: 'fire', t: R() * 10 });
           nf++;
@@ -1711,13 +1720,13 @@ export function buildWorld(scene, opts) {
         break;
       }
       // тёплые уличные огни (динамический пул света берёт ближайшие к камере)
-      const LB = 20, seen = new Set();
+      const LB = TERRAIN ? 26 : 20, seen = new Set();
       for (const c of open) {
         const p = pos(c);
         const key = Math.floor((p.x + HALF) / LB) + ':' + Math.floor((p.z + HALF) / LB);
         if (seen.has(key)) continue;
         seen.add(key);
-        lightSources.push({ x: p.x, y: 4.2, z: p.z, color: R() < 0.25 ? 0xff5040 : 0xffc27a, intensity: 4.6, distance: 22, decay: 1.6, kind: 'lamp', on: true, flicker: R() < 0.3, t: R() * 10 });
+        lightSources.push({ x: p.x, y: p.y + 4.2, z: p.z, color: R() < 0.25 ? 0xff5040 : 0xffc27a, intensity: 4.6, distance: 22, decay: 1.6, kind: 'lamp', on: true, flicker: R() < 0.3, t: R() * 10 });
       }
       flushStatic();
       markGrid();
@@ -1855,5 +1864,5 @@ export function buildWorld(scene, opts) {
     }
   }
 
-  return { group, skyGroup, colliders, rayMeshes, barrels, spawnPoints, playerStart, isMap: MAP, mapStats, grid, hgrid, N, markGrid, near, rayHits, update, setDynLights, moonLight, hemi, ambient, ground, propStats };
+  return { group, skyGroup, colliders, rayMeshes, barrels, spawnPoints, playerStart, isMap: MAP, terrain: TERRAIN, floorAt, mapStats, grid, hgrid, N, markGrid, near, rayHits, update, setDynLights, moonLight, hemi, ambient, ground, propStats };
 }

@@ -1,5 +1,6 @@
 // Визуальные эффекты: частицы, кровь, трассеры, взрывы
 import * as THREE from 'three';
+import { floorAt } from './world.js';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -124,7 +125,7 @@ export class Effects {
       d = new THREE.Mesh(this.decalGeo, new THREE.MeshBasicMaterial({ map: this.decalTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       this.scene.add(d); this.decals.push(d);
     } else { d = this.decals[this.decalIndex % this.decals.length]; this.decalIndex++; }
-    d.position.set(x, 0.02 + Math.random() * 0.01, z);
+    d.position.set(x, floorAt(x, z) + 0.02 + Math.random() * 0.01, z);
     d.rotation.y = Math.random() * 6;
     const s = (0.8 + Math.random() * 1.2) * size;
     d.scale.set(s, 1, s);
