@@ -1,0 +1,60 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.3 + export templates
+        run: |
+          GODOT_VERSION=4.3
+          GODOT_STATUS=stable
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64.zip
+          chmod +x Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+          ls ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+
+      - name: Import project
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --import
+
+      - name: Export Windows .exe
+        run: |
+          mkdir -p build
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CS2-Java.exe
+          ls -lh build/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CS2-Java-Windows
+          path: build/CS2-Java.exe
+
+      - name: Publish GitHub Release with .exe
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: CS 2 JAVA v1.0.0
+          body: |
+            ## CS 2 JAVA — tactical FPS in Godot 4
+
+            Download `CS2-Java.exe`, run it, press PLAY.
+
+            - Weapons: USP-S, AK-47, AWP (buy menu — B)
+            - Map: de_dust2java with sites A and B
+            - Bomb mode: plant at A/B with E, defend 40 seconds
+            - 5 enemy bots with AI, radar, economy, rounds
+          files: build/CS2-Java.exe
+          fail_on_unmatched_files: true
