@@ -1439,13 +1439,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
-    "name": "Old Soviet Bus Stop",
-    "author": "Coozy",
-    "authorUrl": "https://sketchfab.com/GameDevNick",
-    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
+    "uid": "7acca98c959a4740b5aa8a42647dfc58",
+    "name": "Abandoned Old Bus",
+    "author": "dylanheyes",
+    "authorUrl": "https://sketchfab.com/dylanheyes",
+    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
     "license": "CC Attribution",
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
@@ -1576,6 +1576,36 @@
     "url": "https://sketchfab.com/models/40d31731af1b46b59addd81ed5750db0",
     "license": "CC Attribution",
     "sizeKB": 1322,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_postwar": {
+    "uid": "30b694d1a4074855a1116a15a0f75731",
+    "name": "Postwar City - Exterior Scene",
+    "author": "Aurélien Martel",
+    "authorUrl": "https://sketchfab.com/aurelien_martel",
+    "url": "https://sketchfab.com/models/30b694d1a4074855a1116a15a0f75731",
+    "license": "CC Attribution",
+    "sizeKB": 10327,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_oldstreet": {
+    "uid": "fe1dbb99de9c42bbad72797bb271c211",
+    "name": "Old street",
+    "author": "Pasha",
+    "authorUrl": "https://sketchfab.com/Pasha.",
+    "url": "https://sketchfab.com/models/fe1dbb99de9c42bbad72797bb271c211",
+    "license": "CC Attribution",
+    "sizeKB": 8951,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_newyork": {
+    "uid": "56002f4a388745388911a45cf677a7a2",
+    "name": "Procedural City 3",
+    "author": "abhayexe",
+    "authorUrl": "https://sketchfab.com/abhayexe",
+    "url": "https://sketchfab.com/models/56002f4a388745388911a45cf677a7a2",
+    "license": "Free Standard",
+    "sizeKB": 18726,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }
