@@ -523,56 +523,6 @@ class AudioEngine {
     o.connect(f); f.connect(eg); eg.connect(g);
     o.start(t); lfo.start(t); o.stop(t + 1.6); lfo.stop(t + 1.6);
   }
-  // Скример зомби — ОЧЕНЬ громкий. Прямая линия в destination (обход
-  // sfx/master/компрессора), чтобы был на максимальной громкости без
-  // сброса по настройкам. Многослойный рычащий крик + шок-удар.
-  jumpScare() {
-    if (!this.ready) return;
-    const c = this.ctx, t = c.currentTime;
-    const bus = c.createGain();
-    bus.gain.setValueAtTime(0.0001, t);
-    bus.gain.exponentialRampToValueAtTime(1.0, t + 0.01);
-    bus.connect(c.destination);
-
-    // шок-удар (низкий тёрм) — старт джамп-скара
-    const tk = c.createOscillator(); tk.type = 'sine';
-    tk.frequency.setValueAtTime(160, t); tk.frequency.exponentialRampToValueAtTime(45, t + 0.35);
-    const gk = c.createGain(); gk.gain.setValueAtTime(0.0001, t); gk.gain.exponentialRampToValueAtTime(1.1, t + 0.01); gk.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
-    tk.connect(gk); gk.connect(bus); tk.start(t); tk.stop(t + 0.45);
-    this._noise(bus, t, 0.18, 'lowpass', 900, 0.7, 0.8, 200);
-
-    // низкий рык (основной объём)
-    const o1 = c.createOscillator(); o1.type = 'sawtooth';
-    o1.frequency.setValueAtTime(95, t); o1.frequency.linearRampToValueAtTime(42, t + 1.2);
-    const g1 = c.createGain(); g1.gain.setValueAtTime(0.0001, t); g1.gain.exponentialRampToValueAtTime(0.95, t + 0.05); g1.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    o1.connect(g1); g1.connect(bus); o1.start(t); o1.stop(t + 1.7);
-    this._noise(bus, t, 1.5, 'lowpass', 1200, 0.7, 0.5, 160);
-
-    // высокий крик — ОЧЕНЬ громкий
-    const o2 = c.createOscillator(); o2.type = 'sawtooth';
-    o2.frequency.setValueAtTime(540, t); o2.frequency.linearRampToValueAtTime(1020, t + 0.35); o2.frequency.linearRampToValueAtTime(360, t + 1.4);
-    const lfo = c.createOscillator(); lfo.frequency.value = 22; const lg = c.createGain(); lg.gain.value = 95; lfo.connect(lg); lg.connect(o2.frequency);
-    const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1750; f2.Q.value = 2;
-    const g2 = c.createGain(); g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(1.25, t + 0.04); g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
-    o2.connect(f2); f2.connect(g2); g2.connect(bus); o2.start(t); lfo.start(t); o2.stop(t + 1.6); lfo.stop(t + 1.6);
-
-    // второй голос — для ширины и интенсивности
-    const o3 = c.createOscillator(); o3.type = 'sawtooth';
-    o3.frequency.setValueAtTime(430, t + 0.05); o3.frequency.linearRampToValueAtTime(840, t + 0.4); o3.frequency.linearRampToValueAtTime(300, t + 1.3);
-    const f3 = c.createBiquadFilter(); f3.type = 'bandpass'; f3.frequency.value = 950; f3.Q.value = 1.5;
-    const g3 = c.createGain(); g3.gain.setValueAtTime(0.0001, t + 0.05); g3.gain.exponentialRampToValueAtTime(0.85, t + 0.1); g3.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-    o3.connect(f3); f3.connect(g3); g3.connect(bus); o3.start(t + 0.05); o3.stop(t + 1.5);
-
-    // резкий стоп-лифт линии через 1.65с
-    setTimeout(() => {
-      try {
-        bus.gain.cancelScheduledValues(c.currentTime);
-        bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
-        bus.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.15);
-        setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 300);
-      } catch (e) {}
-    }, 1650);
-  }
   roar(pos) {
     if (!this.ready) return;
     const c = this.ctx, t = c.currentTime;
