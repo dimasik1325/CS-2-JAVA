@@ -34,11 +34,16 @@ const BAD_WEAPON = /\b(hands?|arms?|fps[-_ ]?rig|viewmodel|bayonet|scabbard|shea
 const BAD_PROP = /\b(miniature|toy|dollhouse|isometric[-_ ]?room)\b/i;
 const WEAPON_ARM_BONES = /\b(upperarm|forearm|clavicle|bicep|shoulder[._ -]?[lr]|hand[._ -]?[lr]|wrist[._ -]?[lr])\b/i;
 
-function isNameAllowed(title, kind, name) {
+const BAD_WEAPON_STYLE = /\b(low[-_ ]?poly|lowpoly|stylized|stylised|fortnite|blaster|sci[-_ ]?fi|fantasy|cyberpunk|futuristic|skin|sticker|airsoft|prop[-_ ]?gun|wip|concept|sketch)\b/i;
+
+function isNameAllowed(title, kind, name, entry = {}) {
   if (!title) return false;
   if (BAD_COMMON.test(title)) return false;
+  if (entry.match && !new RegExp(entry.match, 'i').test(title)) return false;
+  if (entry.reject && new RegExp(entry.reject, 'i').test(title)) return false;
   if (kind === 'weapons') {
     if (BAD_WEAPON.test(title)) return false;
+    if (BAD_WEAPON_STYLE.test(title)) return false;
     // Не брать отдельные магазины, если ищем само оружие
     if (/\bmagazine\b/i.test(title) && !/\b(with|and|\+|rifle|pistol|smg|shotgun|gun|ak|m4|scar|glock|mp5)\b/i.test(title)) return false;
   } else if (kind === 'props') {
@@ -65,9 +70,15 @@ function inspectRawGlb(rawPath, kind, entry) {
     const imgs = (g.images || []).length;
     const tex = (g.textures || []).length;
     const skins = (g.skins || []).length;
-    const minVerts = entry.minVerts ?? (kind === 'weapons' ? 550 : kind === 'props' ? 180 : 400);
+    const minVerts = entry.minVerts ?? (kind === 'weapons' ? 3500 : kind === 'props' ? 180 : kind === 'maps' ? 1000 : 400);
     if (verts < minVerts) return { ok: false, reason: `слишком мало вершин (${verts} < ${minVerts})` };
     if (imgs < 1 || tex < 1) return { ok: false, reason: `нет текстур (tex=${tex}, img=${imgs})` };
+    if (kind === 'weapons' && entry.requireNormal !== false) {
+      const mats = g.materials || [];
+      const hasColor = mats.some((m) => m.pbrMetallicRoughness?.baseColorTexture || m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture);
+      const hasNormal = mats.some((m) => m.normalTexture);
+      if (!hasColor || !hasNormal) return { ok: false, reason: `нет полного PBR-набора (color=${hasColor}, normal=${hasNormal})` };
+    }
     if (kind === 'weapons') {
       const nodeNames = (g.nodes || []).map((n) => n.name || '').join(' ');
       if (WEAPON_ARM_BONES.test(nodeNames)) {
@@ -86,10 +97,11 @@ async function gatherCandidates(entry, kind, name) {
   const pushInfo = (m, explicit = false) => {
     if (!m || !m.uid || seen.has(m.uid)) return;
     if (!explicit && used.has(m.uid)) return;
+    if (entry.exclude?.includes(m.uid)) return;
     if (m.isAgeRestricted) return;
     if (m.isDownloadable === false) return;
     if (m.license?.label && !OK_LICENSES.includes(m.license.label)) return;
-    if (!explicit && !isNameAllowed(m.name || '', kind, name)) return;
+    if (!explicit && !isNameAllowed(m.name || '', kind, name, entry)) return;
     if (!explicit && m.textureCount !== undefined && m.textureCount < 1) return;
     seen.add(m.uid);
     out.push({ info: m, explicit });
@@ -108,12 +120,13 @@ async function gatherCandidates(entry, kind, name) {
   }
 
   const isChar = kind === 'zombies' || kind === 'players';
-  const maxFaces = entry.maxFaces || (isChar ? 50000 : kind === 'props' ? 75000 : 55000);
-  const maxSize = (entry.maxMB || (isChar ? 45 : kind === 'props' ? 55 : 35)) * 1e6;
+  const maxFaces = entry.maxFaces || (isChar ? 50000 : kind === 'props' ? 75000 : kind === 'weapons' ? 120000 : 200000);
+  const maxSize = (entry.maxMB || (isChar ? 45 : kind === 'props' ? 55 : kind === 'maps' ? 80 : 60)) * 1e6;
   const queries = [entry.query, ...(entry.fallback || []), kind === 'zombies' ? 'zombie' : null].filter(Boolean);
 
+  const searched = [];
   for (const q of queries) {
-    if (out.length >= 8) break;
+    if (out.length + searched.length >= 14) break;
     try {
       const p = new URLSearchParams({
         type: 'models',
@@ -121,22 +134,40 @@ async function gatherCandidates(entry, kind, name) {
         downloadable: 'true',
         sort_by: '-likeCount',
         count: '24',
-        min_face_count: String(kind === 'weapons' ? 700 : 120),
+        min_face_count: String(kind === 'weapons' ? (entry.minFaces || 3000) : 120),
         max_face_count: String(maxFaces),
       });
       if (isChar) p.set('animated', 'true');
-      else if (kind === 'weapons') p.set('animated', 'false');
       const res = await api(`${API}/search?${p}`);
+      const before = out.length;
       for (const m of (res.results || [])) {
         const glb = m.archives?.glb || m.archives?.gltf;
         if (!glb || glb.size > maxSize) continue;
         pushInfo(m, false);
-        if (out.length >= 10) break;
       }
+      // найденные по поиску — в отдельный список для ранжирования
+      searched.push(...out.splice(before));
     } catch (e) {
       console.warn(`  поиск "${q}": ${e.message.split('\n')[0]}`);
     }
   }
+  // ранжирование: реалистичность (лайки, staff pick, полный набор текстур, детализация)
+  const score = ({ info: m }) => {
+    const glb = m.archives?.glb || {};
+    const faces = glb.faceCount || m.faceCount || 0;
+    let s = Math.log10((m.likeCount || 0) + 1) * 3 + Math.log10((m.viewCount || 0) + 1) * 0.6;
+    if (m.staffpickedAt) s += 3;
+    if ((glb.textureCount || 0) >= 3) s += 2;
+    if ((glb.textureMaxResolution || 0) >= 2048) s += 1;
+    if (kind === 'weapons') {
+      if (faces >= 8000 && faces <= 90000) s += 2.5;
+      else if (faces < 5000) s -= 2;
+      if (/\b(pbr|realistic|game[-_ ]?ready|textured|hq|high[-_ ]?poly|aaa)\b/i.test(m.name || '')) s += 1;
+    }
+    return s;
+  };
+  searched.sort((a, b) => score(b) - score(a));
+  out.push(...searched);
   return out;
 }
 
@@ -192,13 +223,14 @@ async function main() {
   const tmp = path.join(ROOT, '.sketchfab-tmp');
   fs.mkdirSync(tmp, { recursive: true });
   let ok = 0, fail = 0;
-  for (const kind of ['zombies', 'weapons', 'props', 'players']) {
+  for (const kind of ['maps', 'weapons', 'zombies', 'props', 'players']) {
     if (!CFG[kind]) continue;
     for (const [name, entry] of Object.entries(CFG[kind])) {
       if (ONLY && !ONLY.includes(name)) continue;
       const out = path.join(MODELS, name + '.glb');
       const prev = credits[name];
-      if (!FORCE && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) {
+      const prevExcluded = !!(prev && entry.exclude?.includes(prev.uid));
+      if (!FORCE && !prevExcluded && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) {
         if (prev.pp === ppSig(entry)) { console.log(`✓ ${name} уже есть (${prev.name})`); continue; }
         console.log(`↻ ${name}: новые настройки пост-обработки, перерабатываю`);
         postProcess(out, entry);
@@ -214,7 +246,9 @@ async function main() {
           continue;
         }
         let downloaded = false;
+        let tries = 0;
         for (const { info } of candidates) {
+          if (++tries > (entry.maxTries || 6)) break;
           try {
             console.log(`↓ ${name}: пробую "${info.name}" от ${info.user?.displayName} [${info.license?.label}] ${info.uid}`);
             const dl = await api(`${API}/models/${info.uid}/download`, true);
@@ -231,7 +265,7 @@ async function main() {
               continue;
             }
             const isHeroTex = kind === 'zombies' || kind === 'players' || kind === 'weapons' || /^prop_(house|building|ruin|warehouse|gas|helicopter|bus|car_)/.test(name);
-            const texSize = isHeroTex ? 1024 : 512;
+            const texSize = entry.texSize || (kind === 'maps' ? 2048 : isHeroTex ? 1024 : 512);
             optimize(raw, out, texSize, check);
             postProcess(out, entry);
             fs.rmSync(raw, { force: true });
