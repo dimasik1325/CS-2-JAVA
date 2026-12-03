@@ -1,5 +1,6 @@
 [
   "map_city.glb",
+  "map_dust2.glb",
   "player_hazmat.glb",
   "player_ksk.glb",
   "player_specops.glb",
@@ -82,6 +83,7 @@
   "zombie_crawler.glb",
   "zombie_leaper.glb",
   "zombie_nurse.glb",
+  "zombie_overlord.glb",
   "zombie_police.glb",
   "zombie_runner.glb",
   "zombie_screamer.glb",

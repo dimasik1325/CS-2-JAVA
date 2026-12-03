@@ -16,16 +16,16 @@
 | weapon_knife | [Fighting Ka-Bar knifes](https://sketchfab.com/models/b3c3a8c7c28349268f6631567cf01d8a) | [vitvitskyi](https://sketchfab.com/vitvitskyi) | CC Attribution |
 | weapon_bat | [Baseball Bat](https://sketchfab.com/models/b73634060365456484758d25a81e5222) | [vmatthew](https://sketchfab.com/vmatthew) | CC Attribution |
 | weapon_machete | [Barcode Machete](https://sketchfab.com/models/e3e3efb43edd4257afca9ee227c5299e) | [Milacetious](https://sketchfab.com/milacetious) | CC Attribution |
-| weapon_deagle | [Desert Eagle](https://sketchfab.com/models/334462df58b942759122567fa0b81113) | [Minte Elseviers](https://sketchfab.com/Minte_Elseviers) | CC Attribution |
-| weapon_revolver | [357 Python Revolver (Rigged/Game Ready)](https://sketchfab.com/models/3b81c991e9c84236a5c03895f9ca0aa3) | [Erai](https://sketchfab.com/InfuriatingScholar) | CC Attribution |
-| weapon_mp5 | [MP5 Submachine Gun](https://sketchfab.com/models/a73b61932a0e4eecb5db5c63c158aa24) | [Rotuma](https://sketchfab.com/Rotuma) | CC Attribution |
+| weapon_deagle | [PISTOL | Desert Eagle Weapon Model (CS2)](https://sketchfab.com/models/ffff93713abe49fbbe62eba3eea2b287) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
+| weapon_revolver | [revolver animated](https://sketchfab.com/models/a34b6d0ddc774744bc3567d6afc0878f) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| weapon_mp5 | [Animated MP5](https://sketchfab.com/models/19278d5f4a334f4abf320bc303ff9be1) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
 | weapon_p90 | [FN P90 Sub-Machine Gun](https://sketchfab.com/models/f8217eac4ab0410484db9eec0439f357) | [Joshua Garrison](https://sketchfab.com/joshuagarrison) | CC Attribution |
-| weapon_dbarrel | [sawnoff animated](https://sketchfab.com/models/806f8327bed34fc3b0e3911d01f0566d) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
-| weapon_ak47 | [AKMN](https://sketchfab.com/models/8a32337fe2eb4d528f82021d44e13bc8) | [suspensy](https://sketchfab.com/suspensy) | CC Attribution |
-| weapon_m4a1 | [HK 416 A7 (free download)](https://sketchfab.com/models/a16768f0ffa24737a4fe324a411cfbd9) | [r4m](https://sketchfab.com/r4m) | CC Attribution |
-| weapon_awp | [RIFLE | AWP Weapon Model (CS2)](https://sketchfab.com/models/23ad3d7fb46b40e59cab7937654e2691) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
-| weapon_rpg | [RPG7](https://sketchfab.com/models/e83a4ec772cf4a1a93b5b1f36bb0caaa) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | Free Standard |
-| weapon_flamethrower | [flamethrower Animated](https://sketchfab.com/models/642643c436914386b7f4c662246a9cd9) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| weapon_dbarrel | [sawnoffs Animated](https://sketchfab.com/models/001bec4277414a62bb8ad9b2a1a7abcb) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| weapon_ak47 | [AKM reload animation](https://sketchfab.com/models/5e5b027e946c45658eea4342876645f8) | [Vlasov Daniil](https://sketchfab.com/dan741vlasov) | CC Attribution |
+| weapon_m4a1 | [RIFLE | M4A1-S Weapon Model (CS2)](https://sketchfab.com/models/4ced85fd77e04b71ade5ab11cb28c529) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
+| weapon_awp | [RIFLE | AWP (Black Version) Weapon Model (CS2)](https://sketchfab.com/models/4fdba3983d8b4039b5110e7d65df67a7) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
+| weapon_rpg | [RPG-7 Animations](https://sketchfab.com/models/f2bef085e0164a34a4b090c73dcdc3f5) | [TheParaziT](https://sketchfab.com/TheParaziT) | CC Attribution |
+| weapon_flamethrower | [Medieval Machines - Flamethrower(draft)](https://sketchfab.com/models/f07e8c7dbf224be488308f02bcccd40f) | [Mason Amadeus](https://sketchfab.com/MasonAmadeus) | CC Attribution |
 | zombie_police | [Thriller zombie police](https://sketchfab.com/models/86e3d6cf08084e69985ed2df1744e372) | [snake2881](https://sketchfab.com/snake2881) | CC Attribution |
 | zombie_skeleton | [Skeleton Lord](https://sketchfab.com/models/a3f7b44275cf4c489ad62c535268ac16) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | zombie_nurse | [Esta Nurse](https://sketchfab.com/models/b079df9ccd45408ab08ff318d20861b8) | [Vasian-Digital3D](https://sketchfab.com/Vasian-Digital3D) | CC Attribution |
@@ -33,7 +33,7 @@
 | zombie_butcher | [Butcher](https://sketchfab.com/models/8d76c3ade3bf46218c782f983b0b0596) | [Artise1](https://sketchfab.com/Artise1) | CC Attribution |
 | weapon_chainsaw | [Animated Chainsaw](https://sketchfab.com/models/2c0d25112fbb4a2c9dc5610dd8a30dab) | [ChoochooLi Models](https://sketchfab.com/ChoochooLi-sketchfab) | CC Attribution |
 | weapon_m9 | [Beretta 92FS Inox "Sword Cutlass"](https://sketchfab.com/models/d9bfee3122014675993d1e84b984f439) | [raimeiyonke](https://sketchfab.com/raimeiyonke) | CC Attribution |
-| weapon_vector | [Kriss Vector  (FREE MODEL)](https://sketchfab.com/models/1b7df7e6c61544ac8d55201f953c32af) | [javadbayat](https://sketchfab.com/javadbayat) | CC Attribution |
+| weapon_vector | [Kriss Vector Animated( Free)](https://sketchfab.com/models/54530c888cfd4ae7aab3c3852b229c7e) | [BarcodeGames](https://sketchfab.com/barcodegames) | CC Attribution |
 | weapon_cz75 | [Game-Ready : CZ 75 TS Czechmate](https://sketchfab.com/models/455fc253735b4dd7a072fb64ae816ef6) | [Akshay Kumar](https://sketchfab.com/princebazooka) | CC Attribution |
 | weapon_saiga12 | [Saiga 12](https://sketchfab.com/models/15b495fd2f9344ff9bd35a77628844d7) | [German Huskey](https://sketchfab.com/migueld1994) | CC Attribution |
 | weapon_mp7 | [MP7 Counter Strike 2](https://sketchfab.com/models/a4daa40f66124b29b8c0c5118ff8abc7) | [blazitt](https://sketchfab.com/blazitt) | CC Attribution |
@@ -55,20 +55,20 @@
 | weapon_sledgehammer | [Industrial Hammer](https://sketchfab.com/models/d30e737ffa4c4e05b722fc422572bcd6) | [Siesta](https://sketchfab.com/siesta) | CC Attribution |
 | weapon_glock | [Glock 49](https://sketchfab.com/models/6f6817e88351410b9f481ff96833956b) | [Nexor](https://sketchfab.com/Ghazanfarr) | CC Attribution |
 | weapon_m1911 | [Colt Government Model 1911 "Pre-Series 70"](https://sketchfab.com/models/d678acd79a3e48c7a390922192a3cc2f) | [8sianDude](https://sketchfab.com/haoliu95) | CC Attribution |
-| weapon_uzi | [Mac-10 modified - Game ready](https://sketchfab.com/models/35472ec3481c48e7950fb2276d197858) | [UnFy KilianZ](https://sketchfab.com/UnFyKilianZ) | CC Attribution |
-| weapon_pump | [Remington 870 Police Magnum 12 Gauge Shotgun](https://sketchfab.com/models/eea11de7e9d24b6683962b8388c319eb) | [8sianDude](https://sketchfab.com/haoliu95) | CC Attribution |
+| weapon_uzi | [UZI | First Person Animations (2026 Remake)](https://sketchfab.com/models/73266e9f1eb949b69a3ab11d8f636048) | [1Matzh](https://sketchfab.com/1Matzh) | CC Attribution |
+| weapon_pump | [Model 12 Pump Action Shotgun Free Standard](https://sketchfab.com/models/c4145394ffca4f13be7be74a128df7b7) | [the9thearl](https://sketchfab.com/the9thearl) | Free Standard |
 | weapon_spas12 | [The Franchi SPAS-12](https://sketchfab.com/models/dfb4e1671b5b49e7b8a54cd120fc4d9f) | [Ecler](https://sketchfab.com/ecler) | CC Attribution |
 | weapon_aa12 | [aa12](https://sketchfab.com/models/fc7872c0d30a4c2081cfd3a24a05c2b1) | [ASHISH](https://sketchfab.com/Ashish0096) | CC Attribution-ShareAlike |
 | weapon_m1014 | [Shotgun Benelli M4](https://sketchfab.com/models/e0d23db5a8b64ff2980875834b425c4b) | [drollShark](https://sketchfab.com/drollShark) | CC Attribution |
-| weapon_scar | [FN Scar 17](https://sketchfab.com/models/2de2a57a36c74b448bea0c5c2302d2e9) | [TristanGybels](https://sketchfab.com/TristanGybels) | CC Attribution |
-| weapon_m16 | [M16 Assault Rifle](https://sketchfab.com/models/339d0f7b21024387853dd926a5d51b50) | [SpatialNeglect](https://sketchfab.com/jeandiz) | CC Attribution |
+| weapon_scar | [Animated Scar](https://sketchfab.com/models/5e64d6245bba4a819b9fef578c34b3fe) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_m16 | [M16 A2 Assault Rifle - Animated](https://sketchfab.com/models/bd4ff595b593447f9a7f1d95f501fb6c) | [user77](https://sketchfab.com/user77) | CC Attribution-ShareAlike |
 | weapon_sks | [Russian SKS](https://sketchfab.com/models/2f44bffbd75a4b359fe1d2538b5d6d10) | [raveenpath45](https://sketchfab.com/raveenpath45) | CC Attribution |
 | weapon_mosin | [Mosin Nagant M91](https://sketchfab.com/models/55c00242c4024307a761a89167e39a7c) | [Doink](https://sketchfab.com/Doinkoloink) | CC Attribution |
 | weapon_dragunov | [SVD (Dragunov) *Updated*](https://sketchfab.com/models/d4a9412275aa4974b146ad8ce9dc5fc2) | [WillyG99](https://sketchfab.com/WillyG99) | CC Attribution |
 | weapon_barrett | [Beretta M107 (Substance Painter)](https://sketchfab.com/models/d91872f9ad9a4bb0ae9a1b3b94de16d2) | [Pieter Ferreira](https://sketchfab.com/Badboy17Aiden) | CC Attribution |
 | weapon_m60 | [M60 Light Machine Gun](https://sketchfab.com/models/cbf408387dc94a30abe11afb3698ac13) | [Pieter Ferreira](https://sketchfab.com/Badboy17Aiden) | CC Attribution |
-| weapon_minigun | [Minigun M-134](https://sketchfab.com/models/2961cd5d09844921b045761108956470) | [Nik Vega](https://sketchfab.com/nik_vega) | CC Attribution |
-| weapon_m32 | [M79 Grenade Launcher](https://sketchfab.com/models/f1309916894a45e3ae6eb24f17f728d4) | [denis1.eremin](https://sketchfab.com/denis1.eremin) | CC Attribution |
+| weapon_minigun | [Minigun animated](https://sketchfab.com/models/e5dbbb2d2e594ebfac33d82d65a97380) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
+| weapon_m32 | [XB-28 Bullpup Grenade Launcher](https://sketchfab.com/models/2ff954a6b5724049be380710b1ece917) | [Smokahontas](https://sketchfab.com/Smokahontas) | CC Attribution |
 | prop_house_2 | [Simple abandoned House](https://sketchfab.com/models/24647aacba62408aaf20f8c41366b647) | [trashbinkr](https://sketchfab.com/ChristopherKR) | Free Standard |
 | prop_building_tower | [Modern apartment interior](https://sketchfab.com/models/400c9069181a4342a7142433dfa3466e) | [Katydid](https://sketchfab.com/Katydid.) | CC Attribution |
 | prop_ruin_building | [Destroyed Building 1](https://sketchfab.com/models/de5c730a18624d2491c6a5fd1990c164) | [LeeMoorhead](https://sketchfab.com/LeeMoorhead) | CC Attribution |
@@ -79,7 +79,7 @@
 | prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
 | prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
 | prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
-| prop_bus | [Old Soviet Bus Stop](https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d) | [Coozy](https://sketchfab.com/GameDevNick) | CC Attribution |
+| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
 | prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
 | prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
 | prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |
@@ -92,3 +92,5 @@
 | prop_ammo_box | [AmmoCans_GameReady_Animated_PBR_FREE!](https://sketchfab.com/models/4d14272e44bd4bb6898d91b223296606) | [Alexandr Chub](https://sketchfab.com/DT7) | CC Attribution |
 | prop_armor_vest | [Modern Tactical Vest / Plate Carrier](https://sketchfab.com/models/abe8e567ae72431384ee7535845b6f45) | [Exactly](https://sketchfab.com/txyrm70) | CC Attribution |
 | map_city | [abandoned city street for games](https://sketchfab.com/models/0232bce6a27d477c947b6ef4e985fff2) | [dasy444](https://sketchfab.com/dasy444) | Free Standard |
+| map_dust2 | [De_dust2](https://sketchfab.com/models/935c47ecc9574a29a72df694c4f84d5d) | [Leafia dev.](https://sketchfab.com/Leaf_dev) | CC Attribution |
+| zombie_overlord | [Lesser Cyclops Variant Rig](https://sketchfab.com/models/40d31731af1b46b59addd81ed5750db0) | [DM-913](https://sketchfab.com/SuperKapoo913) | CC Attribution |

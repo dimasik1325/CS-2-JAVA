@@ -1,4 +1,5 @@
 — map_city.glb: spec/gloss не найден
+— map_dust2.glb: spec/gloss не найден
 — player_hazmat.glb: spec/gloss не найден
 — player_ksk.glb: spec/gloss не найден
 — player_specops.glb: spec/gloss не найден
@@ -81,6 +82,7 @@
 — zombie_crawler.glb: spec/gloss не найден
 — zombie_leaper.glb: spec/gloss не найден
 — zombie_nurse.glb: spec/gloss не найден
+— zombie_overlord.glb: spec/gloss не найден
 — zombie_police.glb: spec/gloss не найден
 — zombie_runner.glb: spec/gloss не найден
 — zombie_screamer.glb: spec/gloss не найден
