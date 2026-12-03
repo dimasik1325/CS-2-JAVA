@@ -216,7 +216,12 @@
       "candidateUids": [
         "1a4c9d15818a4522aedbeb70919a17da"
       ],
-      "animTries": 2
+      "animTries": 2,
+      "offset": [
+        0,
+        -0.022,
+        0
+      ]
     },
     "weapon_deagle": {
       "query": "desert eagle",
@@ -1239,14 +1244,15 @@
       "uid": "fe1dbb99de9c42bbad72797bb271c211",
       "texSize": 1024,
       "maxMB": 200,
-      "roofBlock": 4
+      "roofBlock": 4,
+      "noCollide": "TextureMaterial_102_(87|44|91|67|68|90|29|32)\\b"
     },
     "map_newyork": {
       "query": "procedural city",
       "uid": "56002f4a388745388911a45cf677a7a2",
       "texSize": 1024,
       "maxMB": 200,
-      "noCollide": "Foliage",
+      "noCollide": "Foliage|Object_33 Material",
       "opaqueGlass": "glass"
     }
   }

@@ -333,6 +333,29 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
       }
     }
   }
+  if (process.env.ROLLINFO) {
+    const _p = new THREE.Vector3();
+    for (const w of WEAPONS) {
+      if (w.cat === "melee") continue;
+      const gl = models.customModels["weapon_" + w.id]; if (!gl) continue;
+      const vm = models.cloneCustomWeapon(gl, w.vmLen || 0.6, "weapon_" + w.id, false);
+      vm.group.updateMatrixWorld(true);
+      const pts = [];
+      vm.group.traverse((o) => { if (!o.isMesh || !o.visible) return; if (o.isSkinnedMesh) o.skeleton.update(); const pa = o.geometry.attributes.position; const st = Math.max(1, Math.floor(pa.count / 4000)); for (let i = 0; i < pa.count; i += st) pts.push(o.getVertexPosition(i, _p).applyMatrix4(o.matrixWorld).clone()); });
+      const bb = new THREE.Box3().setFromPoints(pts); const sz = bb.getSize(new THREE.Vector3());
+      const front = pts.filter((p) => p.z < bb.min.z + sz.z * 0.1);
+      const fx = front.reduce((a, p) => a + p.x, 0) / front.length;
+      const mid = pts.filter((p) => p.z > bb.min.z + sz.z * 0.3 && p.z < bb.max.z - sz.z * 0.2);
+      const ys = mid.map((p) => p.y).sort((a, b) => a - b);
+      const yT = ys[Math.floor(ys.length * 0.85)], yB = ys[Math.floor(ys.length * 0.15)];
+      const top = mid.filter((p) => p.y >= yT), bot = mid.filter((p) => p.y <= yB);
+      const xT = top.reduce((a, p) => a + p.x, 0) / top.length, xB = bot.reduce((a, p) => a + p.x, 0) / bot.length;
+      const yTm = top.reduce((a, p) => a + p.y, 0) / top.length, yBm = bot.reduce((a, p) => a + p.y, 0) / bot.length;
+      const roll = Math.atan2(xT - xB, yTm - yBm);
+      const ai = models.weaponAlignInfo(vm.group); console.log(`  ALIGN ${w.id.padEnd(12)} yaw=${ai.yaw.toFixed(3)} pcaRoll=${ai.roll.toFixed(3)} elong=${ai.elong.toFixed(1)} frontX=${ai.frontX.toFixed(4)}`);
+      console.log(`  ROLL ${w.id.padEnd(12)} roll=${roll.toFixed(3)} frontX=${fx.toFixed(4)} topX=${xT.toFixed(4)} botX=${xB.toFixed(4)} bbX=${((bb.min.x + bb.max.x) / 2).toFixed(4)} w=${sz.x.toFixed(3)} muz=${vm.muzzle.position.toArray().map((v) => v.toFixed(3)).join(",")}`);
+    }
+  }
   if (process.env.VMSHOT) {
     // вид от первого лица: оружие в позе «от бедра» через камеру как в игре (fov 62, 16:9), кадры u = ANIMU
     const { renderPerspective } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
@@ -344,7 +367,7 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
       if (vm.anim) models.setWeaponReloadAnim(vm.anim, u);
       const pivot = new THREE.Group(); pivot.add(vm.group);
       const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.11)); hand.position.set(0.006, -0.068, 0.052); 
-      const hip = melee ? [0.3, -0.32, -0.5] : w.cat === "pistol" ? (process.env.HIPP || "0.14,-0.15,-0.42").split(",").map(Number) : (process.env.HIPR || "0.18,-0.18,-0.48").split(",").map(Number);
+      const hip = process.env.ADS ? [0, -0.15 + (w.cat === "pistol" ? -0.02 : 0) - vm.muzzle.position.y, -0.38] : melee ? [0.3, -0.32, -0.5] : w.cat === "pistol" ? (process.env.HIPP || "0.14,-0.15,-0.42").split(",").map(Number) : (process.env.HIPR || "0.18,-0.18,-0.48").split(",").map(Number);
       pivot.position.set(...hip);
       const hp = new THREE.Group(); hp.add(hand); hp.position.copy(pivot.position);
       { pivot.updateMatrixWorld(true); const bb = new THREE.Box3(); const v = new THREE.Vector3(); pivot.traverse((o) => { if (!o.isMesh || !o.visible) return; if (o.isSkinnedMesh) o.skeleton.update(); const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) bb.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld)); }); console.log("  VM", id, u, "min", bb.min.toArray().map((x) => x.toFixed(3)).join(","), "max", bb.max.toArray().map((x) => x.toFixed(3)).join(",")); }

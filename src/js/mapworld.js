@@ -59,6 +59,34 @@ function forEachTriangle(meshes, cb) {
   }
 }
 
+
+// доля прозрачных текселей в текстуре материала (alphaTest/бывший BLEND) — по уменьшенной копии; null, если прочитать нельзя
+const _alphaCache = new Map();
+function textureAlphaHoles(mat) {
+  const tex = mat?.map;
+  const img = tex?.image;
+  if (!img || !(mat.alphaTest > 0 || mat.transparent)) return 0;
+  if (_alphaCache.has(tex.uuid)) return _alphaCache.get(tex.uuid);
+  let frac = 0;
+  try {
+    const S = 64;
+    const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(S, S) : (typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: S, height: S }) : null);
+    const cx = cv?.getContext('2d');
+    if (cx) {
+      cx.drawImage(img, 0, 0, S, S);
+      const d = cx.getImageData(0, 0, S, S).data;
+      const thr = Math.max(0.1, mat.alphaTest || 0) * 255;
+      let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] < thr) n++;
+      frac = n / (S * S);
+    }
+  } catch (e) { frac = 0; }
+  _alphaCache.set(tex.uuid, frac);
+  return frac;
+}
+function mostlyTransparent(m) {
+  const mats = [].concat(m.material).filter(Boolean);
+  return mats.length > 0 && mats.every((x) => textureAlphaHoles(x) > 0.55);
+}
 // скрыть служебные меши и «небесный куб»
 function cleanMap(src, cfg = {}) {
   const hideRe = cfg.hide ? new RegExp(cfg.hide, 'i') : null;
@@ -174,7 +202,8 @@ export function prepareMap(gltf, cfg = {}) {
 
   // меши без коллизий (трава, кусты, плющ): видимы, но не блокируют проход
   const ncRe = cfg.noCollide ? new RegExp(cfg.noCollide, 'i') : null;
-  const colMeshes = ncRe ? meshes.filter((m) => !ncRe.test((m.name || '') + ' ' + [].concat(m.material).map((x) => x?.name || '').join(' '))) : meshes;
+  // + меши с почти прозрачной текстурой (сетки, провода, листва): их не видно — значит и стеной быть не должны
+  const colMeshes = meshes.filter((m) => !(ncRe && ncRe.test((m.name || '') + ' ' + [].concat(m.material).map((x) => x?.name || '').join(' '))) && !mostlyTransparent(m));
   if (!terrain) {
     // 2) карта высот препятствий (плоская карта)
     const top = new Float32Array(W * W).fill(-1e9);

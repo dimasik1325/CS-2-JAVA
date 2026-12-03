@@ -1287,6 +1287,38 @@ function visibleBox(root) {
   return box;
 }
 
+
+// Выравнивание оружия по линии прицеливания: ствол строго вдоль -Z по центру (x=0), без крена.
+// yaw — по смещению ствола (передний срез) относительно ствольной коробки; roll — главная ось поперечного сечения средней части.
+const _alP = new THREE.Vector3();
+export function weaponAlignInfo(root) {
+  root.updateMatrixWorld(true);
+  const pts = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    if (o.isSkinnedMesh) o.skeleton.update();
+    const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 2500));
+    for (let i = 0; i < pa.count; i += st) pts.push(o.getVertexPosition(i, _alP).applyMatrix4(o.matrixWorld).clone());
+  });
+  if (pts.length < 50) return null;
+  const bb = new THREE.Box3().setFromPoints(pts); const sz = bb.getSize(new THREE.Vector3());
+  const slice = (a, b) => pts.filter((p) => p.z >= bb.min.z + sz.z * a && p.z <= bb.min.z + sz.z * b);
+  const mean = (arr, k) => arr.reduce((s, p) => s + p[k], 0) / Math.max(1, arr.length);
+  const front = slice(0, 0.08);
+  const midAll = slice(0.35, 0.75);
+  const ysM = midAll.map((p) => p.y).sort((x, y) => x - y);
+  const yHalf = ysM[Math.floor(ysM.length * 0.5)] ?? 0;
+  const midTop = midAll.filter((p) => p.y >= yHalf);
+  const fx = mean(front, 'x'), fz = mean(front, 'z');
+  const mx = mean(midTop, 'x'), mz = mean(midTop, 'z');
+  const yaw = Math.atan2(fx - mx, -(fz - mz)); // >0: ствол уходит вправо
+  // крен: главная ось сечения средней части (x,y)
+  const cx = mean(midAll, 'x'), cy = mean(midAll, 'y');
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const p of midAll) { const dx = p.x - cx, dy = p.y - cy; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const roll = 0.5 * Math.atan2(2 * sxy, syy - sxx); // угол главной оси от вертикали
+  return { yaw, roll, frontX: fx, width: sz.x, height: sz.y, elong: syy / Math.max(1e-9, sxx) };
+}
 // угол наклона верхнего профиля передней части оружия (после ориентации q): ствол → горизонталь
 const _lvP = new THREE.Vector3();
 export function levelAngle(pts, q) {
@@ -1337,7 +1369,8 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
       const lock = cfg.lockBody !== false;
       const poseT = lock ? (cfg.poseT ?? (cfg.restAt === 'end' ? rest : 0)) : rest;
       const pa = poseAt(model, ra.clip, poseT);
-      anim = { mixer: pa.mixer, action: pa.action, start: ra.start, end: ra.end, rest, t: poseT };
+      // поза покоя (без перезарядки) = чистая поза начала дорожки: в начале окна перезарядки у некоторых моделей барабан/затвор уже открыт
+      anim = { mixer: pa.mixer, action: pa.action, start: ra.start, end: ra.end, rest: lock && cfg.restAt !== 'end' ? poseT : rest, t: poseT };
     } catch (e) { anim = null; }
   }
   model.updateMatrixWorld(true);
@@ -1437,6 +1470,18 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
     if (modelInfo[name]?.orient) modelInfo[name].orient.level = +lv.toFixed(3);
   }
   if (cfg.pitch) holder.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), cfg.pitch);
+  // выравнивание по линии прицеливания (иначе при прицеливании ствол смотрит чуть влево/вправо или оружие завалено набок)
+  let align = null;
+  if (!melee && !cfg.noAlign) {
+    try {
+      const a0 = weaponAlignInfo(holder);
+      if (a0) {
+        if (Math.abs(a0.yaw) > 0.008 && Math.abs(a0.yaw) < 0.12) holder.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), a0.yaw);
+        if (a0.elong >= 5 && Math.abs(a0.roll) > 0.025 && Math.abs(a0.roll) < 0.15) holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), a0.roll);
+        align = { yaw: +a0.yaw.toFixed(3), roll: +a0.roll.toFixed(3) };
+      }
+    } catch (e) { align = null; }
+  }
   const k = (length / len) * (cfg.scale || 1);
   holder.scale.setScalar(k);
   holder.updateMatrixWorld(true);
@@ -1446,6 +1491,14 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const off = cfg.offset || [0, 0, 0];
   holder.position.set(-c.x + off[0], -box.max.y + (melee ? 0.03 : 0.06) + off[1], -c.z - (melee ? length * 0.35 : length * 0.18) + off[2]);
   if (melee) holder.position.y = -c.y + off[1];
+  // ствол — строго по центру (x = 0): центр габаритов смещают рукоятки затвора, прицелы, магазины сбоку
+  let barrelShift = 0;
+  if (align) {
+    const a1 = weaponAlignInfo(g);
+    if (a1 && Math.abs(a1.frontX) < a1.width * 0.45) { barrelShift = a1.frontX; holder.position.x -= barrelShift; }
+    align.frontX = +barrelShift.toFixed(4);
+    if (modelInfo[name]) modelInfo[name].align = align;
+  }
   g.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = false; o.frustumCulled = false;
@@ -1453,7 +1506,7 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
     if (cfg.color) for (const m of [].concat(o.material)) if (m && !m.map && m.color && !m.userData.recolored) { m.color.lerp(new THREE.Color(cfg.color), cfg.colorMix ?? 0.85); m.userData.recolored = true; }
   });
   const muzzle = new THREE.Object3D();
-  muzzle.position.set(holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
+  muzzle.position.set(align ? 0 : holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
   g.add(muzzle);
   // показать позу покоя (начало перезарядки) с зафиксированным корпусом
   if (anim && anim.t !== anim.rest) { const t0 = anim.t; anim.t = -1; setWeaponReloadAnim(anim, 0); if (!anim.body) anim.t = anim.rest; void t0; }
