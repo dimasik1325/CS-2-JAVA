@@ -1259,14 +1259,14 @@
         "^CarTex": {
           "roughness": 0.3,
           "metalness": 0.35,
-          "envMapIntensity": 1.4
+          "envMapIntensity": 0.9
         },
         "^WheelTex": {
           "roughness": 0.6
         },
         "CityGen_Streets": {
           "roughness": 0.55,
-          "envMapIntensity": 1.3
+          "envMapIntensity": 0.7
         },
         "lanes": {
           "roughness": 0.45
@@ -1275,7 +1275,7 @@
           "roughness": 0.7
         },
         "Glass": {
-          "envMapIntensity": 2.0
+          "envMapIntensity": 1.2
         }
       }
     }

@@ -118,7 +118,7 @@ jobs:
           $firstLine = (Get-Content smoke.txt -TotalCount 1) -replace '%', '%25'
           Write-Output "::notice title=smoke::$firstLine"
           Get-Content smoke.txt | Where-Object { $_ -match '^TP-CHECK ' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=tp::$t" }
-          Get-Content smoke.txt | Where-Object { $_ -match '^SHOTS' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=shots::$t" }
+          Get-Content smoke.txt | Where-Object { $_ -match '^(SHOTS|GFX)' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=shots::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MAT-CHECK ' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=mat::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL (player_|prop_grenade)' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=player::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL (_worldProps|prop_)' } | Select-Object -First 1 | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=prop::$t" }

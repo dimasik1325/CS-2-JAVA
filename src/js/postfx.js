@@ -105,13 +105,14 @@ export function buildCityEnvironment(renderer) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
   const g = cv.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0.0, '#05060c');
-  gr.addColorStop(0.32, '#140a16');
-  gr.addColorStop(0.46, '#4a1a1e');
-  gr.addColorStop(0.5, '#a0482e'); // зарево у горизонта
-  gr.addColorStop(0.53, '#3a1814');
-  gr.addColorStop(0.62, '#120a0a');
-  gr.addColorStop(1.0, '#050404');
+  // почти нейтральные тона: окружение даёт отражения, а не перекрашивает город
+  gr.addColorStop(0.0, '#5a6070');
+  gr.addColorStop(0.3, '#7c8290');
+  gr.addColorStop(0.46, '#a49e98');
+  gr.addColorStop(0.5, '#c8b8a6'); // мягкое тёплое зарево у горизонта
+  gr.addColorStop(0.54, '#7a7470');
+  gr.addColorStop(0.62, '#4a4846');
+  gr.addColorStop(1.0, '#2a2928');
   g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
   // огни города (окна, фонари, вывески) полосой по горизонту
   for (let i = 0; i < 260; i++) {
@@ -126,13 +127,13 @@ export function buildCityEnvironment(renderer) {
   const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide }));
   scene.add(dome);
   // луна (яркое HDR-пятно → блик на глянце)
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 2.6, 2.0) }));
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 1.5) }));
   moon.position.set(-22, 26, -30);
   scene.add(moon);
   // несколько «фонарей» над улицей — светлые пятна в верхней полусфере
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.3;
-    const l = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 1.0), side: THREE.DoubleSide }));
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.35), side: THREE.DoubleSide }));
     l.position.set(Math.cos(a) * 30, 14 + (i % 3) * 4, Math.sin(a) * 30);
     l.lookAt(0, 0, 0);
     scene.add(l);
@@ -177,7 +178,7 @@ export class PostFX {
 
     this.bloomPass = null;
     if (opts.bloom) {
-      const b = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.42, 0.55, hdr ? 0.9 : 0.78);
+      const b = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.26, 0.32, hdr ? 1.05 : 0.85);
       // половинное разрешение: свечение мягкое, а стоит в 4 раза дешевле
       const ss = b.setSize.bind(b);
       b.setSize = (w, h) => ss(Math.max(2, Math.round(w / 2)), Math.max(2, Math.round(h / 2)));

@@ -1018,7 +1018,7 @@ function prepareGltf(gltf, name) {
         const env = isWeapon ? envMap : (worldEnvMap || envMap);
         if (env && 'envMap' in m && !m.envMap) {
           m.envMap = env;
-          m.envMapIntensity = isWeapon ? 1.0 : worldEnvMap ? (isProp ? 0.9 : isMap ? 1.0 : 0.6) : (isProp ? 0.55 : isMap ? 0.4 : 0.35);
+          m.envMapIntensity = isWeapon ? 1.0 : worldEnvMap ? (isProp ? 0.6 : isMap ? 0.5 : 0.4) : (isProp ? 0.55 : isMap ? 0.4 : 0.35);
         }
         if (maxAniso > 1 && (isMap || isProp || isWeapon)) for (const k of TEX_KEYS) if (m[k] && m[k].anisotropy < maxAniso) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
         if (isLamp && /glass|bulb|light|emis|glow|lantern_glass|lamp_head/i.test((m.name || '') + ' ' + (o.name || ''))) {
