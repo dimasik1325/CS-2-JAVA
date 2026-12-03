@@ -538,7 +538,8 @@ export async function loadCustomModels(ids, onProgress) {
   const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
   const concurrency = isMobile ? 4 : 8;
   let cursor = 0, done = 0, aborted = false;
-  const overallTimer = setTimeout(() => { aborted = true; }, 36000);
+  // фоновая догрузка: игра уже идёт, поэтому общий лимит щедрый (большие анимированные модели на слабых ПК/CI грузятся дольше)
+  const overallTimer = setTimeout(() => { aborted = true; }, isMobile ? 90000 : 140000);
   const loadOne = (s) => new Promise((res) => {
     if (aborted) { res(); return; }
     let settled = false;
@@ -549,7 +550,7 @@ export async function loadCustomModels(ids, onProgress) {
       try { onProgress?.(done, total, s.name); } catch (e) { /* ignore */ }
       res();
     };
-    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 14000);
+    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 40000);
     try {
       loader.load(s.url, (gltf) => {
         clearTimeout(timer);

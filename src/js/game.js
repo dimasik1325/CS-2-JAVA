@@ -898,6 +898,8 @@ G.materialAudit = () => {
       && worldBadOpaque === 0 && worldTransWriteDepth === 0 && skyOutskirtsOk === 2 && skyOutskirtsBad === 0
       && camera.near >= 0.2 && depthRatio < 2200,
     glbChecked,
+    glbByKind: Object.keys(customModels).reduce((a, k) => { const t = k.split('_')[0]; a[t] = (a[t] || 0) + 1; return a; }, {}),
+    mapId: MAP_ID, isMap: !!world?.isMap, terrain: !!world?.terrain, reloadAnims: WEAPONS.filter((w) => customModels['weapon_' + w.id]?.userData?.reloadAnim).length,
     glbBadOpaque,
     glbBadSide,
     glbBadTrans,
