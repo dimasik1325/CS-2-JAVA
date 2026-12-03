@@ -55,17 +55,35 @@ export const ui = {
     try { const r = await fetch('../models/credits.json'); if (r.ok) credits = await r.json(); } catch (e) { /* нет */ }
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const PROP_LABELS = {
-      house_1: '🏢 Заброшенный дом',
-      house_2: '🏢 Кирпичный городской дом',
+      house_1: '🏚️ Заброшенный дом',
+      house_2: '🏠 Городской кирпичный дом',
       building_brick: '🏢 Кирпичная многоэтажка',
       building_old: '🏢 Старый жилой квартал',
-      building_tower: '🏢 Бетонная высотка',
-      warehouse: '🏭 Промсклад',
-      streetlight: '💡 Уличный фонарь',
+      building_tower: '🏢 Высотный корпус',
+      ruin_building: '🏚️ Разрушенное здание',
+      warehouse: '🏭 Промышленный склад',
+      gas_station: '⛽ Заброшенная АЗС',
+      streetlight: '💡 Уличная мачта освещения',
       lantern: '💡 Парковый фонарь',
       barrel: '🛢️ Взрывная бочка',
       barrel_bio: '☣️ Бочка биохазард',
       grenade: '💣 Осколочная граната M67',
+      car_sedan: '🚗 Брошенный седан',
+      car_police: '🚓 Патрульный автомобиль',
+      car_van: '🚐 Санитарный фургон',
+      car_suv: '🚙 Внедорожник / пикап',
+      bus: '🚌 Городской автобус',
+      helicopter: '🚁 Сбитый вертолёт',
+      container: '📦 Морской контейнер',
+      dumpster: '🗑️ Уличный бак',
+      crate: '🧰 Армейский ящик',
+      barrier: '🚧 Бетонный блок «Джерси»',
+      sandbags: '🧱 Бруствер из мешков с песком',
+      tree: '🌳 Городское дерево',
+      tree_dead: '🌲 Сухое дерево карантина',
+      medkit: '✚ Тактическая аптечка',
+      ammo_box: '彈 Патронный цинк',
+      armor_vest: '🛡️ Бронежилет с плитами',
     };
     const label = (k) => {
       const [kind, id] = k.split(/_(.+)/);
@@ -103,12 +121,16 @@ export const ui = {
   updateMenuStats() {
     const eq = OUTFIT_MAP[wardrobe.equipped]?.name || 'Оперативник KSK';
     $('menuStats').innerHTML = `
-      Деньги: <b>$${fmt(save.money)}</b><br>
-      Оружия открыто: <b>${save.owned.length} / ${WEAPONS.length}</b><br>
-      Одежда открыта: <b>${wardrobe.owned.length} / ${PLAYER_OUTFITS.length}</b> (${eq})<br>
-      Рекорд волн: <b>${save.best.wave}</b><br>
-      Рекорд очков: <b>${fmt(save.best.score)}</b><br>
-      Всего убито зомби: <b>${fmt(save.totalKills)}</b>`;
+      <div class="ms-head"><span class="ms-dot"></span>ДОСЬЕ ОПЕРАТИВНИКА · СЕКТОР 04</div>
+      <div class="ms-operator">${eq}</div>
+      <div class="ms-grid">
+        <div class="ms-item"><span class="ms-lbl">БЮДЖЕТ</span><b class="ms-gold">$${fmt(save.money)}</b></div>
+        <div class="ms-item"><span class="ms-lbl">АРСЕНАЛ</span><b>${save.owned.length} / ${WEAPONS.length}</b></div>
+        <div class="ms-item"><span class="ms-lbl">ЭКИПИРОВКА</span><b>${wardrobe.owned.length} / ${PLAYER_OUTFITS.length}</b></div>
+        <div class="ms-item"><span class="ms-lbl">МАКС. ВОЛНА</span><b class="ms-red">${save.best.wave}</b></div>
+        <div class="ms-item"><span class="ms-lbl">РЕКОРД ОЧКОВ</span><b>${fmt(save.best.score)}</b></div>
+        <div class="ms-item"><span class="ms-lbl">ЛИКВИДИРОВАНО</span><b class="ms-red">${fmt(save.totalKills)}</b></div>
+      </div>`;
   },
 
   // ---------- построитель форм ----------
@@ -881,27 +903,56 @@ export const hud = {
     ctx.clearRect(0, 0, W, W);
     ctx.save();
     ctx.translate(W / 2, W / 2);
-    ctx.strokeStyle = 'rgba(60,255,120,0.15)';
-    for (const r of [R / 3, (R * 2) / 3]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.clip();
+
+    const bg = ctx.createRadialGradient(0, 0, 4, 0, 0, R);
+    bg.addColorStop(0, 'rgba(14, 34, 26, 0.72)');
+    bg.addColorStop(0.75, 'rgba(6, 16, 16, 0.86)');
+    bg.addColorStop(1, 'rgba(4, 9, 12, 0.95)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-R, -R, R * 2, R * 2);
+
+    // Forward FOV tactical wedge
+    ctx.fillStyle = 'rgba(72, 255, 168, 0.085)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, R - 2, -Math.PI * 0.5 - 0.46, -Math.PI * 0.5 + 0.46);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(72, 255, 168, 0.17)';
+    ctx.lineWidth = 1;
+    for (const r of [R / 3, (R * 2) / 3, R - 1]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(-R, 0); ctx.lineTo(R, 0); ctx.moveTo(0, -R); ctx.lineTo(0, R); ctx.stroke();
-    const sweep = (performance.now() / 1000) % (Math.PI * 2) * 2;
-    ctx.fillStyle = 'rgba(60,255,120,0.08)';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, sweep, sweep + 0.5); ctx.fill();
+
+    const sweep = ((performance.now() / 1000) * 1.8) % (Math.PI * 2);
+    ctx.fillStyle = 'rgba(72, 255, 168, 0.12)';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, sweep, sweep + 0.48); ctx.closePath(); ctx.fill();
+
     const c = Math.cos(yaw), s = Math.sin(yaw);
-    const plot = (x, z, color, size) => {
+    const plot = (x, z, color, size, glow = false) => {
       const dx = x - player.x, dz = z - player.z;
-      // поворот так, чтобы направление взгляда было вверх
       const rx = dx * c - dz * s;
       const ry = dx * s + dz * c;
       let px = (rx / range) * R, py = (ry / range) * R;
       const len = Math.hypot(px, py);
-      if (len > R - 3) { px *= (R - 3) / len; py *= (R - 3) / len; size *= 0.7; }
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, size, 0, 7); ctx.fill();
+      if (len > R - 4) { px *= (R - 4) / len; py *= (R - 4) / len; size *= 0.76; }
+      if (glow) {
+        ctx.fillStyle = 'rgba(255, 45, 75, 0.25)';
+        ctx.beginPath(); ctx.arc(px, py, size + 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(px, py, size, 0, Math.PI * 2); ctx.fill();
     };
-    for (const p of pickups) plot(p.mesh.position.x, p.mesh.position.z, '#ffcc33', 2);
-    for (const z of zombies) if (!z.dead) plot(z.pos.x, z.pos.z, z.def.boss ? '#ff00ff' : '#ff3333', z.def.boss ? 6 : 3);
-    ctx.fillStyle = '#3dff7a';
-    ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fill();
+    for (const p of pickups) {
+      const col = p.type === 'med' ? '#4cff98' : p.type === 'armor' ? '#4cd2ff' : '#ffd24c';
+      plot(p.mesh.position.x, p.mesh.position.z, col, 2.3, false);
+    }
+    for (const z of zombies) {
+      if (!z.dead) plot(z.pos.x, z.pos.z, z.def.boss ? '#ff3df0' : '#ff3838', z.def.boss ? 5.6 : 2.9, true);
+    }
+    ctx.fillStyle = '#48ffa8';
+    ctx.beginPath(); ctx.moveTo(0, -7); ctx.lineTo(5, 5.5); ctx.lineTo(0, 2.8); ctx.lineTo(-5, 5.5); ctx.closePath(); ctx.fill();
     ctx.restore();
   },
 };

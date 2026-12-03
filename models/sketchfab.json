@@ -1,5 +1,5 @@
 {
-  "_comment": "Модели с sketchfab.com. uid — конкретная модель (https://sketchfab.com/3d-models/...-<uid>). Если uid пустой — скрипт tools/fetch-sketchfab.js сам найдёт подходящую бесплатную (CC) модель по запросу query (затем fallback). Поправки для игры: scale — масштаб; зомби: rotX/rotY/rotZ (радианы); оружие: front ('wide' — вперёд широким концом), flip (развернуть на 180°), flipUp (перевернуть), roll (радианы), offset [x,y,z].",
+  "_comment": "Реалистичные PBR 3D-модели с sketchfab.com. uid / candidateUids — проверенные CC-модели; если недоступны, tools/fetch-sketchfab.js ищет реалистичную текстурированную PBR-модель по query и fallback.",
   "zombies": {
     "zombie_walker": {
       "query": "zombie walk",
@@ -87,52 +87,51 @@
     "weapon_bat": {
       "query": "baseball bat nails",
       "uid": "",
-      "fallback": [
-        "baseball bat"
-      ],
+      "fallback": ["bloody baseball bat", "baseball bat"],
       "front": "wide",
       "isolate": false
     },
     "weapon_machete": {
       "query": "machete",
-      "uid": ""
+      "uid": "",
+      "fallback": ["kukri knife", "survival machete PBR"]
     },
     "weapon_axe": {
-      "query": "fire axe",
-      "uid": "b9d83055bb3b467c88496299c27ceae0",
-      "front": "wide"
+      "query": "firefighter axe PBR",
+      "uid": "",
+      "fallback": ["tactical tomahawk axe PBR", "survival axe PBR", "fire axe"],
+      "front": "wide",
+      "minVerts": 900
     },
     "weapon_katana": {
-      "query": "katana",
-      "uid": ""
+      "query": "katana sword PBR",
+      "uid": "",
+      "fallback": ["japanese katana PBR", "tactical katana", "samurai katana"],
+      "minVerts": 1200
     },
     "weapon_sledgehammer": {
-      "query": "sledgehammer",
-      "uid": "1ba18e262c054f8687502f2ef98da9c3",
+      "query": "sledgehammer PBR",
+      "uid": "",
+      "fallback": ["heavy sledge hammer PBR", "breaching hammer", "sledgehammer"],
       "front": "wide",
-      "isolate": false
+      "isolate": false,
+      "minVerts": 900
     },
     "weapon_chainsaw": {
       "query": "chainsaw",
       "uid": "",
-      "fallback": [
-        "chain saw"
-      ],
+      "fallback": ["chain saw PBR"],
       "isolate": false
     },
     "weapon_glock": {
-      "query": "glock 17",
+      "query": "glock 17 pistol PBR",
       "uid": "d904de00a6f54cd2b37a65be24d88ea6",
-      "fallback": [
-        "pistol"
-      ]
+      "fallback": ["glock 19 PBR", "glock 17", "tactical pistol 9mm PBR"]
     },
     "weapon_deagle": {
       "query": "desert eagle",
       "uid": "577374c350394be1879c0ab7865f7e0b",
-      "fallback": [
-        "pistol"
-      ]
+      "fallback": ["desert eagle 50ae PBR"]
     },
     "weapon_revolver": {
       "query": "colt python revolver",
@@ -144,102 +143,129 @@
     "weapon_m9": {
       "query": "beretta m9",
       "uid": "d1200d9aa28f466484f7d3fdd7724e76",
-      "fallback": [
-        "pistol"
-      ]
+      "fallback": ["beretta 92fs PBR"]
+    },
+    "weapon_m1911": {
+      "query": "colt 1911 pistol PBR",
+      "uid": "e9c4fa703b6f4b388d84068c417da642",
+      "candidateUids": ["cca5663136694ff9ac24e6f8f01911e7"],
+      "fallback": ["colt m1911a1 PBR", "m1911 pistol"]
+    },
+    "weapon_cz75": {
+      "query": "cz 75 pistol",
+      "uid": "60e9d1a73be84cdbb20a4f606aea3a67",
+      "offset": [0, -0.048, 0]
     },
     "weapon_uzi": {
-      "query": "uzi",
-      "uid": "d9f0070b3c924caf8fe47e41881389f0",
-      "fallback": [
-        "smg"
-      ]
+      "query": "uzi submachine gun PBR",
+      "uid": "",
+      "fallback": ["imi uzi PBR", "mac 10 smg PBR", "micro uzi"]
     },
     "weapon_mp5": {
       "query": "mp5",
       "uid": "fad0226e1dcf4af180f707a5509d3a4e"
     },
+    "weapon_mp7": {
+      "query": "mp7 submachine gun",
+      "uid": "1c279385747d413dbcddebe1a24151e8"
+    },
     "weapon_p90": {
       "query": "p90",
       "uid": "",
-      "fallback": [
-        "smg"
-      ]
+      "fallback": ["fn p90 smg PBR"]
     },
     "weapon_vector": {
       "query": "kriss vector",
       "uid": "609166faf8e5416f957c88e0af657e09",
-      "fallback": [
-        "smg"
-      ],
+      "fallback": ["kriss vector smg PBR"],
       "maxMB": 40,
       "flip": true
     },
     "weapon_pump": {
-      "query": "remington 870 shotgun",
-      "uid": ""
+      "query": "remington 870 shotgun PBR",
+      "uid": "7e9700e7ae63461f9cfcdd741dfe1bb4",
+      "candidateUids": ["3670589e70d144ef9d5563adfe119a60"],
+      "fallback": ["mossberg 590 shotgun PBR", "pump shotgun PBR"]
     },
     "weapon_dbarrel": {
       "query": "double barrel shotgun",
       "uid": "6f083a5d1c7d4fdebefb5daa8ac5af15"
     },
-    "weapon_aa12": {
-      "query": "aa-12 shotgun",
-      "uid": "",
-      "fallback": [
-        "automatic shotgun"
-      ]
-    },
     "weapon_spas12": {
-      "query": "spas-12",
+      "query": "spas 12 shotgun PBR",
+      "uid": "a37fe66b2380406e874c67e79ac4ff03",
+      "fallback": ["franchi spas-12", "tactical combat shotgun PBR"]
+    },
+    "weapon_aa12": {
+      "query": "aa-12 shotgun PBR",
       "uid": "",
-      "fallback": [
-        "spas 12",
-        "combat shotgun"
-      ]
+      "fallback": ["aa12 shotgun", "usas 12 shotgun", "drum shotgun PBR", "auto shotgun PBR"]
+    },
+    "weapon_saiga12": {
+      "query": "saiga 12 shotgun",
+      "uid": "2bd3f94f5ba34188a7dfb02fe45445c1"
+    },
+    "weapon_m1014": {
+      "query": "benelli m4 shotgun PBR",
+      "uid": "",
+      "fallback": ["m1014 shotgun PBR", "benelli super 90", "tactical shotgun PBR"]
     },
     "weapon_ak47": {
       "query": "ak-47",
       "uid": "be9742018bc74683a685bfac71d0b7ea",
-      "fallback": [
-        "ak-47",
-        "akm"
-      ]
+      "fallback": ["akm rifle PBR"]
     },
     "weapon_m4a1": {
       "query": "m4a1",
       "uid": "1b858701dd7142d9b82bbe3fd121a97b"
+    },
+    "weapon_scar": {
+      "query": "fn scar rifle PBR",
+      "uid": "",
+      "fallback": ["scar-h battle rifle PBR", "scar-l assault rifle PBR", "fn scar"]
+    },
+    "weapon_m16": {
+      "query": "m16a4 rifle PBR",
+      "uid": "7b08c1fdc69b4d38bd2246dd1bd85136",
+      "fallback": ["m16 assault rifle PBR", "ar-15 tactical rifle PBR", "hk416 rifle PBR"]
+    },
+    "weapon_sks": {
+      "query": "sks rifle PBR",
+      "uid": "ada722d492344cba8633be150eea7e85",
+      "fallback": ["sks carbine PBR", "m14 rifle PBR"]
+    },
+    "weapon_mosin": {
+      "query": "mosin nagant m91 rifle PBR",
+      "uid": "92ede39f23bd40c7982c727dfd7c4be0",
+      "fallback": ["mosin nagant 91/30 rifle", "kar98k sniper rifle PBR"]
+    },
+    "weapon_dragunov": {
+      "query": "svd dragunov sniper PBR",
+      "uid": "",
+      "fallback": ["dragunov sniper rifle", "vss vintorez PBR", "russian sniper rifle PBR"]
     },
     "weapon_awp": {
       "query": "awp sniper",
       "uid": "b7101f0325aa4b0dad8512d0ec67bfa1",
       "offset": [0, 0.087, 0]
     },
-    "weapon_scar": {
-      "query": "scar-h",
-      "uid": "",
-      "fallback": [
-        "fn scar",
-        "scar rifle"
-      ]
-    },
     "weapon_barrett": {
-      "query": "barrett m82",
-      "uid": "bb0831f237494699b6651da9177d36e4",
-      "fallback": [
-        "barrett",
-        "sniper rifle"
-      ],
-      "color": "#34362f",
-      "offset": [0, 0.182, 0]
+      "query": "barrett m82 sniper PBR",
+      "uid": "",
+      "fallback": ["barrett 50 cal sniper", "m107 sniper rifle PBR", "heavy sniper rifle PBR"]
+    },
+    "weapon_m60": {
+      "query": "m60 machine gun PBR",
+      "uid": "3bd29c932abf42078d0f757d9553cadf",
+      "candidateUids": ["b0bcc1b6363744d096b1b51c619d79d5"],
+      "fallback": ["m249 machine gun PBR", "pkm machine gun PBR"],
+      "maxFaces": 130000,
+      "maxMB": 45
     },
     "weapon_minigun": {
-      "query": "minigun",
-      "uid": "eed0c95de51b4895a48c5729582732cc",
-      "fallback": [
-        "gatling gun"
-      ],
-      "offset": [0, 0.202, 0]
+      "query": "m134 minigun PBR",
+      "uid": "",
+      "fallback": ["rotary minigun", "gatling gun PBR", "vulcan minigun"]
     },
     "weapon_rpg": {
       "query": "rpg-7",
@@ -248,64 +274,16 @@
       "offset": [0, 0.195, 0]
     },
     "weapon_m32": {
-      "query": "milkor mgl",
-      "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
-      "fallback": [
-        "grenade launcher"
-      ],
-      "flip": true
+      "query": "milkor mgl grenade launcher PBR",
+      "uid": "",
+      "fallback": ["m32 grenade launcher", "revolver grenade launcher", "m79 grenade launcher PBR"]
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
       "uid": "e7c1cdba89454ec291e8a5bcaff446ee",
-      "fallback": [
-        "flame thrower"
-      ],
+      "fallback": ["flame thrower"],
       "isolate": false,
       "offset": [-0.042, 0.067, -0.1]
-    },
-    "weapon_m1911": {
-      "query": "m1911 pistol",
-      "uid": "cc79794b880e4f1a8a0cb9189827646f"
-    },
-    "weapon_cz75": {
-      "query": "cz 75 pistol",
-      "uid": "60e9d1a73be84cdbb20a4f606aea3a67",
-      "offset": [0, -0.048, 0]
-    },
-    "weapon_m16": {
-      "query": "m16 rifle",
-      "uid": "ccfef9f2093c46ba95e71d4a0f417c74",
-      "offset": [0, 0.1, 0]
-    },
-    "weapon_sks": {
-      "query": "sks rifle",
-      "uid": "7d7a27cf2c7a45ceb671701c8fa7c2e9"
-    },
-    "weapon_mosin": {
-      "query": "mosin nagant rifle",
-      "uid": "87121422b9f54e989bde2a8e5b8c5e8b"
-    },
-    "weapon_m60": {
-      "query": "m60 machine gun",
-      "uid": "f98276531d5948598ebbafe0913c7820"
-    },
-    "weapon_saiga12": {
-      "query": "saiga 12 shotgun",
-      "uid": "2bd3f94f5ba34188a7dfb02fe45445c1"
-    },
-    "weapon_m1014": {
-      "query": "m1014 shotgun",
-      "uid": "cf1616c17626429b99cfbdd3d42a713e",
-      "offset": [0, 0.058, 0]
-    },
-    "weapon_dragunov": {
-      "query": "dragunov svd rifle",
-      "uid": "e85fdaac4562407aa2efc9a2d0ecdcd2"
-    },
-    "weapon_mp7": {
-      "query": "mp7 submachine gun",
-      "uid": "1c279385747d413dbcddebe1a24151e8"
     },
     "weapon_snowball": {
       "query": "snowball",
@@ -319,15 +297,16 @@
   },
   "props": {
     "prop_house_1": {
-      "query": "abandoned old house low poly",
+      "query": "abandoned old house",
       "uid": "a0c01ce35a474545b805c0739806aace"
     },
     "prop_house_2": {
-      "query": "lowpoly urban brick house",
-      "uid": "789ae66d60154b74900f3586457abb9b"
+      "query": "abandoned residential house PBR",
+      "uid": "",
+      "fallback": ["derelict brick house", "old suburban house PBR", "abandoned cottage"]
     },
     "prop_building_brick": {
-      "query": "brick apartment building low poly",
+      "query": "brick apartment building",
       "uid": "0774fde532ee4b479f5dcca139b31abb"
     },
     "prop_building_old": {
@@ -335,20 +314,36 @@
       "uid": "a2a27bec2e364496b34ae399ee93cb67"
     },
     "prop_building_tower": {
-      "query": "derelict concrete apartment tower low poly",
-      "uid": "694adf5094fa41f99a245ed822293f47"
+      "query": "abandoned apartment building PBR",
+      "uid": "",
+      "fallback": ["soviet apartment building", "post apocalyptic building", "concrete office building"]
+    },
+    "prop_ruin_building": {
+      "query": "destroyed city building PBR",
+      "uid": "de5c730a18624d2491c6a5fd1990c164",
+      "fallback": ["ruined building apocalypse", "damaged concrete building", "abandoned urban ruin"]
     },
     "prop_warehouse": {
-      "query": "industrial derelict warehouse low poly",
-      "uid": "316a80fb28c04e14933b8b1b40187c90"
+      "query": "abandoned industrial warehouse PBR",
+      "uid": "698a34300af34095ac6593f348585daa",
+      "fallback": ["old brick warehouse building", "derelict factory building"],
+      "maxFaces": 220000,
+      "maxMB": 65
+    },
+    "prop_gas_station": {
+      "query": "abandoned gas station PBR",
+      "uid": "ad5f6816d35a4944a034b80443a62cfa",
+      "candidateUids": ["3df532f761f945768ab487616fb6d656", "e9336043579c416c8c278e29f4ad3641"],
+      "fallback": ["old gas station building", "petrol station"]
     },
     "prop_streetlight": {
-      "query": "low poly street lamp post",
-      "uid": "c466684e819a4428b6d8ed50537615e4",
+      "query": "street light pole metal PBR",
+      "uid": "",
+      "fallback": ["highway street lamp post", "urban streetlight PBR"],
       "isolate": true
     },
     "prop_lantern": {
-      "query": "street lantern lamp low poly",
+      "query": "street lantern lamp",
       "uid": "1a38842082494b0cb62f74e630a00043",
       "isolate": true
     },
@@ -358,13 +353,104 @@
       "isolate": true
     },
     "prop_barrel_bio": {
-      "query": "biohazard oil drum barrel low poly",
+      "query": "biohazard oil drum barrel",
       "uid": "2aea0b7d48104e5683f3b788965c4232",
       "isolate": true
     },
     "prop_grenade": {
       "query": "m67 fragmentation grenade",
       "uid": "05e2a29118c3408eaa574bcec6997aba",
+      "isolate": true
+    },
+    "prop_car_sedan": {
+      "query": "abandoned rusty sedan car PBR",
+      "uid": "",
+      "candidateUids": ["e6eb97a68d13436093ebe6dcb188e774"],
+      "fallback": ["wrecked car apocalypse", "damaged sedan car", "old rusty car"]
+    },
+    "prop_car_police": {
+      "query": "police car cruiser PBR",
+      "uid": "836acd459df5409f9eaf2b39bcf0be4e",
+      "fallback": ["abandoned police car", "patrol car vehicle", "police sedan"]
+    },
+    "prop_car_van": {
+      "query": "abandoned van vehicle PBR",
+      "uid": "",
+      "fallback": ["ambulance van", "rusty cargo van", "old delivery van"]
+    },
+    "prop_car_suv": {
+      "query": "abandoned pickup truck PBR",
+      "uid": "",
+      "fallback": ["rusty suv vehicle", "offroad pickup truck", "military suv"]
+    },
+    "prop_bus": {
+      "query": "abandoned city bus PBR",
+      "uid": "ce3cb2de0bac423d8ac86f967b3d323e",
+      "candidateUids": ["7acca98c959a4740b5aa8a42647dfc58"],
+      "fallback": ["old rusty bus", "wrecked school bus"],
+      "maxFaces": 130000
+    },
+    "prop_helicopter": {
+      "query": "military helicopter PBR",
+      "uid": "",
+      "fallback": ["crashed helicopter wreck", "uh-60 blackhawk helicopter", "mi-8 helicopter"],
+      "maxFaces": 90000
+    },
+    "prop_container": {
+      "query": "shipping cargo container PBR",
+      "uid": "e8faf20c091542a98bbe1d6bcbe8b8af",
+      "fallback": ["20ft shipping container", "rusty cargo container"]
+    },
+    "prop_dumpster": {
+      "query": "metal trash dumpster PBR",
+      "uid": "",
+      "fallback": ["garbage dumpster container", "industrial dumpster"],
+      "isolate": true
+    },
+    "prop_crate": {
+      "query": "military supply crate PBR",
+      "uid": "dcd7089487f147f7b162d69bb5cd14cc",
+      "candidateUids": ["4c9619e4336f4cbe9390d4c679e04fc2"],
+      "fallback": ["wooden military crate", "army supply box PBR"],
+      "maxFaces": 60000
+    },
+    "prop_barrier": {
+      "query": "concrete road barrier PBR",
+      "uid": "c25d5825dc544c77866ce4853554fc93",
+      "fallback": ["jersey concrete barrier", "highway concrete block"],
+      "minVerts": 60
+    },
+    "prop_sandbags": {
+      "query": "sandbag barricade wall PBR",
+      "uid": "",
+      "fallback": ["military sandbags wall", "sandbag defense barricade"]
+    },
+    "prop_tree": {
+      "query": "realistic deciduous tree",
+      "uid": "",
+      "fallback": ["oak tree game ready", "urban street tree", "maple tree"]
+    },
+    "prop_tree_dead": {
+      "query": "dead leafless tree",
+      "uid": "",
+      "fallback": ["spooky bare tree", "dry dead tree"]
+    },
+    "prop_medkit": {
+      "query": "first aid medkit box PBR",
+      "uid": "",
+      "fallback": ["military medical kit", "first aid bag red cross"],
+      "isolate": true
+    },
+    "prop_ammo_box": {
+      "query": "military ammo can box PBR",
+      "uid": "",
+      "fallback": ["50 cal ammo box metal", "ammunition box"],
+      "isolate": true
+    },
+    "prop_armor_vest": {
+      "query": "tactical plate carrier vest PBR",
+      "uid": "",
+      "fallback": ["bulletproof body armor vest", "military kevlar vest"],
       "isolate": true
     }
   },

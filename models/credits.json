@@ -139,36 +139,6 @@
     "sizeKB": 174,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "weapon_axe": {
-    "uid": "b9d83055bb3b467c88496299c27ceae0",
-    "name": "Fire Axe",
-    "author": "denis_cliofas",
-    "authorUrl": "https://sketchfab.com/denis_cliofas",
-    "url": "https://sketchfab.com/models/b9d83055bb3b467c88496299c27ceae0",
-    "license": "CC Attribution",
-    "sizeKB": 103,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_katana": {
-    "uid": "80d9caaa1fa04502af666135196456e1",
-    "name": "No Name - Katana",
-    "author": "Wawann",
-    "authorUrl": "https://sketchfab.com/Wawann",
-    "url": "https://sketchfab.com/3d-models/model-80d9caaa1fa04502af666135196456e1",
-    "license": "CC Attribution",
-    "sizeKB": 284,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_glock": {
-    "uid": "aeb171380b2b490c80aa04b4ee1a9366",
-    "name": "Glock-17",
-    "author": "Nikitos",
-    "authorUrl": "https://sketchfab.com/5Nikitos5",
-    "url": "https://sketchfab.com/models/aeb171380b2b490c80aa04b4ee1a9366",
-    "license": "CC Attribution",
-    "sizeKB": 175,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "weapon_deagle": {
     "uid": "577374c350394be1879c0ab7865f7e0b",
     "name": "Desert Eagle - 50AE",
@@ -187,16 +157,6 @@
     "url": "https://sketchfab.com/models/3def6e3980e64dfa832f298004ce1b94",
     "license": "CC Attribution",
     "sizeKB": 537,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_uzi": {
-    "uid": "d9f0070b3c924caf8fe47e41881389f0",
-    "name": "Low-Poly IMI Uzi",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/models/d9f0070b3c924caf8fe47e41881389f0",
-    "license": "CC Attribution",
-    "sizeKB": 664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mp5": {
@@ -219,16 +179,6 @@
     "sizeKB": 547,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "weapon_pump": {
-    "uid": "e048ba220f9e49c29a3e808cddc22a0a",
-    "name": "Animated Shotgun",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a",
-    "license": "CC Attribution",
-    "sizeKB": 2041,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "weapon_dbarrel": {
     "uid": "6f083a5d1c7d4fdebefb5daa8ac5af15",
     "name": "Stoeger Condor Outback O/U Shotgun",
@@ -237,16 +187,6 @@
     "url": "https://sketchfab.com/models/6f083a5d1c7d4fdebefb5daa8ac5af15",
     "license": "CC Attribution",
     "sizeKB": 1016,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_aa12": {
-    "uid": "e048ba220f9e49c29a3e808cddc22a0a",
-    "name": "Animated Shotgun",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a",
-    "license": "CC Attribution",
-    "sizeKB": 2041,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_ak47": {
@@ -277,16 +217,6 @@
     "url": "https://sketchfab.com/models/b7101f0325aa4b0dad8512d0ec67bfa1",
     "license": "CC Attribution",
     "sizeKB": 1560,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_minigun": {
-    "uid": "eed0c95de51b4895a48c5729582732cc",
-    "name": "Low-Poly M134 Minigun",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/models/eed0c95de51b4895a48c5729582732cc",
-    "license": "CC Attribution",
-    "sizeKB": 1770,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_rpg": {
@@ -359,16 +289,6 @@
     "sizeKB": 487,
     "pp": "{\"c\":null,\"m\":null,\"d\":0.75,\"s\":0.85}"
   },
-  "weapon_sledgehammer": {
-    "uid": "1ba18e262c054f8687502f2ef98da9c3",
-    "name": "Sledge Hammer",
-    "author": "MaX3Dd",
-    "authorUrl": "https://sketchfab.com/MaX3Dd",
-    "url": "https://sketchfab.com/models/1ba18e262c054f8687502f2ef98da9c3",
-    "license": "CC Attribution",
-    "sizeKB": 74,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "weapon_chainsaw": {
     "uid": "750d9599050c47b2a8ec094af66210b4",
     "name": "Chainsaw scan Medpoly",
@@ -399,56 +319,6 @@
     "sizeKB": 911,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "weapon_spas12": {
-    "uid": "e048ba220f9e49c29a3e808cddc22a0a",
-    "name": "Animated Shotgun",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a",
-    "license": "CC Attribution",
-    "sizeKB": 2041,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_scar": {
-    "uid": "5e64d6245bba4a819b9fef578c34b3fe",
-    "name": "Animated Scar",
-    "author": "JUST",
-    "authorUrl": "https://sketchfab.com/teenjust500",
-    "url": "https://sketchfab.com/models/5e64d6245bba4a819b9fef578c34b3fe",
-    "license": "CC Attribution",
-    "sizeKB": 1978,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_barrett": {
-    "uid": "bb0831f237494699b6651da9177d36e4",
-    "name": "low-poly Barrett M82 A1",
-    "author": "D_U",
-    "authorUrl": "https://sketchfab.com/DU1701",
-    "url": "https://sketchfab.com/models/bb0831f237494699b6651da9177d36e4",
-    "license": "CC Attribution",
-    "sizeKB": 1191,
-    "pp": "{\"c\":\"#34362f\",\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_m32": {
-    "uid": "01361ceb1af44bd0b3630f3ed9fd2f41",
-    "name": "Grenade launcher - Milkor MGL",
-    "author": "Valo",
-    "authorUrl": "https://sketchfab.com/Valo__",
-    "url": "https://sketchfab.com/models/01361ceb1af44bd0b3630f3ed9fd2f41",
-    "license": "CC Attribution",
-    "sizeKB": 742,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_m1911": {
-    "uid": "cc79794b880e4f1a8a0cb9189827646f",
-    "name": "P1911",
-    "author": "Lolik123654",
-    "authorUrl": "https://sketchfab.com/Lolik123654",
-    "url": "https://sketchfab.com/models/cc79794b880e4f1a8a0cb9189827646f",
-    "license": "CC Attribution",
-    "sizeKB": 100,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "weapon_cz75": {
     "uid": "60e9d1a73be84cdbb20a4f606aea3a67",
     "name": "Cz 75 classic and modern editions",
@@ -459,46 +329,6 @@
     "sizeKB": 1035,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "weapon_m16": {
-    "uid": "ccfef9f2093c46ba95e71d4a0f417c74",
-    "name": "low-poly M16A4 [remade from scratch]",
-    "author": "notcplkerry",
-    "authorUrl": "https://sketchfab.com/notcplkerry",
-    "url": "https://sketchfab.com/models/ccfef9f2093c46ba95e71d4a0f417c74",
-    "license": "CC Attribution",
-    "sizeKB": 1117,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_sks": {
-    "uid": "7d7a27cf2c7a45ceb671701c8fa7c2e9",
-    "name": "Low-Poly SKS",
-    "author": "TastyTony",
-    "authorUrl": "https://sketchfab.com/TastyTony",
-    "url": "https://sketchfab.com/models/7d7a27cf2c7a45ceb671701c8fa7c2e9",
-    "license": "CC Attribution",
-    "sizeKB": 736,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_mosin": {
-    "uid": "ba8e47b3359c49a49ce34a7ab4a603dd",
-    "name": "Knife Bayonet for Mosin-Nagant Rifle 1927",
-    "author": "J_W",
-    "authorUrl": "https://sketchfab.com/Jack_W",
-    "url": "https://sketchfab.com/models/ba8e47b3359c49a49ce34a7ab4a603dd",
-    "license": "Free Standard",
-    "sizeKB": 76,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_m60": {
-    "uid": "f98276531d5948598ebbafe0913c7820",
-    "name": "M60 LMG",
-    "author": "iedalton",
-    "authorUrl": "https://sketchfab.com/iedalton",
-    "url": "https://sketchfab.com/models/f98276531d5948598ebbafe0913c7820",
-    "license": "CC Attribution",
-    "sizeKB": 243,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "weapon_saiga12": {
     "uid": "2bd3f94f5ba34188a7dfb02fe45445c1",
     "name": "KOMRAD 12 SAIGA 12",
@@ -507,26 +337,6 @@
     "url": "https://sketchfab.com/models/2bd3f94f5ba34188a7dfb02fe45445c1",
     "license": "CC Attribution",
     "sizeKB": 1542,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_m1014": {
-    "uid": "cf1616c17626429b99cfbdd3d42a713e",
-    "name": "Benelli M4 (Low-Poly)",
-    "author": "GoldbergR",
-    "authorUrl": "https://sketchfab.com/GoldbergR",
-    "url": "https://sketchfab.com/models/cf1616c17626429b99cfbdd3d42a713e",
-    "license": "CC Attribution",
-    "sizeKB": 274,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "weapon_dragunov": {
-    "uid": "e85fdaac4562407aa2efc9a2d0ecdcd2",
-    "name": "Dragunov SVD (Low-Poly)",
-    "author": "GoldbergR",
-    "authorUrl": "https://sketchfab.com/GoldbergR",
-    "url": "https://sketchfab.com/models/e85fdaac4562407aa2efc9a2d0ecdcd2",
-    "license": "CC Attribution",
-    "sizeKB": 320,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mp7": {
@@ -569,16 +379,6 @@
     "sizeKB": 2159,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "prop_house_2": {
-    "uid": "789ae66d60154b74900f3586457abb9b",
-    "name": "Lowpoly Urban House",
-    "author": "AspectStudios",
-    "authorUrl": "https://sketchfab.com/AspectStudio",
-    "url": "https://sketchfab.com/models/789ae66d60154b74900f3586457abb9b",
-    "license": "CC Attribution",
-    "sizeKB": 528,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "prop_building_brick": {
     "uid": "0774fde532ee4b479f5dcca139b31abb",
     "name": "Midwestern Apartment 1",
@@ -597,36 +397,6 @@
     "url": "https://sketchfab.com/models/a2a27bec2e364496b34ae399ee93cb67",
     "license": "CC Attribution",
     "sizeKB": 916,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "prop_building_tower": {
-    "uid": "694adf5094fa41f99a245ed822293f47",
-    "name": "LOW POLY - ASIAN TOWER BLOCK",
-    "author": "Colin.Greenall",
-    "authorUrl": "https://sketchfab.com/Colin.Greenall",
-    "url": "https://sketchfab.com/models/694adf5094fa41f99a245ed822293f47",
-    "license": "CC Attribution",
-    "sizeKB": 493,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "prop_warehouse": {
-    "uid": "316a80fb28c04e14933b8b1b40187c90",
-    "name": "LOW POLY - INDUSTRIAL WAREHOUSE",
-    "author": "Colin.Greenall",
-    "authorUrl": "https://sketchfab.com/Colin.Greenall",
-    "url": "https://sketchfab.com/models/316a80fb28c04e14933b8b1b40187c90",
-    "license": "CC Attribution",
-    "sizeKB": 371,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "prop_streetlight": {
-    "uid": "c466684e819a4428b6d8ed50537615e4",
-    "name": "Low-Poly Lamp Post",
-    "author": "Memorie",
-    "authorUrl": "https://sketchfab.com/Memorie",
-    "url": "https://sketchfab.com/models/c466684e819a4428b6d8ed50537615e4",
-    "license": "CC Attribution",
-    "sizeKB": 103,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_lantern": {

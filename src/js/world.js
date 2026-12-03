@@ -2,7 +2,7 @@
 // (карантинная площадь, центр, жилой квартал, промзона с биохазардом, готический парк, парковки с крушением вертолёта, АЗС)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { boxGeo, cylGeo, getPropTemplate, modelInfo } from './models.js';
+import { boxGeo, cylGeo, capGeo, getPropTemplate, modelInfo } from './models.js';
 
 export const HALF = 130; // половина размера карты (карта 260×260 м)
 const ROAD_W = 9;
@@ -266,7 +266,14 @@ export function buildWorld(scene, opts) {
   // ---------- слияние статичной геометрии (меньше вызовов отрисовки) ----------
   const buckets = new Map(); // material -> {geos:[], shadow}
   const propBuckets = new Map(); // `${propName}:${partIdx}:${variant}` -> { geo, mat, matrices: [] }
-  const propStats = { houses: 0, buildings: 0, streetlights: 0, lanterns: 0, barrels: 0, fireBarrels: 0, bioBarrels: 0, fallbackProcedural: 0 };
+  const propStats = {
+    houses: 0, buildings: 0, ruins: 0, gasStations: 0,
+    streetlights: 0, lanterns: 0,
+    barrels: 0, fireBarrels: 0, bioBarrels: 0,
+    vehicles: 0, containers: 0, crates: 0, dumpsters: 0,
+    barriers: 0, sandbags: 0, trees: 0,
+    fallbackProcedural: 0,
+  };
   const _m4 = new THREE.Matrix4(), _pm = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
   unitBox.userData.shared = true;
@@ -353,13 +360,13 @@ export function buildWorld(scene, opts) {
   const occupied = (x, z, r) => colliders.some((c) => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
   const onRoad = (x, z, r = 0) => ROADS.some((rd) => Math.abs(x - rd) < ROAD_W / 2 + r || Math.abs(z - rd) < ROAD_W / 2 + r);
 
-  // ---------- земля и дороги ----------
-  const groundMat = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.94, color: 0xa69d9e });
+  // ---------- земля и дороги (мокрый ночной асфальт с отражением огней и мигалок) ----------
+  const groundMat = new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.72, metalness: 0.08, color: 0x9c9496 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 160, HALF * 2 + 160), groundMat);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   group.add(ground); rayMeshes.push(ground); ground.userData.rayNoGrid = true;
 
-  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1 });
+  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.56, metalness: 0.14, polygonOffset: true, polygonOffsetFactor: -1 });
   roadMat.map.repeat.set(1, (HALF * 2) / 8);
   for (const rd of ROADS) {
     for (const rot of [0, 1]) {
@@ -760,10 +767,13 @@ export function buildWorld(scene, opts) {
 
   const building = (x, z, w, d, h, style = 'office') => {
     let cands;
-    if (style === 'warehouse') cands = ['prop_warehouse', 'prop_building_old', 'prop_building_brick'];
+    if (style === 'warehouse') cands = ['prop_warehouse', 'prop_ruin_building', 'prop_building_old'];
+    else if (style === 'ruin') cands = ['prop_ruin_building', 'prop_building_old', 'prop_building_brick'];
     else if (h < 7) cands = ['prop_house_2', 'prop_building_brick', 'prop_house_1'];
-    else if (style === 'brick' || h < 13.5) cands = ['prop_building_brick', 'prop_building_old'];
-    else cands = ['prop_building_tower', 'prop_building_old', 'prop_building_brick'];
+    else if (style === 'brick' || h < 13.5) cands = ['prop_building_brick', 'prop_building_old', 'prop_ruin_building'];
+    else cands = R() < 0.28
+      ? ['prop_ruin_building', 'prop_building_tower', 'prop_building_old']
+      : ['prop_building_tower', 'prop_building_old', 'prop_building_brick'];
 
     const picked = pickAvailProp(cands);
     if (!picked) {
@@ -913,64 +923,172 @@ export function buildWorld(scene, opts) {
     lightSources.push({ x, y: 3.8, z, color: 0xff7a52, intensity: 7.5, distance: 17, decay: 1.5, kind: 'lamp', on: true, flicker: R() < 0.25, t: R() * 10 });
   };
 
+  const smoothCanopyGeo = new THREE.SphereGeometry(1, 14, 10);
+  smoothCanopyGeo.userData.shared = true;
+
+  // Универсальное размещение нормализованной 3D-модели Sketchfab по целевым габаритам (X/Y/Z) с плавным сохранением пропорций
+  const placeSketchfabProp = (cands, x, y, z, ry, targetW, targetH, targetD, rx = 0, rz = 0, maxAspectDrift = 1.38) => {
+    const picked = pickAvailProp(cands);
+    if (!picked) return null;
+    const { name, tpl } = picked;
+    const sy = targetH / Math.max(0.05, tpl.h);
+    const rawSx = targetW / Math.max(0.05, tpl.w);
+    const rawSz = targetD / Math.max(0.05, tpl.d);
+    const sx = Math.max(sy / maxAspectDrift, Math.min(sy * maxAspectDrift, rawSx));
+    const sz = Math.max(sy / maxAspectDrift, Math.min(sy * maxAspectDrift, rawSz));
+    addPropInstance(name, tpl, x, y, z, ry, sx, sy, sz, rx, rz);
+    return { name, tpl, w: tpl.w * sx, h: tpl.h * sy, d: tpl.d * sz };
+  };
+
   const tree = (x, z, withFoliage = false) => {
-    if (occupied(x, z, 1)) return;
-    const h = 3.2 + R() * 3.2;
-    addStatic(cylGeo(0.13, 0.28, h, 7), bark, x, h / 2, z);
-    for (let k = 0; k < 5; k++) {
-      const len = 1.4 + R() * 1.3;
-      const tilt = (R() - 0.5) * 1.9, yaw = R() * Math.PI * 2;
-      const by = h * (0.58 + R() * 0.36);
-      addStatic(cylGeo(0.03, 0.085, len, 5), bark, x + Math.sin(yaw) * 0.25, by, z + Math.cos(yaw) * 0.25, yaw, 1, 1, 1, true, tilt, 0);
-      if (withFoliage || R() < 0.42) {
+    if (occupied(x, z, 1.05)) return;
+    const h = 4.2 + R() * 3.4;
+    const treeCands = withFoliage ? ['prop_tree', 'prop_tree_dead'] : ['prop_tree_dead', 'prop_tree'];
+    const placed = placeSketchfabProp(treeCands, x, 0, z, R() * Math.PI * 2, h * 0.58, h, h * 0.58, 0, 0, 1.25);
+    if (placed) {
+      propStats.trees++;
+      addCollider(x, z, 0.54, 0.54, h * 0.85, rayProxy(x, h * 0.42, z, 0.5, h * 0.85, 0.5));
+      return;
+    }
+    propStats.fallbackProcedural++;
+    addStatic(cylGeo(0.14, 0.32, h * 0.78, 12), bark, x, h * 0.39, z);
+    for (let k = 0; k < 6; k++) {
+      const len = 1.5 + R() * 1.3;
+      const tilt = 0.45 + R() * 0.7, yaw = (k / 6) * Math.PI * 2 + R() * 0.4;
+      const by = h * (0.56 + R() * 0.28);
+      addStatic(cylGeo(0.035, 0.09, len, 8), bark, x + Math.sin(yaw) * 0.28, by, z + Math.cos(yaw) * 0.28, yaw, 1, 1, 1, true, tilt, 0);
+      if (withFoliage || R() < 0.35) {
         const lMat = bloodLeafMats[Math.floor(R() * bloodLeafMats.length)];
-        const lr = 0.75 + R() * 0.65;
-        addStatic(foliageGeo, lMat, x + Math.sin(yaw) * (0.65 + R() * 0.5), by + 0.45, z + Math.cos(yaw) * (0.65 + R() * 0.5), yaw, lr, lr * 0.78, lr);
+        const lr = 0.85 + R() * 0.65;
+        addStatic(smoothCanopyGeo, lMat, x + Math.sin(yaw) * (0.72 + R() * 0.45), by + 0.52, z + Math.cos(yaw) * (0.72 + R() * 0.45), yaw, lr, lr * 0.72, lr);
       }
     }
-    addCollider(x, z, 0.5, 0.5, h, rayProxy(x, h / 2, z, 0.45, h, 0.45));
+    addCollider(x, z, 0.52, 0.52, h, rayProxy(x, h / 2, z, 0.48, h, 0.48));
   };
 
   const crate = (x, z, military = false) => {
-    if (occupied(x, z, 1.2)) return;
+    if (occupied(x, z, 1.25)) return;
+    const s = 1.05 + R() * 0.42;
+    const ry = (R() - 0.5) * 0.55 + (R() < 0.5 ? Math.PI / 2 : 0);
+    const placed = placeSketchfabProp(['prop_crate'], x, 0, z, ry, s * 1.12, s, s * 0.96, 0, 0, 1.35);
+    if (placed) {
+      propStats.crates++;
+      const cw = Math.max(placed.w, placed.d) * 0.92;
+      addCollider(x, z, cw, cw, placed.h, rayProxy(x, placed.h / 2, z, placed.w, placed.h, placed.d, ry));
+      if (R() < 0.38) {
+        const s2 = s * 0.76;
+        const ry2 = ry + (R() - 0.5) * 0.45;
+        const top = placeSketchfabProp(['prop_crate'], x + (R() - 0.5) * 0.18, placed.h, z + (R() - 0.5) * 0.18, ry2, s2 * 1.1, s2, s2 * 0.95, 0, 0, 1.35);
+        if (top) {
+          propStats.crates++;
+          addCollider(x, z, cw, cw, placed.h + top.h, rayProxy(x, placed.h + top.h / 2, z, top.w, top.h, top.d, ry2));
+        }
+      }
+      return;
+    }
+    propStats.fallbackProcedural++;
     const mat = military ? milCrateMat : crateMat;
-    const s = 1 + R() * 0.48;
-    box(x, s / 2, z, s, s, s, mat);
-    if (R() < 0.45) box(x + (R() - 0.5) * 0.3, s + 0.4, z + (R() - 0.5) * 0.3, 0.8, 0.8, 0.8, mat);
+    addStatic(capGeo(s * 0.42, s * 0.25, 12), mat, x, s * 0.46, z, ry, 1.15, 0.95, 0.95);
+    addCollider(x, z, s, s, s, rayProxy(x, s / 2, z, s, s, s));
   };
 
   const container = (x, z, rot) => {
-    const w = rot ? 6 : 2.5, d = rot ? 2.5 : 6;
+    const w = rot ? 6.1 : 2.5, d = rot ? 2.5 : 6.1;
     if (occupied(x, z, 3.2)) return false;
+    const ry = rot ? Math.PI / 2 : 0;
+    const placed = placeSketchfabProp(['prop_container'], x, 0, z, ry, 2.5, 2.62, 6.1, 0, 0, 1.45);
+    if (placed) {
+      propStats.containers++;
+      const cw = rot ? placed.d : placed.w;
+      const cd = rot ? placed.w : placed.d;
+      let totalH = placed.h;
+      const proxy1 = rayProxy(x, placed.h / 2, z, cw, placed.h, cd);
+      if (R() < 0.3) {
+        const top = placeSketchfabProp(['prop_container'], x, placed.h, z, ry + (R() < 0.5 ? Math.PI : 0), 2.5, 2.62, 6.1, 0, 0, 1.45);
+        if (top) {
+          propStats.containers++;
+          totalH += top.h;
+          rayProxy(x, placed.h + top.h / 2, z, cw, top.h, cd);
+        }
+      }
+      addCollider(x, z, cw, cd, totalH, proxy1);
+      return true;
+    }
+    propStats.fallbackProcedural++;
     const mat = containerMats[Math.floor(R() * containerMats.length)];
     box(x, 1.3, z, w, 2.6, d, mat);
-    if (R() < 0.32) { const m2 = containerMats[Math.floor(R() * containerMats.length)]; box(x, 3.9, z, w, 2.6, d, m2); }
     return true;
   };
 
   const addDumpster = (x, z, rot = false) => {
-    const w = rot ? 1.35 : 2.2, d = rot ? 2.2 : 1.35;
+    const w = rot ? 1.38 : 2.2, d = rot ? 2.2 : 1.38;
     if (occupied(x, z, 1.5)) return;
-    box(x, 0.68, z, w, 1.35, d, dumpsterMat);
-    addStatic(unitBox, darkIronMat, x, 1.4, z, 0, w + 0.08, 0.1, d + 0.08);
+    const ry = rot ? Math.PI / 2 : 0;
+    const placed = placeSketchfabProp(['prop_dumpster', 'prop_crate'], x, 0, z, ry, 2.15, 1.42, 1.35, 0, 0, 1.4);
+    if (placed) {
+      propStats.dumpsters++;
+      const cw = rot ? placed.d : placed.w;
+      const cd = rot ? placed.w : placed.d;
+      addCollider(x, z, cw, cd, placed.h, rayProxy(x, placed.h / 2, z, cw, placed.h, cd));
+      return;
+    }
+    propStats.fallbackProcedural++;
+    addStatic(cylGeo(0.68, 0.62, 2.1, 12), dumpsterMat, x, 0.7, z, ry, 1, 1, 0.95, true, 0, Math.PI / 2);
+    addCollider(x, z, w, d, 1.4, rayProxy(x, 0.7, z, w, 1.4, d));
   };
 
-  // противотанковый стальной ёж
+  // противотанковый стальной ёж из клёпаных двутавровых балок
   const addHedgehog = (x, z) => {
     if (occupied(x, z, 0.95)) return;
     const y = 0.68;
-    addStatic(unitBox, rustSteelMat, x, y, z, 0.3, 0.16, 1.75, 0.16, true, 0.72, 0);
-    addStatic(unitBox, rustSteelMat, x, y, z, 2.4, 0.16, 1.75, 0.16, true, 0.72, 0);
-    addStatic(unitBox, rustSteelMat, x, y, z, 4.5, 0.16, 1.75, 0.16, true, 0.72, 0);
+    for (const yaw of [0.3, 2.4, 4.5]) {
+      addStatic(cylGeo(0.085, 0.085, 1.85, 8), rustSteelMat, x, y, z, yaw, 1, 1, 1, true, 0.74, 0);
+    }
+    addStatic(new THREE.SphereGeometry(0.18, 10, 8), darkIronMat, x, y, z, 0, 1, 1, 1, false);
     addCollider(x, z, 1.25, 1.25, 1.35, rayProxy(x, 0.68, z, 1.25, 1.35, 1.25));
   };
 
-  // бетонный дорожный блок «Джерси» с жёлто-чёрной полосой
+  // бетонный дорожный блок «Джерси» (3D-модель Sketchfab)
   const addJerseyBarrier = (x, z, alongZ = false) => {
-    const w = alongZ ? 0.75 : 3.2, d = alongZ ? 3.2 : 0.75;
+    const w = alongZ ? 0.8 : 3.15, d = alongZ ? 3.15 : 0.8;
     if (occupied(x, z, 1.7)) return;
-    box(x, 0.52, z, w, 1.04, d, concrete);
-    addStatic(unitBox, hazardMat, x, 0.88, z, 0, w + 0.03, 0.24, d + 0.03, false);
+    const ry = alongZ ? Math.PI / 2 : 0;
+    const placed = placeSketchfabProp(['prop_barrier'], x, 0, z, ry, 3.15, 1.06, 0.82, 0, 0, 1.45);
+    if (placed) {
+      propStats.barriers++;
+      const cw = alongZ ? placed.d : placed.w;
+      const cd = alongZ ? placed.w : placed.d;
+      addCollider(x, z, cw, cd, placed.h, rayProxy(x, placed.h / 2, z, cw, placed.h, cd));
+      return;
+    }
+    propStats.fallbackProcedural++;
+    addStatic(cylGeo(0.28, 0.44, 3.1, 10), concrete, x, 0.52, z, ry, 1, 1, 1, true, 0, Math.PI / 2);
+    addCollider(x, z, w, d, 1.04, rayProxy(x, 0.52, z, w, 1.04, d));
+  };
+
+  // укрепление из мешков с песком (3D-модель Sketchfab + уложенные округлые мешки в резерве)
+  const addSandbagWall = (x, z, alongZ = false) => {
+    const w = alongZ ? 1.05 : 3.6, d = alongZ ? 3.6 : 1.05;
+    if (occupied(x, z, 1.9)) return;
+    const ry = alongZ ? Math.PI / 2 : 0;
+    const placed = placeSketchfabProp(['prop_sandbags', 'prop_barrier'], x, 0, z, ry, 3.5, 1.12, 1.02, 0, 0, 1.45);
+    if (placed) {
+      propStats.sandbags++;
+      const cw = alongZ ? placed.d : placed.w;
+      const cd = alongZ ? placed.w : placed.d;
+      addCollider(x, z, cw, cd, placed.h, rayProxy(x, placed.h / 2, z, cw, placed.h, cd));
+      return;
+    }
+    propStats.fallbackProcedural++;
+    for (let row = 0; row < 3; row++) {
+      for (let col = -1; col <= 1; col++) {
+        const off = col * 1.02 + (row % 2) * 0.25;
+        const px = alongZ ? x : x + off;
+        const pz = alongZ ? z + off : z;
+        addStatic(capGeo(0.2, 0.58, 10), sandMat, px, 0.2 + row * 0.32, pz, ry, 1, 0.78, 1.15, true, 0, Math.PI / 2);
+      }
+    }
+    addCollider(x, z, w, d, 1.05, rayProxy(x, 0.52, z, w, 1.05, d));
   };
 
   // светофор на углу перекрёстка
@@ -1089,94 +1207,111 @@ export function buildWorld(scene, opts) {
     barrels.push(barrel);
   }
 
-  // ---------- транспорт (легковые, полиция с мигалками, скорая, автобусы, сбитый вертолёт) ----------
+  // ---------- транспорт (3D-модели Sketchfab: легковые, внедорожники, полиция с мигалками, фургоны, автобусы, сбитый вертолёт) ----------
   function addCar(x, z, rotated, variant = 'civil') {
-    const w = rotated ? 4.4 : 2.05, d = rotated ? 2.05 : 4.4;
+    const isVan = variant === 'ambulance';
+    const baseW = isVan ? 2.18 : 2.02;
+    const baseD = isVan ? 4.95 : 4.45;
+    const baseH = isVan ? 2.15 : 1.62;
+    const w = rotated ? baseD : baseW, d = rotated ? baseW : baseD;
     if (occupied(x, z, 2.6) || plazaFree(x, z, 2.2)) return;
-    const ry = rotated ? Math.PI / 2 : 0;
-    const local = (lx, ly, lz) => rotated ? [x + lz, ly, z - lx] : [x + lx, ly, z + lz];
-    const put = (geo, mat, lx, ly, lz, sx, sy, sz, rz = 0) => {
-      const [px, py, pz] = local(lx, ly, pzFix(lz));
-      addStatic(geo, mat, px, py, pz, ry, sx, sy, sz, true, 0, rz);
-    };
-    function pzFix(v) { return v; }
+    const jitter = (R() - 0.5) * 0.14;
+    const ry = (rotated ? Math.PI / 2 : 0) + (R() < 0.5 ? Math.PI : 0) + jitter;
+    const local = (lx, ly, lz) => [
+      x + Math.cos(ry) * lx + Math.sin(ry) * lz,
+      ly,
+      z - Math.sin(ry) * lx + Math.cos(ry) * lz,
+    ];
 
-    if (variant === 'ambulance') {
-      put(unitBox, ambulanceWhiteMat, 0, 0.95, 0, 2.2, 1.35, 4.9);
-      put(unitBox, ambulanceWhiteMat, 0, 1.75, -0.55, 2.15, 0.85, 3.4);
-      put(unitBox, ambulanceRedMat, 0, 1.05, -0.2, 2.24, 0.26, 4.6);
-      put(unitBox, ambulanceRedMat, 0, 1.65, -0.6, 2.24, 0.55, 0.18);
-      put(unitBox, ambulanceRedMat, 0, 1.65, -0.6, 2.24, 0.18, 0.55);
-      put(unitBox, glass, 0, 1.48, 1.45, 1.95, 0.62, 1.2);
-      for (const sx of [-1, 1]) for (const sz of [-1.5, 1.45]) put(cylGeo(0.42, 0.42, 0.32, 12), tire, sx * 1.02, 0.42, sz, 1, 1, 1, Math.PI / 2);
-      for (const sx of [-0.72, 0.72]) put(unitBox, headOn, sx, 0.85, 2.46, 0.36, 0.2, 0.06);
-      const cw = rotated ? 5.0 : 2.25, cd = rotated ? 2.25 : 5.0;
-      addCollider(x, z, cw, cd, 2.2, rayProxy(x, 1.1, z, cw, 2.2, cd));
+    let cands;
+    if (variant === 'police') cands = ['prop_car_police', 'prop_car_sedan', 'prop_car_suv'];
+    else if (variant === 'ambulance') cands = ['prop_car_van', 'prop_car_suv', 'prop_car_sedan'];
+    else cands = R() < 0.36 ? ['prop_car_suv', 'prop_car_sedan', 'prop_car_van'] : ['prop_car_sedan', 'prop_car_suv'];
+
+    const placed = placeSketchfabProp(cands, x, 0, z, ry, baseW, baseH, baseD, 0, 0, 1.38);
+    if (placed) {
+      propStats.vehicles++;
+      const cw = rotated ? placed.d : placed.w;
+      const cd = rotated ? placed.w : placed.d;
+      addCollider(x, z, cw, cd, placed.h, rayProxy(x, placed.h / 2, z, placed.w, placed.h, placed.d, ry));
+      if (variant === 'police') {
+        const barY = placed.h + 0.05;
+        const [bx, , bz] = local(-0.34, barY, -0.05);
+        const [rx2, , rz2] = local(0.34, barY, -0.05);
+        const barGeo = capGeo(0.065, 0.24, 10);
+        const barBlue = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0x2266ff }));
+        const barRed = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0xff1e2a }));
+        barBlue.position.set(bx, barY, bz); barBlue.rotation.set(0, ry, Math.PI / 2);
+        barRed.position.set(rx2, barY, rz2); barRed.rotation.set(0, ry, Math.PI / 2);
+        group.add(barBlue, barRed);
+        const src = { x, y: barY + 0.45, z, color: 0xff2233, intensity: 8.5, distance: 19, decay: 1.45, kind: 'police', on: true };
+        lightSources.push(src);
+        flickers.push({ blue: barBlue, red: barRed, src, kind: 'police', t: R() * 5 });
+      }
       return;
     }
 
-    const body = variant === 'police' ? policeDarkMat : carMats[Math.floor(R() * carMats.length)];
-    put(unitBox, body, 0, 0.72, 0, 2.02, 0.76, 4.35);
-    if (variant === 'police') put(unitBox, ambulanceWhiteMat, 0, 0.74, -0.05, 2.05, 0.68, 1.75); // белые двери патрульной машины
-    put(unitBox, glass, 0, 1.4, -0.18, 1.78, 0.62, 2.12);
-    put(unitBox, body, 0, 1.74, -0.18, 1.8, 0.09, 2.0);
-    put(unitBox, darkIronMat, 0, 0.46, 2.2, 1.98, 0.22, 0.14);
-    put(unitBox, darkIronMat, 0, 0.46, -2.2, 1.98, 0.22, 0.14);
-    for (const sx of [-1, 1]) for (const sz of [-1.32, 1.32]) put(cylGeo(0.38, 0.38, 0.3, 12), tire, sx * 0.96, 0.38, sz, 1, 1, 1, Math.PI / 2);
-    const lightsOn = variant === 'police' || R() < 0.34;
-    const hl = lightsOn ? headOn : headOff;
-    for (const sx of [-0.66, 0.66]) {
-      put(unitBox, hl, sx, 0.82, 2.18, 0.35, 0.18, 0.05);
-      if (lightsOn) put(unitBox, tailOn, sx, 0.84, -2.18, 0.36, 0.16, 0.05);
+    // Округлый резервный кузов (если внешние .glb ещё не загружены)
+    propStats.fallbackProcedural++;
+    const body = variant === 'police' ? policeDarkMat : (isVan ? ambulanceWhiteMat : carMats[Math.floor(R() * carMats.length)]);
+    addStatic(capGeo(0.52, 2.9, 14), body, x, 0.72, z, ry, 1.78, 0.72, 1, true, Math.PI / 2, 0);
+    addStatic(capGeo(0.46, isVan ? 2.3 : 1.45, 14), glass, x, 1.28, z, ry, 1.56, isVan ? 0.92 : 0.68, 1, true, Math.PI / 2, 0);
+    for (const sx of [-0.94, 0.94]) for (const sz of [-1.34, 1.34]) {
+      const [wx, wy, wz] = local(sx, 0.38, sz);
+      addStatic(cylGeo(0.38, 0.38, 0.28, 16), tire, wx, wy, wz, ry, 1, 1, 1, true, 0, Math.PI / 2);
     }
     if (variant === 'police') {
-      const [bx, , bz] = local(-0.38, 1.86, -0.15);
-      const [rx2, , rz2] = local(0.38, 1.86, -0.15);
-      const barBlue = new THREE.Mesh(boxGeo(0.46, 0.14, 0.26), new THREE.MeshBasicMaterial({ color: 0x2266ff }));
-      const barRed = new THREE.Mesh(boxGeo(0.46, 0.14, 0.26), new THREE.MeshBasicMaterial({ color: 0xff1e2a }));
-      barBlue.position.set(bx, 1.86, bz); barBlue.rotation.y = ry;
-      barRed.position.set(rx2, 1.86, rz2); barRed.rotation.y = ry;
+      const [bx, , bz] = local(-0.34, 1.72, -0.1);
+      const [rx2, , rz2] = local(0.34, 1.72, -0.1);
+      const barGeo = capGeo(0.065, 0.24, 10);
+      const barBlue = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0x2266ff }));
+      const barRed = new THREE.Mesh(barGeo, new THREE.MeshBasicMaterial({ color: 0xff1e2a }));
+      barBlue.position.set(bx, 1.72, bz); barBlue.rotation.set(0, ry, Math.PI / 2);
+      barRed.position.set(rx2, 1.72, rz2); barRed.rotation.set(0, ry, Math.PI / 2);
       group.add(barBlue, barRed);
-      const src = { x, y: 2.35, z, color: 0xff2233, intensity: 8, distance: 18, decay: 1.5, kind: 'police', on: true };
+      const src = { x, y: 2.25, z, color: 0xff2233, intensity: 8, distance: 18, decay: 1.5, kind: 'police', on: true };
       lightSources.push(src);
       flickers.push({ blue: barBlue, red: barRed, src, kind: 'police', t: R() * 5 });
     }
-    addCollider(x, z, w, d, 1.8, rayProxy(x, 0.95, z, w, 1.8, d));
+    addCollider(x, z, w, d, baseH, rayProxy(x, baseH / 2, z, baseW, baseH, baseD, ry));
   }
 
   function addBus(x, z, rotated) {
-    const w = rotated ? 9.2 : 2.65, d = rotated ? 2.65 : 9.2;
+    const w = rotated ? 9.4 : 2.68, d = rotated ? 2.68 : 9.4;
     if (occupied(x, z, 5.0) || plazaFree(x, z, 4.5)) return;
-    const ry = rotated ? Math.PI / 2 : 0;
-    const local = (lx, ly, lz) => rotated ? [x + lz, ly, z - lx] : [x + lx, ly, z + lz];
-    const put = (geo, mat, lx, ly, lz, sx, sy, sz, rz = 0) => {
-      const [px, py, pz] = local(lx, ly, lz);
-      addStatic(geo, mat, px, py, pz, ry, sx, sy, sz, true, 0, rz);
-    };
+    const ry = (rotated ? Math.PI / 2 : 0) + (R() < 0.5 ? Math.PI : 0) + (R() - 0.5) * 0.08;
+    const placed = placeSketchfabProp(['prop_bus', 'prop_car_van'], x, 0, z, ry, 2.68, 2.96, 9.4, 0, 0, 1.42);
+    if (placed) {
+      propStats.vehicles++;
+      const cw = rotated ? placed.d : placed.w;
+      const cd = rotated ? placed.w : placed.d;
+      addCollider(x, z, cw, cd, placed.h, rayProxy(x, placed.h / 2, z, placed.w, placed.h, placed.d, ry));
+      return;
+    }
+    propStats.fallbackProcedural++;
     const mat = R() < 0.65 ? busYellowMat : milOliveMat;
-    put(unitBox, mat, 0, 1.65, 0, 2.6, 2.35, 9.1);
-    put(unitBox, glass, 0, 2.05, 0.2, 2.64, 0.85, 7.6);
-    put(unitBox, roofMat, 0, 2.86, 0, 2.45, 0.12, 8.8);
-    for (const sx of [-1, 1]) for (const sz of [-2.9, 2.8]) put(cylGeo(0.52, 0.52, 0.38, 12), tire, sx * 1.22, 0.52, sz, 1, 1, 1, Math.PI / 2);
-    addCollider(x, z, w, d, 2.9, rayProxy(x, 1.45, z, w, 2.9, d));
+    addStatic(capGeo(1.18, 6.8, 16), mat, x, 1.65, z, ry, 1.12, 1.02, 1, true, Math.PI / 2, 0);
+    addCollider(x, z, w, d, 2.9, rayProxy(x, 1.45, z, 2.68, 2.9, 9.4, ry));
   }
 
-  // место крушения эвакуационного вертолёта
+  // место крушения эвакуационного вертолёта (3D-модель Sketchfab + огонь двигателя)
   function addHeliWreck(x, z) {
     if (occupied(x, z, 5.5)) return;
-    addStatic(unitBox, milOliveMat, x, 1.35, z, 0.35, 2.3, 2.2, 5.4, true, 0.08, -0.14);
-    addStatic(unitBox, glass, x - 0.5, 1.55, z - 2.1, 0.35, 1.95, 1.2, 1.6, false, 0.08, -0.14);
-    addStatic(unitBox, milOliveMat, x + 1.4, 1.75, z + 3.9, 0.35, 0.65, 0.7, 4.6, true, -0.06, 0);
-    addStatic(unitBox, rustSteelMat, x + 2.2, 2.45, z + 5.9, 0.35, 0.18, 1.6, 0.7);
-    // погнутые лопасти несущего винта
-    addStatic(unitBox, darkIronMat, x, 2.62, z, 0.2, 8.8, 0.08, 0.32, true, 0, 0.08);
-    addStatic(unitBox, darkIronMat, x, 2.58, z, 1.75, 8.4, 0.08, 0.32, true, 0.09, 0);
-    addCollider(x, z, 4.6, 7.2, 2.6, rayProxy(x, 1.3, z, 4.6, 2.6, 7.2));
-    // огонь у двигателя вертолёта
-    const fireCone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.45, 8), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.88, depthWrite: false }));
-    fireCone.position.set(x + 0.4, 2.4, z + 0.6);
+    const ry = 0.38;
+    const placed = placeSketchfabProp(['prop_helicopter'], x, -0.15, z, ry, 3.4, 3.1, 9.6, 0.1, -0.16, 1.45);
+    if (placed) {
+      propStats.vehicles++;
+      addCollider(x, z, 4.4, 7.6, 2.7, rayProxy(x, 1.35, z, 3.6, 2.7, 8.2, ry));
+    } else {
+      propStats.fallbackProcedural++;
+      addStatic(capGeo(1.05, 3.6, 14), milOliveMat, x, 1.35, z, ry, 1.08, 0.96, 1, true, Math.PI / 2 + 0.08, -0.14);
+      addStatic(cylGeo(0.24, 0.42, 4.6, 12), milOliveMat, x + 1.4, 1.75, z + 3.9, ry, 1, 1, 1, true, Math.PI / 2 - 0.06, 0);
+      addCollider(x, z, 4.6, 7.2, 2.6, rayProxy(x, 1.3, z, 4.6, 2.6, 7.2));
+    }
+    const fireCone = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.55, 12), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.88, depthWrite: false }));
+    fireCone.position.set(x + 0.4, 2.35, z + 0.6);
     group.add(fireCone);
-    const src = { x: x + 0.4, y: 3.0, z: z + 0.6, color: 0xff6a1f, intensity: 9, distance: 19, decay: 1.45, kind: 'fire', on: true, k: 1 };
+    const src = { x: x + 0.4, y: 3.1, z: z + 0.6, color: 0xff6a1f, intensity: 9.5, distance: 20, decay: 1.42, kind: 'fire', on: true, k: 1 };
     lightSources.push(src);
     flickers.push({ obj: fireCone, src, kind: 'fire', t: 1.3 });
   }
@@ -1303,22 +1438,27 @@ export function buildWorld(scene, opts) {
       for (let i = 0; i < 6; i++) crate(ix0 + 2 + R() * (iw - 4), iz0 + 2 + R() * (id - 4));
     } else if (type === 'gas') {
       const cx = (ix0 + ix1) / 2, cz = (iz0 + iz1) / 2;
-      addStatic(unitBox, concrete, cx, 5.2, cz, 0, 22, 0.6, 12);
-      addStatic(unitBox, new THREE.MeshBasicMaterial({ color: 0xff2b22 }), cx, 4.85, cz, 0, 22.15, 0.14, 12.15, false);
-      for (const sx of [-9, 9]) for (const sz of [-4.5, 4.5]) box(cx + sx, 2.5, cz + sz, 0.65, 5, 0.65, concrete);
-      for (const sx of [-5, 0, 5]) {
-        box(cx + sx, 0.85, cz, 1.05, 1.7, 0.72, containerMats[0]);
-        addStatic(unitBox, cyanPosterMat, cx + sx, 1.25, cz + 0.38, 0, 0.55, 0.35, 0.04, false);
+      const gasPlaced = placeSketchfabProp(['prop_gas_station'], cx, 0, cz - 1.5, 0, 19.5, 6.2, 13.5, 0, 0, 1.45);
+      if (gasPlaced) {
+        propStats.gasStations++;
+        addCollider(cx, cz - 1.5, gasPlaced.w * 0.86, gasPlaced.d * 0.86, gasPlaced.h, rayProxy(cx, gasPlaced.h / 2, cz - 1.5, gasPlaced.w * 0.86, gasPlaced.h, gasPlaced.d * 0.86));
+      } else {
+        addStatic(unitBox, concrete, cx, 5.2, cz, 0, 22, 0.6, 12);
+        addStatic(unitBox, new THREE.MeshBasicMaterial({ color: 0xff2b22 }), cx, 4.85, cz, 0, 22.15, 0.14, 12.15, false);
+        for (const sx of [-9, 9]) for (const sz of [-4.5, 4.5]) addStatic(cylGeo(0.32, 0.36, 5, 12), concrete, cx + sx, 2.5, cz + sz);
+        building(cx, iz0 + 6, 16, 9, 4.6, 'office');
       }
       // высокая дорожная стела АЗС с подсветкой цен
       const px = ix0 + 2.2, pz = iz1 - 2.5;
       if (!occupied(px, pz, 1.2)) {
-        box(px, 3.6, pz, 1.6, 7.2, 0.45, darkIronMat);
-        addStatic(unitBox, new THREE.MeshBasicMaterial({ color: 0xff3b28 }), px, 5.8, pz, 0, 1.45, 1.8, 0.5, false);
-        addStatic(unitBox, amberBulbMat, px, 4.1, pz, 0, 1.35, 1.2, 0.5, false);
+        addStatic(cylGeo(0.28, 0.34, 7.2, 12), darkIronMat, px, 3.6, pz);
+        addStatic(unitBox, new THREE.MeshBasicMaterial({ color: 0xff3b28 }), px, 5.8, pz, 0, 1.45, 1.8, 0.45, false);
+        addStatic(unitBox, amberBulbMat, px, 4.1, pz, 0, 1.35, 1.2, 0.45, false);
+        addCollider(px, pz, 1.2, 0.8, 7.2, rayProxy(px, 3.6, pz, 1.2, 7.2, 0.8));
       }
       lightSources.push({ x: cx, y: 4.5, z: cz, color: 0xfff1d0, intensity: 14, distance: 26, decay: 1.3, kind: 'lamp', on: true, flicker: true, t: 0 });
-      building(cx, iz0 + 6, 16, 9, 4.6, 'office');
+      addCar(cx - 5.5, iz1 - 5.5, true, 'civil');
+      addCar(cx + 5.8, iz1 - 6.2, false, 'police');
       for (let i = 0; i < 7; i++) addBarrel(ix0 + 3 + R() * (iw - 6), iz1 - 3 - R() * 8);
     }
   }
@@ -1340,6 +1480,8 @@ export function buildWorld(scene, opts) {
   addCar(13.8, 3.3, true, 'ambulance');
   addJerseyBarrier(-12.5, 2.8, true);
   addJerseyBarrier(12.5, -2.8, true);
+  addSandbagWall(-8.6, -11.8, false);
+  addSandbagWall(8.6, 11.8, false);
   addHedgehog(-3.2, -13.2);
   addHedgehog(3.2, 13.2);
   crate(-10.5, 9.8, true);
@@ -1382,8 +1524,8 @@ export function buildWorld(scene, opts) {
     const alongZ = R() < 0.5;
     const x = alongZ ? rd + (R() - 0.5) * 4 : along, z = alongZ ? along : rd + (R() - 0.5) * 4;
     if (plazaFree(x, z, 4) || occupied(x, z, 2.5)) continue;
-    if (R() < 0.42) addJerseyBarrier(x, z, !alongZ);
-    else box(x, 0.52, z, alongZ ? 4 : 1.05, 1.04, alongZ ? 1.05 : 4, sandMat);
+    if (R() < 0.48) addJerseyBarrier(x, z, !alongZ);
+    else addSandbagWall(x, z, !alongZ);
     if (R() < 0.45) addHedgehog(x + (alongZ ? 2.6 : 0), z + (alongZ ? 0 : 2.6));
   }
 

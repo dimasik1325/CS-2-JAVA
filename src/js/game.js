@@ -6,7 +6,7 @@ import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF, MOON_OFFSET } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
-import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo } from './models.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ui, shop, hud, terminal } from './ui.js';
 
@@ -321,54 +321,147 @@ const flashMat = new THREE.MeshBasicMaterial({ map: flashTex, transparent: true,
 
 // модели оружия в руках кэшируются — повторное переключение не создаёт их заново (без подлагиваний)
 const vmCache = new Map();
-const vmSleeve = new THREE.MeshStandardMaterial({ color: 0x2d3324, roughness: 0.9 });
-const vmSkin = new THREE.MeshStandardMaterial({ color: 0xc89878, roughness: 0.8 });
-const vmMagMat = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.5, metalness: 0.6 });
-const vmShellMat = new THREE.MeshStandardMaterial({ color: 0xb3221b, roughness: 0.6 });
-const vmBrassMat = new THREE.MeshStandardMaterial({ color: 0xc8a040, roughness: 0.35, metalness: 0.9 });
-const vmRocketMat = new THREE.MeshStandardMaterial({ color: 0x4f5a3a, roughness: 0.7 });
-const vmTankMat = new THREE.MeshStandardMaterial({ color: 0x9a2a18, roughness: 0.5, metalness: 0.4 });
+const vmSleeve = new THREE.MeshStandardMaterial({ color: 0x232820, roughness: 0.84, metalness: 0.08 });
+const vmCuffMat = new THREE.MeshStandardMaterial({ color: 0x17191c, roughness: 0.72, metalness: 0.22 });
+const vmGloveMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.62, metalness: 0.2 });
+const vmKnuckleMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.32, metalness: 0.65 });
+const vmWatchDialMat = new THREE.MeshStandardMaterial({ color: 0x0a1c1e, emissive: 0x12b8a6, emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.5 });
+const vmMagMat = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.44, metalness: 0.68 });
+const vmShellMat = new THREE.MeshStandardMaterial({ color: 0xb3221b, roughness: 0.52 });
+const vmBrassMat = new THREE.MeshStandardMaterial({ color: 0xd2a842, roughness: 0.3, metalness: 0.92 });
+const vmRocketMat = new THREE.MeshStandardMaterial({ color: 0x4f5a3a, roughness: 0.65 });
+const vmTankMat = new THREE.MeshStandardMaterial({ color: 0x9a2a18, roughness: 0.48, metalness: 0.45 });
+
+function buildTacticalFpHand(isLeft = false) {
+  const sgn = isLeft ? -1 : 1;
+  const g = new THREE.Group();
+  // Анатомическая ладонь в тактической перчатке
+  const palm = new THREE.Mesh(capGeo(0.031, 0.036, 12), vmGloveMat);
+  palm.scale.set(1.12, 0.72, 1.18);
+  palm.rotation.x = Math.PI / 2;
+  g.add(palm);
+
+  // Карбоновая защита костяшек
+  const knuckle = new THREE.Mesh(capGeo(0.011, 0.048, 10), vmKnuckleMat);
+  knuckle.rotation.z = Math.PI / 2;
+  knuckle.position.set(0, -0.012, -0.024);
+  g.add(knuckle);
+
+  // Согнутые пальцы на рукояти / цевье
+  for (let i = 0; i < 4; i++) {
+    const fx = (i - 1.5) * 0.0165;
+    const f1 = new THREE.Mesh(capGeo(0.0076, 0.028, 8), vmGloveMat);
+    f1.position.set(fx, 0.008, -0.044);
+    f1.rotation.set(0.85, 0, sgn * -0.12);
+    g.add(f1);
+  }
+  // Большой палец сбоку обхватывает оружие
+  const thumb = new THREE.Mesh(capGeo(0.009, 0.03, 8), vmGloveMat);
+  thumb.position.set(-sgn * 0.034, 0.018, -0.014);
+  thumb.rotation.set(0.45, 0, sgn * 0.68);
+  g.add(thumb);
+
+  // Манжета на запястье
+  const cuff = new THREE.Mesh(cylGeo(0.036, 0.039, 0.042, 14), vmCuffMat);
+  cuff.rotation.x = Math.PI / 2;
+  cuff.position.set(0, -0.004, 0.048);
+  g.add(cuff);
+  return g;
+}
+
+function buildTacticalFpForearm(withWatch = false) {
+  const g = new THREE.Group();
+  const sleeve = new THREE.Mesh(cylGeo(0.037, 0.048, 0.46, 16), vmSleeve);
+  sleeve.rotation.x = Math.PI / 2;
+  g.add(sleeve);
+  // Складка боевого рукава у локтя
+  const fold = new THREE.Mesh(cylGeo(0.044, 0.046, 0.055, 14), vmSleeve);
+  fold.rotation.x = Math.PI / 2;
+  fold.position.z = 0.09;
+  g.add(fold);
+  if (withWatch) {
+    const strap = new THREE.Mesh(cylGeo(0.039, 0.039, 0.022, 14), vmCuffMat);
+    strap.rotation.x = Math.PI / 2;
+    strap.position.z = -0.18;
+    g.add(strap);
+    const dial = new THREE.Mesh(cylGeo(0.016, 0.017, 0.008, 14), vmWatchDialMat);
+    dial.position.set(0.022, 0.032, -0.18);
+    dial.rotation.z = -0.45;
+    g.add(dial);
+  }
+  return g;
+}
 
 function makeViewmodel(w) {
   const cm = customModels['weapon_' + w.id];
   const vm = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
   const pivot = new THREE.Group();
   pivot.add(vm.group);
-  // правая рука
-  const hand = new THREE.Mesh(boxGeo(0.085, 0.095, 0.12), vmSkin); hand.position.set(0.005, -0.07, 0.05); pivot.add(hand);
-  const arm = new THREE.Mesh(boxGeo(0.09, 0.09, 0.5), vmSleeve); arm.position.set(0.03, -0.1, 0.32); arm.rotation.x = 0.15; pivot.add(arm);
-  // левая рука — отдельная группа, двигается при перезарядке
+  // правая рука в тактической перчатке + предплечье
+  const hand = buildTacticalFpHand(false);
+  hand.position.set(0.006, -0.068, 0.052);
+  pivot.add(hand);
+  const arm = buildTacticalFpForearm(false);
+  arm.position.set(0.032, -0.098, 0.31);
+  arm.rotation.x = 0.15;
+  pivot.add(arm);
+
+  // левая рука — отдельная группа с тактическими часами, двигается при перезарядке
   const twoHanded = w.cat !== 'melee' && w.cat !== 'pistol';
   const lh = new THREE.Group();
-  const lhand = new THREE.Mesh(boxGeo(0.085, 0.09, 0.12), vmSkin); lh.add(lhand);
-  const larm = new THREE.Mesh(boxGeo(0.085, 0.085, 0.5), vmSleeve); larm.position.set(-0.16, -0.07, 0.21); larm.rotation.y = -0.9; lh.add(larm);
-  const rest = twoHanded ? new THREE.Vector3(-0.01, -0.03, -0.26) : new THREE.Vector3(-0.22, -0.42, 0.12);
+  const lhand = buildTacticalFpHand(true);
+  lh.add(lhand);
+  const larm = buildTacticalFpForearm(true);
+  larm.position.set(-0.155, -0.068, 0.205);
+  larm.rotation.y = -0.88;
+  lh.add(larm);
+  const rest = twoHanded ? new THREE.Vector3(-0.01, -0.032, -0.26) : new THREE.Vector3(-0.22, -0.42, 0.12);
   lh.position.copy(rest); lh.visible = twoHanded;
   pivot.add(lh);
-  // предмет в левой руке: магазин / патрон / ракета / баллон
+  // предмет в левой руке: скруглённый магазин / патрон / ракета / баллон
   const kind = reloadKind(w);
   let item = null;
   if (w.cat !== 'melee') {
     if (kind === 'shell' || kind === 'break') {
       item = new THREE.Group();
-      const shellGeo = w.id === 'revolver' ? cylGeoVM(0.011, 0.05) : w.id === 'm32' ? cylGeoVM(0.026, 0.085) : cylGeoVM(0.015, 0.085);
-      const sh = new THREE.Mesh(shellGeo, w.id === 'revolver' ? vmBrassMat : vmShellMat); sh.rotation.x = Math.PI / 2; item.add(sh);
-      if (kind === 'break') { const s2 = sh.clone(); s2.position.x = 0.04; item.add(s2); }
+      const rSh = w.id === 'revolver' ? 0.01 : w.id === 'm32' ? 0.025 : 0.014;
+      const sh = new THREE.Mesh(cylGeoVM(rSh, 0.072), w.id === 'revolver' ? vmBrassMat : vmShellMat);
+      sh.rotation.x = Math.PI / 2;
+      const rim = new THREE.Mesh(cylGeoVM(rSh * 1.06, 0.018), vmBrassMat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.z = 0.034;
+      sh.add(rim);
+      item.add(sh);
+      if (kind === 'break') { const s2 = sh.clone(); s2.position.x = 0.038; item.add(s2); }
       item.position.set(0.01, 0.06, -0.02);
     } else if (kind === 'rocket') {
       item = new THREE.Group();
-      const body = new THREE.Mesh(cylGeoVM(0.05, 0.42), vmRocketMat); body.rotation.x = Math.PI / 2; item.add(body);
-      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.2, 10), vmRocketMat); tip.rotation.x = -Math.PI / 2; tip.position.z = -0.31; item.add(tip);
+      const body = new THREE.Mesh(cylGeoVM(0.048, 0.4), vmRocketMat); body.rotation.x = Math.PI / 2; item.add(body);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.2, 14), vmRocketMat); tip.rotation.x = -Math.PI / 2; tip.position.z = -0.3; item.add(tip);
       item.position.set(0, 0.07, -0.1);
     } else if (kind === 'tank') {
-      item = new THREE.Mesh(cylGeoVM(0.075, 0.26), vmTankMat); item.position.set(0, 0.1, 0);
+      item = new THREE.Group();
+      const tank = new THREE.Mesh(capGeo(0.068, 0.16, 14), vmTankMat);
+      const valve = new THREE.Mesh(cylGeoVM(0.022, 0.04), vmBrassMat); valve.position.y = 0.16;
+      item.add(tank, valve);
+      item.position.set(0, 0.1, 0);
     } else if (kind === 'box') {
-      item = new THREE.Mesh(boxGeo(0.17, 0.13, 0.15), new THREE.MeshStandardMaterial({ color: 0x3d4a2a, roughness: 0.8 })); item.position.set(0, 0.09, 0);
+      item = new THREE.Group();
+      const drum = new THREE.Mesh(cylGeo(0.078, 0.078, 0.12, 16), new THREE.MeshStandardMaterial({ color: 0x354226, roughness: 0.65, metalness: 0.35 }));
+      drum.rotation.z = Math.PI / 2;
+      item.add(drum);
+      item.position.set(0, 0.09, 0);
     } else {
       const pistol = w.cat === 'pistol';
-      item = new THREE.Mesh(boxGeo(pistol ? 0.038 : 0.055, pistol ? 0.14 : 0.2, pistol ? 0.06 : 0.1), vmMagMat);
+      item = new THREE.Group();
+      const magBody = new THREE.Mesh(capGeo(pistol ? 0.016 : 0.022, pistol ? 0.1 : 0.16, 10), vmMagMat);
+      magBody.scale.set(0.82, 1, 1.48);
+      const round = new THREE.Mesh(cylGeoVM(0.006, pistol ? 0.028 : 0.048), vmBrassMat);
+      round.rotation.x = Math.PI / 2;
+      round.position.y = pistol ? 0.065 : 0.095;
+      item.add(magBody, round);
       item.position.set(0, pistol ? 0.08 : 0.12, 0);
-      if (!pistol && (w.id === 'ak47' || w.id === 'scar')) item.rotation.x = 0.25;
+      if (!pistol && (w.id === 'ak47' || w.id === 'scar' || w.id === 'saiga12')) item.rotation.x = 0.24;
     }
     item.visible = false;
     lh.add(item);
@@ -3464,6 +3557,12 @@ function _installSetPct(p) {
   if (bar) bar.style.width = clamped + '%';
   if (pct) pct.textContent = Math.round(clamped) + '%';
 }
+function _installSetTelemetry(fileName, loadedCnt, totalCnt) {
+  const ticker = $('loadFileTicker');
+  const cnt = $('loadAssetCount');
+  if (ticker && fileName) ticker.textContent = `${fileName}.glb`;
+  if (cnt && totalCnt > 0) cnt.textContent = `3D-АССЕТЫ: ${loadedCnt} / ${totalCnt}`;
+}
 function _installAddRow(step) {
   const list = $('installList');
   if (!list) return null;
@@ -3568,7 +3667,7 @@ async function boot() {
       console.warn('[boot] сработал страховочный таймер завершения загрузки');
       finishInstall();
     }
-  }, 22000);
+  }, 46000);
 
   try {
     startInstall();
@@ -3581,15 +3680,16 @@ async function boot() {
       initTouchControls();
       G.applySettings('all');
     } catch (e) { console.error('[boot] renderer/ui:', e); }
-    _installCompleteStep(0, 16, 'Запуск звукового движка…');
+    _installCompleteStep(0, 14, 'Запуск звукового движка…');
     await nextFrame();
 
     try {
       audio.init();
     } catch (e) { console.warn('[boot] audio:', e); }
-    _installCompleteStep(1, 24, 'Загрузка 3D-домов, фонарей и бочек…');
+    _installCompleteStep(1, 22, 'Загрузка 3D-карты, транспорта и окружения…');
     await nextFrame();
 
+    let propsLoadedCnt = 0;
     try {
       if (renderer) {
         try {
@@ -3598,20 +3698,22 @@ async function boot() {
           pm.dispose();
         } catch (e) { console.warn('[boot] envMap:', e); }
       }
-      const propPromise = loadCustomModels(PROP_IDS, (done, total) => {
+      const propPromise = loadCustomModels(PROP_IDS, (done, total, name) => {
+        propsLoadedCnt = done;
         const ratio = total > 0 ? done / total : 1;
-        _installSetPct(24 + ratio * 14);
+        _installSetPct(22 + ratio * 22);
+        _installSetTelemetry(name, done, total + WEAPONS.length + Object.keys(ZOMBIE_TYPES).length + PLAYER_OUTFITS.length);
         const fill = _installRows[2]?.querySelector('.ir-fill');
-        if (fill && !_installRows[2]?.classList.contains('done')) fill.style.width = Math.round(25 + ratio * 65) + '%';
+        if (fill && !_installRows[2]?.classList.contains('done')) fill.style.width = Math.round(20 + ratio * 78) + '%';
         const st = $('installStatus');
-        if (st) st.textContent = `Загрузка 3D-архитектуры города (${done}/${total})…`;
+        if (st) st.textContent = `Загрузка 3D-архитектуры и объектов карты (${done}/${total})…`;
       });
-      await Promise.race([propPromise, new Promise((r) => setTimeout(() => r([]), 5000))]);
+      await Promise.race([propPromise, new Promise((r) => setTimeout(() => r([]), 18000))]);
       const st = $('installStatus');
-      if (st) st.textContent = 'Сборка кварталов и освещения…';
+      if (st) st.textContent = 'Сборка кварталов, укрытий и освещения…';
       buildLevel();
     } catch (e) { console.error('[boot] buildLevel:', e); }
-    _installCompleteStep(2, 44, 'Загрузка 3D-моделей оружия и зомби…');
+    _installCompleteStep(2, 46, 'Загрузка PBR-арсенала и персонажей…');
     await nextFrame();
 
     try {
@@ -3620,37 +3722,41 @@ async function boot() {
         ...Object.keys(ZOMBIE_TYPES).map((t) => 'zombie_' + t),
         ...PLAYER_OUTFITS.map((o) => 'player_' + o.id),
       ];
-      const modelPromise = loadCustomModels(ids, (done, total) => {
+      const modelPromise = loadCustomModels(ids, (done, total, name) => {
         const ratio = total > 0 ? done / total : 1;
-        _installSetPct(44 + ratio * 42);
+        _installSetPct(46 + ratio * 42);
+        _installSetTelemetry(name, propsLoadedCnt + done, propsLoadedCnt + total);
         const st = $('installStatus');
-        if (ratio < 0.55) {
+        if (ratio < 0.62) {
           const fill = _installRows[3]?.querySelector('.ir-fill');
-          if (fill) fill.style.width = Math.round(15 + (ratio / 0.55) * 85) + '%';
-          if (st) st.textContent = `Загрузка 3D-арсенала (${done}/${total})…`;
+          if (fill) fill.style.width = Math.round(15 + (ratio / 0.62) * 85) + '%';
+          if (st) st.textContent = `Загрузка 3D-арсенала PBR (${done}/${total})…`;
         } else {
           if (_installRows[3] && !_installRows[3].classList.contains('done')) {
-            _installCompleteStep(3, 44 + ratio * 42, `Загрузка персонажей и мутантов (${done}/${total})…`);
+            _installCompleteStep(3, 46 + ratio * 42, `Загрузка оперативников и мутантов (${done}/${total})…`);
           } else if (st) {
-            st.textContent = `Загрузка персонажей и мутантов (${done}/${total})…`;
+            st.textContent = `Загрузка оперативников и мутантов (${done}/${total})…`;
           }
           const fill = _installRows[4]?.querySelector('.ir-fill');
           if (fill && !_installRows[4]?.classList.contains('done')) {
-            fill.style.width = Math.round(20 + ((ratio - 0.55) / 0.45) * 80) + '%';
+            fill.style.width = Math.round(20 + ((ratio - 0.62) / 0.38) * 80) + '%';
           }
         }
       });
-      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 14000))]);
+      const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 30000))]);
       if (loaded.length) console.log('Пользовательские модели:', loaded.length);
+      // Пересобрать кэш рук и оружия, чтобы гарантированно использовались загруженные .glb модели
+      vmCache.clear();
+      if (W.def) buildViewmodel();
       if (playerAvatar || settings.cameraMode === 'third') ensurePlayerAvatar(true);
     } catch (e) { console.warn('[boot] models:', e); }
-    _installCompleteStep(4, 88, 'Компиляция шейдеров…');
+    _installCompleteStep(4, 90, 'Компиляция шейдеров PBR…');
     await nextFrame();
 
     try {
       await warmup();
     } catch (e) { console.warn('[boot] warmup:', e); }
-    _installCompleteStep(5, 97, 'Финализация…');
+    _installCompleteStep(5, 98, 'Готовность периметра…');
 
     try {
       if (settings.fullscreen && window.native) setFullscreen(true);

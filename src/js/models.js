@@ -20,6 +20,11 @@ function sphGeo(r, seg = 12) {
   if (!geoCache.has(k)) geoCache.set(k, new THREE.SphereGeometry(r, seg, Math.max(6, seg >> 1)));
   return geoCache.get(k);
 }
+export function capGeo(r, len, seg = 10) {
+  const k = `cap${r}_${len}_${seg}`;
+  if (!geoCache.has(k)) geoCache.set(k, new THREE.CapsuleGeometry(r, Math.max(0.001, len), 6, seg));
+  return geoCache.get(k);
+}
 const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, ...opts });
 
 function part(geo, material, x, y, z, parent) {
@@ -314,28 +319,135 @@ export function buildWeapon(w) {
       P(cylGeo(0.018, 0.018, 0.5, 8), grip, 0, -0.18, 0.2, Math.PI / 2);
       muzzle.position.set(0, 0.02, -0.95);
       break;
-    default:
-      P(boxGeo(0.06, 0.08, 0.4), metal, 0, 0, -0.1);
-      muzzle.position.set(0, 0, -0.32);
+    default: {
+      // Реалистичный многоэлементный запасной корпус по классу оружия (никаких «серых кирпичей»)
+      if (w.cat === 'melee') {
+        P(cylGeo(0.017, 0.02, 0.42, 12), wood, 0, 0, -0.08, Math.PI / 2);
+        P(capGeo(0.028, 0.12, 12), metal, 0, 0.02, -0.34, 0, 0, Math.PI / 2);
+        muzzle.position.set(0, 0, -0.4);
+      } else if (w.cat === 'pistol') {
+        P(capGeo(0.02, 0.16, 12), metal, 0, 0.032, -0.05, Math.PI / 2);
+        barrel(0.01, 0.18, -0.07, 0.036, dark);
+        P(capGeo(0.018, 0.09, 10), grip, 0, -0.045, 0.03, 0.28);
+        muzzle.position.set(0, 0.036, -0.18);
+      } else if (w.cat === 'smg') {
+        P(capGeo(0.026, 0.26, 12), metal, 0, 0.022, -0.06, Math.PI / 2);
+        barrel(0.012, 0.18, -0.24, 0.026, dark);
+        P(capGeo(0.015, 0.13, 10), dark, 0, -0.085, -0.06, -0.16);
+        P(capGeo(0.017, 0.085, 10), grip, 0, -0.06, 0.06, 0.26);
+        muzzle.position.set(0, 0.026, -0.35);
+      } else if (w.cat === 'shotgun') {
+        barrel(0.019, 0.58, -0.28, 0.038, dark);
+        barrel(0.016, 0.42, -0.22, 0.012, metal);
+        P(cylGeo(0.027, 0.027, 0.18, 12), wood, 0, 0.01, -0.28, Math.PI / 2);
+        P(capGeo(0.026, 0.18, 12), metal, 0, 0.024, 0.02, Math.PI / 2);
+        P(capGeo(0.022, 0.22, 10), wood, 0, -0.022, 0.22, Math.PI / 2 + 0.14);
+        muzzle.position.set(0, 0.038, -0.6);
+      } else if (w.cat === 'sniper') {
+        P(capGeo(0.026, 0.38, 12), metal, 0, 0.015, -0.06, Math.PI / 2);
+        barrel(0.014, 0.62, -0.52, 0.028, dark);
+        P(cylGeo(0.026, 0.026, 0.28, 14), dark, 0, 0.085, -0.06, Math.PI / 2);
+        P(cylGeo(0.032, 0.026, 0.05, 14), dark, 0, 0.085, -0.21, Math.PI / 2);
+        P(capGeo(0.022, 0.24, 10), wood, 0, -0.02, 0.25, Math.PI / 2 + 0.08);
+        muzzle.position.set(0, 0.028, -0.84);
+      } else {
+        P(capGeo(0.027, 0.34, 12), metal, 0, 0.02, -0.06, Math.PI / 2);
+        barrel(0.013, 0.36, -0.4, 0.034, dark);
+        P(cylGeo(0.024, 0.024, 0.2, 12), dark, 0, 0.02, -0.28, Math.PI / 2);
+        P(capGeo(0.017, 0.15, 10), dark, 0, -0.095, -0.08, -0.22);
+        P(capGeo(0.017, 0.09, 10), grip, 0, -0.068, 0.07, 0.28);
+        P(capGeo(0.022, 0.2, 10), dark, 0, -0.01, 0.24, Math.PI / 2 + 0.06);
+        muzzle.position.set(0, 0.034, -0.6);
+      }
+    }
   }
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
   return { group: g, muzzle, spinner };
 }
 
-// ======================= ПИКАПЫ =======================
+// ======================= ПИКАПЫ (реалистичные 3D-модели Sketchfab + скруглённый резерв) =======================
+export function clonePropModel(propName, targetHeight = 0.28, centerPivot = false) {
+  const tpl = getPropTemplate(propName);
+  if (!tpl || !tpl.parts.length) return null;
+  const wrap = new THREE.Group();
+  const s = targetHeight / Math.max(0.01, tpl.h);
+  const holder = new THREE.Group();
+  for (const p of tpl.parts) {
+    const m = new THREE.Mesh(p.geometry, p.material);
+    m.applyMatrix4(p.matrix);
+    m.castShadow = false;
+    m.receiveShadow = false;
+    holder.add(m);
+  }
+  holder.scale.setScalar(s);
+  if (centerPivot) holder.position.y = -targetHeight * 0.5;
+  wrap.add(holder);
+  return wrap;
+}
+
 export function buildPickup(kind) {
   const g = new THREE.Group();
   if (kind === 'ammo') {
-    part(boxGeo(0.45, 0.25, 0.3), mat(0x4b5320), 0, 0.15, 0, g);
-    part(boxGeo(0.47, 0.06, 0.32), mat(0xd4a017, { emissive: 0x553300 }), 0, 0.2, 0, g);
+    const glb = clonePropModel('prop_ammo_box', 0.28, false);
+    if (glb) {
+      glb.position.y = 0.03;
+      g.add(glb);
+    } else {
+      const olive = mat(0x3f4a28, { roughness: 0.52, metalness: 0.45 });
+      const brass = mat(0xd4a024, { metalness: 0.88, roughness: 0.25, emissive: 0x3b2600 });
+      const body = part(capGeo(0.11, 0.2, 12), olive, 0, 0.14, 0, g);
+      body.rotation.z = Math.PI / 2;
+      body.scale.set(1.05, 1, 0.82);
+      for (let i = -2; i <= 2; i++) {
+        const c = part(cylGeo(0.016, 0.016, 0.11, 10), brass, i * 0.042, 0.25, 0, g);
+        c.rotation.x = 0.18;
+      }
+    }
   } else if (kind === 'health') {
-    part(boxGeo(0.4, 0.3, 0.25), mat(0xeeeeee), 0, 0.18, 0, g);
-    part(boxGeo(0.25, 0.07, 0.27), new THREE.MeshBasicMaterial({ color: 0xff2222 }), 0, 0.18, 0, g);
-    part(boxGeo(0.07, 0.22, 0.27), new THREE.MeshBasicMaterial({ color: 0xff2222 }), 0, 0.18, 0, g);
+    const glb = clonePropModel('prop_medkit', 0.28, false);
+    if (glb) {
+      glb.position.y = 0.03;
+      g.add(glb);
+    } else {
+      const pouch = mat(0xd8dfe4, { roughness: 0.48, metalness: 0.12 });
+      const red = mat(0xc81d25, { roughness: 0.4, emissive: 0x440608 });
+      const darkStrap = mat(0x23272c, { roughness: 0.75 });
+      const bag = part(capGeo(0.12, 0.16, 14), pouch, 0, 0.15, 0, g);
+      bag.rotation.z = Math.PI / 2;
+      bag.scale.set(1, 1, 0.72);
+      const s1 = part(cylGeo(0.125, 0.125, 0.026, 14), darkStrap, -0.075, 0.15, 0, g);
+      s1.rotation.z = Math.PI / 2; s1.scale.set(1, 1, 0.73);
+      const s2 = part(cylGeo(0.125, 0.125, 0.026, 14), darkStrap, 0.075, 0.15, 0, g);
+      s2.rotation.z = Math.PI / 2; s2.scale.set(1, 1, 0.73);
+      const cr1 = part(capGeo(0.02, 0.09, 10), red, 0, 0.15, 0.088, g);
+      const cr2 = part(capGeo(0.02, 0.09, 10), red, 0, 0.15, 0.088, g);
+      cr2.rotation.z = Math.PI / 2;
+      void cr1;
+    }
   } else if (kind === 'money') {
-    for (let i = 0; i < 3; i++) part(cylGeo(0.12, 0.12, 0.04, 14), mat(0xffd700, { metalness: 0.9, roughness: 0.25, emissive: 0x664400 }), (i - 1) * 0.08, 0.12 + i * 0.05, 0, g);
+    const gold = mat(0xffcf33, { metalness: 0.92, roughness: 0.2, emissive: 0x553800 });
+    const rim = mat(0xffe98a, { metalness: 0.95, roughness: 0.15 });
+    for (let i = 0; i < 4; i++) {
+      const ox = (i % 2 === 0 ? -1 : 1) * 0.055;
+      const oz = (i < 2 ? -1 : 1) * 0.035;
+      part(cylGeo(0.105, 0.105, 0.034, 18), gold, ox, 0.06 + i * 0.036, oz, g);
+      part(cylGeo(0.11, 0.11, 0.008, 18), rim, ox, 0.076 + i * 0.036, oz, g);
+    }
   } else if (kind === 'armor') {
-    part(boxGeo(0.4, 0.45, 0.15), mat(0x3a4a5a, { metalness: 0.3 }), 0, 0.3, 0, g);
+    const glb = clonePropModel('prop_armor_vest', 0.44, false);
+    if (glb) {
+      glb.position.y = 0.04;
+      g.add(glb);
+    } else {
+      const kevlar = mat(0x2c3947, { roughness: 0.55, metalness: 0.35, emissive: 0x09131d });
+      const plate = mat(0x45586c, { roughness: 0.38, metalness: 0.55 });
+      const vest = part(cylGeo(0.17, 0.19, 0.34, 16), kevlar, 0, 0.24, 0, g);
+      vest.scale.set(1.05, 1, 0.55);
+      const chest = part(capGeo(0.09, 0.14, 12), plate, 0, 0.25, 0.065, g);
+      chest.scale.set(1.25, 1, 0.35);
+      part(capGeo(0.028, 0.12, 10), kevlar, -0.11, 0.41, 0, g);
+      part(capGeo(0.028, 0.12, 10), kevlar, 0.11, 0.41, 0, g);
+    }
   } else if (kind === 'grenade') {
     const gr = cloneGrenadeModel(0.26, false);
     gr.position.y = 0.03;
@@ -346,31 +458,18 @@ export function buildPickup(kind) {
 }
 
 export function cloneGrenadeModel(targetHeight = 0.22, centerPivot = false) {
-  const wrap = new THREE.Group();
-  const tpl = getPropTemplate('prop_grenade');
-  if (tpl && tpl.parts.length) {
-    const s = targetHeight / Math.max(0.01, tpl.h);
-    const holder = new THREE.Group();
-    for (const p of tpl.parts) {
-      const m = new THREE.Mesh(p.geometry, p.material);
-      m.applyMatrix4(p.matrix);
-      m.castShadow = false;
-      m.receiveShadow = false;
-      holder.add(m);
-    }
-    holder.scale.setScalar(s);
-    if (centerPivot) holder.position.y = -targetHeight * 0.5;
-    wrap.add(holder);
-    return wrap;
-  }
+  const glb = clonePropModel('prop_grenade', targetHeight, centerPivot);
+  if (glb) return glb;
   // Запасная процедурная граната M67 (до загрузки prop_grenade.glb)
+  const wrap = new THREE.Group();
   const holder = new THREE.Group();
   const r = targetHeight * 0.38;
-  const body = part(sphGeo(r, 12), mat(0x3f4d2b, { roughness: 0.55, metalness: 0.25 }), 0, r, 0, holder);
+  const body = part(sphGeo(r, 14), mat(0x3f4d2b, { roughness: 0.55, metalness: 0.25 }), 0, r, 0, holder);
   body.scale.set(1, 1.08, 1);
-  part(cylGeo(r * 0.34, r * 0.42, r * 0.42, 10), mat(0x6e7378, { metalness: 0.75, roughness: 0.32 }), 0, r * 2.08, 0, holder);
-  part(boxGeo(r * 0.24, r * 1.25, r * 0.55), mat(0x565c49, { metalness: 0.6, roughness: 0.4 }), 0, r * 1.48, r * 0.62, holder);
-  const ring = part(cylGeo(r * 0.28, r * 0.28, r * 0.06, 10), mat(0xc8b464, { metalness: 0.85, roughness: 0.25 }), -r * 0.38, r * 2.05, 0, holder);
+  part(cylGeo(r * 0.34, r * 0.42, r * 0.42, 12), mat(0x6e7378, { metalness: 0.75, roughness: 0.32 }), 0, r * 2.08, 0, holder);
+  const lever = part(capGeo(r * 0.12, r * 1.0, 8), mat(0x565c49, { metalness: 0.6, roughness: 0.4 }), 0, r * 1.48, r * 0.62, holder);
+  void lever;
+  const ring = part(cylGeo(r * 0.28, r * 0.28, r * 0.06, 12), mat(0xc8b464, { metalness: 0.85, roughness: 0.25 }), -r * 0.38, r * 2.05, 0, holder);
   ring.rotation.x = Math.PI / 2;
   if (centerPivot) holder.position.y = -targetHeight * 0.5;
   wrap.add(holder);
@@ -385,9 +484,16 @@ export const modelCfg = {};
 export const modelInfo = {}; // диагностика (для CI smoke-теста)
 export const PROP_IDS = [
   'prop_house_1', 'prop_house_2',
-  'prop_building_brick', 'prop_building_old', 'prop_building_tower', 'prop_warehouse',
+  'prop_building_brick', 'prop_building_old', 'prop_building_tower',
+  'prop_ruin_building', 'prop_warehouse', 'prop_gas_station',
   'prop_streetlight', 'prop_lantern',
   'prop_barrel', 'prop_barrel_bio', 'prop_grenade',
+  'prop_car_sedan', 'prop_car_police', 'prop_car_van', 'prop_car_suv',
+  'prop_bus', 'prop_helicopter',
+  'prop_container', 'prop_dumpster', 'prop_crate',
+  'prop_barrier', 'prop_sandbags',
+  'prop_tree', 'prop_tree_dead',
+  'prop_medkit', 'prop_ammo_box', 'prop_armor_vest',
 ];
 export function getPropTemplate(name) {
   return customModels[name]?.userData?.propTemplate || null;
@@ -430,9 +536,9 @@ export async function loadCustomModels(ids, onProgress) {
   const total = queue.length;
   if (!total) return Object.keys(customModels);
   const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
-  const concurrency = isMobile ? 4 : 12;
+  const concurrency = isMobile ? 4 : 8;
   let cursor = 0, done = 0, aborted = false;
-  const overallTimer = setTimeout(() => { aborted = true; }, 16000);
+  const overallTimer = setTimeout(() => { aborted = true; }, 36000);
   const loadOne = (s) => new Promise((res) => {
     if (aborted) { res(); return; }
     let settled = false;
@@ -443,7 +549,7 @@ export async function loadCustomModels(ids, onProgress) {
       try { onProgress?.(done, total, s.name); } catch (e) { /* ignore */ }
       res();
     };
-    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 4000);
+    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 14000);
     try {
       loader.load(s.url, (gltf) => {
         clearTimeout(timer);
@@ -590,24 +696,41 @@ function cleanPropScene(scene) {
 // Нормализованный шаблон пропса (центрирован по X/Z, низ стоит ровно на y = 0) для InstancedMesh и разрушаемых объектов
 function buildPropTemplate(scene, name) {
   scene.updateMatrixWorld(true);
-  const yaw = ((modelCfg[name]?.yaw || 0) * Math.PI) / 180;
-  const rotY = new THREE.Matrix4().makeRotationY(yaw);
+  let yaw = ((modelCfg[name]?.yaw || 0) * Math.PI) / 180;
+  let rotY = new THREE.Matrix4().makeRotationY(yaw);
   const meshes = [];
   scene.traverse((o) => { if (o.isMesh && o.visible && o.geometry?.attributes?.position) meshes.push(o); });
   if (!meshes.length) return null;
 
-  const bb = new THREE.Box3();
-  const tmpM = new THREE.Matrix4();
-  for (const m of meshes) {
-    tmpM.multiplyMatrices(rotY, m.matrixWorld);
-    const pos = m.geometry.attributes.position;
-    const step = Math.max(1, Math.floor(pos.count / 4000));
-    for (let i = 0; i < pos.count; i += step) {
-      _bv.fromBufferAttribute(pos, i).applyMatrix4(tmpM);
-      bb.expandByPoint(_bv);
+  const computeBounds = (ryMat) => {
+    const box = new THREE.Box3();
+    const tm = new THREE.Matrix4();
+    for (const m of meshes) {
+      tm.multiplyMatrices(ryMat, m.matrixWorld);
+      const pos = m.geometry.attributes.position;
+      const step = Math.max(1, Math.floor(pos.count / 4000));
+      for (let i = 0; i < pos.count; i += step) {
+        _bv.fromBufferAttribute(pos, i).applyMatrix4(tm);
+        box.expandByPoint(_bv);
+      }
+    }
+    return box;
+  };
+
+  let bb = computeBounds(rotY);
+  if (bb.isEmpty()) return null;
+  // Автоматическое выравнивание вытянутых машин, автобусов, контейнеров и барьеров по канонической оси карты
+  if (modelCfg[name]?.yaw == null) {
+    const spanX = bb.max.x - bb.min.x;
+    const spanZ = bb.max.z - bb.min.z;
+    const wantLongZ = /^prop_(car_|bus|helicopter|container)/.test(name);
+    const wantLongX = /^prop_(barrier|sandbags|dumpster)/.test(name);
+    if ((wantLongZ && spanX > spanZ * 1.15) || (wantLongX && spanZ > spanX * 1.15)) {
+      yaw += Math.PI / 2;
+      rotY = new THREE.Matrix4().makeRotationY(yaw);
+      bb = computeBounds(rotY);
     }
   }
-  if (bb.isEmpty()) return null;
   const rawW = Math.max(0.01, bb.max.x - bb.min.x);
   const rawH = Math.max(0.01, bb.max.y - bb.min.y);
   const rawD = Math.max(0.01, bb.max.z - bb.min.z);
@@ -747,6 +870,8 @@ function sanitizeModelMaterial(m, o, name) {
     m.polygonOffset = true;
     m.polygonOffsetFactor = -1;
     m.polygonOffsetUnits = -1;
+  } else if (wasBlend && m.map && (/^prop_tree/.test(name) || /(leaf|leaves|foliage|branch|canopy|pine|needles|bush|fern|ivy)/i.test(label))) {
+    m.alphaTest = Math.max(m.alphaTest || 0, 0.35);
   } else if (wasBlend && m.map && !isProp) {
     if (/esta_hair/i.test(label)) m.alphaTest = 0;
     else if (/hair|zombiegirl/i.test(label)) m.alphaTest = Math.max(m.alphaTest || 0, 0.22);
@@ -776,6 +901,14 @@ function prepareGltf(gltf, name) {
       o.receiveShadow = isProp;
       if (o.isSkinnedMesh) o.frustumCulled = false;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
+      // Скрыть случайно попавшие меши рук/рукавов во внешних моделях оружия
+      if (name.startsWith('weapon_')) {
+        const wLabel = ((o.name || '') + ' ' + ms.map((m) => m?.name || '').join(' ')).toLowerCase();
+        if (/(?:^|[^a-z])(arms?|sleeves?|gloves?|fingers?|wrist|forearm|upperarm|skin_hand)(?:$|[^a-z])/i.test(wLabel)) {
+          o.visible = false;
+          return;
+        }
+      }
       // Скрыть служебные/коллизионные пустышки с нулевой непрозрачностью (например, rig-кольца и капсулы в zombie_armored)
       if (ms.length && ms.every((m) => m && m.transparent && m.opacity <= 0.02)) {
         o.visible = false;

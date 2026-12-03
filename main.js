@@ -58,12 +58,12 @@ function createWindow() {
           const ready = await win.webContents.executeJavaScript(
             'Boolean(window.G && G.state !== "loading" && document.getElementById("loading")?.classList.contains("hidden"))',
           );
-          if (!ready && Date.now() - started < 38000) {
+          if (!ready && Date.now() - started < 58000) {
             setTimeout(poll, 500);
             return;
           }
         } catch (e) {
-          if (Date.now() - started < 38000) { setTimeout(poll, 500); return; }
+          if (Date.now() - started < 58000) { setTimeout(poll, 500); return; }
         }
         await new Promise((r) => setTimeout(r, 400));
         let res = 'no-result';

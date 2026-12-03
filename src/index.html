@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0a0406" />
-  <title>Zombies Shooter</title>
+  <meta name="theme-color" content="#070508" />
+  <title>Zombies Shooter — Realistic Edition</title>
   <link rel="icon" href="img/icon.png" />
   <link rel="stylesheet" href="style.css" />
   <script>
@@ -43,49 +43,53 @@
 
   <!-- ===================== ЗАСТАВКА ===================== -->
   <div id="splash" class="screen">
+    <div class="splash-backdrop"></div>
     <div class="splash-stage" id="splash1">
       <div class="studio-mark"><div class="studio-icon">☣</div></div>
       <div class="studio-name">ALKODIMASIK</div>
-      <div class="studio-sub">представляет</div>
+      <div class="studio-sub">TACTICAL HORROR DIVISION · ПРЕДСТАВЛЯЕТ</div>
     </div>
     <div class="splash-stage" id="splash2">
-      <div class="studio-sub">в игре используются</div>
-      <div class="tech">THREE.JS · WEB AUDIO · PC &amp; ANDROID</div>
+      <div class="studio-sub">АППАРАТНЫЙ 3D-КОНВЕЙЕР</div>
+      <div class="tech">THREE.JS PBR · SKETCHFAB 3D · WEB AUDIO · PC &amp; ANDROID</div>
     </div>
     <div class="splash-stage" id="splash3">
       <img class="splash-logo" src="img/icon.png" alt="" onerror="this.style.display='none'" />
       <h1 class="title-big">ZOMBIES<span>SHOOTER</span></h1>
       <div class="blood-line"></div>
-      <div class="splash-tag">Выживи. Любой ценой.</div>
+      <div class="splash-tag">КАРАНТИН ПАЛ · ВЫЖИВИ ЛЮБОЙ ЦЕНОЙ</div>
     </div>
-    <div class="skip-hint">Нажмите или коснитесь экрана, чтобы пропустить</div>
+    <div class="skip-hint">НАЖМИТЕ ИЛИ КОСНИТЕСЬ ЭКРАНА, ЧТОБЫ ПРОПУСТИТЬ</div>
   </div>
 
   <!-- ===================== ГЛАВНОЕ МЕНЮ ===================== -->
   <div id="menu" class="screen hidden">
     <div class="menu-vignette"></div>
+    <div class="menu-grid-overlay"></div>
     <div class="menu-left">
+      <div class="menu-kicker"><span class="live-dot"></span>ОПЕРАТИВНЫЙ ШТАБ · СЕКТОР 04</div>
       <h1 class="logo">ZOMBIES<span>SHOOTER</span></h1>
+      <div class="menu-edition">REALISTIC 3D PBR EDITION · КАРАНТИННЫЙ ГОРОД</div>
       <div class="menu-buttons">
-        <button class="mbtn primary" data-action="play">▶ Играть</button>
-        <button class="mbtn" data-action="shop">🛒 Магазин оружия</button>
-        <button class="mbtn" data-action="wardrobe">👕 Магазин одежды</button>
+        <button class="mbtn primary" data-action="play">▶ В БОЙ · ИГРАТЬ</button>
+        <button class="mbtn" data-action="shop">🛒 Оружейная</button>
+        <button class="mbtn" data-action="wardrobe">👕 Экипировка</button>
         <button class="mbtn" data-action="bestiary">☠ Бестиарий</button>
         <button class="mbtn" data-action="settings">⚙ Настройки</button>
         <button class="mbtn" data-action="graphics">🖥 Графика</button>
         <button class="mbtn" data-action="controls">⌨ Управление</button>
         <button class="mbtn" data-action="credits">★ Авторы</button>
-        <button class="mbtn" data-action="exit">⏻ Выход</button>
+        <button class="mbtn exit-btn" data-action="exit">⏻ Выход</button>
       </div>
     </div>
     <div class="menu-stats" id="menuStats"></div>
-    <div class="version">v1.1 · Zombies Shooter</div>
+    <div class="version">v1.1.7 · Realistic PBR Edition · Zombies Shooter</div>
   </div>
 
   <!-- авторы -->
   <div id="credits" class="screen panel-screen hidden">
     <div class="panel">
-      <h2>Авторы</h2>
+      <h2>Авторы и 3D-модели</h2>
       <div class="credits-body" id="creditsBody"></div>
       <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
     </div>
@@ -94,7 +98,7 @@
   <!-- выбор сложности -->
   <div id="difficulty" class="screen panel-screen hidden">
     <div class="panel">
-      <h2>Выберите сложность</h2>
+      <h2>Выберите уровень угрозы</h2>
       <div class="diff-grid" id="diffGrid"></div>
       <div class="panel-footer"><button class="btn" data-back>Назад</button></div>
     </div>
@@ -103,7 +107,7 @@
   <!-- настройки -->
   <div id="settings" class="screen panel-screen hidden">
     <div class="panel">
-      <h2>Настройки</h2>
+      <h2>Настройки игры</h2>
       <div class="form" id="settingsForm"></div>
       <div class="panel-footer">
         <button class="btn" id="resetProgress">Сбросить прогресс</button>
@@ -129,7 +133,7 @@
   <!-- управление -->
   <div id="controls" class="screen panel-screen hidden">
     <div class="panel">
-      <h2>Управление</h2>
+      <h2>Тактическое управление</h2>
       <div class="controls-sub">ПК (клавиатура и мышь)</div>
       <div class="controls-grid">
         <div><kbd>W A S D</kbd> Движение</div>
@@ -167,7 +171,7 @@
         <div><kbd>🗡 / 💣 / ✚</kbd> Удар ножом / граната / аптечка</div>
         <div><kbd>Слоты 1–4 / ⇄</kbd> Выбор или смена оружия касанием</div>
       </div>
-      <p class="tip">Совет: выстрел в голову наносит двойной урон. Красные бочки взрываются! На ящики и машины можно запрыгнуть. На телефоне монеты, патроны и аптечки подбираются автоматически при приближении.</p>
+      <p class="tip">Совет: выстрел в голову наносит двойной урон. Красные бочки взрываются! На ящики, автобусы и брошенные машины можно запрыгнуть. На телефоне трофеи подбираются автоматически.</p>
       <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
     </div>
   </div>
@@ -175,7 +179,7 @@
   <!-- бестиарий -->
   <div id="bestiary" class="screen panel-screen hidden">
     <div class="panel wide">
-      <h2>Бестиарий — виды зомби</h2>
+      <h2>Бестиарий — досье заражённых</h2>
       <div class="bestiary-grid" id="bestiaryGrid"></div>
       <div class="panel-footer"><button class="btn primary" data-back>Назад</button></div>
     </div>
@@ -208,7 +212,7 @@
   <div id="wardrobe" class="screen panel-screen hidden">
     <div class="shop wardrobe-box">
       <div class="shop-top">
-        <h2>Магазин одежды</h2>
+        <h2>Экипировка оперативника</h2>
         <div class="wardrobe-cur" id="wardrobeCur"></div>
         <div class="wallet" id="wardrobeWallet"></div>
       </div>
@@ -237,16 +241,16 @@
   <!-- ===================== ПАУЗА ===================== -->
   <div id="pause" class="screen panel-screen hidden">
     <div class="panel narrow">
-      <h2>Пауза</h2>
+      <h2>Тактическая пауза</h2>
       <div class="menu-buttons center">
-        <button class="mbtn primary" data-action="resume">▶ Продолжить [P]</button>
+        <button class="mbtn primary" data-action="resume">▶ Продолжить бой [P]</button>
         <button class="mbtn" data-action="inventory">🎒 Инвентарь</button>
-        <button class="mbtn" data-action="wardrobe">👕 Магазин одежды</button>
+        <button class="mbtn" data-action="wardrobe">👕 Экипировка</button>
         <button class="mbtn" data-action="settings">⚙ Настройки</button>
         <button class="mbtn" data-action="graphics">🖥 Графика</button>
         <button class="mbtn" data-action="controls">⌨ Управление</button>
         <button class="mbtn" data-action="credits">★ Авторы</button>
-        <button class="mbtn" data-action="quitToMenu">⌂ В главное меню</button>
+        <button class="mbtn exit-btn" data-action="quitToMenu">⌂ В главное меню</button>
       </div>
     </div>
   </div>
@@ -255,7 +259,7 @@
   <div id="inventory" class="screen panel-screen hidden">
     <div class="shop inv">
       <div class="shop-top">
-        <h2>Инвентарь</h2>
+        <h2>Боевой инвентарь</h2>
         <div class="loadout" id="invLoadout"></div>
         <div class="wallet" id="invWallet"></div>
       </div>
@@ -277,7 +281,7 @@
   <div id="terminal" class="screen terminal hidden">
     <div class="terminal-box">
       <div class="terminal-title">
-        <span>▍ TERMINAL — Zombies Shooter</span>
+        <span>▍ TACTICAL CONSOLE — Zombies Shooter</span>
         <button type="button" class="term-close" id="termClose" title="Закрыть">✕</button>
       </div>
       <div class="terminal-log" id="termLog"></div>
@@ -292,14 +296,15 @@
 
   <!-- ===================== КОНЕЦ ИГРЫ ===================== -->
   <div id="gameover" class="screen panel-screen hidden">
-    <div class="panel narrow">
+    <div class="panel narrow gameover-panel">
+      <div class="go-kicker">☣ СИГНАЛ ЖИЗНЕДЕЯТЕЛЬНОСТИ ПОТЕРЯН</div>
       <h2 class="dead-title">ВЫ ПОГИБЛИ</h2>
       <div class="go-stats" id="goStats"></div>
       <div class="menu-buttons center">
-        <button class="mbtn primary" data-action="retry">↻ Ещё раз</button>
-        <button class="mbtn" data-action="shop">🛒 Магазин оружия</button>
-        <button class="mbtn" data-action="wardrobe">👕 Магазин одежды</button>
-        <button class="mbtn" data-action="quitToMenu">⌂ Главное меню</button>
+        <button class="mbtn primary" data-action="retry">↻ Вновь в бой</button>
+        <button class="mbtn" data-action="shop">🛒 Оружейная</button>
+        <button class="mbtn" data-action="wardrobe">👕 Экипировка</button>
+        <button class="mbtn exit-btn" data-action="quitToMenu">⌂ Главное меню</button>
       </div>
     </div>
   </div>
@@ -313,40 +318,48 @@
     <div id="hitmarker"></div>
     <div id="dmgDirs"></div>
     <div class="hud-tl">
+      <div class="hud-tag">ПЕРИМЕТР · СЕКТОР 04</div>
       <div class="wave" id="hudWave">ВОЛНА 1</div>
       <div class="zleft" id="hudLeft"></div>
       <div class="score" id="hudScore"></div>
     </div>
     <div class="hud-tr">
-      <canvas id="radar" width="160" height="160"></canvas>
+      <div class="radar-frame">
+        <span class="radar-n">N</span>
+        <canvas id="radar" width="160" height="160"></canvas>
+      </div>
       <div class="money" id="hudMoney"></div>
       <div class="killfeed" id="killfeed"></div>
     </div>
-    <div class="boss-bar hidden" id="bossBar"><div class="boss-name">МУТАНТ-ТИТАН</div><div class="bar"><div id="bossFill"></div></div></div>
+    <div class="boss-bar hidden" id="bossBar">
+      <div class="boss-name">☣ МУТАНТ-ТИТАН</div>
+      <div class="bar"><div id="bossFill"></div></div>
+    </div>
     <div class="notify" id="notify"></div>
     <div class="center-msg" id="centerMsg"></div>
     <div class="use-prompt hidden" id="usePrompt"></div>
     <div class="hud-bl">
-      <div class="bar-row"><span>❤</span><div class="bar hp"><div id="hpFill"></div></div><b id="hpText">100</b></div>
-      <div class="bar-row"><span>🛡</span><div class="bar ar"><div id="arFill"></div></div><b id="arText">0</b></div>
-      <div class="bar-row small"><span>⚡</span><div class="bar st"><div id="stFill"></div></div></div>
+      <div class="hud-pod-label">БИОМЕТРИЯ ОПЕРАТИВНИКА</div>
+      <div class="bar-row"><span class="ico-hp">❤</span><div class="bar hp"><div id="hpFill"></div></div><b id="hpText">100</b></div>
+      <div class="bar-row"><span class="ico-ar">🛡</span><div class="bar ar"><div id="arFill"></div></div><b id="arText">0</b></div>
+      <div class="bar-row small"><span class="ico-st">⚡</span><div class="bar st"><div id="stFill"></div></div></div>
       <div class="items"><span id="hudMed">✚ 0</span><span id="hudGren">● 0</span></div>
     </div>
     <div class="hud-br">
       <div class="slots" id="hudSlots"></div>
-      <div class="wname" id="hudWeapon"></div>
-      <div class="ammo" id="hudAmmoBox"><span id="hudMag">0</span><small id="hudReserve">/ 0</small></div>
-      <div class="reload-bar hidden" id="reloadBar"><div id="reloadFill"></div><span id="reloadStage"></span></div>
+      <div class="hud-weapon-card">
+        <div class="wname" id="hudWeapon"></div>
+        <div class="ammo" id="hudAmmoBox"><span id="hudMag">0</span><small id="hudReserve">/ 0</small></div>
+        <div class="reload-bar hidden" id="reloadBar"><div id="reloadFill"></div><span id="reloadStage"></span></div>
+      </div>
     </div>
     <div class="intermission hidden" id="intermission"></div>
     <div class="fps hidden" id="fps"></div>
 
     <!-- ===================== СЕНСОРНОЕ УПРАВЛЕНИЕ (ТЕЛЕФОН) ===================== -->
     <div id="touchControls" class="touch-controls hidden">
-      <!-- область обзора пальцем -->
       <div id="touchLook" class="touch-look"></div>
 
-      <!-- левый виртуальный джойстик движения -->
       <div id="touchJoyZone" class="touch-joy-zone">
         <div id="touchJoyBase" class="touch-joy-base">
           <div id="touchSprintBadge" class="touch-sprint-badge">⚡ БЕГ</div>
@@ -354,7 +367,6 @@
         </div>
       </div>
 
-      <!-- верхняя панель быстрых действий -->
       <div id="touchTopBar" class="touch-top-bar">
         <button type="button" class="tbtn top" data-tact="pause" title="Пауза">⏸</button>
         <button type="button" class="tbtn top" data-tact="inventory" title="Инвентарь">🎒</button>
@@ -363,10 +375,8 @@
         <button type="button" class="tbtn top" data-tact="terminal" title="Терминал">›_</button>
       </div>
 
-      <!-- дополнительная левая кнопка огня (удобно в прицеле / в 3 пальца) -->
       <button type="button" id="btnFireLeft" class="tbtn fire-left" aria-label="Огонь">🔥</button>
 
-      <!-- правый боевой блок -->
       <div id="touchCombat" class="touch-combat">
         <button type="button" id="btnFire" class="tbtn fire-main" aria-label="Стрельба">🔥</button>
         <button type="button" id="btnAds" class="tbtn ads" data-tact="ads" aria-label="Прицел">🎯<span>ПРИЦЕЛ</span></button>
@@ -381,7 +391,7 @@
     </div>
   </div>
 
-  <!-- ===================== ЗАГРУЗКА: ВИЗУАЛЬНЫЙ ЭКРАН ===================== -->
+  <!-- ===================== НАЧАЛЬНАЯ ЗАГРУЗКА: ТАКТИЧЕСКИЙ КОМАНДНЫЙ ЭКРАН ===================== -->
   <div id="loading" class="screen">
     <div class="load-bg"></div>
     <canvas id="loadingFx" class="load-fx"></canvas>
@@ -393,42 +403,53 @@
     <span class="load-corner br"></span>
 
     <div class="load-layout">
-      <!-- верхняя шапка с эмблемой в оптическом прицеле и телеметрией сектора -->
+      <!-- Верхняя командная консоль: оптический прицел, заголовок и живая биометрия/телеметрия -->
       <header class="load-top">
         <div class="load-hero">
           <div class="load-emblem">
             <svg class="load-ring outer" viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(255,48,48,0.45)" stroke-width="1.5" stroke-dasharray="18 8 4 8" />
-              <line x1="60" y1="0" x2="60" y2="14" stroke="#ff2a2a" stroke-width="2.5" />
-              <line x1="60" y1="106" x2="60" y2="120" stroke="#ff2a2a" stroke-width="2.5" />
-              <line x1="0" y1="60" x2="14" y2="60" stroke="#ff2a2a" stroke-width="2.5" />
-              <line x1="106" y1="60" x2="120" y2="60" stroke="#ff2a2a" stroke-width="2.5" />
+              <circle cx="60" cy="60" r="56" fill="none" stroke="rgba(255,52,58,0.55)" stroke-width="1.6" stroke-dasharray="20 7 4 7" />
+              <line x1="60" y1="0" x2="60" y2="15" stroke="#ff2e38" stroke-width="2.6" />
+              <line x1="60" y1="105" x2="60" y2="120" stroke="#ff2e38" stroke-width="2.6" />
+              <line x1="0" y1="60" x2="15" y2="60" stroke="#ff2e38" stroke-width="2.6" />
+              <line x1="105" y1="60" x2="120" y2="60" stroke="#ff2e38" stroke-width="2.6" />
             </svg>
             <svg class="load-ring inner" viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,140,60,0.4)" stroke-width="1.4" stroke-dasharray="32 14" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,168,76,0.48)" stroke-width="1.5" stroke-dasharray="28 12" />
             </svg>
             <img class="load-logo-img" src="img/icon.png" alt="" onerror="this.style.display='none'" />
           </div>
           <div class="load-brand">
-            <div class="load-kicker"><span class="live-dot"></span>КАРАНТИННАЯ ЗОНА · СЕКТОР 04</div>
+            <div class="load-kicker"><span class="live-dot"></span>КАРАНТИННЫЙ ПЕРИМЕТР · СЕКТОР 04 // ПРОТОКОЛ «ЗАТМЕНИЕ»</div>
             <div class="install-title">ZOMBIES<span>SHOOTER</span></div>
+            <div class="load-edition-pill">REALISTIC 3D PBR MAP · 40 ЕД. ОРУЖИЯ · 16 ТИПОВ МУТАНТОВ</div>
           </div>
         </div>
 
         <div class="load-telemetry">
-          <div class="tele-badge danger"><span class="tele-pulse"></span>УГРОЗА: КРИТИЧЕСКАЯ</div>
-          <div class="tele-sub">3D-АРСЕНАЛ · 16 МУТАНТОВ · БОССЫ</div>
+          <div class="tele-row">
+            <div class="tele-badge danger"><span class="tele-pulse"></span>УГРОЗА: УРОВЕНЬ ОМЕГА</div>
+            <div class="tele-ecg-wrap" title="Пульс оперативника">
+              <canvas id="loadEcgCanvas" width="116" height="26"></canvas>
+              <span class="tele-bpm">96 BPM</span>
+            </div>
+          </div>
+          <div class="tele-meta">
+            <span class="tele-sub">SKETCHFAB 3D STREAM</span>
+            <span class="tele-assets" id="loadAssetCount">3D-АССЕТЫ: ПОДГОТОВКА…</span>
+          </div>
         </div>
       </header>
 
-      <!-- нижняя визуальная док-панель: советы, карточки модулей и плазменная шкала -->
+      <!-- Нижняя тактическая док-станция: разведсводка, 6 модулей конвейера и плазменная консоль -->
       <footer class="load-dock">
-        <div class="load-tip-card" id="loadTipCard" title="Нажмите для следующего совета">
+        <div class="load-tip-card" id="loadTipCard" title="Нажмите для следующей сводки">
           <div class="load-tip-head">
-            <span class="load-tip-tag">⚡ СОВЕТ ВЫЖИВШЕГО</span>
-            <span class="load-tip-idx" id="loadTipIdx">1 / 7 · НАЖМИТЕ</span>
+            <span class="load-tip-tag">☣ ПОЛЕВАЯ РАЗВЕДСВОДКА</span>
+            <span class="load-tip-idx" id="loadTipIdx">1 / 8 · СМЕНИТЬ</span>
           </div>
-          <div class="load-tip-text" id="loadTipText">Выстрел в голову наносит двойной урон — цельтесь в голову мутантам и боссам.</div>
+          <div class="load-tip-text" id="loadTipText">Выстрел в голову наносит двойной урон — цельтесь по уязвимым зонам мутантов и титанов.</div>
+          <div class="load-tip-bar"><span id="loadTipBarFill"></span></div>
         </div>
 
         <div class="install-list" id="installList"></div>
@@ -437,12 +458,15 @@
           <div class="install-foot">
             <div class="install-status-wrap">
               <span class="status-spinner"></span>
-              <span class="install-status" id="installStatus">Подготовка среды…</span>
+              <div class="install-status-col">
+                <span class="install-status" id="installStatus">Инициализация боевого движка…</span>
+                <span class="install-ticker" id="loadFileTicker">МОНТИРОВАНИЕ КАРАНТИННОГО КВАРТАЛА…</span>
+              </div>
             </div>
             <span class="install-pct" id="installPct">0%</span>
           </div>
           <div class="install-progress">
-            <div class="install-ticks"><span></span><span></span><span></span></div>
+            <div class="install-ticks"><span></span><span></span><span></span><span></span></div>
             <div class="install-bar" id="installBar"><span class="install-spark"></span></div>
           </div>
         </div>
@@ -453,21 +477,27 @@
     (function () {
       const ld = document.getElementById('loading');
       const cv = document.getElementById('loadingFx');
+      const ecgCv = document.getElementById('loadEcgCanvas');
       const tipCard = document.getElementById('loadTipCard');
       const tipText = document.getElementById('loadTipText');
       const tipIdx = document.getElementById('loadTipIdx');
+      const tipFill = document.getElementById('loadTipBarFill');
       const TIPS = [
-        'Выстрел в голову наносит двойной урон — цельтесь в голову мутантам и боссам.',
-        'Красные бочки взрываются от выстрела и накрывают огненной волной целую толпу зомби.',
-        'Между волнами открывайте магазин, прокачивайте урон оружия и пополняйте броню.',
-        'На телефоне монеты, патроны, броня и аптечки притягиваются и подбираются автоматически.',
-        'Каждую 5-ю волну на арену выходит босс — берегите осколочные гранаты и аптечки.',
-        'На ящики и остовы машин можно запрыгнуть, чтобы выиграть пару секунд на перезарядку.',
-        'Дробовик и огнемёт отлично останавливают быстрых бегунов и ползунов на ближней дистанции.'
+        'Выстрел в голову наносит двойной урон — цельтесь по уязвимым зонам мутантов и титанов.',
+        'Красные топливные бочки и бензоколонки АЗС детонируют от выстрела, накрывая орду огненной волной.',
+        'Между волнами открывайте оружейную [B] и экипировку [O]: улучшайте стволы и пополняйте бронепластины.',
+        'Клавиша [F5] или кнопка 🎥 переключает камеру между тактическим видом от 1-го и 3-го лица.',
+        'Каждую 5-ю волну периметр прорывает Мутант-Титан — держите наготове гранаты M67 [G] и аптечки [H].',
+        'Используйте брошенные патрульные машины, автобусы, контейнеры и брустверы из мешков для манёвра.',
+        'Помповые дробовики SPAS-12 и Remington 870 мгновенно останавливают быстрых бегунов в упор.',
+        'На Android монеты, патронные цинки, аптечки и бронежилеты автоматически подбираются в движении.'
       ];
       let ti = Math.floor(Math.random() * TIPS.length);
+      let tipElapsed = 0;
+      const TIP_DURATION = 4.2;
       const showTip = (idx) => {
         ti = (idx + TIPS.length) % TIPS.length;
+        tipElapsed = 0;
         if (!tipText || !tipIdx) return;
         tipText.classList.remove('swap');
         void tipText.offsetWidth;
@@ -476,19 +506,17 @@
         tipIdx.textContent = (ti + 1) + ' / ' + TIPS.length + ' · НАЖМИТЕ';
       };
       showTip(ti);
-      let tipTimer = setInterval(() => showTip(ti + 1), 3800);
       if (tipCard) {
         const nextTip = (e) => {
           e.preventDefault();
           showTip(ti + 1);
-          clearInterval(tipTimer);
-          tipTimer = setInterval(() => showTip(ti + 1), 4200);
         };
         tipCard.addEventListener('click', nextTip);
         tipCard.addEventListener('touchstart', nextTip, { passive: false });
       }
 
       let raf = 0, alive = true;
+      const ecgCtx = ecgCv && ecgCv.getContext ? ecgCv.getContext('2d') : null;
       if (cv && cv.getContext) {
         const ctx = cv.getContext('2d');
         let w = 0, h = 0;
@@ -503,63 +531,145 @@
         resize();
         window.addEventListener('resize', resize);
 
-        const N = 46;
-        const sparks = Array.from({ length: N }, () => ({
+        const N_SPARKS = 52;
+        const sparks = Array.from({ length: N_SPARKS }, () => ({
           x: Math.random() * w,
           y: Math.random() * h,
-          vx: (Math.random() - 0.35) * 26,
-          vy: -(22 + Math.random() * 54),
-          r: 1 + Math.random() * 2.4,
-          a: 0.25 + Math.random() * 0.7,
-          hue: Math.random() < 0.72 ? 12 + Math.random() * 24 : 0,
+          vx: (Math.random() - 0.32) * 30,
+          vy: -(24 + Math.random() * 62),
+          r: 0.9 + Math.random() * 2.5,
+          a: 0.28 + Math.random() * 0.72,
+          hue: Math.random() < 0.76 ? 10 + Math.random() * 28 : 0,
           ph: Math.random() * 6.28
         }));
+
+        const N_RAIN = 64;
+        const rain = Array.from({ length: N_RAIN }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          len: 14 + Math.random() * 22,
+          spd: 420 + Math.random() * 260,
+          a: 0.06 + Math.random() * 0.12
+        }));
+
         let prev = performance.now();
         const frame = (now) => {
           if (!alive || !ld || ld.classList.contains('hidden')) return;
           const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
           prev = now;
+
+          tipElapsed += dt;
+          if (tipFill) {
+            tipFill.style.width = Math.min(100, (tipElapsed / TIP_DURATION) * 100).toFixed(1) + '%';
+          }
+          if (tipElapsed >= TIP_DURATION) showTip(ti + 1);
+
           ctx.clearRect(0, 0, w, h);
 
-          // пульсация аварийной мигалки спецмашины слева
-          const siren = 0.5 + 0.5 * Math.sin(now * 0.0085);
-          const gx = w * 0.2, gy = h * 0.54;
-          const grad = ctx.createRadialGradient(gx, gy, 4, gx, gy, Math.max(w, h) * 0.28);
-          grad.addColorStop(0, 'rgba(255, 24, 32, ' + (0.14 * siren).toFixed(3) + ')');
-          grad.addColorStop(1, 'rgba(255, 24, 32, 0)');
-          ctx.fillStyle = grad;
+          // Чередующиеся полицейские проблесковые маячки (красный слева / синий справа) + отсвет костра в центре
+          const strobeRed = Math.pow(Math.max(0, Math.sin(now * 0.0095)), 2);
+          const strobeBlue = Math.pow(Math.max(0, Math.sin(now * 0.0095 + 2.7)), 2);
+          const fireFlicker = 0.75 + 0.25 * Math.sin(now * 0.017) * Math.cos(now * 0.011);
+
+          if (strobeRed > 0.02) {
+            const gR = ctx.createRadialGradient(w * 0.18, h * 0.58, 4, w * 0.18, h * 0.58, Math.max(w, h) * 0.34);
+            gR.addColorStop(0, 'rgba(255, 24, 38, ' + (0.16 * strobeRed).toFixed(3) + ')');
+            gR.addColorStop(1, 'rgba(255, 24, 38, 0)');
+            ctx.fillStyle = gR;
+            ctx.fillRect(0, 0, w, h);
+          }
+          if (strobeBlue > 0.02) {
+            const gB = ctx.createRadialGradient(w * 0.82, h * 0.56, 4, w * 0.82, h * 0.56, Math.max(w, h) * 0.32);
+            gB.addColorStop(0, 'rgba(36, 120, 255, ' + (0.13 * strobeBlue).toFixed(3) + ')');
+            gB.addColorStop(1, 'rgba(36, 120, 255, 0)');
+            ctx.fillStyle = gB;
+            ctx.fillRect(0, 0, w, h);
+          }
+          const gF = ctx.createRadialGradient(w * 0.5, h * 0.66, 6, w * 0.5, h * 0.66, Math.max(w, h) * 0.26);
+          gF.addColorStop(0, 'rgba(255, 112, 28, ' + (0.11 * fireFlicker).toFixed(3) + ')');
+          gF.addColorStop(1, 'rgba(255, 70, 12, 0)');
+          ctx.fillStyle = gF;
           ctx.fillRect(0, 0, w, h);
 
-          // летящие искры и пепел
-          for (let i = 0; i < N; i++) {
+          // Косые струи ночного дождя
+          ctx.lineWidth = 1;
+          for (let i = 0; i < N_RAIN; i++) {
+            const r = rain[i];
+            r.x -= r.spd * 0.16 * dt;
+            r.y += r.spd * dt;
+            if (r.y > h + 30 || r.x < -30) {
+              r.x = Math.random() * (w + 140);
+              r.y = -24 - Math.random() * 60;
+            }
+            ctx.strokeStyle = 'rgba(185, 212, 240, ' + r.a.toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.moveTo(r.x, r.y);
+            ctx.lineTo(r.x - r.len * 0.16, r.y + r.len);
+            ctx.stroke();
+          }
+
+          // Раскалённые искры и пепел костров карантина
+          for (let i = 0; i < N_SPARKS; i++) {
             const s = sparks[i];
-            s.ph += dt * 3.2;
-            s.x += (s.vx + Math.sin(s.ph) * 14) * dt;
+            s.ph += dt * 3.4;
+            s.x += (s.vx + Math.sin(s.ph) * 16) * dt;
             s.y += s.vy * dt;
             if (s.y < -12 || s.x < -20 || s.x > w + 20) {
               s.x = Math.random() * w;
               s.y = h + 6 + Math.random() * 24;
             }
-            const flicker = 0.55 + 0.45 * Math.sin(s.ph * 2.1);
+            const flicker = 0.55 + 0.45 * Math.sin(s.ph * 2.2);
             const alpha = s.a * flicker;
             ctx.beginPath();
             ctx.fillStyle = s.hue > 0
               ? 'hsla(' + s.hue + ', 100%, 62%, ' + alpha.toFixed(3) + ')'
-              : 'rgba(210, 198, 190, ' + (alpha * 0.45).toFixed(3) + ')';
+              : 'rgba(218, 210, 204, ' + (alpha * 0.42).toFixed(3) + ')';
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fill();
           }
+
+          // Живая кардиограмма ЭКГ в правом верхнем блоке телеметрии
+          if (ecgCtx) {
+            const ew = ecgCv.width, eh = ecgCv.height;
+            ecgCtx.clearRect(0, 0, ew, eh);
+            ecgCtx.strokeStyle = 'rgba(72, 255, 168, 0.14)';
+            ecgCtx.lineWidth = 1;
+            ecgCtx.beginPath();
+            ecgCtx.moveTo(0, eh * 0.58);
+            ecgCtx.lineTo(ew, eh * 0.58);
+            ecgCtx.stroke();
+
+            ecgCtx.strokeStyle = '#48ffa8';
+            ecgCtx.lineWidth = 1.6;
+            ecgCtx.beginPath();
+            const head = ((now * 0.085) % ew);
+            for (let x = 0; x < ew; x++) {
+              const phase = ((x - head + ew) % ew) / ew;
+              let y = eh * 0.58;
+              const beat = (x % 38) / 38;
+              if (beat > 0.40 && beat < 0.46) y -= 3;
+              else if (beat >= 0.46 && beat < 0.50) y += 4;
+              else if (beat >= 0.50 && beat < 0.55) y -= 11;
+              else if (beat >= 0.55 && beat < 0.60) y += 6;
+              else if (beat >= 0.66 && beat < 0.74) y -= 2.5;
+              if (x === 0) ecgCtx.moveTo(x, y);
+              else ecgCtx.lineTo(x, y);
+              void phase;
+            }
+            ecgCtx.stroke();
+          }
+
           raf = requestAnimationFrame(frame);
         };
         raf = requestAnimationFrame(frame);
         window.__stopLoadingFx = () => {
           alive = false;
           if (raf) cancelAnimationFrame(raf);
-          clearInterval(tipTimer);
           window.removeEventListener('resize', resize);
         };
       } else {
-        window.__stopLoadingFx = () => clearInterval(tipTimer);
+        const fbTimer = setInterval(() => showTip(ti + 1), 4000);
+        window.__stopLoadingFx = () => clearInterval(fbTimer);
       }
     })();
   </script>
