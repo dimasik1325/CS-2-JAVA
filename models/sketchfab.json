@@ -813,7 +813,8 @@
       ],
       "animTries": 1,
       "animAnyPart": true,
-      "reloadClip": "Armature|PreviewAnim"
+      "reloadClip": "Armature|PreviewAnim",
+      "hide": "^Object_2[02]$"
     },
     "weapon_m60": {
       "query": "m60 machine gun",
@@ -878,7 +879,11 @@
       "maxMB": 120,
       "animTries": 1,
       "animAnyPart": true,
-      "reloadClip": "shoot_relaod"
+      "reloadClip": "shoot_relaod",
+      "reloadRange": [
+        0.75,
+        3.04
+      ]
     },
     "weapon_m32": {
       "query": "m32 grenade launcher",

@@ -338,7 +338,7 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
       sample(0);
       const len = w.vmLen || 0.6;
       list.push(w.id);
-      console.log(`  ANIM-RELOAD ${w.id.padEnd(12)} ${JSON.stringify(models.modelInfo["weapon_" + w.id].reloadAnim)} hidden=${models.modelInfo["weapon_" + w.id].hiddenJunk} centerShift=${(maxC / len).toFixed(2)}L maxVert=${(maxD / len).toFixed(2)}L`);
+      console.log(`  ANIM-RELOAD ${w.id.padEnd(12)} ${JSON.stringify(models.modelInfo["weapon_" + w.id].reloadAnim)} hidden=${models.modelInfo["weapon_" + w.id].hiddenJunk} body=${vm.anim.body?.name || "-"} centerShift=${(maxC / len).toFixed(2)}L maxVert=${(maxD / len).toFixed(2)}L`);
     }
     console.log(`  reload-animated weapons: ${list.length} (${list.join(",")})`);
     if (process.env.RENDERANIM) {
