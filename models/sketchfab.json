@@ -1247,7 +1247,8 @@
       "texSize": 1024,
       "maxMB": 200,
       "roofBlock": 6,
-      "noCollide": "Foliage"
+      "noCollide": "Foliage",
+      "opaqueGlass": "glass"
     }
   }
 }

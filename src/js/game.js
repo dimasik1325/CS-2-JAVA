@@ -2137,7 +2137,18 @@ function updateWeapon(dt) {
   if (vmc) { vmc.lh.position.copy(vmc.rest); vmc.lh.rotation.set(0, 0, 0); vmc.lh.visible = vmc.twoHanded; if (vmc.item) vmc.item.visible = false; }
   // анимация перезарядки самой модели (магазин, затвор, патроны) — синхронно с таймером перезарядки
   if (vmc?.anim) setWeaponReloadAnim(vmc.anim, W.reload > 0 ? clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1) : 0);
-  if (W.reload > 0 && vmc) {
+  if (W.reload > 0 && vmc?.anim) {
+    // у модели есть своя анимация перезарядки (магазин/затвор/патроны двигает сама модель) —
+    // никакой «самодельной» хореографии рук: только лёгкий наклон, чтобы окно магазина было видно
+    const u = clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1);
+    const k = _sm(0.0, 0.12, u) * (1 - _sm(0.85, 1.0, u));
+    const f = w.cat === 'pistol' ? 0.7 : 1;
+    rz += 0.32 * k * f;   // крен: окно магазина/патронника к центру
+    rx += 0.10 * k * f;   // ствол чуть вверх — низ оружия в кадре
+    ry += 0.06 * k * f;
+    px -= 0.05 * k * f;
+    py += 0.05 * k * f;
+  } else if (W.reload > 0 && vmc) {
     const o = reloadPose(w, vmc);
     if (vmc.anim && vmc.item) vmc.item.visible = false;
     px += o.px; py += o.py; pz += o.pz; rx += o.rx; ry += o.ry; rz += o.rz;
@@ -2714,6 +2725,7 @@ function clearEntities() {
 }
 
 G.startGame = (diffKey) => {
+  if (G._endSplash) { G.state = 'menu'; G._endSplash(); } // запуск поверх заставки — закрыть её
   audio.init();
   resetTouchInputs();
   touchState.adsToggle = false;
@@ -2978,8 +2990,11 @@ function runSplash() {
     sp.style.transition = 'opacity 0.8s'; sp.style.opacity = '0';
     setTimeout(() => { sp.classList.add('hidden'); cancelAnimationFrame(raf); }, 800);
     audio.init();
-    enterMenu();
+    G._endSplash = null;
+    // игра могла быть запущена поверх заставки (CI/отладка) — тогда меню не открываем
+    if (G.state === 'splash') enterMenu();
   }
+  G._endSplash = finish;
   const skip = () => { audio.init(); if (G.state === 'splash' && performance.now() - startT > 350) finish(); };
   const startT = performance.now();
   sp.addEventListener('click', skip);

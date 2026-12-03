@@ -136,7 +136,7 @@ function createWindow() {
               for (let i = 0; i < views.length; i++) { const v = views[i]; await js(`G.debugLook(${v.join(',')})`); await snap(`map_${i}`, null, 960); }
               await js(`G.debugLook(${views[0].slice(0, 2).join(',')}, 0.4, -0.05)`);
               // 3) перезарядка: несколько кадров для каждого оружия
-              const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,revolver,uzi,mp5,vector,ak47,m4a1,scar,awp,pump,dbarrel,rpg,m60,minigun,flamethrower').split(',');
+              const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,m9,m1911,revolver,uzi,mp5,mp7,p90,ak47,scar,awp,spas12,m1014,sks,mosin,flamethrower').split(',');
               for (const id of rl) for (const u of [0, 0.12, 0.3, 0.5, 0.7, 0.88]) { await js(`G.debugReload('${id}', ${u})`); await snap(`reload_${id}_${String(Math.round(u * 100)).padStart(2, '0')}`); }
               await js(`G.debugReload('glock', 0), G.debugFreeze = false, true`);
               // 4) заставка

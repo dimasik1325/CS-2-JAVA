@@ -103,6 +103,25 @@ export function prepareMap(gltf, cfg = {}) {
   root.add(src);
   const terrain = !!cfg.terrain;
   const hidden = cleanMap(src, cfg);
+  // стеклянные фасады небоскрёбов (почти прозрачные + transmission) выглядят как «висящие этажи» — делаем их тонированным непрозрачным стеклом
+  if (cfg.opaqueGlass) {
+    const gRe = new RegExp(cfg.opaqueGlass, 'i');
+    src.traverse((o) => {
+      if (!o.isMesh) return;
+      const fix = (m) => {
+        if (!m || !gRe.test(m.name || '')) return m;
+        const n = m.clone();
+        n.transparent = false; n.opacity = 1; n.depthWrite = true; n.alphaTest = 0;
+        if ('transmission' in n) n.transmission = 0;
+        n.color?.setRGB(0.10, 0.15, 0.20);
+        if ('metalness' in n) n.metalness = 0.7;
+        if ('roughness' in n) n.roughness = 0.18;
+        n.needsUpdate = true;
+        return n;
+      };
+      o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+    });
+  }
   const rotated = cfg.upAxis === 'z' ? (src.rotation.x -= Math.PI / 2, src.updateMatrixWorld(true), true) : (terrain && cfg.upAxis !== 'y' ? fixUpAxis(src) : false);
   root.updateMatrixWorld(true);
   const meshes = meshList(src);
