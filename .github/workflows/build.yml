@@ -49,8 +49,10 @@ jobs:
           ls -lh build/ || true
           echo "--- godot export output (as annotations) ---"
           while IFS= read -r line; do
-            if echo "$line" | grep -qiE "error|warning|script|template|export|exception|panic|trace"; then
-              echo "::error::$line"
+            if echo "$line" | grep -qiE "error|warning|parse error|cannot|failed|exception|panic|traceback"; then
+              if ! echo "$line" | grep -qi "Storing File"; then
+                echo "::error::$line"
+              fi
             fi
           done < export.log
           exit $GODOT_EXIT
