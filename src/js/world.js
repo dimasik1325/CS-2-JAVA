@@ -2,9 +2,11 @@
 // (карантинная площадь, центр, жилой квартал, промзона с биохазардом, готический парк, парковки с крушением вертолёта, АЗС)
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { boxGeo, cylGeo, capGeo, getPropTemplate, modelInfo } from './models.js';
+import { boxGeo, cylGeo, capGeo, getPropTemplate, modelInfo, modelCfg } from './models.js';
+import { prepareMap, buildMapColliders, MAP_ID } from './mapworld.js';
 
-export const HALF = 130; // половина размера карты (карта 260×260 м)
+export let HALF = 130; // половина размера карты (процедурный город 260×260 м; для карты Sketchfab — по её габаритам)
+const PROC_HALF = 130;
 const ROAD_W = 9;
 const ROADS = [-66, 0, 66]; // дороги вдоль X и вдоль Z
 const CELL = 8; // ячейка пространственного индекса коллайдеров
@@ -45,6 +47,13 @@ function noiseFill(g, w, h, base, amp, count) {
 
 export function buildWorld(scene, opts) {
   const R = rng(1325);
+  // готовая карта Sketchfab (если скачана) полностью заменяет процедурный город
+  let mapPrep = null;
+  if (opts.map) {
+    try { mapPrep = prepareMap(opts.map, modelCfg[MAP_ID] || {}); } catch (e) { console.warn('[map] не подготовлена:', e); mapPrep = null; }
+  }
+  const MAP = !!mapPrep;
+  HALF = MAP ? mapPrep.half : PROC_HALF;
   const group = new THREE.Group();
   scene.add(group);
   const colliders = [];
@@ -301,8 +310,8 @@ export function buildWorld(scene, opts) {
       im.instanceMatrix.needsUpdate = true;
       im.castShadow = true;
       im.receiveShadow = true;
-      im.frustumCulled = false;
-      if (im.computeBoundingSphere) im.computeBoundingSphere();
+      // отсечение по пирамиде видимости (раньше весь город рисовался в каждом кадре и в тени)
+      if (im.computeBoundingSphere) { im.computeBoundingSphere(); im.frustumCulled = true; } else im.frustumCulled = false;
       group.add(im);
     }
     propBuckets.clear();
@@ -365,7 +374,9 @@ export function buildWorld(scene, opts) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 160, HALF * 2 + 160), groundMat);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   group.add(ground); rayMeshes.push(ground); ground.userData.rayNoGrid = true;
+  if (MAP) { ground.position.y = -0.04; groundMat.color.setHex(0x5a5456); }
 
+  if (!MAP) {
   const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.56, metalness: 0.14, polygonOffset: true, polygonOffsetFactor: -1 });
   roadMat.map.repeat.set(1, (HALF * 2) / 8);
   for (const rd of ROADS) {
@@ -402,6 +413,7 @@ export function buildWorld(scene, opts) {
   plazaDecal.position.set(0, 0.02, 0);
   plazaDecal.receiveShadow = true;
   group.add(plazaDecal);
+  } // !MAP (дороги)
 
   // ---------- НЕБО И КРОВАВАЯ ЛУНА ----------
   scene.background = new THREE.Color(0x12060b);
@@ -702,6 +714,65 @@ export function buildWorld(scene, opts) {
   const cyanPosterMat = new THREE.MeshBasicMaterial({ color: 0x68b8d8 });
   const woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x463020, roughness: 0.92 });
 
+  // ---------- взрывные бочки (отдельные меши — их можно уничтожить) ----------
+  const expBarrelName = getPropTemplate('prop_barrel') ? 'prop_barrel' : (getPropTemplate('prop_barrel_bio') ? 'prop_barrel_bio' : null);
+  const expBarrelTpl = expBarrelName ? getPropTemplate(expBarrelName) : null;
+  const expBarrelMats = expBarrelTpl ? expBarrelTpl.parts.map((p) => {
+    const m = p.material.clone();
+    if ('emissive' in m) {
+      m.emissive = new THREE.Color(0x3a0705);
+      m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.42);
+    }
+    return m;
+  }) : null;
+
+  function addBarrel(x, z) {
+    if (occupied(x, z, 0.8)) return;
+    const targetH = 1.2;
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    if (expBarrelTpl) {
+      const sy = targetH / expBarrelTpl.h;
+      const sr = 0.84 / Math.max(expBarrelTpl.w, expBarrelTpl.d);
+      const wrap = new THREE.Group();
+      wrap.rotation.y = R() * Math.PI * 2;
+      wrap.scale.set(sr, sy, sr);
+      for (let i = 0; i < expBarrelTpl.parts.length; i++) {
+        const part = expBarrelTpl.parts[i];
+        const pm = new THREE.Mesh(part.geometry, expBarrelMats[i]);
+        pm.matrixAutoUpdate = false;
+        pm.matrix.copy(part.matrix);
+        pm.castShadow = true;
+        pm.receiveShadow = true;
+        wrap.add(pm);
+      }
+      g.add(wrap);
+      propStats.barrels++;
+    } else {
+      propStats.fallbackProcedural++;
+      const bMesh = new THREE.Mesh(cylGeo(0.42, 0.42, targetH, 14), barrelMat);
+      bMesh.position.y = targetH / 2; bMesh.castShadow = true; g.add(bMesh);
+      const s = new THREE.Mesh(cylGeo(0.43, 0.43, 0.15, 14), stripe); s.position.y = 0.8; g.add(s);
+    }
+    group.add(g);
+    const hitMesh = rayProxy(x, targetH / 2, z, 0.86, targetH, 0.86);
+    const barrel = { group: g, mesh: hitMesh, hp: 40, alive: true, x, z };
+    hitMesh.userData.barrel = barrel;
+    barrel.collider = addCollider(x, z, 0.84, 0.84, targetH, hitMesh);
+    barrels.push(barrel);
+  }
+
+
+  let mapStats = null;
+  if (MAP) {
+    group.add(mapPrep.root);
+    mapPrep.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const rects = buildMapColliders(mapPrep, addCollider, rayProxy);
+    mapStats = { ...mapPrep.stats, half: mapPrep.half, scale: +mapPrep.scale.toFixed(4), ground: mapPrep.ground, rects };
+    modelInfo._map = mapStats;
+  }
+
+  if (!MAP) {
   const foliageGeo = new THREE.DodecahedronGeometry(1, 0);
 
   // ---------- архитектурные детали зданий ----------
@@ -1159,54 +1230,6 @@ export function buildWorld(scene, opts) {
     lightSources.push({ x, y: 0.7, z, color: 0x55ff33, intensity: 5.5, distance: 12, decay: 1.7, kind: 'lamp', on: true, flicker: false, t: 0 });
   };
 
-  // ---------- взрывные бочки (отдельные меши — их можно уничтожить) ----------
-  const expBarrelName = getPropTemplate('prop_barrel') ? 'prop_barrel' : (getPropTemplate('prop_barrel_bio') ? 'prop_barrel_bio' : null);
-  const expBarrelTpl = expBarrelName ? getPropTemplate(expBarrelName) : null;
-  const expBarrelMats = expBarrelTpl ? expBarrelTpl.parts.map((p) => {
-    const m = p.material.clone();
-    if ('emissive' in m) {
-      m.emissive = new THREE.Color(0x3a0705);
-      m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 0.42);
-    }
-    return m;
-  }) : null;
-
-  function addBarrel(x, z) {
-    if (occupied(x, z, 0.8)) return;
-    const targetH = 1.2;
-    const g = new THREE.Group();
-    g.position.set(x, 0, z);
-    if (expBarrelTpl) {
-      const sy = targetH / expBarrelTpl.h;
-      const sr = 0.84 / Math.max(expBarrelTpl.w, expBarrelTpl.d);
-      const wrap = new THREE.Group();
-      wrap.rotation.y = R() * Math.PI * 2;
-      wrap.scale.set(sr, sy, sr);
-      for (let i = 0; i < expBarrelTpl.parts.length; i++) {
-        const part = expBarrelTpl.parts[i];
-        const pm = new THREE.Mesh(part.geometry, expBarrelMats[i]);
-        pm.matrixAutoUpdate = false;
-        pm.matrix.copy(part.matrix);
-        pm.castShadow = true;
-        pm.receiveShadow = true;
-        wrap.add(pm);
-      }
-      g.add(wrap);
-      propStats.barrels++;
-    } else {
-      propStats.fallbackProcedural++;
-      const bMesh = new THREE.Mesh(cylGeo(0.42, 0.42, targetH, 14), barrelMat);
-      bMesh.position.y = targetH / 2; bMesh.castShadow = true; g.add(bMesh);
-      const s = new THREE.Mesh(cylGeo(0.43, 0.43, 0.15, 14), stripe); s.position.y = 0.8; g.add(s);
-    }
-    group.add(g);
-    const hitMesh = rayProxy(x, targetH / 2, z, 0.86, targetH, 0.86);
-    const barrel = { group: g, mesh: hitMesh, hp: 40, alive: true, x, z };
-    hitMesh.userData.barrel = barrel;
-    barrel.collider = addCollider(x, z, 0.84, 0.84, targetH, hitMesh);
-    barrels.push(barrel);
-  }
-
   // ---------- транспорт (3D-модели Sketchfab: легковые, внедорожники, полиция с мигалками, фургоны, автобусы, сбитый вертолёт) ----------
   function addCar(x, z, rotated, variant = 'civil') {
     const isVan = variant === 'ambulance';
@@ -1590,6 +1613,8 @@ export function buildWorld(scene, opts) {
     if (plazaFree(x, z, 1) || onRoad(x, z, 0.5)) continue;
     tree(x, z, R() < 0.45);
   }
+  } // !MAP
+
 
   flushStatic();
   flushPropInstances();
@@ -1597,25 +1622,110 @@ export function buildWorld(scene, opts) {
 
   // ---------- точки появления зомби ----------
   const spawnPoints = [];
-  for (let i = 0; i < 450 && spawnPoints.length < 220; i++) {
-    const x = (R() * 2 - 1) * (HALF - 3), z = (R() * 2 - 1) * (HALF - 3);
-    if (Math.hypot(x, z) > 16 && !occupied(x, z, 1.2)) spawnPoints.push(new THREE.Vector3(x, 0, z));
+  if (!MAP) {
+    for (let i = 0; i < 450 && spawnPoints.length < 220; i++) {
+      const x = (R() * 2 - 1) * (HALF - 3), z = (R() * 2 - 1) * (HALF - 3);
+      if (Math.hypot(x, z) > 16 && !occupied(x, z, 1.2)) spawnPoints.push(new THREE.Vector3(x, 0, z));
+    }
   }
+  const playerStart = new THREE.Vector3(0, 0, 0);
 
   // ---------- сетка проходимости + карта высот ----------
   const N = HALF * 2;
   const grid = new Uint8Array(N * N);
   const hgrid = new Float32Array(N * N);
+  const GPAD = MAP ? 0.15 : 0.45; // отступ от препятствий в сетке поиска пути
   const markGrid = () => {
     grid.fill(0); hgrid.fill(0);
     for (const c of colliders) {
-      if (c.dead) continue;
-      const x0 = Math.max(0, Math.floor(c.minX - 0.45 + HALF)), x1 = Math.min(N - 1, Math.floor(c.maxX + 0.45 + HALF));
-      const z0 = Math.max(0, Math.floor(c.minZ - 0.45 + HALF)), z1 = Math.min(N - 1, Math.floor(c.maxZ + 0.45 + HALF));
+      if (c.dead || c.step) continue;
+      const x0 = Math.max(0, Math.floor(c.minX - GPAD + HALF)), x1 = Math.min(N - 1, Math.floor(c.maxX + GPAD + HALF - 1e-4));
+      const z0 = Math.max(0, Math.floor(c.minZ - GPAD + HALF)), z1 = Math.min(N - 1, Math.floor(c.maxZ + GPAD + HALF - 1e-4));
       for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const i = z * N + x; grid[i] = 1; if (c.h > hgrid[i]) hgrid[i] = c.h; }
     }
   };
   markGrid();
+
+  // ---------- карта Sketchfab: достижимая зона, старт игрока, спавн зомби, бочки, свет ----------
+  if (MAP) {
+    const comp = new Int32Array(N * N).fill(-1);
+    const q = new Int32Array(N * N);
+    let best = -1, bestSize = 0;
+    for (let s0 = 0, id = 0; s0 < N * N; s0++) {
+      if (grid[s0] || comp[s0] !== -1) continue;
+      let head = 0, tail = 0; q[tail++] = s0; comp[s0] = id;
+      while (head < tail) {
+        const c = q[head++], cx = c % N, cz = (c / N) | 0;
+        if (cx > 0 && !grid[c - 1] && comp[c - 1] === -1) { comp[c - 1] = id; q[tail++] = c - 1; }
+        if (cx < N - 1 && !grid[c + 1] && comp[c + 1] === -1) { comp[c + 1] = id; q[tail++] = c + 1; }
+        if (cz > 0 && !grid[c - N] && comp[c - N] === -1) { comp[c - N] = id; q[tail++] = c - N; }
+        if (cz < N - 1 && !grid[c + N] && comp[c + N] === -1) { comp[c + N] = id; q[tail++] = c + N; }
+      }
+      if (tail > bestSize) { bestSize = tail; best = id; }
+      id++;
+    }
+    const open = [];
+    for (let c = 0; c < N * N; c++) {
+      if (comp[c] !== best) continue;
+      const cx = c % N, cz = (c / N) | 0;
+      if (cx < 2 || cz < 2 || cx > N - 3 || cz > N - 3) continue;
+      let clear = true;
+      for (let dz = -1; dz <= 1 && clear; dz++) for (let dx = -1; dx <= 1; dx++) if (grid[c + dz * N + dx]) { clear = false; break; }
+      if (clear) open.push(c);
+    }
+    const pos = (c) => new THREE.Vector3((c % N) + 0.5 - HALF, 0, ((c / N) | 0) + 0.5 - HALF);
+    if (open.length) {
+      let bc = open[0], bd = Infinity;
+      for (const c of open) { const p = pos(c); const d = p.x * p.x + p.z * p.z; if (d < bd) { bd = d; bc = c; } }
+      playerStart.copy(pos(bc));
+      // зомби появляются по всей достижимой зоне (не внутри закрытых зданий)
+      const pool = open.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      for (const c of pool) {
+        if (spawnPoints.length >= 260) break;
+        const p = pos(c);
+        if (p.distanceTo(playerStart) > 10) spawnPoints.push(p);
+      }
+      if (!spawnPoints.length) for (const c of pool.slice(0, 60)) spawnPoints.push(pos(c));
+      // взрывные бочки и горящие бочки-костры вдоль улиц
+      let nb = 0, nf = 0;
+      const fireMatM = new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85, depthWrite: false });
+      const charMat = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 1, metalness: 0.2 });
+      const barrelTarget = Math.min(18, Math.max(8, Math.round(bestSize / 450)));
+      for (const c of pool) {
+        const p = pos(c);
+        if (p.distanceTo(playerStart) < 7) continue;
+        if (nb < barrelTarget) { addBarrel(p.x, p.z); nb++; continue; }
+        if (nf < 8) {
+          if (occupied(p.x, p.z, 0.8)) continue;
+          addStatic(cylGeo(0.42, 0.42, 1.02, 12), charMat, p.x, 0.51, p.z);
+          addCollider(p.x, p.z, 0.84, 0.84, 1.05, rayProxy(p.x, 0.52, p.z, 0.84, 1.05, 0.84));
+          const f = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 8), fireMatM.clone());
+          f.position.set(p.x, 1.38, p.z); group.add(f);
+          const src = { x: p.x, y: 2, z: p.z, color: 0xff7a2a, intensity: 6.5, distance: 15, decay: 1.55, kind: 'fire', on: true, k: 1 };
+          lightSources.push(src);
+          flickers.push({ obj: f, src, kind: 'fire', t: R() * 10 });
+          nf++;
+          continue;
+        }
+        break;
+      }
+      // тёплые уличные огни (динамический пул света берёт ближайшие к камере)
+      const LB = 20, seen = new Set();
+      for (const c of open) {
+        const p = pos(c);
+        const key = Math.floor((p.x + HALF) / LB) + ':' + Math.floor((p.z + HALF) / LB);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        lightSources.push({ x: p.x, y: 4.2, z: p.z, color: R() < 0.25 ? 0xff5040 : 0xffc27a, intensity: 4.6, distance: 22, decay: 1.6, kind: 'lamp', on: true, flicker: R() < 0.3, t: R() * 10 });
+      }
+      flushStatic();
+      markGrid();
+      // убрать точки появления, занятые бочками
+      for (let i = spawnPoints.length - 1; i >= 0; i--) if (occupied(spawnPoints[i].x, spawnPoints[i].z, 0.55)) spawnPoints.splice(i, 1);
+    }
+    if (mapStats) { mapStats.reachable = bestSize; mapStats.spawnPoints = spawnPoints.length; mapStats.start = [+playerStart.x.toFixed(1), +playerStart.z.toFixed(1)]; }
+  }
 
   // ---------- пространственный индекс коллайдеров ----------
   const CN = Math.ceil((HALF * 2 + 4) / CELL);
@@ -1745,5 +1855,5 @@ export function buildWorld(scene, opts) {
     }
   }
 
-  return { group, skyGroup, colliders, rayMeshes, barrels, spawnPoints, grid, hgrid, N, markGrid, near, rayHits, update, setDynLights, moonLight, hemi, ambient, ground, propStats };
+  return { group, skyGroup, colliders, rayMeshes, barrels, spawnPoints, playerStart, isMap: MAP, mapStats, grid, hgrid, N, markGrid, near, rayHits, update, setDynLights, moonLight, hemi, ambient, ground, propStats };
 }

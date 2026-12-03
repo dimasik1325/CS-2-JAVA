@@ -8,6 +8,7 @@ import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
 import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MAP_ID } from './mapworld.js';
 import { ui, shop, hud, terminal } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -56,6 +57,26 @@ const viewHolder = new THREE.Group(); viewScene.add(viewHolder);
 const muzzleLight = new THREE.PointLight(0xffb060, 0, 14, 2); scene.add(muzzleLight);
 
 let renderer;
+// динамическое разрешение: держит 60 FPS, снижая внутреннее разрешение при просадках
+const dynRes = { scale: 1, acc: 0, frames: 0, good: 0 };
+function targetPixelRatio() {
+  const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 2 : 1.25);
+  return clamp(dpr * settings.resScale * (settings.dynRes === false ? 1 : dynRes.scale), 0.35, 2.5);
+}
+function applyPixelRatio() { if (renderer) renderer.setPixelRatio(targetPixelRatio()); }
+function updateDynRes(dt) {
+  if (settings.dynRes === false || !renderer) return;
+  dynRes.acc += dt; dynRes.frames++;
+  if (dynRes.acc < 1) return;
+  const fps = dynRes.frames / dynRes.acc;
+  dynRes.acc = 0; dynRes.frames = 0;
+  const prev = dynRes.scale;
+  if (fps < 50) { dynRes.scale = Math.max(0.55, dynRes.scale - (fps < 38 ? 0.15 : 0.08)); dynRes.good = 0; }
+  else if (fps > 58) { if (++dynRes.good >= 3 && dynRes.scale < 1) { dynRes.scale = Math.min(1, dynRes.scale + 0.05); dynRes.good = 0; } }
+  else dynRes.good = 0;
+  if (dynRes.scale !== prev) applyPixelRatio();
+}
+G.dynRes = dynRes;
 function createRenderer() {
   const old = $('game');
   let canvas = old;
@@ -72,9 +93,12 @@ function createRenderer() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
   }
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
+  renderer.setPixelRatio(targetPixelRatio());
   renderer.shadowMap.enabled = settings.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // тени перерисовываются через кадр (см. loop) — вдвое дешевле shadow-pass
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15 * settings.brightness;
   renderer.autoClear = false;
@@ -160,7 +184,7 @@ function buildLevel() {
     for (const o of [...scene.children]) if (o !== camera && o !== muzzleLight && !o.userData.keep) scene.remove(o);
   }
   if (effects) { scene.remove(effects.solid.mesh, effects.glow.mesh); }
-  world = buildWorld(scene, { dynLights: settings.dynLights, lightCount: lightCountFor() });
+  world = buildWorld(scene, { dynLights: settings.dynLights, lightCount: lightCountFor(), map: customModels[MAP_ID] || null });
   world.builtWithLights = `${settings.dynLights}${lightCountFor()}`;
   G.world = world;
   effects = new Effects(scene, settings);
@@ -190,6 +214,7 @@ function applyShadowSettings() {
     if (world.moonLight.shadow.map) { world.moonLight.shadow.map.dispose(); world.moonLight.shadow.map = null; }
   }
   scene.traverse((o) => { if (o.material) { const m = Array.isArray(o.material) ? o.material : [o.material]; m.forEach((x) => (x.needsUpdate = true)); } });
+  renderer.shadowMap.needsUpdate = true;
 }
 
 G.applySettings = (key) => {
@@ -199,7 +224,7 @@ G.applySettings = (key) => {
     const curAA = renderer.getContext?.()?.getContextAttributes?.()?.antialias;
     if (curAA !== undefined && curAA !== settings.antialias) { createRenderer(); applyShadowSettings(); }
   }
-  if ((all || key === 'resScale') && renderer) renderer.setPixelRatio(clamp(Math.min(window.devicePixelRatio, 2) * settings.resScale, 0.4, 2.5));
+  if ((all || key === 'resScale' || key === 'dynRes') && renderer) { if (key === 'resScale' || key === 'dynRes') dynRes.scale = 1; applyPixelRatio(); }
   if ((all || key === 'shadows' || key === 'shadowRes') && renderer) applyShadowSettings();
   if ((all || key === 'dynLights' || key === 'quality') && world && world.builtWithLights !== `${settings.dynLights}${lightCountFor()}`) {
     world.setDynLights(settings.dynLights ? lightCountFor() : 0);
@@ -2579,7 +2604,8 @@ G.startGame = (diffKey) => {
   G.stats = { kills: 0, headshots: 0, shots: 0, hits: 0, score: 0, money: 0, waves: 0, damageTaken: 0, time: 0 };
   Object.assign(player, { hp: 100, armor: save.supplies.armor ? 100 : 0, stamina: 100, feet: 0, yaw: 0, pitch: 0, onGround: true, eye: 1.7, bob: 0 });
   save.supplies.armor = 0;
-  player.pos.set(0, 1.7, 0); player.vel.set(0, 0, 0);
+  const ps = world?.playerStart;
+  player.pos.set(ps ? ps.x : 0, 1.7, ps ? ps.z : 0); player.vel.set(0, 0, 0);
   if (!save.loadout.some(Boolean)) save.loadout[0] = 'knife';
   initInventory();
   W.slot = -1; W.def = null;
@@ -2782,14 +2808,17 @@ function enterMenu() {
   }
   for (const z of G.zombies) z.mesh.position.y = 0;
 }
+const _v0Menu = new THREE.Vector3();
 function updateMenu(dt) {
   menuT += dt;
   const a = Math.PI * 0.39 + menuT * 0.04;
-  camera.position.set(Math.cos(a) * 14, 5.2 + Math.sin(menuT * 0.2) * 1.0, Math.sin(a) * 14);
+  const mc = world?.playerStart || _v0Menu;
+  const mr = world?.isMap ? 7 : 14;
+  camera.position.set(mc.x + Math.cos(a) * mr, (world?.isMap ? 3.4 : 5.2) + Math.sin(menuT * 0.2) * 0.8, mc.z + Math.sin(a) * mr);
   camera.fov = 60; camera.updateProjectionMatrix();
-  camera.lookAt(0, 3.2, 0);
+  camera.lookAt(mc.x, 2.2, mc.z);
   // цель для зомби — бродячая точка
-  player.pos.set(Math.cos(menuT * 0.1) * 12, 1.7, Math.sin(menuT * 0.13) * 12);
+  player.pos.set(mc.x + Math.cos(menuT * 0.1) * (mr - 2), 1.7, mc.z + Math.sin(menuT * 0.13) * (mr - 2));
   player.feet = 0;
   audio.listener.x = camera.position.x; audio.listener.z = camera.position.z;
   audio.listener.yaw = Math.atan2(-(0 - camera.position.x), -(0 - camera.position.z));
@@ -3396,6 +3425,31 @@ G.debugShoot = (x, y, z, dx, dy, dz, range = 200) => {
 G.notifySaveReset = () => { ui.updateMenuStats(); };
 
 // ======================= ГЛАВНЫЙ ЦИКЛ =======================
+let _shadowFrame = 0;
+// тени отбрасывают только ближайшие зомби (skinned-меши в shadow-pass — самая дорогая часть кадра)
+let _zShadowT = 0;
+const _zShadowList = [];
+function updateZombieShadows(dt) {
+  _zShadowT -= dt;
+  if (_zShadowT > 0) return;
+  _zShadowT = 0.3;
+  _zShadowList.length = 0;
+  for (const z of G.zombies) {
+    if (!z.model?.root) continue;
+    if (!z._shadowMeshes) { z._shadowMeshes = []; z.model.root.traverse((o) => { if (o.isMesh && o.castShadow) z._shadowMeshes.push(o); }); }
+    z._camD = (z.pos.x - camera.position.x) ** 2 + (z.pos.z - camera.position.z) ** 2;
+    _zShadowList.push(z);
+  }
+  _zShadowList.sort((a, b) => a._camD - b._camD);
+  const maxCasters = settings.quality === 'ultra' ? 10 : settings.quality === 'high' ? 6 : 3;
+  for (let i = 0; i < _zShadowList.length; i++) {
+    const z = _zShadowList[i];
+    const on = i < maxCasters && z._camD < 26 * 26;
+    if (z._shadowOn === on) continue;
+    z._shadowOn = on;
+    for (const m of z._shadowMeshes) m.castShadow = on;
+  }
+}
 let last = performance.now();
 let fpsAcc = 0, fpsFrames = 0;
 let _loopRunning = false;
@@ -3405,6 +3459,8 @@ function loop(now) {
   last = now;
   fpsAcc += dt; fpsFrames++;
   if (fpsAcc > 0.5) { $('fps').textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`; fpsAcc = 0; fpsFrames = 0; }
+  if (G.state === 'playing' || G.state === 'menu') updateDynRes(dt);
+  updateZombieShadows(dt);
 
   if (G.state === 'playing' || G.state === 'dead') {
     G.stats.time += G.state === 'playing' ? dt : 0;
@@ -3463,6 +3519,7 @@ function loop(now) {
   }
 
   if (renderer) {
+    if (settings.shadows && (_shadowFrame = (_shadowFrame + 1) % 2) === 0) renderer.shadowMap.needsUpdate = true;
     renderer.clear();
     renderer.render(scene, camera);
     // В виде от 3-го лица руки/оружие от 1-го лица НЕ рисуются на экране — оружие находится только в руках 3D-персонажа
@@ -3660,6 +3717,7 @@ function finishInstall() {
 // ======================= ЗАПУСК =======================
 const nextFrame = () => new Promise((r) => setTimeout(r, 12));
 
+const MAP_PROP_IDS = ['prop_barrel', 'prop_barrel_bio', 'prop_grenade', 'prop_medkit', 'prop_ammo_box', 'prop_armor_vest'];
 async function boot() {
   // Страховочный таймер: даже при зависании внешних ресурсов экран загрузки гарантированно завершится
   const watchdog = setTimeout(() => {
@@ -3698,7 +3756,14 @@ async function boot() {
           pm.dispose();
         } catch (e) { console.warn('[boot] envMap:', e); }
       }
-      const propPromise = loadCustomModels(PROP_IDS, (done, total, name) => {
+      // готовая карта Sketchfab: если скачана — заменяет процедурный город, и тяжёлые здания/машины не нужны
+      try {
+        const st0 = $('installStatus');
+        if (st0) st0.textContent = 'Загрузка 3D-карты «Заброшенный город»…';
+        await Promise.race([loadCustomModels([MAP_ID], (d, t, n) => _installSetTelemetry(n, d, t)), new Promise((r) => setTimeout(r, 22000))]);
+      } catch (e) { console.warn('[boot] map:', e); }
+      const propIds = customModels[MAP_ID] ? MAP_PROP_IDS : PROP_IDS;
+      const propPromise = loadCustomModels(propIds, (done, total, name) => {
         propsLoadedCnt = done;
         const ratio = total > 0 ? done / total : 1;
         _installSetPct(22 + ratio * 22);
@@ -3743,7 +3808,18 @@ async function boot() {
           }
         }
       });
+      let modelsDone = false;
+      modelPromise.finally(() => { G.modelsLoaded = true; }).catch(() => {});
+      modelPromise.then(() => {
+        // модели, догрузившиеся после таймаута, тоже должны попасть в руки (иначе остаются процедурные пушки)
+        if (modelsDone) return;
+        modelsDone = true;
+        vmCache.clear();
+        if (W.def) buildViewmodel();
+        if (playerAvatar || settings.cameraMode === 'third') ensurePlayerAvatar(true);
+      }).catch(() => {});
       const loaded = await Promise.race([modelPromise, new Promise((r) => setTimeout(() => r([]), 30000))]);
+      if (loaded.length) modelsDone = true;
       if (loaded.length) console.log('Пользовательские модели:', loaded.length);
       // Пересобрать кэш рук и оружия, чтобы гарантированно использовались загруженные .glb модели
       vmCache.clear();

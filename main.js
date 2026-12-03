@@ -66,6 +66,16 @@ function createWindow() {
           if (Date.now() - started < 58000) { setTimeout(poll, 500); return; }
         }
         await new Promise((r) => setTimeout(r, 400));
+        // дождаться фоновой догрузки всех .glb (оружие/зомби/игроки) — на swiftshader в CI это дольше 30 с
+        const mStart = Date.now();
+        while (Date.now() - mStart < 150000) {
+          let done = false;
+          try { done = await win.webContents.executeJavaScript('Boolean(window.G && G.modelsLoaded)'); } catch (e) { /* ignore */ }
+          if (done) break;
+          await new Promise((r) => setTimeout(r, 500));
+        }
+        logs.push(`[smoke] models wait ${Date.now() - mStart} ms`);
+        await new Promise((r) => setTimeout(r, 600));
         let res = 'no-result';
         try {
           res = await win.webContents.executeJavaScript(

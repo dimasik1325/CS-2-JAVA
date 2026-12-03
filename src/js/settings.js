@@ -37,6 +37,7 @@ const DEFAULTS = {
   ...GRAPHICS_PRESETS[INITIAL_QUALITY],
   brightness: 1.0,
   showFps: false,
+  dynRes: true,
   fullscreen: true,
 };
 

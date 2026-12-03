@@ -509,7 +509,7 @@ async function getModelSources() {
     const sources = [];
     try {
       const r = await fetch('../models/sketchfab.json');
-      if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}, cfg.props || {}, cfg.players || {}); }
+      if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}, cfg.props || {}, cfg.players || {}, cfg.maps || {}); }
     } catch (e) { /* нет конфига */ }
     try {
       if (window.native?.externalModels) {
@@ -893,12 +893,13 @@ function sanitizeModelMaterial(m, o, name) {
 
 function prepareGltf(gltf, name) {
   const isProp = name.startsWith('prop_');
+  const isMap = name.startsWith('map_');
   const isLamp = name === 'prop_streetlight' || name === 'prop_lantern';
   gltf.scene.traverse((o) => {
     if (o.isMesh) {
       if (o.geometry) o.geometry.userData.shared = true;
       o.castShadow = true;
-      o.receiveShadow = isProp;
+      o.receiveShadow = isProp || isMap;
       if (o.isSkinnedMesh) o.frustumCulled = false;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       // Скрыть случайно попавшие меши рук/рукавов во внешних моделях оружия
@@ -919,7 +920,7 @@ function prepareGltf(gltf, name) {
         sanitizeModelMaterial(m, o, name);
         if (envMap && 'envMap' in m && !m.envMap) {
           m.envMap = envMap;
-          m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : (isProp ? 0.55 : 0.35);
+          m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : (isProp ? 0.55 : isMap ? 0.4 : 0.35);
         }
         if (isLamp && /glass|bulb|light|emis|glow|lantern_glass|lamp_head/i.test((m.name || '') + ' ' + (o.name || ''))) {
           if ('emissive' in m) {
@@ -1174,6 +1175,38 @@ function visibleBox(root) {
   return box;
 }
 
+// угол наклона верхнего профиля передней части оружия (после ориентации q): ствол → горизонталь
+const _lvP = new THREE.Vector3();
+function levelAngle(pts, q) {
+  let zmin = Infinity, zmax = -Infinity;
+  const tp = new Float32Array(pts.length * 2);
+  for (let i = 0; i < pts.length; i++) {
+    _lvP.copy(pts[i]).applyQuaternion(q);
+    tp[i * 2] = _lvP.z; tp[i * 2 + 1] = _lvP.y;
+    if (_lvP.z < zmin) zmin = _lvP.z; if (_lvP.z > zmax) zmax = _lvP.z;
+  }
+  const len = zmax - zmin;
+  if (!(len > 0)) return 0;
+  const S = 12, top = new Array(S).fill(-Infinity);
+  for (let i = 0; i < pts.length; i++) {
+    const t = (tp[i * 2] - zmin) / len; // перед — минимальный z
+    if (t > 0.4) continue;
+    const k = Math.min(S - 1, Math.floor((t / 0.4) * S));
+    if (tp[i * 2 + 1] > top[k]) top[k] = tp[i * 2 + 1];
+  }
+  let n = 0, sz = 0, sy = 0, szz = 0, szy = 0;
+  for (let k = 0; k < S; k++) {
+    if (!isFinite(top[k])) continue;
+    const z = zmin + ((k + 0.5) / S) * 0.4 * len, y = top[k];
+    n++; sz += z; sy += y; szz += z * z; szy += z * y;
+  }
+  if (n < 5) return 0;
+  const den = n * szz - sz * sz;
+  if (Math.abs(den) < 1e-12) return 0;
+  const b = (n * szy - sz * sy) / den;
+  return Math.atan(b);
+}
+
 // ориентация оружия: длинная ось → вперёд (-Z), ствол — у узкого конца, верх — по положению ствола
 export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const cfg = modelCfg[name] || {};
@@ -1183,6 +1216,11 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   holder.add(model);
   model.updateMatrixWorld(true);
   model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+  // скрыть лишние части (сложенный приклад, сошки и т.п.) по regex из конфига
+  if (cfg.hide) {
+    const re = new RegExp(cfg.hide, 'i');
+    model.traverse((o) => { if (o.isMesh && re.test(o.name || '')) o.visible = false; });
+  }
   // собрать вершины
   const pts = [];
   model.traverse((o) => {
@@ -1233,6 +1271,13 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const R = Mt.multiply(Mm.transpose());
   holder.quaternion.setFromRotationMatrix(R);
   if (cfg.roll) holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), cfg.roll);
+  // автовыравнивание: верхняя линия ствола/кожуха (передние 40%) должна быть горизонтальной
+  if (!melee && cfg.level === true) {
+    const lv = levelAngle(pts, holder.quaternion);
+    if (Math.abs(lv) > 0.03 && Math.abs(lv) < 0.42) holder.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), lv);
+    if (modelInfo[name]?.orient) modelInfo[name].orient.level = +lv.toFixed(3);
+  }
+  if (cfg.pitch) holder.rotateOnWorldAxis(new THREE.Vector3(1, 0, 0), cfg.pitch);
   const k = (length / len) * (cfg.scale || 1);
   holder.scale.setScalar(k);
   holder.updateMatrixWorld(true);

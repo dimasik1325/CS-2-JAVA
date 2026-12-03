@@ -116,8 +116,10 @@
       ],
       "match": "machete|kukri",
       "exclude": [
-        "1964c05fd5b9462791219c90fa2d24a0"
-      ]
+        "1964c05fd5b9462791219c90fa2d24a0",
+        "489e7231712a4c008bdc7a6cc4da06cc"
+      ],
+      "reject": "skins|\\+|pack|set|4x"
     },
     "weapon_axe": {
       "query": "fire axe",
@@ -142,8 +144,10 @@
       ],
       "match": "katana|sword|wakizashi",
       "exclude": [
-        "bee6931856084cd4886b2901226bca6a"
-      ]
+        "bee6931856084cd4886b2901226bca6a",
+        "778d3dfe4cc549dd93c9bdc5ad78a420"
+      ],
+      "reject": "dragon|oni|demon|fantasy"
     },
     "weapon_sledgehammer": {
       "query": "sledgehammer",
@@ -168,9 +172,11 @@
       ],
       "match": "chain ?saw|stihl|husqvarna",
       "exclude": [
-        "750d9599050c47b2a8ec094af66210b4"
+        "750d9599050c47b2a8ec094af66210b4",
+        "8a4a79a4d9644d5ca2b00d8404bc6f90"
       ],
-      "isolate": false
+      "isolate": false,
+      "reject": "sword|blade|fantasy"
     },
     "weapon_glock": {
       "query": "glock 17",
@@ -208,7 +214,8 @@
       "match": "revolver|python|magnum|smith|s&w|taurus|ruger",
       "exclude": [
         "3def6e3980e64dfa832f298004ce1b94"
-      ]
+      ],
+      "pitch": -0.3
     },
     "weapon_m9": {
       "query": "beretta m9",
@@ -259,8 +266,10 @@
       ],
       "match": "uzi|mac[- ]?1[01]",
       "exclude": [
-        "ddbe56cd82614ce3bac4f64ff38c3afd"
-      ]
+        "ddbe56cd82614ce3bac4f64ff38c3afd",
+        "48ea3c70f68449baa3e88752834f308c"
+      ],
+      "reject": "exploded|parts|disassembl|kit"
     },
     "weapon_mp5": {
       "query": "mp5",
@@ -371,10 +380,12 @@
         "saiga shotgun",
         "vepr 12"
       ],
-      "match": "saiga|vepr",
+      "match": "saiga[- ]?12|saiga shotgun|vepr[- ]?12",
       "exclude": [
-        "2bd3f94f5ba34188a7dfb02fe45445c1"
-      ]
+        "2bd3f94f5ba34188a7dfb02fe45445c1",
+        "3d031dfeb2ad45beb19e89977225a631"
+      ],
+      "reject": "9 ?mm|carbine|rifle"
     },
     "weapon_m1014": {
       "query": "benelli m4",
@@ -387,7 +398,8 @@
       "match": "m1014|benelli",
       "exclude": [
         "1f0f32e36bb14db6917c2dd1c6634c7b"
-      ]
+      ],
+      "pitch": -0.2
     },
     "weapon_ak47": {
       "query": "ak-47",
@@ -427,7 +439,10 @@
       "match": "\\bscar\\b|scar[- ]?(h|l|17|16)",
       "exclude": [
         "b98364cb50dc4647a503c1dd69743984"
-      ]
+      ],
+      "up": "y",
+      "hide": "^Stock",
+      "flipUp": true
     },
     "weapon_m16": {
       "query": "m16a4",
@@ -502,9 +517,10 @@
       ],
       "match": "barrett|m82|m107",
       "exclude": [
-        "6ad968a934b44294822259bba60b5a42"
+        "6ad968a934b44294822259bba60b5a42",
+        "69d12bfd535248838e245afb66f94836"
       ],
-      "reject": "m468|mrad"
+      "reject": "case|box|crate|m468|mrad"
     },
     "weapon_m60": {
       "query": "m60 machine gun",
@@ -517,7 +533,8 @@
       "exclude": [
         "3bd29c932abf42078d0f757d9553cadf",
         "b0bcc1b6363744d096b1b51c619d79d5"
-      ]
+      ],
+      "up": "y"
     },
     "weapon_minigun": {
       "query": "minigun",
@@ -553,10 +570,12 @@
         "grenade launcher",
         "m79 grenade launcher"
       ],
-      "match": "m32|mgl|milkor|grenade launcher|m79",
+      "match": "m32|mgl|milkor|m79|grenade launcher",
       "exclude": [
-        "bd41a09301f04127b873dc3db3829885"
-      ]
+        "bd41a09301f04127b873dc3db3829885",
+        "7d45893beff84cf2a7adb8dc05dbfebf"
+      ],
+      "reject": "xm|m203|underbarrel|m320"
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
@@ -567,10 +586,12 @@
       ],
       "match": "flame ?thrower",
       "exclude": [
-        "e7c1cdba89454ec291e8a5bcaff446ee"
+        "e7c1cdba89454ec291e8a5bcaff446ee",
+        "f754e6703abd45bd9b64fd85105ef12b"
       ],
       "isolate": false,
-      "requireNormal": false
+      "requireNormal": false,
+      "reject": "figur|soldier|statue|\\bman\\b|character|trooper|miniature"
     },
     "weapon_snowball": {
       "query": "snowball",
@@ -580,11 +601,13 @@
       ],
       "match": "snow ?ball",
       "exclude": [
-        "9ad673cabeea457d89df06e6256eb0f7"
+        "9ad673cabeea457d89df06e6256eb0f7",
+        "50206dc78fb8496f8f828682a467d21f"
       ],
       "requireNormal": false,
       "minVerts": 400,
-      "minFaces": 300
+      "minFaces": 300,
+      "reject": "pile|ground|scene|snowman|terrain|landscape"
     },
     "weapon_m2": {
       "query": "m2 browning",
@@ -596,8 +619,10 @@
       ],
       "match": "\\bm2\\b|m2hb|browning|50 ?cal|\\.50",
       "exclude": [
-        "cbd897c1e1554fae9a5302a79ed59640"
-      ]
+        "cbd897c1e1554fae9a5302a79ed59640",
+        "70a737b00d7643978a1884fa026e56c4"
+      ],
+      "reject": "tripod|mount|turret|emplacement|nest"
     }
   },
   "props": {
@@ -866,7 +891,9 @@
       "query": "abandoned city street for games",
       "uid": "0232bce6a27d477c947b6ef4e985fff2",
       "texSize": 2048,
-      "maxMB": 80
+      "maxMB": 80,
+      "scale": 3.2,
+      "groundY": -0.055
     }
   }
 }

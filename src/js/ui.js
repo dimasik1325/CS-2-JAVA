@@ -216,6 +216,7 @@ export const ui = {
       { key: 'cameraMode', label: 'Вид камеры', type: 'select', options: [['first', 'От первого лица'], ['third', 'От третьего лица']] },
       { key: 'resScale', label: 'Масштаб разрешения', type: 'range', min: 0.5, max: 1.5, step: 0.05, pct: true, gfx: true },
       { key: 'antialias', label: 'Сглаживание (MSAA)', type: 'check', gfx: true },
+      { key: 'dynRes', label: 'Динамическое разрешение (стабильные 60 FPS)', type: 'check' },
       { key: 'brightness', label: 'Яркость', type: 'range', min: 0.5, max: 2, step: 0.05, pct: true },
       { key: 'fullscreen', label: 'Полноэкранный режим', type: 'check' },
       { key: 'showFps', label: 'Показывать FPS', type: 'check' },

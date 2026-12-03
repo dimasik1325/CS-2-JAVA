@@ -412,7 +412,7 @@ export class Zombie {
     const p = this.pos;
     const r = this.radius;
     for (const c of G.world.near(p.x, p.z)) {
-      if (c.dead) continue;
+      if (c.dead || c.step) continue;
       if (p.x + r < c.minX || p.x - r > c.maxX || p.z + r < c.minZ || p.z - r > c.maxZ) continue;
       if (p.y > c.h) continue;
       const ox1 = p.x + r - c.minX, ox2 = c.maxX - (p.x - r);

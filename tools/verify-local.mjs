@@ -171,6 +171,51 @@ for (const id of models.PROP_IDS) {
 }
 console.log(`  prop templates locally available: ${tplOk} ok, ${tplMiss} missing`);
 
+// ---------- MAP (готовая карта Sketchfab) ----------
+{
+  const worldMod = await import(pathToFileURL(path.join(root, "src/js/world.js")).href);
+  const { MAP_ID } = await import(pathToFileURL(path.join(root, "src/js/mapworld.js")).href);
+  let mapGltf = null;
+  if (process.env.MAP_FILE) {
+    const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+    const buf = fs.readFileSync(path.resolve(root, process.env.MAP_FILE));
+    mapGltf = await new Promise((res, rej) => new GLTFLoader().parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), "", res, rej));
+  } else if (fs.existsSync(path.join(root, "models", MAP_ID + ".glb"))) {
+    await models.loadCustomModels([MAP_ID]);
+    mapGltf = models.customModels[MAP_ID] || null;
+  }
+  console.log("\n[MAP] Sketchfab map world");
+  if (!mapGltf) console.log("  (map_city.glb нет локально — пропуск)");
+  else {
+    const t0 = Date.now();
+    const mw = buildWorld(new THREE.Scene(), { dynLights: 6, map: mapGltf });
+    const t1 = Date.now();
+    console.log("  mapStats:", JSON.stringify(mw.mapStats), `build=${t1 - t0}ms HALF=${worldMod.HALF}`);
+    if (mw.isMap) ok("world built from Sketchfab map"); else bad("map not used");
+    if (mw.colliders.length > 20) ok(`map colliders = ${mw.colliders.length}`); else bad(`too few map colliders (${mw.colliders.length})`);
+    if (mw.spawnPoints.length >= 30) ok(`map spawnPoints = ${mw.spawnPoints.length}`); else bad(`too few map spawnPoints (${mw.spawnPoints.length})`);
+    if ((mw.mapStats?.reachable || 0) > 300) ok(`reachable area = ${mw.mapStats.reachable} m²`); else bad(`reachable area too small (${mw.mapStats?.reachable})`);
+    if (mw.barrels.length > 0) ok(`map barrels = ${mw.barrels.length}`); else bad("no barrels on map");
+    const st = mw.playerStart;
+    const inside = mw.colliders.some((c) => !c.step && st.x + 0.4 > c.minX && st.x - 0.4 < c.maxX && st.z + 0.4 > c.minZ && st.z - 0.4 < c.maxZ);
+    if (!inside) ok(`player start free (${st.x.toFixed(1)}, ${st.z.toFixed(1)})`); else bad("player start inside collider");
+    const badSpawn = mw.spawnPoints.filter((p) => mw.colliders.some((c) => !c.step && !c.dead && p.x > c.minX && p.x < c.maxX && p.z > c.minZ && p.z < c.maxZ)).length;
+    if (badSpawn === 0) ok("all spawn points outside colliders"); else bad(`${badSpawn} spawn points inside colliders`);
+    // ASCII-превью сетки проходимости (для ручной проверки)
+    const N = mw.N, H = worldMod.HALF, rows = [];
+    const sp = new Set(mw.spawnPoints.map((p) => Math.floor(p.z + H) * N + Math.floor(p.x + H)));
+    const sc = Math.floor(st.z + H) * N + Math.floor(st.x + H);
+    for (let z = 0; z < N; z += 2) {
+      let r = "";
+      for (let x = 0; x < N; x++) { const c = z * N + x; r += c === sc ? "@" : sp.has(c) ? "z" : mw.grid[c] ? (mw.hgrid[c] >= 50 ? " " : "#") : "."; }
+      rows.push(r);
+    }
+    fs.writeFileSync("/tmp/mapgrid.txt", rows.join("\n"));
+    const am = auditWorld(mw);
+    if (am.worldBadOpaque === 0 && am.worldTransWriteDepth === 0) ok("map world materials depth-correct"); else bad(`map world materials bad ${JSON.stringify(am)}`);
+  }
+}
+
 // ---------- WEAPONS ----------
 console.log("\n[WEAPON] buildWeapon for all WEAPONS");
 let wOk = 0, wBad = 0;
@@ -181,6 +226,50 @@ for (const w of WEAPONS) {
   else { wBad++; bad(`buildWeapon(${w.id}) returned no group/muzzle`); }
 }
 if (wBad === 0) ok(`all ${wOk} weapons built with muzzle`); else bad(`${wBad} weapons failed`);
+
+// ---------- GLB-оружие: ориентация (длина по -Z, верх по +Y, ствол спереди и сверху) ----------
+console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
+{
+  let gOk = 0, gWarn = 0;
+  const _p = new THREE.Vector3();
+  for (const w of WEAPONS) {
+    const gl = models.customModels["weapon_" + w.id];
+    if (!gl) { gWarn++; console.log(`  ! ${w.id}: нет GLB`); continue; }
+    const melee = w.cat === "melee";
+    const vm = models.cloneCustomWeapon(gl, w.vmLen || 0.6, "weapon_" + w.id, melee);
+    vm.group.updateMatrixWorld(true);
+    const pts = [];
+    vm.group.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      const pa = o.geometry.attributes.position; const step = Math.max(1, Math.floor(pa.count / 3000));
+      for (let i = 0; i < pa.count; i += step) pts.push(o.getVertexPosition(i, _p).applyMatrix4(o.matrixWorld).clone());
+    });
+    const bb = new THREE.Box3().setFromPoints(pts); const sz = bb.getSize(new THREE.Vector3());
+    const front = pts.filter((p) => p.z < bb.min.z + sz.z * 0.12);
+    const fy = front.reduce((a, p) => a + p.y, 0) / Math.max(1, front.length);
+    const fyRel = (fy - bb.min.y) / Math.max(1e-6, sz.y);
+    const flags = [];
+    const xs = pts.map((p) => p.x).sort((a, b) => a - b), ys = pts.map((p) => p.y).sort((a, b) => a - b);
+    const pq = (arr, q) => arr[Math.floor(q * (arr.length - 1))];
+    const core = `core98=${(pq(xs, 0.99) - pq(xs, 0.01)).toFixed(2)}x${(pq(ys, 0.99) - pq(ys, 0.01)).toFixed(2)}`;
+    if (!(sz.z >= sz.x && sz.z >= sz.y)) flags.push("длина не по Z");
+    if (!melee && !["m60", "m2"].includes(w.id) && sz.x > sz.y * 1.05) flags.push("лежит на боку");
+    if (!melee && w.id !== "snowball" && fyRel < (w.id === "revolver" ? 0.08 : 0.42)) flags.push(`ствол внизу (${fyRel.toFixed(2)})`);
+    const line = `${w.id.padEnd(13)} size=${sz.toArray().map((v) => v.toFixed(2)).join("x")} frontY=${fyRel.toFixed(2)} ${core} orient=${JSON.stringify(models.modelInfo["weapon_" + w.id]?.orient || {})}`;
+    if (flags.length) { gWarn++; console.log("  ! " + line + "  <- " + flags.join(", ")); } else { gOk++; console.log("    " + line); }
+  }
+  if (process.env.RENDER) {
+    const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
+    const ids = process.env.RENDER === "1" ? WEAPONS.map((w) => w.id) : process.env.RENDER.split(",");
+    for (let i = 0; i < ids.length; i += 8) {
+      const chunk = ids.slice(i, i + 8);
+      const objs = chunk.map((id) => { const w = WEAPONS.find((x) => x.id === id); return models.cloneCustomWeapon(models.customModels["weapon_" + id], w.vmLen || 0.6, "weapon_" + id, w.cat === "melee").group; });
+      renderTiles(objs, `/tmp/weapons_${i / 8}.png`, { tile: 240, cols: 4 });
+      console.log(`  render /tmp/weapons_${i / 8}.png: ${chunk.join(", ")}`);
+    }
+  }
+  if (gWarn === 0) ok(`all ${gOk} GLB weapons oriented sanely`); else bad(`${gWarn} GLB weapons need orientation review`);
+}
 
 // ---------- PICKUPS ----------
 console.log("\n[PICKUP] buildPickup");
@@ -215,6 +304,36 @@ for (const o of PLAYER_OUTFITS) {
   else { rigBad++; bad(`melee swing too small for ${o.id}: ${disp.toFixed(3)}`); }
 }
 if (rigBad === 0) ok(`3P rig melee swing OK for ${rigOk} outfits`); else bad(`${rigBad} rigs failed swing`);
+// точное зеркало G.thirdPersonState(): размах рукояти ножа > 0.4, кончика ножа > 0.8, кончика катаны > 1.5
+{
+  const measureSwing = (av, wDef) => {
+    av.setWeapon(wDef);
+    av.update(0, { speed: 0, pitch: 0 });
+    av.root.updateMatrixWorld(true);
+    const gP = [], tP = [];
+    av.triggerAction("melee", wDef);
+    for (let i = 0; i < 26; i++) {
+      av.update(0.02, { speed: 0, pitch: 0 });
+      av.root.updateMatrixWorld(true);
+      gP.push(av.weaponMount.getWorldPosition(new THREE.Vector3()));
+      tP.push(av.muzzle.getWorldPosition(new THREE.Vector3()));
+    }
+    let gMax = 0, tMax = 0;
+    for (let i = 0; i < tP.length; i++) for (let j = i + 1; j < tP.length; j++) { gMax = Math.max(gMax, gP[i].distanceTo(gP[j])); tMax = Math.max(tMax, tP[i].distanceTo(tP[j])); }
+    return { gMax, tMax };
+  };
+  const wKat = WEAPONS.find((w) => w.id === "katana");
+  let spanBad = 0;
+  for (const o of PLAYER_OUTFITS) {
+    if (!loaded.includes("player_" + o.id)) continue;
+    const av = models.clonePlayerModel(o, 1.78);
+    const k = measureSwing(av, wKnife), kt = measureSwing(av, wKat);
+    const okk = k.gMax > 0.4 && k.tMax > 0.8 && kt.tMax > 1.5;
+    console.log(`    ${o.id.padEnd(10)} knifeGrip=${k.gMax.toFixed(3)} knifeTip=${k.tMax.toFixed(3)} katanaTip=${kt.tMax.toFixed(3)} ${okk ? "" : "<-- FAIL"}`);
+    if (!okk) spanBad++;
+  }
+  if (spanBad === 0) ok("melee swing spans (CI meleeAnimOk) OK"); else bad(`${spanBad} outfits fail CI meleeAnimOk`);
+}
 
 // ---------- MAT-CHECK (mirrors G.materialAudit) ----------
 // production render range: near 0.22, far = max(360, viewDist+150); default viewDist ~200 -> far 360
