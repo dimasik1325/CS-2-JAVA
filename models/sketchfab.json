@@ -147,7 +147,8 @@
         "bee6931856084cd4886b2901226bca6a",
         "778d3dfe4cc549dd93c9bdc5ad78a420"
       ],
-      "reject": "dragon|oni|demon|fantasy"
+      "reject": "dragon|oni|demon|fantasy",
+      "hide": "Plane_Sign|podstav|Scrab|Blade\\.?003"
     },
     "weapon_sledgehammer": {
       "query": "sledgehammer",
@@ -269,7 +270,8 @@
         "ddbe56cd82614ce3bac4f64ff38c3afd",
         "48ea3c70f68449baa3e88752834f308c"
       ],
-      "reject": "exploded|parts|disassembl|kit"
+      "reject": "exploded|parts|disassembl|kit",
+      "hide": "bullet|^Mac-10_Mac|^Firerate_button_Mac|^outer_frame_handle_Mac|^Stock_Mac|^stock_bars|^trigger__|^Magazine_Mac"
     },
     "weapon_mp5": {
       "query": "mp5",

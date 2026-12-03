@@ -258,6 +258,7 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
     const line = `${w.id.padEnd(13)} size=${sz.toArray().map((v) => v.toFixed(2)).join("x")} frontY=${fyRel.toFixed(2)} ${core} orient=${JSON.stringify(models.modelInfo["weapon_" + w.id]?.orient || {})}`;
     if (flags.length) { gWarn++; console.log("  ! " + line + "  <- " + flags.join(", ")); } else { gOk++; console.log("    " + line); }
   }
+  if (process.env.NAMES) for (const id of process.env.NAMES.split(",")) { const nm = []; models.customModels["weapon_" + id].scene.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); nm.push(`${o.name}[${o.parent?.name}] ${s.x.toFixed(2)}x${s.y.toFixed(2)}x${s.z.toFixed(2)}`); } }); console.log("  NAMES", id, nm.join(" | ")); }
   if (process.env.RENDER) {
     const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
     const ids = process.env.RENDER === "1" ? WEAPONS.map((w) => w.id) : process.env.RENDER.split(",");
