@@ -1,7 +1,0 @@
-{
-  "queries": ["uzi", "imi uzi", "mini uzi", "uzi smg", "uzi submachine gun", "rpg-7", "rpg7", "rpg 7 launcher", "rpg-7 rocket launcher", "rpg grenade launcher"],
-  "minFaces": 1500,
-  "maxFaces": 250000,
-  "maxBytes": 120000000,
-  "limit": 80
-}

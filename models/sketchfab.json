@@ -326,7 +326,7 @@
     },
     "weapon_uzi": {
       "query": "uzi",
-      "uid": "",
+      "uid": "6d997976cf5845b48c6e8b7495b3551b",
       "fallback": [
         "imi uzi",
         "mac 10",
@@ -335,20 +335,13 @@
       "match": "uzi|mac[- ]?1[01]",
       "exclude": [
         "ddbe56cd82614ce3bac4f64ff38c3afd",
-        "48ea3c70f68449baa3e88752834f308c"
+        "48ea3c70f68449baa3e88752834f308c",
+        "73266e9f1eb949b69a3ab11d8f636048"
       ],
       "reject": "exploded|parts|disassembl|kit",
-      "hide": "bullet|^Mac-10_Mac|^Firerate_button_Mac|^outer_frame_handle_Mac|^Stock_Mac|^stock_bars|^trigger__|^Magazine_Mac",
-      "anim": true,
-      "animQuery": [
-        "uzi reload",
-        "uzi reload animation",
-        "uzi fps animation",
-        "uzi animated",
-        "mac 10 reload",
-        "mac 10 reload animation"
-      ],
-      "reloadAnim": false
+      "anim": false,
+      "reloadAnim": false,
+      "maxMB": 120
     },
     "weapon_mp5": {
       "query": "mp5",
@@ -816,26 +809,19 @@
     },
     "weapon_rpg": {
       "query": "rpg-7",
-      "uid": "",
+      "uid": "1cebe4e79cf14e5bb8ed57a134c6bd02",
       "fallback": [
         "rpg 7 launcher",
         "rpg7"
       ],
       "match": "rpg",
       "exclude": [
-        "99c0af8a1803490a86edc48cd3bfc700"
+        "99c0af8a1803490a86edc48cd3bfc700",
+        "f2bef085e0164a34a4b090c73dcdc3f5"
       ],
-      "anim": true,
-      "animQuery": [
-        "rpg-7 reload",
-        "rpg-7 reload animation",
-        "rpg-7 fps animation",
-        "rpg-7 animated",
-        "rpg 7 reload",
-        "rpg 7 reload animation"
-      ],
-      "animAnyPart": true,
-      "reloadAnim": false
+      "anim": false,
+      "reloadAnim": false,
+      "maxMB": 120
     },
     "weapon_m32": {
       "query": "m32 grenade launcher",
