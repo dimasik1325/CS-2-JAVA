@@ -1246,7 +1246,6 @@
       "uid": "56002f4a388745388911a45cf677a7a2",
       "texSize": 1024,
       "maxMB": 200,
-      "roofBlock": 6,
       "noCollide": "Foliage",
       "opaqueGlass": "glass"
     }

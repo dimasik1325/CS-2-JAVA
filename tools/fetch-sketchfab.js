@@ -214,8 +214,9 @@ async function gatherCandidates(entry, kind, name) {
   return out;
 }
 
-function optimize(src, dst, texSize, rawStats) {
-  const canSimplify = rawStats && rawStats.skins === 0 && rawStats.verts > 34000;
+function optimize(src, dst, texSize, rawStats, noSimplify = false) {
+  // карты НЕ упрощаем: упрощение до ~26k вершин съедает стены домов (остаются «висящие» перекрытия)
+  const canSimplify = !noSimplify && rawStats && rawStats.skins === 0 && rawStats.verts > 34000;
   const targetRatio = canSimplify ? Math.max(0.18, Math.min(0.75, 26000 / rawStats.verts)).toFixed(3) : null;
   const cli = path.join(ROOT, 'node_modules', '@gltf-transform', 'cli', 'bin', 'cli.js');
   const args = [
@@ -319,7 +320,7 @@ async function main() {
             }
             const isHeroTex = kind === 'zombies' || kind === 'players' || kind === 'weapons' || /^prop_(house|building|ruin|warehouse|gas|helicopter|bus|car_)/.test(name);
             const texSize = entry.texSize || (kind === 'maps' ? 2048 : isHeroTex ? 1024 : 512);
-            optimize(raw, out, texSize, check);
+            optimize(raw, out, texSize, check, kind === 'maps' || !!entry.noSimplify);
             postProcess(out, entry);
             fs.rmSync(raw, { force: true });
             if (prev) used.delete(prev.uid);

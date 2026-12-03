@@ -1577,35 +1577,5 @@
     "license": "CC Attribution",
     "sizeKB": 1322,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_postwar": {
-    "uid": "30b694d1a4074855a1116a15a0f75731",
-    "name": "Postwar City - Exterior Scene",
-    "author": "Aurélien Martel",
-    "authorUrl": "https://sketchfab.com/aurelien_martel",
-    "url": "https://sketchfab.com/models/30b694d1a4074855a1116a15a0f75731",
-    "license": "CC Attribution",
-    "sizeKB": 6664,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_oldstreet": {
-    "uid": "fe1dbb99de9c42bbad72797bb271c211",
-    "name": "Old street",
-    "author": "Pasha",
-    "authorUrl": "https://sketchfab.com/Pasha.",
-    "url": "https://sketchfab.com/models/fe1dbb99de9c42bbad72797bb271c211",
-    "license": "CC Attribution",
-    "sizeKB": 8168,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_newyork": {
-    "uid": "56002f4a388745388911a45cf677a7a2",
-    "name": "Procedural City 3",
-    "author": "abhayexe",
-    "authorUrl": "https://sketchfab.com/abhayexe",
-    "url": "https://sketchfab.com/models/56002f4a388745388911a45cf677a7a2",
-    "license": "Free Standard",
-    "sizeKB": 13081,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }
