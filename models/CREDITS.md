@@ -24,7 +24,7 @@
 | weapon_ak47 | [AKM reload animation](https://sketchfab.com/models/5e5b027e946c45658eea4342876645f8) | [Vlasov Daniil](https://sketchfab.com/dan741vlasov) | CC Attribution |
 | weapon_m4a1 | [RIFLE | M4A1-S Weapon Model (CS2)](https://sketchfab.com/models/4ced85fd77e04b71ade5ab11cb28c529) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
 | weapon_awp | [RIFLE | AWP (Black Version) Weapon Model (CS2)](https://sketchfab.com/models/4fdba3983d8b4039b5110e7d65df67a7) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
-| weapon_rpg | [RPG7 / Blender - Substance Painter](https://sketchfab.com/models/1cebe4e79cf14e5bb8ed57a134c6bd02) | [Satisfaction](https://sketchfab.com/poilpi54) | CC Attribution |
+| weapon_rpg | [RPG7](https://sketchfab.com/models/ba38024def3449eda57261d43ecab7db) | [m7md_3bdh](https://sketchfab.com/m7md_3bdh) | CC Attribution |
 | weapon_flamethrower | [flamethrower Animated](https://sketchfab.com/models/642643c436914386b7f4c662246a9cd9) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | zombie_police | [Thriller zombie police](https://sketchfab.com/models/86e3d6cf08084e69985ed2df1744e372) | [snake2881](https://sketchfab.com/snake2881) | CC Attribution |
 | zombie_skeleton | [Skeleton Lord](https://sketchfab.com/models/a3f7b44275cf4c489ad62c535268ac16) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
@@ -35,7 +35,7 @@
 | weapon_m9 | [heavy pistol animated](https://sketchfab.com/models/b7c78c533ced40cd986c44594b778ed6) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_vector | [Kriss Vector Animated( Free)](https://sketchfab.com/models/54530c888cfd4ae7aab3c3852b229c7e) | [BarcodeGames](https://sketchfab.com/barcodegames) | CC Attribution |
 | weapon_cz75 | [pistol animated](https://sketchfab.com/models/cbe1e14b09094a09b8b59deca84e2922) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
-| weapon_saiga12 | [Saiga 12](https://sketchfab.com/models/15b495fd2f9344ff9bd35a77628844d7) | [German Huskey](https://sketchfab.com/migueld1994) | CC Attribution |
+| weapon_saiga12 | [FPS Saiga animations](https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4) | [Cransh](https://sketchfab.com/ccransh) | CC Attribution |
 | weapon_mp7 | [fps animated smg](https://sketchfab.com/models/ea3dad7478624495a5a46f40127b0579) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_snowball | [Snow Ball from Fall Guys](https://sketchfab.com/models/677726e87f18476db850105fe487842c) | [lukus1](https://sketchfab.com/lukus1) | CC Attribution |
 | weapon_m2 | [M2 browning](https://sketchfab.com/models/63062e60f98a4818a218383968f593d3) | [emilevdb](https://sketchfab.com/emilevdb) | CC Attribution |
@@ -65,7 +65,7 @@
 | weapon_sks | [Rifle Animated](https://sketchfab.com/models/55e18a2851ba4a23a207015decdbe260) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_mosin | [sniper animated](https://sketchfab.com/models/04f3b1160fb84c159030bec4e21b3780) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_dragunov | [sniper animated](https://sketchfab.com/models/eae1ba5b43ae4bc89b0647fb5d8a2d27) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
-| weapon_barrett | [Beretta M107 (Substance Painter)](https://sketchfab.com/models/d91872f9ad9a4bb0ae9a1b3b94de16d2) | [Pieter Ferreira](https://sketchfab.com/Badboy17Aiden) | CC Attribution |
+| weapon_barrett | [Heavy Sniper Rifle](https://sketchfab.com/models/ff516fd86b334cb2b73882f78ff3234d) | [tnnv](https://sketchfab.com/tnnv) | CC Attribution |
 | weapon_m60 | [M60 Light Machine Gun](https://sketchfab.com/models/cbf408387dc94a30abe11afb3698ac13) | [Pieter Ferreira](https://sketchfab.com/Badboy17Aiden) | CC Attribution |
 | weapon_minigun | [Minigun animated](https://sketchfab.com/models/e5dbbb2d2e594ebfac33d82d65a97380) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_m32 | [XB-28 Bullpup Grenade Launcher](https://sketchfab.com/models/2ff954a6b5724049be380710b1ece917) | [Smokahontas](https://sketchfab.com/Smokahontas) | CC Attribution |
@@ -79,7 +79,7 @@
 | prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
 | prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
 | prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
-| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
+| prop_bus | [Old Soviet Bus Stop](https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d) | [Coozy](https://sketchfab.com/GameDevNick) | CC Attribution |
 | prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
 | prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
 | prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |

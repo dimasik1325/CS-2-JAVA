@@ -2677,26 +2677,34 @@
     ]
   },
   "prop_bus.glb": {
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "extensionsUsed": [
-      "EXT_texture_webp",
-      "KHR_materials_clearcoat"
+      "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 8,
+    "materialCount": 5,
     "materials": [
       {
-        "name": "Body",
+        "name": "base",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "roof",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "roughnessFactor": 0.5640989657598154
+          "roughnessFactor": 0.602535788142162
         }
       },
       {
-        "name": "Windows",
+        "name": "metal",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2705,17 +2713,7 @@
         }
       },
       {
-        "name": "Trim",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "roughnessFactor": 0.9132061242020992
-        }
-      },
-      {
-        "name": "Headlights",
+        "name": "glass",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2724,38 +2722,9 @@
         }
       },
       {
-        "name": "Indicator",
+        "name": "seat",
         "hasSpecGloss": false,
         "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Brakelights",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Wheels",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false
-        }
-      },
-      {
-        "name": "Chrome",
-        "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_clearcoat"
-        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
@@ -3764,45 +3733,30 @@
     ]
   },
   "weapon_barrett.glb": {
-    "sizeKB": 3276,
+    "sizeKB": 1329,
     "extensionsUsed": [
-      "EXT_texture_webp",
-      "KHR_materials_specular"
+      "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 3,
+    "materialCount": 2,
     "materials": [
       {
-        "name": "Barrel",
+        "name": "M_LayeredMaterial",
         "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
+        "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
         }
       },
       {
-        "name": "Base_Gun",
+        "name": "ScopeGlass",
         "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
+        "extensions": [],
         "specGloss": null,
         "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Scope",
-        "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
+          "baseColorTexture": false,
+          "roughnessFactor": 0.1050729924788258
         }
       }
     ]
@@ -4590,16 +4544,15 @@
     ]
   },
   "weapon_rpg.glb": {
-    "sizeKB": 1352,
+    "sizeKB": 1058,
     "extensionsUsed": [
-      "EXT_texture_webp",
-      "KHR_materials_specular"
+      "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 3,
+    "materialCount": 4,
     "materials": [
       {
-        "name": "Rocket_MAT",
+        "name": "black_metal",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -4608,22 +4561,29 @@
         }
       },
       {
-        "name": "Metal_MAT",
+        "name": "wood",
         "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
+        "extensions": [],
         "specGloss": null,
         "pbr": {
-          "baseColorTexture": true
+          "baseColorTexture": true,
+          "metallicFactor": 0
         }
       },
       {
-        "name": "Wood_MAT",
+        "name": "Material.001",
         "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
@@ -4632,7 +4592,7 @@
     ]
   },
   "weapon_saiga12.glb": {
-    "sizeKB": 424,
+    "sizeKB": 3142,
     "extensionsUsed": [
       "EXT_texture_webp"
     ],
@@ -4640,25 +4600,22 @@
     "materialCount": 2,
     "materials": [
       {
-        "name": "Tex_0010_1_dds",
+        "name": "arms",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.6
+          "metallicFactor": 0
         }
       },
       {
-        "name": "Tex_0012_1_dds",
+        "name": "Material_25",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.6
+          "baseColorTexture": true
         }
       }
     ]

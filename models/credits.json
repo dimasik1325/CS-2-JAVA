@@ -507,14 +507,35 @@
     }
   },
   "weapon_rpg": {
-    "uid": "1cebe4e79cf14e5bb8ed57a134c6bd02",
-    "name": "RPG7 / Blender - Substance Painter",
-    "author": "Satisfaction",
-    "authorUrl": "https://sketchfab.com/poilpi54",
-    "url": "https://sketchfab.com/models/1cebe4e79cf14e5bb8ed57a134c6bd02",
+    "uid": "ba38024def3449eda57261d43ecab7db",
+    "name": "RPG7",
+    "author": "m7md_3bdh",
+    "authorUrl": "https://sketchfab.com/m7md_3bdh",
+    "url": "https://sketchfab.com/models/ba38024def3449eda57261d43ecab7db",
     "license": "CC Attribution",
-    "sizeKB": 1352,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+    "sizeKB": 1058,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
+    "anim": {
+      "clips": [
+        {
+          "name": "inspect",
+          "dur": 7.83
+        },
+        {
+          "name": "shoot",
+          "dur": 0.75
+        },
+        {
+          "name": "shoot_relaod",
+          "dur": 3.04
+        }
+      ],
+      "parts": [
+        "trigger_1"
+      ],
+      "mags": [],
+      "armRig": false
+    }
   },
   "weapon_flamethrower": {
     "uid": "642643c436914386b7f4c662246a9cd9",
@@ -695,15 +716,44 @@
     }
   },
   "weapon_saiga12": {
-    "uid": "15b495fd2f9344ff9bd35a77628844d7",
-    "name": "Saiga 12",
-    "author": "German Huskey",
-    "authorUrl": "https://sketchfab.com/migueld1994",
-    "url": "https://sketchfab.com/models/15b495fd2f9344ff9bd35a77628844d7",
+    "uid": "8c911e4dbe9145dfaf7b269bb351f6b4",
+    "name": "FPS Saiga animations",
+    "author": "Cransh",
+    "authorUrl": "https://sketchfab.com/ccransh",
+    "url": "https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4",
     "license": "CC Attribution",
-    "sizeKB": 424,
+    "sizeKB": 3142,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "animTried": "{\"q\":[\"saiga 12 reload\",\"saiga 12 reload animation\",\"saiga 12 fps animation\",\"saiga 12 animated\",\"saiga reload\",\"saiga reload animation\"],\"m\":\"saiga[- ]?12|saiga shotgun|vepr[- ]?12\",\"r\":\"9 ?mm|carbine|rifle\",\"x\":2,\"v\":2}"
+    "anim": {
+      "clips": [
+        {
+          "name": "Armature|Saiga_Idle",
+          "dur": 1.98
+        },
+        {
+          "name": "Armature|Saiga_Walk",
+          "dur": 0.65
+        },
+        {
+          "name": "Armature|Saiga_Fire",
+          "dur": 0.32
+        },
+        {
+          "name": "Armature|Saiga_Reload_Fast",
+          "dur": 1.98
+        },
+        {
+          "name": "Armature|Saiga_Reload_Full",
+          "dur": 2.32
+        }
+      ],
+      "parts": [
+        "Trigger_060",
+        "Safety_061"
+      ],
+      "mags": [],
+      "armRig": false
+    }
   },
   "weapon_mp7": {
     "uid": "ea3dad7478624495a5a46f40127b0579",
@@ -1256,15 +1306,30 @@
     }
   },
   "weapon_barrett": {
-    "uid": "d91872f9ad9a4bb0ae9a1b3b94de16d2",
-    "name": "Beretta M107 (Substance Painter)",
-    "author": "Pieter Ferreira",
-    "authorUrl": "https://sketchfab.com/Badboy17Aiden",
-    "url": "https://sketchfab.com/models/d91872f9ad9a4bb0ae9a1b3b94de16d2",
+    "uid": "ff516fd86b334cb2b73882f78ff3234d",
+    "name": "Heavy Sniper Rifle",
+    "author": "tnnv",
+    "authorUrl": "https://sketchfab.com/tnnv",
+    "url": "https://sketchfab.com/models/ff516fd86b334cb2b73882f78ff3234d",
     "license": "CC Attribution",
-    "sizeKB": 3276,
+    "sizeKB": 1329,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "animTried": "{\"q\":[\"barrett m82 reload\",\"barrett m82 reload animation\",\"barrett m82 fps animation\",\"barrett m82 animated\",\"barrett reload\",\"barrett reload animation\"],\"m\":\"barrett|m82|m107\",\"r\":\"case|box|crate|m468|mrad\",\"x\":2,\"v\":2}"
+    "anim": {
+      "clips": [
+        {
+          "name": "Armature|PreviewAnim",
+          "dur": 1.97
+        }
+      ],
+      "parts": [
+        "Bolt_01",
+        "Bullet_04"
+      ],
+      "mags": [
+        "Bullet_04"
+      ],
+      "armRig": false
+    }
   },
   "weapon_m60": {
     "uid": "cbf408387dc94a30abe11afb3698ac13",
@@ -1439,13 +1504,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "7acca98c959a4740b5aa8a42647dfc58",
-    "name": "Abandoned Old Bus",
-    "author": "dylanheyes",
-    "authorUrl": "https://sketchfab.com/dylanheyes",
-    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
+    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
+    "name": "Old Soviet Bus Stop",
+    "author": "Coozy",
+    "authorUrl": "https://sketchfab.com/GameDevNick",
+    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
     "license": "CC Attribution",
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
