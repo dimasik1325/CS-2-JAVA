@@ -130,13 +130,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_machete": {
-    "uid": "489e7231712a4c008bdc7a6cc4da06cc",
-    "name": "Kukri + Skins",
-    "author": "ELIZION",
-    "authorUrl": "https://sketchfab.com/ELIZION",
-    "url": "https://sketchfab.com/models/489e7231712a4c008bdc7a6cc4da06cc",
+    "uid": "e3e3efb43edd4257afca9ee227c5299e",
+    "name": "Barcode Machete",
+    "author": "Milacetious",
+    "authorUrl": "https://sketchfab.com/milacetious",
+    "url": "https://sketchfab.com/models/e3e3efb43edd4257afca9ee227c5299e",
     "license": "CC Attribution",
-    "sizeKB": 1001,
+    "sizeKB": 1407,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_deagle": {
@@ -230,13 +230,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_flamethrower": {
-    "uid": "f754e6703abd45bd9b64fd85105ef12b",
-    "name": "FlameThrower",
-    "author": "lucasvargas",
-    "authorUrl": "https://sketchfab.com/lucasvargas",
-    "url": "https://sketchfab.com/models/f754e6703abd45bd9b64fd85105ef12b",
+    "uid": "642643c436914386b7f4c662246a9cd9",
+    "name": "flamethrower Animated",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/642643c436914386b7f4c662246a9cd9",
     "license": "CC Attribution",
-    "sizeKB": 553,
+    "sizeKB": 1340,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "zombie_police": {
@@ -290,13 +290,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":0.75,\"s\":0.85}"
   },
   "weapon_chainsaw": {
-    "uid": "8a4a79a4d9644d5ca2b00d8404bc6f90",
-    "name": "Chainsaw sword",
-    "author": "Zbrojmistrz",
-    "authorUrl": "https://sketchfab.com/zbrojmistrz",
-    "url": "https://sketchfab.com/models/8a4a79a4d9644d5ca2b00d8404bc6f90",
+    "uid": "2c0d25112fbb4a2c9dc5610dd8a30dab",
+    "name": "Animated Chainsaw",
+    "author": "ChoochooLi Models",
+    "authorUrl": "https://sketchfab.com/ChoochooLi-sketchfab",
+    "url": "https://sketchfab.com/models/2c0d25112fbb4a2c9dc5610dd8a30dab",
     "license": "CC Attribution",
-    "sizeKB": 1250,
+    "sizeKB": 2133,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m9": {
@@ -330,13 +330,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_saiga12": {
-    "uid": "3d031dfeb2ad45beb19e89977225a631",
-    "name": "Saiga-9mm",
-    "author": "rwroclav",
-    "authorUrl": "https://sketchfab.com/rwroclav",
-    "url": "https://sketchfab.com/models/3d031dfeb2ad45beb19e89977225a631",
+    "uid": "15b495fd2f9344ff9bd35a77628844d7",
+    "name": "Saiga 12",
+    "author": "German Huskey",
+    "authorUrl": "https://sketchfab.com/migueld1994",
+    "url": "https://sketchfab.com/models/15b495fd2f9344ff9bd35a77628844d7",
     "license": "CC Attribution",
-    "sizeKB": 1934,
+    "sizeKB": 424,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_mp7": {
@@ -350,23 +350,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_snowball": {
-    "uid": "50206dc78fb8496f8f828682a467d21f",
-    "name": "Snowball",
-    "author": "brundolf",
-    "authorUrl": "https://sketchfab.com/brundolf",
-    "url": "https://sketchfab.com/models/50206dc78fb8496f8f828682a467d21f",
+    "uid": "677726e87f18476db850105fe487842c",
+    "name": "Snow Ball from Fall Guys",
+    "author": "lukus1",
+    "authorUrl": "https://sketchfab.com/lukus1",
+    "url": "https://sketchfab.com/models/677726e87f18476db850105fe487842c",
     "license": "CC Attribution",
-    "sizeKB": 262,
+    "sizeKB": 812,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m2": {
-    "uid": "70a737b00d7643978a1884fa026e56c4",
-    "name": "M2 Browning Machine Gun",
-    "author": "Ajay Kumar",
-    "authorUrl": "https://sketchfab.com/arvansajay",
-    "url": "https://sketchfab.com/models/70a737b00d7643978a1884fa026e56c4",
+    "uid": "63062e60f98a4818a218383968f593d3",
+    "name": "M2 browning",
+    "author": "emilevdb",
+    "authorUrl": "https://sketchfab.com/emilevdb",
+    "url": "https://sketchfab.com/models/63062e60f98a4818a218383968f593d3",
     "license": "CC Attribution",
-    "sizeKB": 2893,
+    "sizeKB": 787,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_house_1": {
@@ -490,13 +490,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_katana": {
-    "uid": "778d3dfe4cc549dd93c9bdc5ad78a420",
-    "name": "Dragon katana \"Oni koroshi\"",
-    "author": "Sky_Hunter",
-    "authorUrl": "https://sketchfab.com/Sky_Hunter",
-    "url": "https://sketchfab.com/models/778d3dfe4cc549dd93c9bdc5ad78a420",
+    "uid": "faf3427097d84f69851ee507a2f8eff9",
+    "name": "Katanas",
+    "author": "LP Cupcake",
+    "authorUrl": "https://sketchfab.com/Andrewlxlxl99",
+    "url": "https://sketchfab.com/models/faf3427097d84f69851ee507a2f8eff9",
     "license": "CC Attribution",
-    "sizeKB": 2019,
+    "sizeKB": 1318,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_sledgehammer": {
@@ -530,13 +530,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_uzi": {
-    "uid": "48ea3c70f68449baa3e88752834f308c",
-    "name": "MAC-10 - Game ready model",
+    "uid": "35472ec3481c48e7950fb2276d197858",
+    "name": "Mac-10 modified - Game ready",
     "author": "UnFy KilianZ",
     "authorUrl": "https://sketchfab.com/UnFyKilianZ",
-    "url": "https://sketchfab.com/models/48ea3c70f68449baa3e88752834f308c",
+    "url": "https://sketchfab.com/models/35472ec3481c48e7950fb2276d197858",
     "license": "CC Attribution",
-    "sizeKB": 929,
+    "sizeKB": 1905,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_pump": {
@@ -630,13 +630,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_barrett": {
-    "uid": "69d12bfd535248838e245afb66f94836",
-    "name": "Barrett M82 .50 BMG sniper rifle.",
-    "author": "Aid",
-    "authorUrl": "https://sketchfab.com/aid2901",
-    "url": "https://sketchfab.com/models/69d12bfd535248838e245afb66f94836",
+    "uid": "d91872f9ad9a4bb0ae9a1b3b94de16d2",
+    "name": "Beretta M107 (Substance Painter)",
+    "author": "Pieter Ferreira",
+    "authorUrl": "https://sketchfab.com/Badboy17Aiden",
+    "url": "https://sketchfab.com/models/d91872f9ad9a4bb0ae9a1b3b94de16d2",
     "license": "CC Attribution",
-    "sizeKB": 1851,
+    "sizeKB": 3276,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m60": {
@@ -660,13 +660,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m32": {
-    "uid": "7d45893beff84cf2a7adb8dc05dbfebf",
-    "name": "Grenade Launcher",
-    "author": "Euan Mitchell",
-    "authorUrl": "https://sketchfab.com/tigg",
-    "url": "https://sketchfab.com/models/7d45893beff84cf2a7adb8dc05dbfebf",
+    "uid": "f1309916894a45e3ae6eb24f17f728d4",
+    "name": "M79 Grenade Launcher",
+    "author": "denis1.eremin",
+    "authorUrl": "https://sketchfab.com/denis1.eremin",
+    "url": "https://sketchfab.com/models/f1309916894a45e3ae6eb24f17f728d4",
     "license": "CC Attribution",
-    "sizeKB": 826,
+    "sizeKB": 727,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_house_2": {
@@ -770,13 +770,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
-    "name": "Old Soviet Bus Stop",
-    "author": "Coozy",
-    "authorUrl": "https://sketchfab.com/GameDevNick",
-    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
+    "uid": "7acca98c959a4740b5aa8a42647dfc58",
+    "name": "Abandoned Old Bus",
+    "author": "dylanheyes",
+    "authorUrl": "https://sketchfab.com/dylanheyes",
+    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
     "license": "CC Attribution",
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
