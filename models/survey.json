@@ -1,0 +1,101 @@
+{
+ "groups": [
+  {
+   "cat": "aa12",
+   "animated": true,
+   "queries": [
+    "aa12",
+    "aa-12",
+    "aa12 reload",
+    "auto assault 12",
+    "aa12 shotgun fps",
+    "atchisson shotgun"
+   ],
+   "pages": 2,
+   "limit": 22,
+   "inspect": true,
+   "inspectMB": 90
+  },
+  {
+   "cat": "saiga",
+   "animated": true,
+   "queries": [
+    "saiga 12",
+    "saiga",
+    "saiga-12k",
+    "vepr 12",
+    "saiga fps animation",
+    "saiga shotgun reload"
+   ],
+   "pages": 2,
+   "limit": 22,
+   "inspect": true,
+   "inspectMB": 90
+  },
+  {
+   "cat": "barrett",
+   "animated": true,
+   "queries": [
+    "barrett",
+    "barrett m82",
+    "m82a1",
+    "m107",
+    "barrett reload",
+    "50 cal sniper rifle animated",
+    "anti materiel rifle fps"
+   ],
+   "pages": 2,
+   "limit": 22,
+   "inspect": true,
+   "inspectMB": 90
+  },
+  {
+   "cat": "m60",
+   "animated": true,
+   "queries": [
+    "m60",
+    "m60 machine gun",
+    "m60e4",
+    "m60 reload",
+    "lmg reload fps",
+    "machine gun reload animation"
+   ],
+   "pages": 2,
+   "limit": 22,
+   "inspect": true,
+   "inspectMB": 90
+  },
+  {
+   "cat": "rpg",
+   "animated": true,
+   "queries": [
+    "rpg-7",
+    "rpg7",
+    "rpg 7 reload",
+    "rpg7 fps",
+    "rocket launcher reload",
+    "rpg launcher animated"
+   ],
+   "pages": 2,
+   "limit": 22,
+   "inspect": true,
+   "inspectMB": 90
+  },
+  {
+   "cat": "m2",
+   "animated": true,
+   "queries": [
+    "browning m2",
+    "m2 browning",
+    "m2hb",
+    "50 cal machine gun",
+    "heavy machine gun animated",
+    "browning machine gun"
+   ],
+   "pages": 2,
+   "limit": 22,
+   "inspect": true,
+   "inspectMB": 90
+  }
+ ]
+}

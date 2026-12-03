@@ -1,10 +1,10 @@
 // Настройки игры и сохранение прогресса (localStorage)
 
 export const GRAPHICS_PRESETS = {
-  low:    { resScale: 0.6,  shadows: false, shadowRes: 512,  antialias: false, viewDist: 70,  particles: 0.35, bloodDecals: false, dynLights: false, maxZombies: 18, postfx: false, bloom: false, ao: false },
-  medium: { resScale: 0.85, shadows: true,  shadowRes: 1024, antialias: false, viewDist: 100, particles: 0.65, bloodDecals: true,  dynLights: true,  maxZombies: 24, postfx: true,  bloom: true,  ao: false },
-  high:   { resScale: 1.0,  shadows: true,  shadowRes: 2048, antialias: true,  viewDist: 140, particles: 1.0,  bloodDecals: true,  dynLights: true,  maxZombies: 30, postfx: true,  bloom: true,  ao: false },
-  ultra:  { resScale: 1.25, shadows: true,  shadowRes: 4096, antialias: true,  viewDist: 180, particles: 1.5,  bloodDecals: true,  dynLights: true,  maxZombies: 36, postfx: true,  bloom: true,  ao: true },
+  low:    { resScale: 0.6,  shadows: false, shadowRes: 512,  antialias: false, viewDist: 70,  particles: 0.35, bloodDecals: false, dynLights: false, maxZombies: 18, postfx: false, bloom: false, ao: false, motionBlur: false },
+  medium: { resScale: 0.85, shadows: true,  shadowRes: 1024, antialias: false, viewDist: 100, particles: 0.65, bloodDecals: true,  dynLights: true,  maxZombies: 24, postfx: true,  bloom: true,  ao: false, motionBlur: false },
+  high:   { resScale: 1.0,  shadows: true,  shadowRes: 2048, antialias: true,  viewDist: 140, particles: 1.0,  bloodDecals: true,  dynLights: true,  maxZombies: 30, postfx: true,  bloom: true,  ao: false, motionBlur: true },
+  ultra:  { resScale: 1.25, shadows: true,  shadowRes: 4096, antialias: true,  viewDist: 180, particles: 1.5,  bloodDecals: true,  dynLights: true,  maxZombies: 36, postfx: true,  bloom: true,  ao: true, motionBlur: true },
 };
 
 export const IS_MOBILE_DEVICE = typeof window !== 'undefined' && (
@@ -36,6 +36,8 @@ const DEFAULTS = {
   quality: INITIAL_QUALITY,
   ...GRAPHICS_PRESETS[INITIAL_QUALITY],
   brightness: 1.0,
+  resolution: 'auto', // ширина кадра в px или 'auto'
+  motionBlurAmt: 0.7,
   showFps: false,
   dynRes: true,
   fullscreen: true,
@@ -69,7 +71,7 @@ export const settings = load('zs_settings_v1', DEFAULTS);
 try {
   const raw = JSON.parse(localStorage.getItem('zs_settings_v1') || '{}');
   const P = GRAPHICS_PRESETS[settings.quality] || (settings.resScale <= 0.7 ? GRAPHICS_PRESETS.low : null);
-  if (P) for (const k of ['postfx', 'bloom', 'ao']) if (!(k in raw)) settings[k] = P[k];
+  if (P) for (const k of ['postfx', 'bloom', 'ao', 'motionBlur']) if (!(k in raw)) settings[k] = P[k];
 } catch (e) { /* нет storage */ }
 export function saveSettings() { localStorage.setItem('zs_settings_v1', JSON.stringify(settings)); }
 export function resetSettings() { Object.assign(settings, structuredClone(DEFAULTS)); saveSettings(); }

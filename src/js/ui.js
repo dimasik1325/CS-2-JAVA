@@ -66,6 +66,27 @@ function syncPreviewSize(view) {
   return true;
 }
 
+// список разрешений: от минимального (320×180) до максимального, что тянет видеокарта (до 8K), с пометкой родного
+function resolutionOptions() {
+  const sw = Math.round((window.screen?.width || innerWidth) * (window.devicePixelRatio || 1));
+  const sh = Math.round((window.screen?.height || innerHeight) * (window.devicePixelRatio || 1));
+  let maxW = 7680;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (gl) { const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS); maxW = Math.min(maxW, vp[0], gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)); gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  } catch (e) { /* ignore */ }
+  const list = [[320, 180], [426, 240], [640, 360], [800, 450], [854, 480], [960, 540], [1024, 576], [1152, 648], [1280, 720], [1366, 768], [1440, 810], [1600, 900], [1920, 1080], [2048, 1152], [2560, 1440], [2880, 1620], [3200, 1800], [3840, 2160], [5120, 2880], [6016, 3384], [7680, 4320]];
+  if (!list.some(([w]) => w === sw)) list.push([sw, sh]);
+  list.sort((a, b) => a[0] - b[0]);
+  const opts = [['auto', 'Авто (по размеру окна)']];
+  for (const [w, h] of list) {
+    if (w > maxW) continue;
+    const tag = w === sw ? ' — родное экрана' : w > sw ? ' — суперсэмплинг' : '';
+    opts.push([w, `${w} × ${h}${tag}`]);
+  }
+  return opts;
+}
+
 export const ui = {
   G: null,
   stack: [],
@@ -271,6 +292,7 @@ export const ui = {
     this.gfxItems = [
       { section: 'Камера и изображение' },
       { key: 'cameraMode', label: 'Вид камеры', type: 'select', options: [['first', 'От первого лица'], ['third', 'От третьего лица']] },
+      { key: 'resolution', label: 'Разрешение экрана', type: 'select', options: resolutionOptions() },
       { key: 'resScale', label: 'Масштаб разрешения', type: 'range', min: 0.5, max: 1.5, step: 0.05, pct: true, gfx: true },
       { key: 'antialias', label: 'Сглаживание (MSAA)', type: 'check', gfx: true },
       { key: 'dynRes', label: 'Динамическое разрешение (стабильные 60 FPS)', type: 'check' },
@@ -281,6 +303,8 @@ export const ui = {
       { key: 'postfx', label: 'Кинематографичная пост-обработка (HDR, цвет, резкость)', type: 'check', gfx: true },
       { key: 'bloom', label: 'Свечение огней и вспышек (Bloom)', type: 'check', gfx: true },
       { key: 'ao', label: 'Объёмные тени в углах (GTAO, тяжело)', type: 'check', gfx: true },
+      { key: 'motionBlur', label: 'Размытие в движении (Motion Blur)', type: 'check', gfx: true },
+      { key: 'motionBlurAmt', label: 'Сила размытия в движении', type: 'range', min: 0.2, max: 1.5, step: 0.05, pct: true },
       { section: 'Освещение и тени' },
       { key: 'shadows', label: 'Тени', type: 'check', gfx: true },
       { key: 'shadowRes', label: 'Качество теней', type: 'select', options: [[512, 'Низкое (512)'], [1024, 'Среднее (1024)'], [2048, 'Высокое (2048)'], [4096, 'Ультра (4096)']], gfx: true },

@@ -62,9 +62,12 @@ let renderer;
 // динамическое разрешение: держит 60 FPS, снижая внутреннее разрешение при просадках
 const dynRes = { scale: 1, acc: 0, frames: 0, good: 0 };
 function targetPixelRatio() {
-  const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 2 : 1.25);
-  return clamp(dpr * settings.resScale * (settings.dynRes === false ? 1 : dynRes.scale), 0.35, 2.5);
+  // «Разрешение экрана» из настроек: ширина кадра в пикселях (высота — по пропорциям окна); 'auto' — родное окна
+  const fixed = settings.resolution && settings.resolution !== 'auto' ? +settings.resolution : 0;
+  const dpr = fixed > 0 ? fixed / Math.max(1, innerWidth) : Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 2 : 1.25);
+  return clamp(dpr * settings.resScale * (settings.dynRes === false ? 1 : dynRes.scale), 0.2, fixed > 0 ? 8 : 2.5);
 }
+G.renderSize = () => { const v = renderer?.getDrawingBufferSize?.(new THREE.Vector2()); return v ? [v.x, v.y] : null; };
 function applyPixelRatio() { if (renderer) { renderer.setPixelRatio(targetPixelRatio()); postfx?.setPixelRatio(targetPixelRatio()); } }
 // ---- «Графика 2026»: HDR пост-обработка (bloom, GTAO, грейдинг, резкость) ----
 let postfx = null;
@@ -73,7 +76,7 @@ function rebuildPostFX() {
   G.postfx = null;
   if (!renderer || !settings.postfx) return;
   try {
-    postfx = new PostFX(renderer, scene, camera, viewScene, viewCamera, { msaa: !!settings.antialias, bloom: !!settings.bloom, ao: !!settings.ao });
+    postfx = new PostFX(renderer, scene, camera, viewScene, viewCamera, { msaa: !!settings.antialias && targetPixelRatio() <= 1.6, bloom: !!settings.bloom, ao: !!settings.ao, motionBlur: !!settings.motionBlur });
     if (settings.ao) postfx.enableAO();
     G.postfx = postfx;
   } catch (e) { console.warn('[postfx] отключено:', e); postfx = null; }
@@ -243,12 +246,12 @@ G.applySettings = (key) => {
     if (curAA !== undefined && curAA !== settings.antialias) { createRenderer(); applyShadowSettings(); }
     else rebuildPostFX();
   }
-  if ((all || key === 'postfx' || key === 'bloom' || key === 'ao') && renderer) {
+  if ((all || key === 'postfx' || key === 'bloom' || key === 'ao' || key === 'motionBlur' || key === 'resolution') && renderer) {
     const o = postfx?.opts;
-    const stale = !postfx !== !settings.postfx || (postfx && (!!o.bloom !== !!settings.bloom || !!o.ao !== !!settings.ao || !!o.msaa !== !!settings.antialias));
+    const stale = !postfx !== !settings.postfx || (postfx && (!!o.bloom !== !!settings.bloom || !!o.ao !== !!settings.ao || !!o.motionBlur !== !!settings.motionBlur || !!o.msaa !== (!!settings.antialias && targetPixelRatio() <= 1.6)));
     if (stale) rebuildPostFX();
   }
-  if ((all || key === 'resScale' || key === 'dynRes') && renderer) { if (key === 'resScale' || key === 'dynRes') dynRes.scale = 1; applyPixelRatio(); }
+  if ((all || key === 'resScale' || key === 'dynRes' || key === 'resolution') && renderer) { if (key === 'resScale' || key === 'dynRes' || key === 'resolution') dynRes.scale = 1; applyPixelRatio(); }
   if ((all || key === 'shadows' || key === 'shadowRes') && renderer) applyShadowSettings();
   if ((all || key === 'dynLights' || key === 'quality') && world && world.builtWithLights !== `${settings.dynLights}${lightCountFor()}`) {
     world.setDynLights(settings.dynLights ? lightCountFor() : 0);
@@ -691,6 +694,7 @@ const ray = new THREE.Raycaster();
 const _dir = new THREE.Vector3();
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
+const _tv = new THREE.Vector3();
 const _tpPivot = new THREE.Vector3();
 const _tpDesired = new THREE.Vector3();
 const _tpDir = new THREE.Vector3();
@@ -1089,6 +1093,8 @@ function hitscan(origin, dir, range, dmg, w, camOff = 0) {
       continue;
     }
     if (ud.barrel) { damageBarrel(ud.barrel, dmg); effects.sparks(h.point); end = h.point; break; }
+    // вид от 3-го лица: стены/столбы между камерой и игроком не останавливают пулю (стреляет персонаж, а не камера)
+    if (camOff > 0 && h.distance < camOff - 0.15) continue;
     end = h.point;
     effects.sparks(h.point, null);
     break;
@@ -1136,7 +1142,11 @@ function fireOnce() {
     for (let i = 0; i < pellets; i++) {
       const d = cameraDir(_dir, spread);
       const end = hitscan(origin, d, w.range + camOff, dmg, w, camOff);
-      if (pellets === 1 || i % 3 === 0) if (Math.random() < (w.cat === 'smg' || w.cat === 'heavy' ? 0.5 : 0.9)) effects.tracer(muzzle, end);
+      // трассер только вперёд по линии выстрела: если точка попадания позади/сбоку от ствола (упор в стену, объект между
+      // камерой 3-го лица и игроком) — не рисуем, иначе получался «луч назад» к камере
+      if (pellets === 1 || i % 3 === 0) if (Math.random() < (w.cat === 'smg' || w.cat === 'heavy' ? 0.5 : 0.9)) {
+        if (_tv.copy(end).sub(muzzle).dot(d) > 4) effects.tracer(muzzle, end);
+      }
     }
     audio.shot(w.sound, null);
   }
@@ -3738,7 +3748,7 @@ function loop(now) {
     const drawView = !isThirdPersonView() && settings.cameraMode !== 'third' && (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop' || G.state === 'wardrobe');
     let done = false;
     if (postfx) {
-      try { postfx.render(dt, { drawView, hurt: Math.min(0.6, hud.dmgFlash || 0) }); done = true; } catch (e) { console.warn('[postfx] сбой, прямой рендер:', e); postfx = null; G.postfx = null; }
+      try { postfx.render(dt, { drawView, hurt: Math.min(0.6, hud.dmgFlash || 0), blur: settings.motionBlur && G.state === 'playing' ? (settings.motionBlurAmt ?? 0.7) : 0 }); done = true; } catch (e) { console.warn('[postfx] сбой, прямой рендер:', e); postfx = null; G.postfx = null; }
     }
     if (!done) {
       renderer.setRenderTarget(null);

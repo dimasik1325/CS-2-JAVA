@@ -142,10 +142,14 @@ export class Effects {
   }
   tracer(from, to) {
     const t = this.tracers.find((x) => x.life <= 0) || this.tracers[0];
-    const len = from.distanceTo(to);
-    t.mesh.position.copy(from);
+    // трассер начинается в паре метров перед стволом (как в современных шутерах): у самой камеры полоса
+    // выглядела как луч, торчащий из-под оружия назад/вбок
+    const full = from.distanceTo(to);
+    if (full < 4) return;
+    const skip = Math.min(2.5, full * 0.3);
+    t.mesh.position.copy(from).lerp(to, skip / full);
     t.mesh.lookAt(to);
-    t.mesh.scale.set(1, 1, len);
+    t.mesh.scale.set(1, 1, full - skip);
     t.mesh.visible = true;
     t.mesh.material.opacity = 0.9;
     t.life = 0.06;

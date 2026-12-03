@@ -97,6 +97,48 @@ const GradeShader = {
     }`,
 };
 
+
+// ---------------- motion blur (поворот камеры) ----------------
+// Скорость пикселя восстанавливается из разницы ориентаций камеры между кадрами (без буфера глубины — дёшево):
+// луч пикселя текущего кадра поворачивается в систему прошлого кадра и проецируется обратно → вектор смазывания.
+// Применяется только к миру: руки и оружие рисуются позже и остаются чёткими.
+const MotionBlurShader = {
+  name: 'ZS_MotionBlurShader',
+  uniforms: {
+    tDiffuse: { value: null },
+    uRel: { value: new THREE.Matrix3() },
+    uTan: { value: new THREE.Vector2(1, 1) },
+    uScale: { value: 0 },
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform mat3 uRel;
+    uniform vec2 uTan;
+    uniform float uScale;
+    varying vec2 vUv;
+    void main() {
+      vec4 c0 = texture2D( tDiffuse, vUv );
+      if ( uScale <= 0.0 ) { gl_FragColor = c0; return; }
+      vec2 ndc = vUv * 2.0 - 1.0;
+      vec3 v = uRel * vec3( ndc * uTan, -1.0 );
+      vec2 prev = ( v.xy / max( -v.z, 1e-3 ) ) / uTan;
+      vec2 vel = ( ndc - prev ) * 0.5 * uScale;
+      float L = length( vel );
+      if ( L < 0.0008 ) { gl_FragColor = c0; return; }
+      vel *= min( 1.0, 0.045 / L ); // ограничение: резкий разворот не превращает кадр в кашу
+      vec3 acc = c0.rgb; float wsum = 1.0;
+      for ( int i = 1; i <= 8; i ++ ) {
+        float t = float( i ) / 8.0 - 0.5;
+        float w = 1.0 - abs( t );
+        acc += texture2D( tDiffuse, vUv + vel * t ).rgb * w; wsum += w;
+      }
+      gl_FragColor = vec4( acc / wsum, c0.a );
+    }`,
+};
+
 // ---------------- окружение ночного города для отражений ----------------
 // Вместо «комнатной» студии (RoomEnvironment): тёмный зенит, багровое зарево города у горизонта,
 // пятна уличных фонарей и диск луны. Даёт правдоподобные отражения на мокром асфальте, машинах и стёклах.
@@ -170,6 +212,15 @@ export class PostFX {
     this.aoPass = null;
     if (opts.ao) this._aoArgs = [scene, camera];
 
+    // motion blur мира (до рук/оружия)
+    this.camera = camera;
+    this.blurPass = null;
+    if (opts.motionBlur) {
+      this.blurPass = new ShaderPass(MotionBlurShader);
+      composer.addPass(this.blurPass);
+      this._prevRot = null;
+    }
+
     // оружие/руки от 1-го лица поверх мира (свой Z-буфер)
     this.viewPass = new RenderPass(viewScene, viewCamera);
     this.viewPass.clear = false;
@@ -219,8 +270,26 @@ export class PostFX {
   setSize(w, h) { this.composer.setSize(w, h); this._syncRes(); }
   setPixelRatio(pr) { this.composer.setPixelRatio(pr); this._syncRes(); }
 
-  render(dt, { drawView = true, hurt = 0 } = {}) {
+  _updateBlur(dt, amount) {
+    const bp = this.blurPass;
+    if (!bp) return;
+    const cam = this.camera;
+    cam.updateMatrixWorld();
+    const cur = new THREE.Matrix3().setFromMatrix4(cam.matrixWorldInverse);
+    const u = bp.uniforms;
+    if (this._prevRot && dt > 0 && amount > 0) {
+      // R_rel = R_prev · R_curᵀ ; экспозиция «затвора» нормирована к 60 к/с (при 144 Гц смаз не исчезает)
+      u.uRel.value.copy(this._prevRot).multiply(cur.clone().transpose());
+      const tanY = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+      u.uTan.value.set(tanY * cam.aspect, tanY);
+      u.uScale.value = amount * THREE.MathUtils.clamp((1 / 60) / dt, 0.4, 2.5);
+    } else u.uScale.value = 0;
+    this._prevRot = cur;
+  }
+
+  render(dt, { drawView = true, hurt = 0, blur = 0 } = {}) {
     this.viewPass.enabled = drawView;
+    this._updateBlur(dt, blur);
     const u = this.grade.uniforms;
     u.uTime.value = (u.uTime.value + dt) % 1000;
     u.uHurt.value = hurt;
