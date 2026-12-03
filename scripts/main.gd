@@ -344,7 +344,7 @@ func _on_to_menu() -> void:
 # ---------- bomb ----------
 
 func _current_site() -> String:
-	var p := player.global_position
+	var p: Vector3 = player.global_position
 	if (map_data["site_a"] as AABB).has_point(p):
 		return "A"
 	if (map_data["site_b"] as AABB).has_point(p):

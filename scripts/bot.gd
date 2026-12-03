@@ -125,7 +125,7 @@ func _can_see_player() -> bool:
 		if fwd.dot(to_player.normalized()) < 0.25:
 			return false
 	var from := global_position + Vector3(0, 1.5, 0)
-	var to := player.global_position + Vector3(0, 1.3, 0)
+	var to: Vector3 = player.global_position + Vector3(0, 1.3, 0)
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 2)
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if result.is_empty():
@@ -176,7 +176,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = dir.x * speed
 			velocity.z = dir.z * speed
 			# face movement / player
-			var look_at_pos := player.global_position if state != "patrol" else global_position + dir
+			var look_at_pos: Vector3 = player.global_position if state != "patrol" else global_position + dir
 			look_at_pos.y = global_position.y
 			if global_position.distance_squared_to(look_at_pos) > 0.01:
 				look_at(Vector3(look_at_pos.x, global_position.y, look_at_pos.z), Vector3.UP)
