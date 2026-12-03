@@ -135,6 +135,8 @@ function createWindow() {
               await js(`G.debugReload('glock', 0)`);
               for (let i = 0; i < views.length; i++) { const v = views[i]; await js(`G.debugLook(${v.join(',')})`); await snap(`map_${i}`, null, 960); }
               await js(`G.debugLook(${views[0].slice(0, 2).join(',')}, 0.4, -0.05)`);
+              // трассер выстрела от 1-го лица (кадр заморожен — трассер остаётся видимым)
+              try { await js(`(G.debugLook(${views[0].slice(0, 2).join(',')}, 0.3, 0.02), G.debugFire())`); await snap('tracer_fp', null, 960); await js('G.debugClearTracers()'); } catch (e) { res += '\nTRACER-ERROR ' + e.message; }
               // 2b) графика: пост-обработка выкл / вкл / + GTAO (тот же ракурс) и машины крупно
               try {
                 const gv = views[4].join(',');

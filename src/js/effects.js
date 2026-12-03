@@ -74,8 +74,9 @@ export class Effects {
     this.glow = new ParticleSystem(scene, Math.floor(900 * mult), true);
     // трассеры
     this.tracers = [];
-    const tmat = new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-    const tgeo = new THREE.BoxGeometry(0.025, 0.025, 1); tgeo.translate(0, 0, -0.5);
+    // тонкий и неяркий: с HDR-свечением прежний трассер превращался в толстый «световой меч»
+    const tmat = new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
+    const tgeo = new THREE.BoxGeometry(0.012, 0.012, 1); tgeo.translate(0, 0, -0.5);
     for (let i = 0; i < 40; i++) {
       const t = new THREE.Mesh(tgeo, tmat.clone()); t.visible = false; t.frustumCulled = false;
       scene.add(t); this.tracers.push({ mesh: t, life: 0 });
@@ -151,8 +152,8 @@ export class Effects {
     t.mesh.lookAt(to);
     t.mesh.scale.set(1, 1, full - skip);
     t.mesh.visible = true;
-    t.mesh.material.opacity = 0.9;
-    t.life = 0.06;
+    t.mesh.material.opacity = 0.5;
+    t.life = 0.05;
   }
   fire(pos, vel, size = 0.25) {
     this.glow.emit(pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, 0.35 + Math.random() * 0.25, size, Math.random() < 0.5 ? 0xff6a10 : 0xffb030, -2, 1.5);
@@ -196,7 +197,7 @@ export class Effects {
     this.solid.update(dt);
     this.glow.update(dt);
     for (const t of this.tracers) {
-      if (t.life > 0) { t.life -= dt; t.mesh.material.opacity = Math.max(0, t.life / 0.06); if (t.life <= 0) t.mesh.visible = false; }
+      if (t.life > 0) { t.life -= dt; t.mesh.material.opacity = Math.max(0, t.life / 0.05) * 0.5; if (t.life <= 0) t.mesh.visible = false; }
     }
     for (const f of this.flashes) {
       if (f.t > 0) { f.t -= dt; f.light.intensity = Math.max(0, f.t / 0.35) * 60; }

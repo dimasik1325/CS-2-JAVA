@@ -3619,6 +3619,7 @@ G.terminalAudit = () => {
   const infOff = G.infiniteAmmo === false;
   fireOnce();
   const normalConsumed = W.inv.glock?.mag === magFull - 1;
+  for (const t of effects?.tracers || []) { t.life = 0; t.mesh.visible = false; } // тестовые выстрелы не оставляют трассер в кадре
   W.inv.glock.mag = magFull;
   updateHud(0);
   if (terminal.opened) closeTerminal();
@@ -3633,6 +3634,8 @@ G.terminalAudit = () => {
 };
 G.cameraDir = (out, spread = 0) => cameraDir(out, spread);
 G.debugDrop = (kind, x, z) => dropPickup(kind, { x, z }, 0);
+G.debugFire = () => { const st = W.inv[W.def.id]; if (st) st.mag = Math.max(1, st.mag); fireOnce(); return true; };
+G.debugClearTracers = () => { for (const t of effects?.tracers || []) { t.life = 0; t.mesh.visible = false; } return true; };
 G.debugShoot = (x, y, z, dx, dy, dz, range = 200) => {
   ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, dy, dz).normalize());
   ray.far = range;
