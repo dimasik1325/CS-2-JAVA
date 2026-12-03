@@ -1347,13 +1347,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "7acca98c959a4740b5aa8a42647dfc58",
-    "name": "Abandoned Old Bus",
-    "author": "dylanheyes",
-    "authorUrl": "https://sketchfab.com/dylanheyes",
-    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
+    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
+    "name": "Old Soviet Bus Stop",
+    "author": "Coozy",
+    "authorUrl": "https://sketchfab.com/GameDevNick",
+    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
     "license": "CC Attribution",
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
@@ -1524,6 +1524,56 @@
     "url": "https://sketchfab.com/models/22cc8a89046a42b4b22438b9f7207176",
     "license": "CC Attribution",
     "sizeKB": 7300,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_desert": {
+    "uid": "765ade489c3f4636924307b133994d37",
+    "name": "Desert_City",
+    "author": "LÉONARDO S2",
+    "authorUrl": "https://sketchfab.com/mikeyxpc",
+    "url": "https://sketchfab.com/models/765ade489c3f4636924307b133994d37",
+    "license": "CC Attribution",
+    "sizeKB": 22174,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_bigcity": {
+    "uid": "b3dcef1c31e04dcd883f682f21617381",
+    "name": "City",
+    "author": "golukumar",
+    "authorUrl": "https://sketchfab.com/mortalityrexotable",
+    "url": "https://sketchfab.com/models/b3dcef1c31e04dcd883f682f21617381",
+    "license": "Free Standard",
+    "sizeKB": 15799,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_block": {
+    "uid": "c80dba249d9547cbb48d00828d23cfa7",
+    "name": "Modern City Block",
+    "author": "akselmot",
+    "authorUrl": "https://sketchfab.com/akselmot",
+    "url": "https://sketchfab.com/models/c80dba249d9547cbb48d00828d23cfa7",
+    "license": "Free Standard",
+    "sizeKB": 4931,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_street": {
+    "uid": "14941a37dcbf4efd9c1f1d713aa157de",
+    "name": "city",
+    "author": "abhayexe",
+    "authorUrl": "https://sketchfab.com/abhayexe",
+    "url": "https://sketchfab.com/models/14941a37dcbf4efd9c1f1d713aa157de",
+    "license": "CC Attribution",
+    "sizeKB": 6596,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_nuketown": {
+    "uid": "d692296e16e34d499a6fd7508a0e1b3a",
+    "name": "NukeTown From Call Of Duty..",
+    "author": "Ghost",
+    "authorUrl": "https://sketchfab.com/thenoooob12",
+    "url": "https://sketchfab.com/models/d692296e16e34d499a6fd7508a0e1b3a",
+    "license": "CC Attribution",
+    "sizeKB": 15094,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }
