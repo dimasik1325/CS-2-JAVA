@@ -1,5 +1,5 @@
 {
-  "_comment": "Реалистичные PBR 3D-модели с sketchfab.com. maps.map_city — готовая карта (заменяет процедурный город). У оружия exclude — забракованные модели, match — обязательное совпадение названия.",
+  "_comment": "Реалистичные PBR 3D-модели с sketchfab.com. maps.* — готовые карты (выбор в меню). У оружия anim:true — ищется версия с анимацией перезарядки (animQuery), exclude — забракованные модели, match — обязательное совпадение названия, hide — скрыть узлы.",
   "zombies": {
     "zombie_walker": {
       "query": "zombie walk",
@@ -77,6 +77,17 @@
     "zombie_boss": {
       "query": "zombie mutant monster",
       "uid": "d2f9be4f379a410f8c88745921bde6a0"
+    },
+    "zombie_overlord": {
+      "query": "mutant boss monster",
+      "uid": "",
+      "fallback": [
+        "giant mutant",
+        "abomination monster",
+        "monster walk animated",
+        "tyrant"
+      ],
+      "reject": "cute|kid|baby|robot|mech|dragon|dinosaur|horse|spider|insect|plant|fish|bird|car|tank|vehicle|anime|girl|woman|elf|lady"
     }
   },
   "weapons": {
@@ -190,6 +201,15 @@
       "exclude": [
         "d904de00a6f54cd2b37a65be24d88ea6",
         "0e30e2b86d1048cd8de2aa7dbb6eacf0"
+      ],
+      "anim": true,
+      "animQuery": [
+        "glock 17 reload",
+        "glock 17 reload animation",
+        "glock 17 fps animation",
+        "glock 17 animated",
+        "glock reload",
+        "glock reload animation"
       ]
     },
     "weapon_deagle": {
@@ -202,6 +222,15 @@
       "match": "desert ?eagle|deagle",
       "exclude": [
         "577374c350394be1879c0ab7865f7e0b"
+      ],
+      "anim": true,
+      "animQuery": [
+        "desert eagle reload",
+        "desert eagle reload animation",
+        "desert eagle fps animation",
+        "desert eagle animated",
+        "deagle reload",
+        "deagle reload animation"
       ]
     },
     "weapon_revolver": {
@@ -216,7 +245,16 @@
       "exclude": [
         "3def6e3980e64dfa832f298004ce1b94"
       ],
-      "pitch": -0.3
+      "pitch": -0.3,
+      "anim": true,
+      "animQuery": [
+        "revolver reload",
+        "revolver reload animation",
+        "revolver fps animation",
+        "revolver animated",
+        "magnum revolver reload",
+        "magnum revolver reload animation"
+      ]
     },
     "weapon_m9": {
       "query": "beretta m9",
@@ -229,7 +267,16 @@
       "exclude": [
         "d1200d9aa28f466484f7d3fdd7724e76"
       ],
-      "reject": "bayonet"
+      "reject": "bayonet",
+      "anim": true,
+      "animQuery": [
+        "beretta m9 reload",
+        "beretta m9 reload animation",
+        "beretta m9 fps animation",
+        "beretta m9 animated",
+        "beretta 92 reload",
+        "beretta 92 reload animation"
+      ]
     },
     "weapon_m1911": {
       "query": "colt m1911",
@@ -242,6 +289,15 @@
       "exclude": [
         "e9c4fa703b6f4b388d84068c417da642",
         "cca5663136694ff9ac24e6f8f01911e7"
+      ],
+      "anim": true,
+      "animQuery": [
+        "m1911 reload",
+        "m1911 reload animation",
+        "m1911 fps animation",
+        "m1911 animated",
+        "colt 1911 reload",
+        "colt 1911 reload animation"
       ]
     },
     "weapon_cz75": {
@@ -255,6 +311,15 @@
       "match": "cz[ -]?(75|shadow|p[- ]?0?\\d)",
       "exclude": [
         "60e9d1a73be84cdbb20a4f606aea3a67"
+      ],
+      "anim": true,
+      "animQuery": [
+        "cz 75 reload",
+        "cz 75 reload animation",
+        "cz 75 fps animation",
+        "cz 75 animated",
+        "cz75 reload",
+        "cz75 reload animation"
       ]
     },
     "weapon_uzi": {
@@ -271,7 +336,16 @@
         "48ea3c70f68449baa3e88752834f308c"
       ],
       "reject": "exploded|parts|disassembl|kit",
-      "hide": "bullet|^Mac-10_Mac|^Firerate_button_Mac|^outer_frame_handle_Mac|^Stock_Mac|^stock_bars|^trigger__|^Magazine_Mac"
+      "hide": "bullet|^Mac-10_Mac|^Firerate_button_Mac|^outer_frame_handle_Mac|^Stock_Mac|^stock_bars|^trigger__|^Magazine_Mac",
+      "anim": true,
+      "animQuery": [
+        "uzi reload",
+        "uzi reload animation",
+        "uzi fps animation",
+        "uzi animated",
+        "mac 10 reload",
+        "mac 10 reload animation"
+      ]
     },
     "weapon_mp5": {
       "query": "mp5",
@@ -284,6 +358,13 @@
       "match": "mp[- ]?5",
       "exclude": [
         "fad0226e1dcf4af180f707a5509d3a4e"
+      ],
+      "anim": true,
+      "animQuery": [
+        "mp5 reload",
+        "mp5 reload animation",
+        "mp5 fps animation",
+        "mp5 animated"
       ]
     },
     "weapon_mp7": {
@@ -296,6 +377,13 @@
       "match": "mp[- ]?7",
       "exclude": [
         "1c279385747d413dbcddebe1a24151e8"
+      ],
+      "anim": true,
+      "animQuery": [
+        "mp7 reload",
+        "mp7 reload animation",
+        "mp7 fps animation",
+        "mp7 animated"
       ]
     },
     "weapon_p90": {
@@ -308,6 +396,13 @@
       "match": "p[- ]?90",
       "exclude": [
         "3b5371ff0db24407ab592997e5038ad3"
+      ],
+      "anim": true,
+      "animQuery": [
+        "p90 reload",
+        "p90 reload animation",
+        "p90 fps animation",
+        "p90 animated"
       ]
     },
     "weapon_vector": {
@@ -320,6 +415,13 @@
       "match": "vector|kriss",
       "exclude": [
         "609166faf8e5416f957c88e0af657e09"
+      ],
+      "anim": true,
+      "animQuery": [
+        "kriss vector reload",
+        "kriss vector reload animation",
+        "kriss vector fps animation",
+        "kriss vector animated"
       ]
     },
     "weapon_pump": {
@@ -334,6 +436,15 @@
       "exclude": [
         "7e9700e7ae63461f9cfcdd741dfe1bb4",
         "3670589e70d144ef9d5563adfe119a60"
+      ],
+      "anim": true,
+      "animQuery": [
+        "remington 870 reload",
+        "remington 870 reload animation",
+        "remington 870 fps animation",
+        "remington 870 animated",
+        "pump shotgun reload",
+        "pump shotgun reload animation"
       ]
     },
     "weapon_dbarrel": {
@@ -347,7 +458,17 @@
       "match": "double[- ]?barrel|over[- ]?under|sawed|sawn|coach|side[- ]?by[- ]?side|shotgun",
       "exclude": [
         "6f083a5d1c7d4fdebefb5daa8ac5af15"
-      ]
+      ],
+      "anim": true,
+      "animQuery": [
+        "double barrel shotgun reload",
+        "double barrel shotgun reload animation",
+        "double barrel shotgun fps animation",
+        "double barrel shotgun animated",
+        "sawed off shotgun reload",
+        "sawed off shotgun reload animation"
+      ],
+      "animAnyPart": true
     },
     "weapon_spas12": {
       "query": "spas 12",
@@ -360,6 +481,15 @@
       "exclude": [
         "a37fe66b2380406e874c67e79ac4ff03",
         "3375e411d98f43639c753494557666af"
+      ],
+      "anim": true,
+      "animQuery": [
+        "spas 12 reload",
+        "spas 12 reload animation",
+        "spas 12 fps animation",
+        "spas 12 animated",
+        "spas-12 reload",
+        "spas-12 reload animation"
       ]
     },
     "weapon_aa12": {
@@ -373,6 +503,15 @@
       "match": "aa[- ]?12|usas|auto(matic)? shotgun",
       "exclude": [
         "59da5e7a6f634badad496c82d8ee569e"
+      ],
+      "anim": true,
+      "animQuery": [
+        "aa-12 reload",
+        "aa-12 reload animation",
+        "aa-12 fps animation",
+        "aa-12 animated",
+        "aa12 shotgun reload",
+        "aa12 shotgun reload animation"
       ]
     },
     "weapon_saiga12": {
@@ -387,7 +526,16 @@
         "2bd3f94f5ba34188a7dfb02fe45445c1",
         "3d031dfeb2ad45beb19e89977225a631"
       ],
-      "reject": "9 ?mm|carbine|rifle"
+      "reject": "9 ?mm|carbine|rifle",
+      "anim": true,
+      "animQuery": [
+        "saiga 12 reload",
+        "saiga 12 reload animation",
+        "saiga 12 fps animation",
+        "saiga 12 animated",
+        "saiga reload",
+        "saiga reload animation"
+      ]
     },
     "weapon_m1014": {
       "query": "benelli m4",
@@ -401,7 +549,16 @@
       "exclude": [
         "1f0f32e36bb14db6917c2dd1c6634c7b"
       ],
-      "pitch": -0.2
+      "pitch": -0.2,
+      "anim": true,
+      "animQuery": [
+        "m1014 reload",
+        "m1014 reload animation",
+        "m1014 fps animation",
+        "m1014 animated",
+        "benelli m4 reload",
+        "benelli m4 reload animation"
+      ]
     },
     "weapon_ak47": {
       "query": "ak-47",
@@ -415,7 +572,16 @@
       "exclude": [
         "be9742018bc74683a685bfac71d0b7ea"
       ],
-      "reject": "magazine only"
+      "reject": "magazine only",
+      "anim": true,
+      "animQuery": [
+        "ak47 reload",
+        "ak47 reload animation",
+        "ak47 fps animation",
+        "ak47 animated",
+        "akm reload",
+        "akm reload animation"
+      ]
     },
     "weapon_m4a1": {
       "query": "m4a1",
@@ -428,6 +594,15 @@
       "match": "m4a1|\\bm4\\b|hk[- ]?416|carbine",
       "exclude": [
         "1b858701dd7142d9b82bbe3fd121a97b"
+      ],
+      "anim": true,
+      "animQuery": [
+        "m4a1 reload",
+        "m4a1 reload animation",
+        "m4a1 fps animation",
+        "m4a1 animated",
+        "m4 carbine reload",
+        "m4 carbine reload animation"
       ]
     },
     "weapon_scar": {
@@ -444,7 +619,16 @@
       ],
       "up": "y",
       "hide": "^Stock",
-      "flipUp": true
+      "flipUp": true,
+      "anim": true,
+      "animQuery": [
+        "scar reload",
+        "scar reload animation",
+        "scar fps animation",
+        "scar animated",
+        "scar-h reload",
+        "scar-h reload animation"
+      ]
     },
     "weapon_m16": {
       "query": "m16a4",
@@ -457,6 +641,15 @@
       "match": "m16|ar[- ]?15|ar15",
       "exclude": [
         "7b08c1fdc69b4d38bd2246dd1bd85136"
+      ],
+      "anim": true,
+      "animQuery": [
+        "m16 reload",
+        "m16 reload animation",
+        "m16 fps animation",
+        "m16 animated",
+        "m16a4 reload",
+        "m16a4 reload animation"
       ]
     },
     "weapon_sks": {
@@ -469,6 +662,13 @@
       "match": "\\bsks\\b",
       "exclude": [
         "ada722d492344cba8633be150eea7e85"
+      ],
+      "anim": true,
+      "animQuery": [
+        "sks reload",
+        "sks reload animation",
+        "sks fps animation",
+        "sks animated"
       ]
     },
     "weapon_mosin": {
@@ -481,6 +681,15 @@
       "match": "mosin",
       "exclude": [
         "92ede39f23bd40c7982c727dfd7c4be0"
+      ],
+      "anim": true,
+      "animQuery": [
+        "mosin nagant reload",
+        "mosin nagant reload animation",
+        "mosin nagant fps animation",
+        "mosin nagant animated",
+        "mosin reload",
+        "mosin reload animation"
       ]
     },
     "weapon_dragunov": {
@@ -494,7 +703,16 @@
       "exclude": [
         "5bd6e65022a644829ac7bda4f853a46c"
       ],
-      "reject": "magazine"
+      "reject": "magazine",
+      "anim": true,
+      "animQuery": [
+        "svd dragunov reload",
+        "svd dragunov reload animation",
+        "svd dragunov fps animation",
+        "svd dragunov animated",
+        "dragunov reload",
+        "dragunov reload animation"
+      ]
     },
     "weapon_awp": {
       "query": "awp sniper rifle",
@@ -507,6 +725,15 @@
       "match": "\\bawp\\b|\\bawm\\b|l96|accuracy international|arctic warfare",
       "exclude": [
         "b7101f0325aa4b0dad8512d0ec67bfa1"
+      ],
+      "anim": true,
+      "animQuery": [
+        "awp reload",
+        "awp reload animation",
+        "awp fps animation",
+        "awp animated",
+        "sniper rifle bolt reload",
+        "sniper rifle bolt reload animation"
       ]
     },
     "weapon_barrett": {
@@ -522,7 +749,16 @@
         "6ad968a934b44294822259bba60b5a42",
         "69d12bfd535248838e245afb66f94836"
       ],
-      "reject": "case|box|crate|m468|mrad"
+      "reject": "case|box|crate|m468|mrad",
+      "anim": true,
+      "animQuery": [
+        "barrett m82 reload",
+        "barrett m82 reload animation",
+        "barrett m82 fps animation",
+        "barrett m82 animated",
+        "barrett reload",
+        "barrett reload animation"
+      ]
     },
     "weapon_m60": {
       "query": "m60 machine gun",
@@ -536,7 +772,16 @@
         "3bd29c932abf42078d0f757d9553cadf",
         "b0bcc1b6363744d096b1b51c619d79d5"
       ],
-      "up": "y"
+      "up": "y",
+      "anim": true,
+      "animQuery": [
+        "m60 machine gun reload",
+        "m60 machine gun reload animation",
+        "m60 machine gun fps animation",
+        "m60 machine gun animated",
+        "m249 reload",
+        "m249 reload animation"
+      ]
     },
     "weapon_minigun": {
       "query": "minigun",
@@ -550,7 +795,15 @@
       "exclude": [
         "e5cd8cf4b8dd466dbe86bf0d07a97844"
       ],
-      "isolate": false
+      "isolate": false,
+      "anim": true,
+      "animQuery": [
+        "minigun reload",
+        "minigun reload animation",
+        "minigun fps animation",
+        "minigun animated"
+      ],
+      "animAnyPart": true
     },
     "weapon_rpg": {
       "query": "rpg-7",
@@ -562,7 +815,17 @@
       "match": "rpg",
       "exclude": [
         "99c0af8a1803490a86edc48cd3bfc700"
-      ]
+      ],
+      "anim": true,
+      "animQuery": [
+        "rpg-7 reload",
+        "rpg-7 reload animation",
+        "rpg-7 fps animation",
+        "rpg-7 animated",
+        "rpg 7 reload",
+        "rpg 7 reload animation"
+      ],
+      "animAnyPart": true
     },
     "weapon_m32": {
       "query": "m32 grenade launcher",
@@ -577,7 +840,17 @@
         "bd41a09301f04127b873dc3db3829885",
         "7d45893beff84cf2a7adb8dc05dbfebf"
       ],
-      "reject": "xm|m203|underbarrel|m320"
+      "reject": "xm|m203|underbarrel|m320",
+      "anim": true,
+      "animQuery": [
+        "grenade launcher reload",
+        "grenade launcher reload animation",
+        "grenade launcher fps animation",
+        "grenade launcher animated",
+        "m32 mgl reload",
+        "m32 mgl reload animation"
+      ],
+      "animAnyPart": true
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
@@ -593,7 +866,15 @@
       ],
       "isolate": false,
       "requireNormal": false,
-      "reject": "figur|soldier|statue|\\bman\\b|character|trooper|miniature"
+      "reject": "figur|soldier|statue|\\bman\\b|character|trooper|miniature",
+      "anim": true,
+      "animQuery": [
+        "flamethrower reload",
+        "flamethrower reload animation",
+        "flamethrower fps animation",
+        "flamethrower animated"
+      ],
+      "animAnyPart": true
     },
     "weapon_snowball": {
       "query": "snowball",
@@ -624,7 +905,15 @@
         "cbd897c1e1554fae9a5302a79ed59640",
         "70a737b00d7643978a1884fa026e56c4"
       ],
-      "reject": "tripod|mount|turret|emplacement|nest"
+      "reject": "tripod|mount|turret|emplacement|nest",
+      "anim": true,
+      "animQuery": [
+        "m2 browning reload",
+        "m2 browning reload animation",
+        "m2 browning fps animation",
+        "m2 browning animated"
+      ],
+      "animAnyPart": true
     }
   },
   "props": {
@@ -896,6 +1185,13 @@
       "maxMB": 80,
       "scale": 3.2,
       "groundY": -0.055
+    },
+    "map_dust2": {
+      "query": "de_dust2",
+      "uid": "935c47ecc9574a29a72df694c4f84d5d",
+      "texSize": 512,
+      "maxMB": 400,
+      "terrain": true
     }
   }
 }

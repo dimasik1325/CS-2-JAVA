@@ -34,6 +34,12 @@ const BAD_WEAPON = /\b(hands?|arms?|fps[-_ ]?rig|viewmodel|bayonet|scabbard|shea
 const BAD_PROP = /\b(miniature|toy|dollhouse|isometric[-_ ]?room)\b/i;
 const WEAPON_ARM_BONES = /\b(upperarm|forearm|clavicle|bicep|shoulder[._ -]?[lr]|hand[._ -]?[lr]|wrist[._ -]?[lr])\b/i;
 
+// анимированное оружие (перезарядка): подвижные детали — магазин, затвор, барабан, патроны и т.п.
+const MAG_RE = /(^|[^a-z])(mag(?!num)|magazine|clip|drum|cylinder|shell|round|bullet|belt|rocket|grenade|ammo|cartridge|cassette|stripper)/i;
+const PART_RE = /(^|[^a-z])(mag(?!num)|magazine|clip|drum|cylinder|shell|round|bullet|belt|rocket|grenade|ammo|cartridge|bolt|slide|charg|cocking|handle|lever|pump|forend|fore_end|hammer|chamber|breech|cover|lid|latch|release|catch|trigger|safety|selector|cassette|stripper)/i;
+const isAnimEntry = (kind, entry) => kind === 'weapons' && entry.anim === true;
+function animSig(entry) { return JSON.stringify({ q: entry.animQuery || null, m: entry.match || null, r: entry.reject || null, x: (entry.exclude || []).length, v: 2 }); }
+
 const BAD_WEAPON_STYLE = /\b(low[-_ ]?poly|lowpoly|stylized|stylised|fortnite|blaster|sci[-_ ]?fi|fantasy|cyberpunk|futuristic|skin|sticker|airsoft|prop[-_ ]?gun|wip|concept|sketch)\b/i;
 
 function isNameAllowed(title, kind, name, entry = {}) {
@@ -42,7 +48,8 @@ function isNameAllowed(title, kind, name, entry = {}) {
   if (entry.match && !new RegExp(entry.match, 'i').test(title)) return false;
   if (entry.reject && new RegExp(entry.reject, 'i').test(title)) return false;
   if (kind === 'weapons') {
-    if (BAD_WEAPON.test(title)) return false;
+    if (!entry._animMode && BAD_WEAPON.test(title)) return false;
+    if (entry._animMode && /\b(toy|nerf|water[-_ ]?gun|bayonet|holster)\b/i.test(title)) return false;
     if (BAD_WEAPON_STYLE.test(title)) return false;
     // Не брать отдельные магазины, если ищем само оружие
     if (/\bmagazine\b/i.test(title) && !/\b(with|and|\+|rifle|pistol|smg|shotgun|gun|ak|m4|scar|glock|mp5)\b/i.test(title)) return false;
@@ -73,19 +80,45 @@ function inspectRawGlb(rawPath, kind, entry) {
     const minVerts = entry.minVerts ?? (kind === 'weapons' ? 3500 : kind === 'props' ? 180 : kind === 'maps' ? 1000 : 400);
     if (verts < minVerts) return { ok: false, reason: `слишком мало вершин (${verts} < ${minVerts})` };
     if (imgs < 1 || tex < 1) return { ok: false, reason: `нет текстур (tex=${tex}, img=${imgs})` };
-    if (kind === 'weapons' && entry.requireNormal !== false) {
+    let anim = null;
+    if (entry._animMode) {
+      const nodes = g.nodes || [];
+      const parts = new Set(), mags = new Set();
+      const clips = [];
+      for (const an of (g.animations || [])) {
+        let dur = 0;
+        for (const smp of (an.samplers || [])) { const acc = g.accessors?.[smp.input]; if (acc?.max?.[0] > dur) dur = acc.max[0]; }
+        clips.push({ name: an.name || '', dur: +dur.toFixed(2) });
+        for (const ch of (an.channels || [])) {
+          const nn = nodes[ch.target?.node]?.name || '';
+          if (ch.target?.path === 'weights' || !nn) continue;
+          if (PART_RE.test(nn)) parts.add(nn);
+          if (MAG_RE.test(nn)) mags.add(nn);
+        }
+      }
+      if (!clips.length) return { ok: false, reason: 'нет анимаций' };
+      if (!mags.size && !(entry.animAnyPart && parts.size)) return { ok: false, reason: `нет анимированного магазина/патрона (детали: ${[...parts].slice(0, 6).join(', ') || '—'})` };
+      if (clips.every((c) => c.dur < 0.6)) return { ok: false, reason: 'анимация слишком короткая' };
+      anim = { clips: clips.slice(0, 12), parts: [...parts].slice(0, 24), mags: [...mags].slice(0, 8), armRig: WEAPON_ARM_BONES.test(nodes.map((n) => n.name || '').join(' ')) };
+    }
+    if (kind === 'weapons' && entry.requireNormal !== false && !entry._animMode) {
       const mats = g.materials || [];
       const hasColor = mats.some((m) => m.pbrMetallicRoughness?.baseColorTexture || m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture);
       const hasNormal = mats.some((m) => m.normalTexture);
       if (!hasColor || !hasNormal) return { ok: false, reason: `нет полного PBR-набора (color=${hasColor}, normal=${hasNormal})` };
     }
-    if (kind === 'weapons') {
+    if (kind === 'weapons' && entry._animMode) {
+      const mats = g.materials || [];
+      const hasColor = mats.some((m) => m.pbrMetallicRoughness?.baseColorTexture || m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture);
+      if (!hasColor) return { ok: false, reason: 'нет цветовой текстуры' };
+    }
+    if (kind === 'weapons' && !entry._animMode) {
       const nodeNames = (g.nodes || []).map((n) => n.name || '').join(' ');
       if (WEAPON_ARM_BONES.test(nodeNames)) {
         return { ok: false, reason: 'в модель оружия вшиты кости рук (FPS rig)' };
       }
     }
-    return { ok: true, verts, imgs, tex, skins };
+    return { ok: true, verts, imgs, tex, skins, anim };
   } catch (e) {
     return { ok: false, reason: 'ошибка чтения GLB: ' + e.message };
   }
@@ -120,9 +153,13 @@ async function gatherCandidates(entry, kind, name) {
   }
 
   const isChar = kind === 'zombies' || kind === 'players';
-  const maxFaces = entry.maxFaces || (isChar ? 50000 : kind === 'props' ? 75000 : kind === 'weapons' ? 120000 : 200000);
-  const maxSize = (entry.maxMB || (isChar ? 45 : kind === 'props' ? 55 : kind === 'maps' ? 80 : 60)) * 1e6;
-  const queries = [entry.query, ...(entry.fallback || []), kind === 'zombies' ? 'zombie' : null].filter(Boolean);
+  const animMode = !!entry._animMode;
+  const maxFaces = entry.maxFaces || (animMode ? 260000 : isChar ? 50000 : kind === 'props' ? 75000 : kind === 'weapons' ? 120000 : 200000);
+  const maxSize = (animMode ? (entry.animMaxMB || 130) : (entry.maxMB || (isChar ? 45 : kind === 'props' ? 55 : kind === 'maps' ? 80 : 60))) * 1e6;
+  const bases = [entry.query, ...(entry.fallback || []).slice(0, 2)].filter(Boolean);
+  const queries = animMode
+    ? (entry.animQuery || [`${bases[0]} reload`, `${bases[0]} reload animation`, `${bases[0]} fps animation`, ...bases.slice(1).map((b) => `${b} reload`), `${bases[0]} animated`])
+    : [entry.query, ...(entry.fallback || []), kind === 'zombies' ? 'zombie' : null].filter(Boolean);
 
   const searched = [];
   for (const q of queries) {
@@ -137,7 +174,7 @@ async function gatherCandidates(entry, kind, name) {
         min_face_count: String(kind === 'weapons' ? (entry.minFaces || 3000) : 120),
         max_face_count: String(maxFaces),
       });
-      if (isChar) p.set('animated', 'true');
+      if (isChar || animMode) p.set('animated', 'true');
       const res = await api(`${API}/search?${p}`);
       const before = out.length;
       for (const m of (res.results || [])) {
@@ -163,6 +200,12 @@ async function gatherCandidates(entry, kind, name) {
       if (faces >= 8000 && faces <= 90000) s += 2.5;
       else if (faces < 5000) s -= 2;
       if (/\b(pbr|realistic|game[-_ ]?ready|textured|hq|high[-_ ]?poly|aaa)\b/i.test(m.name || '')) s += 1;
+      if (animMode) {
+        if (/reload/i.test(m.name || '')) s += 4;
+        if (/\b(fps|first[-_ ]?person|animation|animated)\b/i.test(m.name || '')) s += 1.5;
+        if ((m.animationCount || 0) > 0) s += 1;
+        if (faces > 200000) s -= 2;
+      }
     }
     return s;
   };
@@ -230,7 +273,10 @@ async function main() {
       const out = path.join(MODELS, name + '.glb');
       const prev = credits[name];
       const prevExcluded = !!(prev && entry.exclude?.includes(prev.uid));
-      if (!FORCE && !prevExcluded && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) {
+      // анимированная версия оружия (с перезарядкой): ищем, пока не найдена; неудачная попытка запоминается по сигнатуре
+      const wantAnim = isAnimEntry(kind, entry) && fs.existsSync(out) && prev && !prev.anim && prev.animTried !== animSig(entry) && !prevExcluded;
+      entry._animMode = isAnimEntry(kind, entry) && (wantAnim || !prev || prevExcluded || !fs.existsSync(out) || !!prev?.anim);
+      if (!FORCE && !prevExcluded && !wantAnim && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) {
         if (prev.pp === ppSig(entry)) { console.log(`✓ ${name} уже есть (${prev.name})`); continue; }
         console.log(`↻ ${name}: новые настройки пост-обработки, перерабатываю`);
         postProcess(out, entry);
@@ -239,7 +285,14 @@ async function main() {
         ok++; continue;
       }
       try {
-        const candidates = await gatherCandidates(entry, kind, name);
+        let candidates = await gatherCandidates(entry, kind, name);
+        if (wantAnim && !candidates.length) {
+          console.warn(`… ${name}: анимированная версия с перезарядкой не найдена — оставляю текущую модель`);
+          credits[name].animTried = animSig(entry);
+          fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
+          continue;
+        }
+        if (entry._animMode && !candidates.length && !wantAnim) { entry._animMode = false; candidates = await gatherCandidates(entry, kind, name); }
         if (!candidates.length) {
           console.warn(`✗ ${name}: подходящая реалистичная модель не найдена по запросу "${entry.query}"`);
           fail++;
@@ -248,7 +301,7 @@ async function main() {
         let downloaded = false;
         let tries = 0;
         for (const { info } of candidates) {
-          if (++tries > (entry.maxTries || 6)) break;
+          if (++tries > (entry._animMode ? (entry.animTries || 4) : (entry.maxTries || 6))) break;
           try {
             console.log(`↓ ${name}: пробую "${info.name}" от ${info.user?.displayName} [${info.license?.label}] ${info.uid}`);
             const dl = await api(`${API}/models/${info.uid}/download`, true);
@@ -280,6 +333,7 @@ async function main() {
               license: info.license?.label,
               sizeKB: Math.round(fs.statSync(out).size / 1024),
               pp: ppSig(entry),
+              ...(check.anim ? { anim: check.anim } : {}),
             };
             fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
             ok++;
@@ -289,6 +343,12 @@ async function main() {
           } catch (candErr) {
             console.warn(`  ошибка кандидата ${info.uid}: ${candErr.message.split('\n')[0]}`);
           }
+        }
+        if (!downloaded && wantAnim) {
+          console.warn(`… ${name}: ни одна анимированная версия не подошла — оставляю текущую модель`);
+          credits[name].animTried = animSig(entry);
+          fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
+          continue;
         }
         if (!downloaded) {
           console.warn(`✗ ${name}: ни один из ${candidates.length} кандидатов не прошёл проверку PBR-текстур`);

@@ -78,6 +78,7 @@ jobs:
 
   build:
     needs: [fetch-models]
+    if: ${{ !contains(github.event.head_commit.message, '[models-only]') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -130,6 +131,7 @@ jobs:
 
   build-android:
     needs: [fetch-models]
+    if: ${{ !contains(github.event.head_commit.message, '[models-only]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -186,6 +188,7 @@ jobs:
 
   release:
     needs: [build, build-android]
+    if: ${{ !contains(github.event.head_commit.message, '[models-only]') }}
     runs-on: ubuntu-latest
     steps:
       - name: Download Windows EXE
