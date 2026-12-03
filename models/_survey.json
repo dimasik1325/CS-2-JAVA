@@ -1,0 +1,2603 @@
+[
+ {
+  "cat": "aa12",
+  "uid": "5fabac1213db4ca29ba2a4871249db25",
+  "name": "SoMe Cubes",
+  "user": "brian-aa",
+  "lic": "CC Attribution",
+  "likes": 26,
+  "faces": 162132,
+  "glbMB": 5.4,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "aa-12"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 5,
+    "ch": 12
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "aa12",
+  "uid": "b6619057380d4d43bc5eef9487ecb00b",
+  "name": "12",
+  "user": "naoki1219aic",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 210389,
+  "glbMB": 10.5,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "aa-12"
+  ],
+  "idx": 1,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 23.33,
+    "ch": 28
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 2,
+  "nodes": [
+   "Armature_31",
+   "mixamorig:RightArm_7",
+   "mixamorig:RightForeArm_6",
+   "mixamorig:RightHand_5",
+   "mixamorig:RightHand_end_4",
+   "mixamorig:LeftArm_15",
+   "mixamorig:LeftForeArm_14",
+   "mixamorig:LeftHand_13",
+   "mixamorig:LeftHand_end_12"
+  ]
+ },
+ {
+  "cat": "saiga",
+  "uid": "8c911e4dbe9145dfaf7b269bb351f6b4",
+  "name": "FPS Saiga animations",
+  "user": "ccransh",
+  "lic": "CC Attribution",
+  "likes": 216,
+  "faces": 35786,
+  "glbMB": 86.4,
+  "tex": 6,
+  "anim": 5,
+  "q": [
+   "saiga",
+   "saiga fps animation"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "Armature|Saiga_Idle",
+    "d": 1.98,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Saiga_Walk",
+    "d": 0.65,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Saiga_Fire",
+    "d": 0.32,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Saiga_Reload_Fast",
+    "d": 1.98,
+    "ch": 58
+   },
+   {
+    "n": "Armature|Saiga_Reload_Full",
+    "d": 2.32,
+    "ch": 59
+   }
+  ],
+  "nClips": 5,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arms",
+   "Armature",
+   "Arm_L_02",
+   "UpArm_L_03",
+   "Forearm_L_04",
+   "Arm_R_08",
+   "UpArm_R_09",
+   "Forearm_R_010",
+   "IK_Hand_Cntrl_L_015",
+   "Hand_L_016",
+   "IK_Hand_Cntrl_R_037",
+   "Hand_R_038",
+   "Pmag_062",
+   "Pmag_end_081"
+  ]
+ },
+ {
+  "cat": "saiga",
+  "uid": "74e30b71e4a049b2a82b9d18f58e623c",
+  "name": "FPS Arms saiga animations remake",
+  "user": "ccransh",
+  "lic": "CC Attribution",
+  "likes": 205,
+  "faces": 35786,
+  "glbMB": 99.6,
+  "tex": 9,
+  "anim": 6,
+  "q": [
+   "saiga",
+   "saiga fps animation"
+  ],
+  "idx": 1
+ },
+ {
+  "cat": "saiga",
+  "uid": "16a51fb94d014102b61a20fafd15f18d",
+  "name": "Saiga-9mm FPS Animation",
+  "user": "Alexander_Ovelar",
+  "lic": "CC Attribution",
+  "likes": 164,
+  "faces": 31046,
+  "glbMB": 67.1,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "saiga 12",
+   "saiga",
+   "saiga fps animation"
+  ],
+  "idx": 2,
+  "clips": [
+   {
+    "n": "Scene",
+    "d": 29.73,
+    "ch": 48
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 2,
+  "nodes": [
+   "Armature",
+   "mixamorig2:LeftArm_03",
+   "mixamorig2:LeftForeArm_04",
+   "mixamorig2:RightArm_06",
+   "mixamorig2:RightForeArm_07",
+   "mixamorig2:LeftArmIK.001_00",
+   "mixamorig2:RightArmIK.001_08",
+   "mixamorig2:RightForeArm.001_09",
+   "mixamorig2:RightHand_010",
+   "mixamorig2:RightHandThumb1_011",
+   "mixamorig2:RightHandThumb2_012",
+   "mixamorig2:RightHandThumb3_013",
+   "mixamorig2:RightHandIndex1_014",
+   "mixamorig2:RightHandIndex2_015",
+   "mixamorig2:RightHandIndex3_016",
+   "mixamorig2:RightHandMiddle1_017",
+   "mixamorig2:RightHandMiddle2_018",
+   "mixamorig2:RightHandMiddle3_019",
+   "mixamorig2:RightHandRing1_020",
+   "mixamorig2:RightHandRing2_021",
+   "mixamorig2:RightHandRing3_022",
+   "mixamorig2:RightHandPinky1_023",
+   "mixamorig2:RightHandPinky2_024",
+   "mixamorig2:RightHandPinky3_025",
+   "mixamorig2:LeftForeArm.001_026",
+   "mixamorig2:LeftHand_027",
+   "mixamorig2:LeftHandThumb1_028",
+   "mixamorig2:LeftHandThumb2_029",
+   "mixamorig2:LeftHandThumb3_030",
+   "mixamorig2:LeftHandIndex1_031"
+  ]
+ },
+ {
+  "cat": "saiga",
+  "uid": "68598a9575f9429e8d37e67af4174d85",
+  "name": "Saiga 12 Gun",
+  "user": "ram08",
+  "lic": "CC Attribution",
+  "likes": 6,
+  "faces": 5195,
+  "glbMB": 2.7,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "saiga 12",
+   "saiga",
+   "saiga-12k"
+  ],
+  "idx": 3,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 2,
+    "ch": 1
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "35d73f27bf044a5481e82092d65b4e29",
+  "name": "Tavolo 120ローテーブル WN",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 5,
+  "faces": 34648,
+  "glbMB": 2.4,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 4,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 6.67,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "014012ec8eb3434d87adaaecb6fc9592",
+  "name": "Sala 120ワードローブ WN",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 3,
+  "faces": 90520,
+  "glbMB": 5.4,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 5,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 10,
+    "ch": 11
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "ce9785ddaea048c2ae5c06a82aef4950",
+  "name": "Leaves 120ローテーブル WN",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 3,
+  "faces": 24422,
+  "glbMB": 1.7,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 6,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 6.67,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "4b23ca9ecf214d9c85bffb6e287a589b",
+  "name": "Abfahrt 120シューラック WN",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 2,
+  "faces": 45582,
+  "glbMB": 2.9,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 7,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 9.33,
+    "ch": 21
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "870e7f3698cf4ccf954167f54ef720b0",
+  "name": "Tavolo 120ローテーブル OAK",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 2,
+  "faces": 34648,
+  "glbMB": 2.5,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 8,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 6.67,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "02cd7eee524b41bb8461037485a2b4e6",
+  "name": "Tavolo 120ローテーブル BC",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 2,
+  "faces": 34648,
+  "glbMB": 2.5,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 9,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 6.67,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "8a8c443beeab41f1b9e0948eea13cf49",
+  "name": "Leaves 120ローテーブル OAK",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 2,
+  "faces": 24422,
+  "glbMB": 1.8,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 10,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 6.67,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "9cbea7ed28a74a8cb574f10e91908d6a",
+  "name": "Leaves 120ローテーブル BC",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 2,
+  "faces": 24422,
+  "glbMB": 1.7,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 11,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 6.67,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "19010f8996e543848804dec8e2cf2250",
+  "name": "Abfahrt 120シューラック OAK",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 45582,
+  "glbMB": 2.7,
+  "tex": 2,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 12,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 9.33,
+    "ch": 21
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "2cf475d972f34363bdb59dd33c1c42f8",
+  "name": "Abfahrt 120シューラック BC",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 45582,
+  "glbMB": 2.9,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 13,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 9.33,
+    "ch": 21
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "saiga",
+  "uid": "48bd85b39d2b4c03901d50ab7b65d571",
+  "name": "Sala 120ワードローブ OAK",
+  "user": "classe-saga",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 90520,
+  "glbMB": 5.2,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "saiga-12k"
+  ],
+  "idx": 14,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 10,
+    "ch": 11
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "barrett",
+  "uid": "451c6472c5794d9f95c7847a6b02a3c3",
+  "name": "Barrett M95 (old model)",
+  "user": "FrenchBaguette",
+  "lic": "CC Attribution",
+  "likes": 279,
+  "faces": 17342,
+  "glbMB": 1.3,
+  "tex": 0,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 8.33,
+    "ch": 9
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "imagePlane1",
+   "pCylinder2",
+   "Magazine",
+   "pCylinder4",
+   "pCylinder5",
+   "pCylinder6",
+   "pCylinder7",
+   "pCylinder8",
+   "pCylinder9",
+   "pCylinder10",
+   "pCylinder11",
+   "pCylinder12",
+   "pCylinder13",
+   "pCylinder14",
+   "pCylinder15",
+   "pCylinder16",
+   "pCylinder17",
+   "pCylinder18",
+   "pCylinder19",
+   "pCylinder20",
+   "pCylinder21",
+   "pCylinder22",
+   "pCylinder23",
+   "pCylinder24",
+   "pCylinder25",
+   "pCylinder26",
+   "pCylinder27",
+   "pCylinder28",
+   "pCylinder29",
+   "pCylinder30"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "ff516fd86b334cb2b73882f78ff3234d",
+  "name": "Heavy Sniper Rifle",
+  "user": "tnnv",
+  "lic": "CC Attribution",
+  "likes": 199,
+  "faces": 20027,
+  "glbMB": 33.2,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 1,
+  "clips": [
+   {
+    "n": "Armature|PreviewAnim",
+    "d": 1.97,
+    "ch": 4
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "Cylinder.007",
+   "Cylinder.051",
+   "Cylinder.052",
+   "Cylinder.003",
+   "Cylinder.004",
+   "Armature",
+   "Bolt_01"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "95cda2eb3a014998abaef04a1453695d",
+  "name": "Barret 50.cal",
+  "user": "olofunot",
+  "lic": "CC Attribution",
+  "likes": 35,
+  "faces": 32110,
+  "glbMB": 1.4,
+  "tex": 0,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 2,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 3.33,
+    "ch": 1
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "Cylinder001",
+   "Cylinder001__0",
+   "Cylinder002",
+   "Cylinder002__0",
+   "Cylinder003",
+   "Cylinder003__0",
+   "Cylinder004",
+   "Cylinder004__0",
+   "Cylinder005",
+   "Cylinder005__0",
+   "Cylinder006",
+   "Cylinder006__0",
+   "Cylinder007",
+   "Cylinder007__0",
+   "Cylinder008",
+   "Cylinder008__0",
+   "Cylinder009",
+   "Cylinder009__0",
+   "Cylinder010",
+   "Cylinder010__0",
+   "Cylinder011",
+   "Cylinder011__0",
+   "Cylinder012",
+   "Cylinder012__0",
+   "Cylinder013",
+   "Cylinder013__0",
+   "Cylinder014",
+   "Cylinder014__0",
+   "Cylinder015",
+   "Cylinder015__0"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "167d5f9a7ea342a592d6ed7531a2687b",
+  "name": "Sid Barrett",
+  "user": "jakkayipes",
+  "lic": "CC Attribution",
+  "likes": 8,
+  "faces": 162836,
+  "glbMB": 8.3,
+  "tex": 1,
+  "anim": 2,
+  "q": [
+   "barrett"
+  ],
+  "idx": 3,
+  "clips": [
+   {
+    "n": "Armature|Armature|Armature|Armature|mixamo.com|Layer0.001|Ar",
+    "d": 0,
+    "ch": 76
+   },
+   {
+    "n": "Armature|Armature|Armature|Armature|mixamo.com|Layer0.002|Ar",
+    "d": 0,
+    "ch": 76
+   }
+  ],
+  "nClips": 2,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "mixamorig:LeftArm_010",
+   "mixamorig:LeftForeArm_011",
+   "mixamorig:LeftHand_012",
+   "mixamorig:LeftHandThumb1_013",
+   "mixamorig:LeftHandThumb2_014",
+   "mixamorig:LeftHandThumb3_015",
+   "mixamorig:LeftHandThumb4_016",
+   "mixamorig:LeftHandThumb4_end_017",
+   "mixamorig:LeftHandThumb4_end_end_079",
+   "mixamorig:LeftHandIndex1_018",
+   "mixamorig:LeftHandIndex2_019",
+   "mixamorig:LeftHandIndex3_020",
+   "mixamorig:LeftHandIndex4_021",
+   "mixamorig:LeftHandIndex4_end_022",
+   "mixamorig:LeftHandIndex4_end_end_080",
+   "mixamorig:LeftHandMiddle1_023",
+   "mixamorig:LeftHandMiddle2_024",
+   "mixamorig:LeftHandMiddle3_025",
+   "mixamorig:LeftHandMiddle4_026",
+   "mixamorig:LeftHandMiddle4_end_027",
+   "mixamorig:LeftHandMiddle4_end_end_081",
+   "mixamorig:LeftHandRing1_028",
+   "mixamorig:LeftHandRing2_029",
+   "mixamorig:LeftHandRing3_030",
+   "mixamorig:LeftHandRing4_031",
+   "mixamorig:LeftHandRing4_end_032",
+   "mixamorig:LeftHandRing4_end_end_082",
+   "mixamorig:LeftHandPinky1_00",
+   "mixamorig:LeftHandPinky2_033"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "6c087464cdde434a995d8e85cf81f59e",
+  "name": "Modelagem Feminina para Estudo \"Bonya Slade\"",
+  "user": "GuyBarreto",
+  "lic": "CC Attribution",
+  "likes": 6,
+  "faces": 285642,
+  "glbMB": 16.2,
+  "tex": 39,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 4,
+  "clips": [
+   {
+    "n": "Armature|mixamo.com|Layer0",
+    "d": 0.6,
+    "ch": 2
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature_79",
+   "mixamorig:LeftArm_25",
+   "mixamorig:LeftForeArm_24",
+   "mixamorig:LeftHand_23",
+   "mixamorig:LeftHandThumb1_6",
+   "mixamorig:LeftHandThumb2_5",
+   "mixamorig:LeftHandThumb3_4",
+   "mixamorig:LeftHandThumb4_3",
+   "mixamorig:LeftHandIndex1_10",
+   "mixamorig:LeftHandIndex2_9",
+   "mixamorig:LeftHandIndex3_8",
+   "mixamorig:LeftHandIndex4_7",
+   "mixamorig:LeftHandMiddle1_14",
+   "mixamorig:LeftHandMiddle2_13",
+   "mixamorig:LeftHandMiddle3_12",
+   "mixamorig:LeftHandMiddle4_11",
+   "mixamorig:LeftHandRing1_18",
+   "mixamorig:LeftHandRing2_17",
+   "mixamorig:LeftHandRing3_16",
+   "mixamorig:LeftHandRing4_15",
+   "mixamorig:LeftHandPinky1_22",
+   "mixamorig:LeftHandPinky2_21",
+   "mixamorig:LeftHandPinky3_20",
+   "mixamorig:LeftHandPinky4_19",
+   "mixamorig:RightArm_49",
+   "mixamorig:RightForeArm_48",
+   "mixamorig:RightHand_47",
+   "mixamorig:RightHandThumb1_30",
+   "mixamorig:RightHandThumb2_29",
+   "mixamorig:RightHandThumb3_28"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "c82f7697c87140e99defec074c94e8e9",
+  "name": "The Pixiecliff Tavern - Bobbie Barreto",
+  "user": "bobbiebarreto",
+  "lic": "CC Attribution",
+  "likes": 5,
+  "faces": 79777,
+  "glbMB": 7.9,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 5,
+  "clips": [
+   {
+    "n": "Fireflies|Fireflies",
+    "d": 37.46,
+    "ch": 3
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 0,
+  "nodes": [
+   "Cylinder.010_113",
+   "Cylinder.010_Metal sword.001_0_114",
+   "Cylinder.011_117",
+   "Cylinder.011_Metal sword.001_0_118",
+   "Cylinder.009_119",
+   "Cylinder.009_Metal sword.001_0_120",
+   "Cylinder.013_121",
+   "Cylinder.013_Metal sword.001_0_122",
+   "Cylinder.014_123",
+   "Cylinder.014_Metal sword.001_0_124",
+   "Cylinder.007_1504",
+   "Cylinder.007_Metal sword.001_0_1505",
+   "Cylinder.007_Wood1_0_1506",
+   "Cylinder_1509",
+   "Cylinder_Metal sword.001_0_1510",
+   "Cylinder.012_1532",
+   "Cylinder.012_Metal sword.001_0_1533",
+   "Cylinder.072_1774",
+   "Cylinder.072_Wood1_0_1775",
+   "Cylinder.073_1776",
+   "Cylinder.073_Wood1_0_1777",
+   "Cylinder.074_1778",
+   "Cylinder.074_Wood1_0_1779",
+   "Cylinder.075_1780",
+   "Cylinder.075_Wood1_0_1781",
+   "Cylinder.076_1782",
+   "Cylinder.076_Wood1_0_1783",
+   "Cylinder.077_1784",
+   "Cylinder.077_Wood1_0_1785",
+   "Bucket handle_1867"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "75e5e973588740fe812a352dab9d8311",
+  "name": "Standing W Briefcase Idle",
+  "user": "rodrigobarreto",
+  "lic": "CC Attribution",
+  "likes": 2,
+  "faces": 8569,
+  "glbMB": 2.9,
+  "tex": 2,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 6,
+  "clips": [
+   {
+    "n": "mixamo.com",
+    "d": 14.33,
+    "ch": 52
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "LeftArm_011",
+   "LeftForeArm_012",
+   "LeftHand_013",
+   "LeftHandThumb1_014",
+   "LeftHandThumb2_015",
+   "LeftHandThumb3_016",
+   "LeftHandThumb4_017",
+   "LeftHandIndex1_018",
+   "LeftHandIndex2_019",
+   "LeftHandIndex3_020",
+   "LeftHandIndex4_021",
+   "LeftHandMiddle1_022",
+   "LeftHandMiddle2_023",
+   "LeftHandMiddle3_024",
+   "LeftHandMiddle4_025",
+   "LeftHandRing1_026",
+   "LeftHandRing2_027",
+   "LeftHandRing3_028",
+   "LeftHandRing4_029",
+   "LeftHandPinky1_030",
+   "LeftHandPinky2_031",
+   "LeftHandPinky3_032",
+   "LeftHandPinky4_033",
+   "RightArm_035",
+   "RightForeArm_036",
+   "RightHand_037",
+   "RightHandThumb1_038",
+   "RightHandThumb2_039",
+   "RightHandThumb3_040"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "573bad15a132419fb0e44c96efa72bf9",
+  "name": "20th Century Fox logo in Prisma3D by Barrett Hog",
+  "user": "Guguneto",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 47416,
+  "glbMB": 2.7,
+  "tex": 2,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 7,
+  "clips": [
+   {
+    "n": "Take 01",
+    "d": 23.08,
+    "ch": 5
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "Cylinder.008",
+   "Cylinder.008_0",
+   "Cylinder.008_1",
+   "Cylinder.007",
+   "Cylinder.007_0",
+   "Cylinder.007_1",
+   "Cylinder.003",
+   "Cylinder.003_0",
+   "Cylinder.003_1",
+   "Cylinder.002",
+   "Cylinder.002_0",
+   "Cylinder.002_1",
+   "Cylinder.001",
+   "Cylinder.001_0",
+   "Cylinder.001_1",
+   "Cylinder.012",
+   "Cylinder.012_0",
+   "Cylinder.000",
+   "Cylinder.000_0",
+   "Cylinder.000_1"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "9d0b05e4b2a94bfba9369589ff6e6dc2",
+  "name": "Barret (Pixel Gun Apocalypse 6)",
+  "user": "628181",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 2462,
+  "glbMB": 0.6,
+  "tex": 3,
+  "anim": 6,
+  "q": [
+   "barrett"
+  ],
+  "idx": 8,
+  "clips": [
+   {
+    "n": "Fire",
+    "d": 0.23,
+    "ch": 9
+   },
+   {
+    "n": "Idle",
+    "d": 1.97,
+    "ch": 7
+   },
+   {
+    "n": "Reload",
+    "d": 3.67,
+    "ch": 9
+   },
+   {
+    "n": "TakeIn",
+    "d": 0.57,
+    "ch": 9
+   },
+   {
+    "n": "TakeOut",
+    "d": 0.57,
+    "ch": 9
+   },
+   {
+    "n": "Run",
+    "d": 0.63,
+    "ch": 9
+   }
+  ],
+  "nClips": 6,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "6 Barret arms@sniper_4",
+   "Armature_00",
+   "hand_L_01",
+   "hand_R_02",
+   "mag_03",
+   "upper_arm_L_04",
+   "lower_arm_L_05",
+   "upper_arm_R_06",
+   "lower_arm_R_07",
+   "slider_013",
+   "arms_mesh"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "c0e40e22df374513afe652f6abeef6c7",
+  "name": "Barret m82 minecraft",
+  "user": "catgamerzinho",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 312,
+  "glbMB": 0,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "barrett",
+   "barrett m82"
+  ],
+  "idx": 9,
+  "clips": [
+   {
+    "n": "atirando",
+    "d": 0.25,
+    "ch": 2
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "arma_30"
+  ]
+ },
+ {
+  "cat": "barrett",
+  "uid": "5c9a3f35e6864b93b71ff55fa17b219d",
+  "name": "Sierra Nevada Brewery - Malt",
+  "user": "barrettwhite",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 1864506,
+  "glbMB": 57.5,
+  "tex": 0,
+  "anim": 1,
+  "q": [
+   "barrett"
+  ],
+  "idx": 10,
+  "clips": [
+   {
+    "n": "CINEMA_4D_Main",
+    "d": 20,
+    "ch": 137
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "Farm_1",
+   "Farm_1_Rock2_0",
+   "Farm_1_Rock_0",
+   "Cylinder_4",
+   "Cylinder_4_HouseTrim2_0",
+   "Cylinder_3",
+   "Cylinder_3_House_0",
+   "Cylinder_2",
+   "Cylinder_2_HouseTrim2_0",
+   "Cylinder_1",
+   "Cylinder_1_House_0",
+   "Cylinder",
+   "Cylinder_HouseTrim2_0",
+   "Cylinder_2_2",
+   "Cylinder_2_2_Window_0"
+  ]
+ },
+ {
+  "cat": "m60",
+  "uid": "5664218111d345c6b79c64ae48c6dd8b",
+  "name": "BMW X7 M60i",
+  "user": "koelkastasbers",
+  "lic": "Free Standard",
+  "likes": 160,
+  "faces": 437860,
+  "glbMB": 19.4,
+  "tex": 5,
+  "anim": 1,
+  "q": [
+   "m60"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "Doors opened",
+    "d": 7.08,
+    "ch": 4
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 0,
+  "nodes": [
+   "inmx7m60i_lowerarm_F_b",
+   "inmx7m60i_lowerarm_F_b_bmwx72_0",
+   "inmx7m60i_lowerarm_R",
+   "inmx7m60i_lowerarm_R_bmwx72_0",
+   "inmx7m60i_upperarm_R",
+   "inmx7m60i_upperarm_R_bmwx72_0",
+   "inmx7m60i_lowerarm_F_a",
+   "inmx7m60i_lowerarm_F_a_bmwx72_0",
+   "inmx7m60i_bodyshell",
+   "inmx7m60i_bodyshell_inmx7m60i_black_0",
+   "inmx7m60i_bodyshell_inmx7m60i_body_0",
+   "inmx7m60i_bodyshell_inmx7m60i_logo_0",
+   "inmx7m60i_bodyshell_bodyshell.6_0"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "5965727aa5e84e249c29ff7c179fdcb9",
+  "name": "Black Myth: Wukong - KangJinLong(From the Vault)",
+  "user": "hakudragons",
+  "lic": "CC Attribution",
+  "likes": 142,
+  "faces": 178216,
+  "glbMB": 79.6,
+  "tex": 5,
+  "anim": 7,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "AS_LYS_KJLDragon_Atk_00.001",
+    "d": 16.33,
+    "ch": 451
+   },
+   {
+    "n": "AS_LYS_KJLDragon_Atk_01",
+    "d": 24.17,
+    "ch": 451
+   },
+   {
+    "n": "AS_LYS_KJLDragon_Atk_02",
+    "d": 16.67,
+    "ch": 452
+   },
+   {
+    "n": "AS_LYS_KJLDragon_Atk_06",
+    "d": 37.5,
+    "ch": 511
+   },
+   {
+    "n": "AS_LYS_KJLDragon_Atk_07",
+    "d": 32.75,
+    "ch": 452
+   },
+   {
+    "n": "AS_LYS_KJLDragon_Atk_08",
+    "d": 31.88,
+    "ch": 452
+   },
+   {
+    "n": "AS_LYS_KJLDragon_Atk_09",
+    "d": 18.33,
+    "ch": 452
+   }
+  ],
+  "nClips": 7,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "upperarm_r_107",
+   "lowerarm_r_102",
+   "hand_r_97",
+   "Bip002-RUpArmTwist_104",
+   "Bip002-RUpArmTwist1_103",
+   "upperarm_l_150",
+   "lowerarm_l_145",
+   "hand_l_140",
+   "Bip002-LUpArmTwist_147",
+   "Bip002-LUpArmTwist1_146",
+   "Bip001-L-UpperArm_396",
+   "Bip001-L-Forearm_395",
+   "Bip001-L-Hand_394",
+   "Bip001-R-UpperArm_420",
+   "Bip001-R-Forearm_419",
+   "Bip001-R-Hand_418",
+   "ik_hand_root_430",
+   "ik_hand_gun_429",
+   "ik_hand_l_427",
+   "ik_hand_r_428"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "f2bef085e0164a34a4b090c73dcdc3f5",
+  "name": "RPG-7 Animations",
+  "user": "TheParaziT",
+  "lic": "CC Attribution",
+  "likes": 91,
+  "faces": 56000,
+  "glbMB": 38.7,
+  "tex": 10,
+  "anim": 14,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 1,
+  "clips": [
+   {
+    "n": "MC_RPG7_inspect",
+    "d": 3,
+    "ch": 96
+   },
+   {
+    "n": "MC_RPG7_show",
+    "d": 1.22,
+    "ch": 97
+   },
+   {
+    "n": "MC_RPG7_shoot",
+    "d": 0.55,
+    "ch": 96
+   },
+   {
+    "n": "MC_RPG7_shoot_dry",
+    "d": 0.95,
+    "ch": 96
+   },
+   {
+    "n": "MC_RPG7_after_shoot",
+    "d": 0.83,
+    "ch": 96
+   },
+   {
+    "n": "MC_RPG7_reload",
+    "d": 3.77,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_idle",
+    "d": 6.67,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_ready_to_low",
+    "d": 0.8,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_hide",
+    "d": 0.67,
+    "ch": 97
+   },
+   {
+    "n": "MC_RPG7_walk_fwd_cycle",
+    "d": 1.7,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_walk_fwd_end",
+    "d": 0.7,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_walk_fwd_loop",
+    "d": 0.83,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_walk_fwd_start",
+    "d": 0.17,
+    "ch": 94
+   },
+   {
+    "n": "MC_RPG7_static_pose_empty",
+    "d": 0,
+    "ch": 1
+   }
+  ],
+  "nClips": 14,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "SK_Mannequin_Arms.001",
+   "upperarm_l_012",
+   "lowerarm_l_013",
+   "lowerarm_twist_02_l_014",
+   "lowerarm_twist_01_l_015",
+   "lowerarm_correctiveRoot_l_016",
+   "lowerarm_in_l_017",
+   "lowerarm_out_l_018",
+   "lowerarm_fwd_l_019",
+   "lowerarm_bck_l_020",
+   "hand_l_021",
+   "upperarm_twist_01_l_044",
+   "upperarm_twistCor_01_l_045",
+   "upperarm_twist_02_l_046",
+   "upperarm_tricep_l_047",
+   "upperarm_bicep_l_048",
+   "upperarm_twistCor_02_l_049",
+   "upperarm_correctiveRoot_l_050",
+   "upperarm_bck_l_051",
+   "upperarm_fwd_l_052",
+   "upperarm_in_l_053",
+   "upperarm_out_l_054",
+   "upperarm_r_058",
+   "lowerarm_r_059",
+   "lowerarm_twist_02_r_060",
+   "lowerarm_twist_01_r_061",
+   "lowerarm_correctiveRoot_r_062",
+   "lowerarm_out_r_063",
+   "lowerarm_in_r_064",
+   "lowerarm_fwd_r_065"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "2ff954a6b5724049be380710b1ece917",
+  "name": "XB-28 Bullpup Grenade Launcher",
+  "user": "Smokahontas",
+  "lic": "CC Attribution",
+  "likes": 79,
+  "faces": 13418,
+  "glbMB": 13.5,
+  "tex": 3,
+  "anim": 3,
+  "q": [
+   "rpg launcher animated"
+  ],
+  "idx": 2,
+  "clips": [
+   {
+    "n": "Fire",
+    "d": 1,
+    "ch": 5
+   },
+   {
+    "n": "Reload",
+    "d": 3,
+    "ch": 3
+   },
+   {
+    "n": "Raise Weapon",
+    "d": 4,
+    "ch": 3
+   }
+  ],
+  "nClips": 3,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "Mag_Bone_01",
+   "Slide_Bone_03",
+   "Slide_Mesh_low",
+   "Mag_Mesh_low"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "267964f285514ec0a1117c8ef928a535",
+  "name": "Chaos Flame Time Arch Glyph",
+  "user": "amdragg",
+  "lic": "CC Attribution",
+  "likes": 68,
+  "faces": 6,
+  "glbMB": 1.3,
+  "tex": 5,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 3,
+  "clips": [
+   {
+    "n": "Take 01",
+    "d": 8.33,
+    "ch": 6
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 0,
+  "nodes": [
+   "Little Hand",
+   "Little Hand_0",
+   "Big Hand",
+   "Big Hand_0"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "8765314d54b94112aea4f1b8d2f31f2a",
+  "name": "Black Myth: Wukong - KangJinLong(From the Vault)",
+  "user": "hakudragons",
+  "lic": "CC Attribution",
+  "likes": 51,
+  "faces": 178216,
+  "glbMB": 79.4,
+  "tex": 5,
+  "anim": 7,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 4,
+  "clips": [
+   {
+    "n": "AS_LYS_KJLDragon_Hit_Down.001",
+    "d": 42.71,
+    "ch": 452
+   },
+   {
+    "n": "AS_LYS_KJLDragon_hit_Heavily",
+    "d": 17.67,
+    "ch": 451
+   },
+   {
+    "n": "AS_LYS_KJLDragon_hit_slow",
+    "d": 6.04,
+    "ch": 452
+   },
+   {
+    "n": "AS_LYS_KJLDragon_RuShui",
+    "d": 24,
+    "ch": 451
+   },
+   {
+    "n": "AS_LYS_KJLDragon_XunLuo",
+    "d": 52.08,
+    "ch": 452
+   },
+   {
+    "n": "BeforeSlot.001",
+    "d": 17.67,
+    "ch": 451
+   },
+   {
+    "n": "DefaultSlot",
+    "d": 17.67,
+    "ch": 451
+   }
+  ],
+  "nClips": 7,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "upperarm_r_107",
+   "lowerarm_r_102",
+   "hand_r_97",
+   "Bip002-RUpArmTwist_104",
+   "Bip002-RUpArmTwist1_103",
+   "upperarm_l_150",
+   "lowerarm_l_145",
+   "hand_l_140",
+   "Bip002-LUpArmTwist_147",
+   "Bip002-LUpArmTwist1_146",
+   "Bip001-L-UpperArm_396",
+   "Bip001-L-Forearm_395",
+   "Bip001-L-Hand_394",
+   "Bip001-R-UpperArm_420",
+   "Bip001-R-Forearm_419",
+   "Bip001-R-Hand_418",
+   "ik_hand_root_430",
+   "ik_hand_gun_429",
+   "ik_hand_l_427",
+   "ik_hand_r_428"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "908440faff6347a8a61b5892afcdf427",
+  "name": "Stylized Fantasy Chest Pack - 7 Animated Chests",
+  "user": "gefff1313",
+  "lic": "CC Attribution",
+  "likes": 11,
+  "faces": 90140,
+  "glbMB": 31,
+  "tex": 10,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 5,
+  "clips": [
+   {
+    "n": "Chest_Ice_With_Gold_Action",
+    "d": 0.83,
+    "ch": 2
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "rpg",
+  "uid": "b47c90b6ae3249bdb6baa42bf79d66d2",
+  "name": "Download Survivalist Invisible Strain For PC",
+  "user": "IllAluminum4140",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 52622,
+  "glbMB": 14.8,
+  "tex": 3,
+  "anim": 6,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 6,
+  "clips": [
+   {
+    "n": "01_Hover_Idle_Loop",
+    "d": 2,
+    "ch": 45
+   },
+   {
+    "n": "02_Forward_Flight_Loop",
+    "d": 2,
+    "ch": 45
+   },
+   {
+    "n": "03_Perched_Idle_Loop",
+    "d": 4,
+    "ch": 43
+   },
+   {
+    "n": "04_Takeoff",
+    "d": 1.5,
+    "ch": 57
+   },
+   {
+    "n": "05_Landing",
+    "d": 2.5,
+    "ch": 57
+   },
+   {
+    "n": "06_Flower_Feeding",
+    "d": 3,
+    "ch": 53
+   }
+  ],
+  "nClips": 6,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "hand.R_15_36",
+   "hand.L_21_42"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "0ebd1ee25cdc4728899298779e863cad",
+  "name": "Download Demonschool For PC",
+  "user": "TallBuffalo4316",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 20460,
+  "glbMB": 47.5,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 7,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 96.77,
+    "ch": 94
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "MountainDragon_WingR_Arm_012_19_22",
+   "MountainDragon_WingR_ForeArm_013_20_23",
+   "MountainDragon_WingR_Hand_014_21_24",
+   "MountainDragon_WingL_Arm_024_31_34",
+   "MountainDragon_WingL_ForeArm_025_32_35",
+   "MountainDragon_WingL_Hand_026_33_36",
+   "MountainDragon_ R UpperArm_036_44_47",
+   "MountainDragon_ R Forearm_037_45_48",
+   "MountainDragon_ R Hand_038_46_49",
+   "MountainDragon_ L UpperArm_048_56_59",
+   "MountainDragon_ L Forearm_049_57_60",
+   "MountainDragon_ L Hand_050_58_61"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "ba38024def3449eda57261d43ecab7db",
+  "name": "RPG7",
+  "user": "m7md_3bdh",
+  "lic": "CC Attribution",
+  "likes": 1,
+  "faces": 3794,
+  "glbMB": 7.2,
+  "tex": 12,
+  "anim": 3,
+  "q": [
+   "rpg-7",
+   "rpg7",
+   "rpg 7 reload",
+   "rpg7 fps",
+   "rocket launcher reload",
+   "rpg launcher animated"
+  ],
+  "idx": 8,
+  "clips": [
+   {
+    "n": "inspect",
+    "d": 7.83,
+    "ch": 1
+   },
+   {
+    "n": "shoot",
+    "d": 0.75,
+    "ch": 3
+   },
+   {
+    "n": "shoot_relaod",
+    "d": 3.04,
+    "ch": 3
+   }
+  ],
+  "nClips": 3,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "Armature_4"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "ee970e4ffc4a4b248ed6261115d01745",
+  "name": "Download DONG WU ODYSSEY   For PC",
+  "user": "DueCereal3703",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 3186,
+  "glbMB": 2.1,
+  "tex": 3,
+  "anim": 3,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 9,
+  "clips": [
+   {
+    "n": "idle01_1",
+    "d": 1.67,
+    "ch": 5
+   },
+   {
+    "n": "transform01_1",
+    "d": 0.7,
+    "ch": 6
+   },
+   {
+    "n": "transform03_1",
+    "d": 0.33,
+    "ch": 14
+   }
+  ],
+  "nClips": 3,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "rpg",
+  "uid": "cacf7f170483429ca08d690d7d508c0c",
+  "name": "Download Thysiastery Latest Version",
+  "user": "BetterFiber9409",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 8031,
+  "glbMB": 8.1,
+  "tex": 5,
+  "anim": 30,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 10,
+  "clips": [
+   {
+    "n": "dead01",
+    "d": 1.53,
+    "ch": 70
+   },
+   {
+    "n": "idle01",
+    "d": 2,
+    "ch": 69
+   },
+   {
+    "n": "reborn01",
+    "d": 1.87,
+    "ch": 70
+   },
+   {
+    "n": "gethit02",
+    "d": 0.97,
+    "ch": 69
+   },
+   {
+    "n": "getup01",
+    "d": 1.03,
+    "ch": 70
+   },
+   {
+    "n": "gethit01",
+    "d": 0.7,
+    "ch": 70
+   },
+   {
+    "n": "run01",
+    "d": 0.97,
+    "ch": 72
+   },
+   {
+    "n": "stun01",
+    "d": 1.7,
+    "ch": 69
+   },
+   {
+    "n": "float01",
+    "d": 0.53,
+    "ch": 69
+   },
+   {
+    "n": "float02",
+    "d": 0.43,
+    "ch": 69
+   },
+   {
+    "n": "float03",
+    "d": 0.37,
+    "ch": 69
+   },
+   {
+    "n": "transform03",
+    "d": 1.53,
+    "ch": 69
+   },
+   {
+    "n": "transform01",
+    "d": 0.67,
+    "ch": 69
+   },
+   {
+    "n": "idle02",
+    "d": 3.37,
+    "ch": 69
+   },
+   {
+    "n": "transform04",
+    "d": 0.87,
+    "ch": 69
+   },
+   {
+    "n": "transform02",
+    "d": 0.7,
+    "ch": 69
+   },
+   {
+    "n": "win01",
+    "d": 2.5,
+    "ch": 69
+   },
+   {
+    "n": "show01",
+    "d": 2.07,
+    "ch": 69
+   },
+   {
+    "n": "run02",
+    "d": 1.03,
+    "ch": 69
+   },
+   {
+    "n": "back01",
+    "d": 0.57,
+    "ch": 70
+   },
+   {
+    "n": "walk01",
+    "d": 1.23,
+    "ch": 69
+   },
+   {
+    "n": "float04",
+    "d": 1.1,
+    "ch": 70
+   },
+   {
+    "n": "skill01",
+    "d": 2.7,
+    "ch": 70
+   },
+   {
+    "n": "skill02",
+    "d": 1.97,
+    "ch": 70
+   },
+   {
+    "n": "reload01",
+    "d": 2.17,
+    "ch": 69
+   },
+   {
+    "n": "attack01",
+    "d": 1.03,
+    "ch": 70
+   },
+   {
+    "n": "attack02",
+    "d": 1.03,
+    "ch": 70
+   },
+   {
+    "n": "rolling",
+    "d": 0.97,
+    "ch": 55
+   },
+   {
+    "n": "Bidle01",
+    "d": 1.53,
+    "ch": 54
+   },
+   {
+    "n": "Brun01",
+    "d": 0.97,
+    "ch": 69
+   }
+  ],
+  "nClips": 30,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Bip001 L UpperArm_07_21",
+   "Bip001 L Forearm_08_22",
+   "Bip001 L Hand_09_23",
+   "lhand_025_39",
+   "Bip001 R UpperArm_029_43",
+   "Bip001 R Forearm_030_44",
+   "Bip001 R Hand_031_45",
+   "rhand_047_61"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "1a09c4b774984ba7bf38c17ebcda5866",
+  "name": "Download GreedFall The Dying World For PC",
+  "user": "DueCereal3703",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 74619,
+  "glbMB": 25.8,
+  "tex": 55,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 11,
+  "clips": [
+   {
+    "n": "JetEmpireToilet",
+    "d": 0.04,
+    "ch": 15
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 7,
+  "nodes": [
+   "base_AmmoClip01_Diff_0_5_33_47",
+   "specimencontainer01a_armature_2_20_53_61",
+   "base_AmmoClip01_Diff_0_5.001_73_97",
+   "specimencontainer01a_armature_2_20.001_93_111",
+   "combine_rifle_ammo01_ARM_2_111_133",
+   "combine_rifle_ammo01_ARM_2.001_120_144",
+   "Armature_70_233_193",
+   "astro helmet full rig_ARM_17_269_282"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "c9e844c70a5140909851e65ba9996794",
+  "name": "Download Achilles Legends Untold For PC",
+  "user": "HairyMarmot7537",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 760214,
+  "glbMB": 81.9,
+  "tex": 3,
+  "anim": 4,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 12,
+  "clips": [
+   {
+    "n": "tree0_wind",
+    "d": 10,
+    "ch": 253
+   },
+   {
+    "n": "tree0_wind.001",
+    "d": 10,
+    "ch": 253
+   },
+   {
+    "n": "tree0_wind.002",
+    "d": 10,
+    "ch": 252
+   },
+   {
+    "n": "tree0_wind.003",
+    "d": 10,
+    "ch": 254
+   }
+  ],
+  "nClips": 4,
+  "arm": false,
+  "skins": 4,
+  "nodes": [
+   "Armature_255_3",
+   "Armature.001_511_267",
+   "Armature.002_766_527",
+   "Armature.003_1023_789"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "4a6027e6c6dd4e109b66d751a315965c",
+  "name": "Download For The King II v0.0.106.0  For PC",
+  "user": "DearSturgeon8397",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 23032,
+  "glbMB": 7.6,
+  "tex": 15,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 13,
+  "clips": [
+   {
+    "n": "AcidCannonV1",
+    "d": 0.04,
+    "ch": 21
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 4,
+  "nodes": [
+   "M-100 Grenade Launcher_ARM_5_8_10",
+   "M-920 Cain_ARM_2_14_18",
+   "handle_52_71_38",
+   "hand_l_0_19_39",
+   "hand_r_1_20_40",
+   "back_inner_shell_40_22_44",
+   "back_outer_shell_41_23_45",
+   "main_body_back_handle_42_24_46",
+   "front_handle_6_28_50",
+   "main_front_innershell_5_44_66",
+   "outer_shell_38_57_67",
+   "main_gear_shell_50_69_85"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "9356282fe9724e7a9e20107b4beb1e5d",
+  "name": "Download Swordhaven Iron Conspiracy For PC",
+  "user": "GladWren4666",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 31827,
+  "glbMB": 7.8,
+  "tex": 18,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 14,
+  "clips": [
+   {
+    "n": "up38nyr_cutscene_anim",
+    "d": 282.08,
+    "ch": 223
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature_270_3",
+   "Bip001_carl__L_UpperArm_43_123",
+   "Bip001_carl__L_Forearm_42_124",
+   "Bip001_carl__L_Hand_41_125",
+   "Bip001_carl__LUpArmTwist_45_132",
+   "Bip001_carl__LUpArmTwist1_44_133",
+   "Bip001_carl__R_UpperArm_55_135",
+   "Bip001_carl__R_Forearm_54_136",
+   "Bip001_carl__R_Hand_53_137",
+   "Bip001_carl__RUpArmTwist_57_144",
+   "Bip001_carl__RUpArmTwist1_56_145",
+   "Bip001_jerry__L_UpperArm_115_196",
+   "Bip001_jerry__L_Forearm_114_197",
+   "Bip001_jerry__L_Hand_113_198",
+   "Bip001_jerry__LUpArmTwist_117_205",
+   "Bip001_jerry__LUpArmTwist1_116_206",
+   "Bip001_jerry__R_UpperArm_127_208",
+   "Bip001_jerry__R_Forearm_126_209",
+   "Bip001_jerry__R_Hand_125_210",
+   "Bip001_jerry__RUpArmTwist_129_217",
+   "Bip001_jerry__RUpArmTwist1_128_218",
+   "Bip002_L_UpperArm_179_259",
+   "Bip002_L_Forearm_178_260",
+   "Bip002_L_Hand_177_261",
+   "Bip002_LUpArmTwist_181_268",
+   "Bip002_LUpArmTwist1_180_269",
+   "Bip002_R_UpperArm_191_271",
+   "Bip002_R_Forearm_190_272",
+   "Bip002_R_Hand_189_273",
+   "Bip002_RUpArmTwist_193_280"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "5e414d7770f7421c89ce18dd66e0eeb3",
+  "name": "Download Wo Long Fallen Dynasty Complete For pc",
+  "user": "FlexibleTick9445",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 57698,
+  "glbMB": 9.5,
+  "tex": 3,
+  "anim": 13,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 15,
+  "clips": [
+   {
+    "n": "BlackArachnia_Idle",
+    "d": 3.33,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Melee_1",
+    "d": 0.67,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Melee_2",
+    "d": 0.67,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Melee_3",
+    "d": 0.67,
+    "ch": 91
+   },
+   {
+    "n": "BlackArachnia_Melee_4",
+    "d": 0.83,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Placement",
+    "d": 1.07,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Range_1",
+    "d": 1.2,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Range_2",
+    "d": 1.2,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_Stun",
+    "d": 3.33,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_UI_Idle",
+    "d": 3.33,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_UI_IdleBreak",
+    "d": 8.6,
+    "ch": 94
+   },
+   {
+    "n": "BlackArachnia_UI_Intro",
+    "d": 11.4,
+    "ch": 93
+   },
+   {
+    "n": "BlackArachnia_WalkForward",
+    "d": 1,
+    "ch": 93
+   }
+  ],
+  "nClips": 13,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "ArmL1a_Jnt_026_38",
+   "ArmL1b_Jnt_027_39",
+   "ArmL1c_Jnt_028_40",
+   "ArmL1d_Jnt_029_41",
+   "ArmL1e_Jnt_030_42",
+   "ArmL2a_Jnt_032_44",
+   "ArmL2b_Jnt_033_45",
+   "ArmL2c_Jnt_034_46",
+   "ArmL2d_Jnt_035_47",
+   "ArmL2e_Jnt_036_48",
+   "ArmL3a_Jnt_038_51",
+   "ArmL3b_Jnt_039_52",
+   "ArmL3c_Jnt_040_53",
+   "ArmL3d_Jnt_041_54",
+   "ArmL3e_Jnt_042_55",
+   "ArmR1a_Jnt_045_58",
+   "ArmR1b_Jnt_046_59",
+   "ArmR1c_Jnt_047_60",
+   "ArmR1d_Jnt_048_61",
+   "ArmR1e_Jnt_049_62",
+   "ArmR2a_Jnt_051_64",
+   "ArmR2b_Jnt_052_65",
+   "ArmR2c_Jnt_053_66",
+   "ArmR2d_Jnt_054_67",
+   "ArmR2e_Jnt_055_68",
+   "ArmR3a_Jnt_058_71",
+   "ArmR3b_Jnt_059_72",
+   "ArmR3c_Jnt_060_73",
+   "ArmR3d_Jnt_061_74",
+   "ArmR3e_Jnt_062_75"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "0a8bdcff8cfe4ffbb0ec5359c2d346ca",
+  "name": "Download Elengard Ascension Free For PC",
+  "user": "DynamicSheep5369",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 333382,
+  "glbMB": 12.4,
+  "tex": 4,
+  "anim": 4,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 16,
+  "clips": [
+   {
+    "n": "OpenDoors",
+    "d": 0.67,
+    "ch": 2
+   },
+   {
+    "n": "OpenSide",
+    "d": 0.67,
+    "ch": 1
+   },
+   {
+    "n": "OpenTailgate",
+    "d": 0.67,
+    "ch": 2
+   },
+   {
+    "n": "All_Panels_Open4_Hold2_Close4_Hold2",
+    "d": 12,
+    "ch": 9
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 0,
+  "nodes": [
+   "door_front_left_panelling_handle.002_300_32",
+   "doorhandle001.002_302_38",
+   "door_front_R_panelling_handle.002_322_96",
+   "doorhandle02.002_324_102",
+   "doorhandle03.002_335_133",
+   "side_door_handle01.002_341_151",
+   "handle.002_363_214",
+   "carchair_front_seat_belts.002_418_376",
+   "carchair_front_seat_belts_catch.002_419_379",
+   "carchair_front_seat_belts_catch_detail.002_420_382",
+   "carchair_front_seat_belts_catch_L.002_421_385",
+   "carchair_front_seat_belts_catch_part.002_422_388",
+   "carchair_front_seat_belts_catch_part_L.002_423_391",
+   "carchair_front_seat_belts_lock.002_424_394",
+   "carchair_front_seat_belts_part__.002_425_397",
+   "handle_chrome.002_509_649",
+   "interior_carchair_seat_belts.002_515_667",
+   "interior_carchair_seat_belts_lock.002_516_670",
+   "interior_carchair_seat_belts_part.002_517_673",
+   "interior_handle.002_520_682",
+   "interior_handle_part.002_521_685",
+   "transmission_handle.002_586_884",
+   "transmission_handle_chrome.002_587_887",
+   "transmission_handle_skin.002_588_890"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "d2b64a11b9a44d65a7b43e776348d6c3",
+  "name": "Download Cralon For PC",
+  "user": "PromisingEmu8444",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 31340,
+  "glbMB": 5.1,
+  "tex": 3,
+  "anim": 10,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 17,
+  "clips": [
+   {
+    "n": "Arcee_Idle",
+    "d": 1.33,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_Move_Forward",
+    "d": 1.33,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_Placement",
+    "d": 1.27,
+    "ch": 62
+   },
+   {
+    "n": "Arcee_Range_1",
+    "d": 1.73,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_Range_2",
+    "d": 1.6,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_Range_3",
+    "d": 1.6,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_Stun",
+    "d": 1.2,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_UI_Idle",
+    "d": 2,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_UI_Idlebreak",
+    "d": 8.17,
+    "ch": 60
+   },
+   {
+    "n": "Arcee_UI_Intro",
+    "d": 5.43,
+    "ch": 62
+   }
+  ],
+  "nClips": 10,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Windblade_Hand_L_Jnt_032_44",
+   "Windblade_Hand_R_Jnt_051_63"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "09198f17b8eb421da2e4456497c37d2e",
+  "name": "Download Banquet for Fools For PC",
+  "user": "UltraPrince1167",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 40478,
+  "glbMB": 49.5,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 18,
+  "clips": [
+   {
+    "n": "Armature.001Action",
+    "d": 0,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "L_Upperarm_31_34",
+   "L_Lowerarm_30_35",
+   "L_Hand_29_36",
+   "L_Lowerarm.002_21_39",
+   "L_Lowerarm.005_24_42",
+   "L_Lowerarm.006_27_45",
+   "R_Upperarm_48_52",
+   "R_Lowerarm_47_53",
+   "R_Hand_46_54",
+   "R_Lowerarm.002_39_57",
+   "R_Lowerarm.005_42_60",
+   "R_Lowerarm.006_45_63",
+   "L_Upperarm.002_60_75",
+   "R_Upperarm.002_61_76",
+   "L_Lowerarm.001_70_84",
+   "R_Lowerarm.001_71_85"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "e4bbcca169004ab3ba3ae64bd6fa0cff",
+  "name": "Download The Lord of the Rings War in the For PC",
+  "user": "ChillWarrior1536",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 63866,
+  "glbMB": 15.9,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 19,
+  "clips": [
+   {
+    "n": "Hugo boss",
+    "d": 0,
+    "ch": 155
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "ValveBiped.Bip01_l_UpperArm_00_44_37",
+   "ValveBiped.Bip01_l_Forearm_013_31_38",
+   "lowerArmTwist_01_left_014_5_39",
+   "lowerArmTwist_01_left_end_077_4_40",
+   "lowerArmTwist_02_left_015_7_41",
+   "lowerArmTwist_02_left_end_078_6_42",
+   "ValveBiped.Bip01_L_Hand_016_28_43",
+   "upperArmTwist_01_left_033_33_66",
+   "upperArmTwist_01_left_end_085_32_67",
+   "upperArmTwist_02_left_034_35_68",
+   "upperArmTwist_02_left_end_086_34_69",
+   "ValveBiped.Bip01_L_UpperArm_31_9.Top_43_70",
+   "LeftArmRoll_3_3.Top_37_71",
+   "LeftArm_Phys_Base01_2_2.Top_36_72",
+   "ValveBiped.Bip01_L_Forearm_29_7.Top_41_73",
+   "LeftForeArmRoll2_26_4.Top_38_74",
+   "LeftForeArmRoll1_27_5.Top_39_75",
+   "LeftForeArmRoll_28_6.Top_40_76",
+   "ValveBiped.Bip01_R_UpperArm_036_88_81",
+   "ValveBiped.Bip01_R_Forearm_037_75_82",
+   "lowerArmTwist_01_right_038_49_83",
+   "lowerArmTwist_01_right_end_087_48_84",
+   "lowerArmTwist_02_right_039_51_85",
+   "lowerArmTwist_02_right_end_088_50_86",
+   "ValveBiped.Bip01_R_Hand_040_72_87",
+   "upperArmTwist_01_right_057_77_110",
+   "upperArmTwist_01_right_end_095_76_111",
+   "upperArmTwist_02_right_058_79_112",
+   "upperArmTwist_02_right_end_096_78_113",
+   "ValveBiped.Bip01_R_UpperArm_62_19.Top_87_114"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "d5b19c101c1f4a6f94a1aac2c8da31b3",
+  "name": "Download Project Zomboid Free For PC",
+  "user": "DrivingHorse5270",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 36344,
+  "glbMB": 51.4,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 20,
+  "clips": [
+   {
+    "n": "Armature.001Action.001",
+    "d": 0,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "L_Upperarm_30_35",
+   "L_Lowerarm_29_36",
+   "L_Hand_28_37",
+   "L_Lowerarm.002_20_40",
+   "L_Lowerarm.005_23_43",
+   "L_Lowerarm.006_26_46",
+   "R_Upperarm_47_53",
+   "R_Lowerarm_46_54",
+   "R_Hand_45_55",
+   "R_Lowerarm.002_38_58",
+   "R_Lowerarm.005_41_61",
+   "R_Lowerarm.006_44_64",
+   "L_Upperarm.002_59_76",
+   "R_Upperarm.002_60_77",
+   "L_Lowerarm.001_69_85",
+   "R_Lowerarm.001_70_86",
+   "L_Upperarm.003_71_87",
+   "R_Upperarm.003_72_88"
+  ]
+ },
+ {
+  "cat": "rpg",
+  "uid": "1aaf4ddfa47b4b5eb477459934132923",
+  "name": "Download Of Ash and Stee For PC",
+  "user": "NotableApple2221",
+  "lic": "CC Attribution",
+  "likes": 0,
+  "faces": 36344,
+  "glbMB": 51.4,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "rpg-7"
+  ],
+  "idx": 21,
+  "clips": [
+   {
+    "n": "Armature.001Action.001",
+    "d": 0,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "L_Upperarm_30_35",
+   "L_Lowerarm_29_36",
+   "L_Hand_28_37",
+   "L_Lowerarm.002_20_40",
+   "L_Lowerarm.005_23_43",
+   "L_Lowerarm.006_26_46",
+   "R_Upperarm_47_53",
+   "R_Lowerarm_46_54",
+   "R_Hand_45_55",
+   "R_Lowerarm.002_38_58",
+   "R_Lowerarm.005_41_61",
+   "R_Lowerarm.006_44_64",
+   "L_Upperarm.002_59_76",
+   "R_Upperarm.002_60_77",
+   "L_Lowerarm.001_69_85",
+   "R_Lowerarm.001_70_86",
+   "L_Upperarm.003_71_87",
+   "R_Upperarm.003_72_88"
+  ]
+ },
+ {
+  "cat": "m2",
+  "uid": "47e36fe71fd942a68eccfba2b2865f87",
+  "name": "Pelter - Artillery Mech",
+  "user": "Lagst",
+  "lic": "Free Standard",
+  "likes": 159,
+  "faces": 11508,
+  "glbMB": 75.9,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "heavy machine gun animated"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "Pelter|Action",
+    "d": 20.83,
+    "ch": 43
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "m2",
+  "uid": "ee609ff9cb854d40802277e56b313711",
+  "name": "Arquus VT4",
+  "user": "jloiacono82",
+  "lic": "CC Attribution",
+  "likes": 65,
+  "faces": 653709,
+  "glbMB": 24.6,
+  "tex": 0,
+  "anim": 1,
+  "q": [
+   "50 cal machine gun"
+  ],
+  "idx": 1,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 1,
+    "ch": 22
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "Cylinder011",
+   "Cylinder011_Material #145_0",
+   "Cylinder012",
+   "Cylinder012_Material #145_0",
+   "Cylinder001",
+   "Cylinder001_Material #25_0",
+   "Cylinder002",
+   "Cylinder002_Material #25_0",
+   "Cylinder003",
+   "Cylinder003_Material #25_0",
+   "Cylinder007",
+   "Cylinder007_Material #25_0",
+   "Cylinder009",
+   "Cylinder009_Material #25_0",
+   "Cylinder010",
+   "Cylinder010_Material #25_0",
+   "Cylinder005",
+   "Cylinder005_Material #25_0",
+   "Cylinder006",
+   "Cylinder006_Material #25_0",
+   "Cylinder013",
+   "Cylinder013_Material #25_0",
+   "Cylinder014",
+   "Cylinder014_Material #25_0",
+   "Cylinder015",
+   "Cylinder015_Material #25_0",
+   "Cylinder016",
+   "Cylinder016_Material #25_0",
+   "Cylinder017",
+   "Cylinder017_Material #25_0"
+  ]
+ }
+]
