@@ -865,6 +865,7 @@ G.debugResume = () => {
   $('hud').classList.remove('hidden');
   G.state = 'playing';
   settings.cameraMode = 'first';
+  syncPlayerAvatarVisibility();
   return true;
 };
 G.debugInvPreview = (id) => {
@@ -2105,7 +2106,8 @@ function updateWeapon(dt) {
   $('scope').style.display = scoped ? 'block' : 'none';
   v.visible = !scoped && !tp;
   const melee = w.cat === 'melee';
-  const hip = melee ? [0.3, -0.32, -0.5] : [0.24, -0.24, -0.5];
+  // поза «от бедра» выше и ближе к центру: оружие не прячется за панелью патронов в правом нижнем углу
+  const hip = melee ? [0.3, -0.32, -0.5] : w.cat === 'pistol' ? [0.16, -0.175, -0.46] : [0.2, -0.2, -0.5];
   const adsP = [0, -0.15 + (w.cat === 'pistol' ? -0.02 : 0) - (W.muzzleLocal?.y || 0), -0.38];
   const hs = Math.hypot(player.vel.x, player.vel.z);
   const bob = player.onGround ? Math.min(1, hs / 5) : 0;
@@ -2135,10 +2137,11 @@ function updateWeapon(dt) {
     const f = w.cat === 'pistol' ? 0.6 : 1;
     // оружие поднимается к центру экрана и разворачивается окном магазина к игроку —
     // иначе магазин и левая рука уходят под нижний край кадра и перезарядку не видно
-    px -= 0.07 * k * f;  // к центру
-    py += 0.10 * k * f;  // выше — магазинный колодец в кадре
-    pz += 0.05 * k * f;  // ближе — крупнее
-    ry += 0.12 * k * f;  // левым боком к камере
+    px -= 0.09 * k * f;  // к центру
+    py += 0.13 * k * f;  // выше — магазинный колодец в кадре
+    pz += 0.04 * k * f;  // ближе — крупнее
+    ry += 0.10 * k * f;  // стволом к центру экрана
+    rx += 0.10 * k * f;  // ствол чуть вверх — низ оружия (магазин) виден
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -2266,7 +2269,8 @@ function weaponReloadPose(w, vmc, u, work) {
   const kind = W.rk;
   const R = vmc.rest, M = vmc.magwell;
   const [cz, cx, cpx, cpy] = spec.cant;
-  o.rz += work * cz; o.rx -= work * cx * 0.35; o.px -= work * cpx; o.py += work * cpy;
+  // крен по часовой: окно магазина разворачивается к центру экрана, к левой руке
+  o.rz -= work * cz * 0.6; o.rx -= work * cx * 0.25; o.px -= work * cpx; o.py += work * cpy;
   lh.visible = true;
   const pouch = V3(...spec.pouch);
   const drop = M.clone().add(V3(...spec.drop));
