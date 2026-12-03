@@ -1,5 +1,4 @@
 — map_city.glb: spec/gloss не найден
-— map_hongkong.glb: spec/gloss не найден
 — map_newyork.glb: spec/gloss не найден
 — map_oldstreet.glb: spec/gloss не найден
 — map_postwar.glb: spec/gloss не найден
