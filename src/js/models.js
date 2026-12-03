@@ -1272,7 +1272,18 @@ export function cloneCustomZombie(gltf, height, name, def) {
 function visibleBox(root) {
   root.updateMatrixWorld(true);
   const box = new THREE.Box3(), b = new THREE.Box3();
-  root.traverse((o) => { if (o.isMesh && o.visible) { b.setFromObject(o); box.union(b); } });
+  const v = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    if (o.isSkinnedMesh && o.geometry?.attributes?.position) {
+      // у скиннинговых мешей кэшированный boundingBox относится к другой позе/масштабу — считаем по вершинам с костями
+      o.skeleton.update();
+      const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 3000));
+      for (let i = 0; i < pa.count; i += st) box.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld));
+      return;
+    }
+    b.setFromObject(o); box.union(b);
+  });
   return box;
 }
 
@@ -1319,10 +1330,27 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   let anim = null;
   const ra = gltf.userData?.reloadAnim;
   if (ra && !melee) {
-    try { const rest = cfg.restAt === 'end' ? ra.end : ra.start; const pa = poseAt(model, ra.clip, rest); anim = { mixer: pa.mixer, action: pa.action, start: ra.start, end: ra.end, rest, t: rest }; } catch (e) { anim = null; }
+    try {
+      const rest = cfg.restAt === 'end' ? ra.end : ra.start;
+      // поза для ориентации/хвата: начало общей дорожки (обычно «в руках»), а не начало окна перезарядки,
+      // где FPS-риг уже задирает оружие; корпус потом фиксируется в этой позе (lockBody)
+      const lock = cfg.lockBody !== false;
+      const poseT = lock ? (cfg.poseT ?? (cfg.restAt === 'end' ? rest : 0)) : rest;
+      const pa = poseAt(model, ra.clip, poseT);
+      anim = { mixer: pa.mixer, action: pa.action, start: ra.start, end: ra.end, rest, t: poseT };
+    } catch (e) { anim = null; }
   }
   model.updateMatrixWorld(true);
   model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+  // корпус оружия держим неподвижно относительно руки: анимации из FPS-ригов (MP5, SCAR, CS2) таскают
+  // всё оружие за кистью аниматора, а у нас своя рука — двигаться должны только магазин/затвор/патроны
+  if (anim && cfg.lockBody !== false) {
+    const body = findBodyNode(model);
+    if (body) {
+      anim.model = model; anim.model0 = model.matrix.clone(); anim.body = body;
+      anim.bodyRest = model.matrixWorld.clone().invert().multiply(body.matrixWorld);
+    }
+  }
   // скрыть лишние части (сложенный приклад, сошки и т.п.) по regex из конфига
   if (cfg.hide) {
     const re = new RegExp(cfg.hide, 'i');
@@ -1427,14 +1455,51 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
   g.add(muzzle);
+  // показать позу покоя (начало перезарядки) с зафиксированным корпусом
+  if (anim && anim.t !== anim.rest) { const t0 = anim.t; anim.t = -1; setWeaponReloadAnim(anim, 0); if (!anim.body) anim.t = anim.rest; void t0; }
   return { group: g, muzzle, spinner: null, anim };
 }
 // Кадр перезарядки: u = 0..1 (0 и 1 — оружие в обычной позе)
+const _bm1 = new THREE.Matrix4(), _bm2 = new THREE.Matrix4();
+// узел, от которого зависит больше всего вершин корпуса (кость скиннинга или сам меш)
+function findBodyNode(model) {
+  const score = new Map();
+  const add = (n, k) => score.set(n, (score.get(n) || 0) + k);
+  model.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    const nm = (o.name || '') + ' ' + (o.parent?.name || '');
+    if (RELOAD_PART_RE.test(nm) && !o.isSkinnedMesh) return;
+    const g = o.geometry;
+    if (o.isSkinnedMesh && g.attributes.skinIndex && g.attributes.skinWeight) {
+      const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = o.skeleton.bones;
+      const n = si.count, step = Math.max(1, Math.floor(n / 4000));
+      for (let i = 0; i < n; i += step) {
+        let bi = 0, bw = -1;
+        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
+        const b = bones[bi]; if (!b || (ARM_BONE_RE.test(b.name || '') && !/weapon|gun/i.test(b.name || ''))) continue;
+        if (RELOAD_PART_RE.test(b.name || '')) continue;
+        add(b, step);
+      }
+    } else add(o, g.attributes.position.count);
+  });
+  let best = null, bs = 0;
+  for (const [n, k] of score) if (k > bs) { bs = k; best = n; }
+  return best;
+}
 export function setWeaponReloadAnim(anim, u) {
   if (!anim) return;
   const t = u <= 0 || u >= 1 ? anim.rest : anim.start + u * (anim.end - anim.start);
   if (Math.abs(t - anim.t) < 1e-4) return;
   anim.t = t; anim.action.time = t; anim.mixer.update(0);
+  if (anim.body) {
+    // компенсировать движение корпуса: X = model0 · B_rest · B_cur⁻¹
+    const m = anim.model;
+    m.updateMatrixWorld(true);
+    _bm1.copy(m.matrixWorld).invert().multiply(anim.body.matrixWorld).invert();
+    _bm2.copy(anim.model0).multiply(anim.bodyRest).multiply(_bm1);
+    _bm2.decompose(m.position, m.quaternion, m.scale);
+    m.updateMatrixWorld(true);
+  }
   // запасной магазин скрыт только в позе покоя; во время перезарядки он участвует в анимации
   if (anim.hideBones && (u <= 0 || u >= 1)) for (const b of anim.hideBones) b.scale.setScalar(1e-4);
   if (anim.loose?.length) { const show = u > 0.03 && u < 0.97; for (const o of anim.loose) o.visible = show; }

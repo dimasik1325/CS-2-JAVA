@@ -43,22 +43,35 @@
 
   <!-- ===================== ЗАСТАВКА ===================== -->
   <div id="splash" class="screen">
-    <div class="splash-backdrop"></div>
-    <div class="splash-stage" id="splash1">
-      <div class="studio-mark"><div class="studio-icon">☣</div></div>
-      <div class="studio-name">ALKODIMASIK</div>
-      <div class="studio-sub">TACTICAL HORROR DIVISION · ПРЕДСТАВЛЯЕТ</div>
+    <div class="sp-bg"></div>
+    <canvas id="spEmbers" class="sp-embers"></canvas>
+    <div class="sp-fog"></div>
+    <div class="sp-vignette"></div>
+    <div class="sp-grain"></div>
+    <div class="sp-bar top"></div><div class="sp-bar bottom"></div>
+
+    <div class="sp-stage" id="splash1">
+      <div class="sp-studio-line"></div>
+      <div class="sp-studio" data-text="ALKODIMASIK">ALKODIMASIK</div>
+      <div class="sp-studio-line"></div>
+      <div class="sp-sub">представляет</div>
     </div>
-    <div class="splash-stage" id="splash2">
-      <div class="studio-sub">АППАРАТНЫЙ 3D-КОНВЕЙЕР</div>
-      <div class="tech">THREE.JS PBR · SKETCHFAB 3D · WEB AUDIO · PC &amp; ANDROID</div>
+
+    <div class="sp-stage" id="splash2">
+      <div class="sp-log">
+        <div class="sp-log-row"><span class="sp-rec"></span>ЭКСТРЕННАЯ ПЕРЕДАЧА · СЕКТОР 04</div>
+        <div class="sp-log-row dim" data-type="Карантинная зона прорвана. Связь с городом потеряна."></div>
+        <div class="sp-log-row dim" data-type="Выживших эвакуировать невозможно."></div>
+        <div class="sp-log-row warn" data-type="Держитесь до рассвета."></div>
+      </div>
     </div>
-    <div class="splash-stage" id="splash3">
-      <img class="splash-logo" src="img/icon.png" alt="" onerror="this.style.display='none'" />
-      <h1 class="title-big">ZOMBIES<span>SHOOTER</span></h1>
-      <div class="blood-line"></div>
-      <div class="splash-tag">КАРАНТИН ПАЛ · ВЫЖИВИ ЛЮБОЙ ЦЕНОЙ</div>
+
+    <div class="sp-stage" id="splash3">
+      <h1 class="sp-title"><span class="t1">ZOMBIES</span><span class="t2">SHOOTER</span></h1>
+      <div class="sp-blood"></div>
+      <div class="sp-tag">КАРАНТИН ПАЛ · ВЫЖИВИ ЛЮБОЙ ЦЕНОЙ</div>
     </div>
+
     <div class="skip-hint">НАЖМИТЕ ИЛИ КОСНИТЕСЬ ЭКРАНА, ЧТОБЫ ПРОПУСТИТЬ</div>
   </div>
 
@@ -686,12 +699,6 @@
       }
     })();
   </script>
-
-  <!-- ===================== ВЫНОС ЛИЦА ЗОМБИ (выход / переход в меню) ===================== -->
-  <div id="zombiePop" class="screen hidden">
-    <div class="zpop-flash"></div>
-    <img src="img/zombie_scream.png" alt="" onerror="this.src='img/zombie_face.svg'" />
-  </div>
 
   <script type="module" src="js/game.js"></script>
 </body>

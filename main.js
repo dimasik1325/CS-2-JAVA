@@ -139,6 +139,10 @@ function createWindow() {
               const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,revolver,uzi,mp5,vector,ak47,m4a1,scar,awp,pump,dbarrel,rpg,m60,minigun,flamethrower').split(',');
               for (const id of rl) for (const u of [0, 0.12, 0.3, 0.5, 0.7, 0.88]) { await js(`G.debugReload('${id}', ${u})`); await snap(`reload_${id}_${String(Math.round(u * 100)).padStart(2, '0')}`); }
               await js(`G.debugReload('glock', 0), G.debugFreeze = false, true`);
+              // 4) заставка
+              await js(`(G.debugFreeze = false, document.getElementById('hud').classList.add('hidden'), G.debugSplash())`);
+              let t0 = Date.now();
+              for (const t of [700, 1800, 2900, 4600, 6600, 8300, 9300, 11000]) { await new Promise((r) => setTimeout(r, Math.max(0, t - (Date.now() - t0)))); await snap(`splash_${String(t).padStart(5, '0')}`, null, 960); }
             } catch (e) { res += '\nSHOTS-ERROR ' + e.message; }
             res += `\nSHOTS ${nShots}`;
           }

@@ -333,6 +333,26 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
       }
     }
   }
+  if (process.env.VMSHOT) {
+    // вид от первого лица: оружие в позе «от бедра» через камеру как в игре (fov 62, 16:9), кадры u = ANIMU
+    const { renderPerspective } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
+    const cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.01, 10);
+    const frames = [];
+    for (const id of process.env.VMSHOT.split(",")) for (const u of (process.env.ANIMU || "0").split(",").map(Number)) {
+      const w = WEAPONS.find((x) => x.id === id); const melee = w.cat === "melee";
+      const vm = models.cloneCustomWeapon(models.customModels["weapon_" + id], w.vmLen || 0.6, "weapon_" + id, melee);
+      if (vm.anim) models.setWeaponReloadAnim(vm.anim, u);
+      const pivot = new THREE.Group(); pivot.add(vm.group);
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.11)); hand.position.set(0.006, -0.068, 0.052); 
+      const hip = melee ? [0.3, -0.32, -0.5] : w.cat === "pistol" ? (process.env.HIPP || "0.14,-0.15,-0.42").split(",").map(Number) : (process.env.HIPR || "0.18,-0.18,-0.48").split(",").map(Number);
+      pivot.position.set(...hip);
+      const hp = new THREE.Group(); hp.add(hand); hp.position.copy(pivot.position);
+      { pivot.updateMatrixWorld(true); const bb = new THREE.Box3(); const v = new THREE.Vector3(); pivot.traverse((o) => { if (!o.isMesh || !o.visible) return; if (o.isSkinnedMesh) o.skeleton.update(); const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 7) bb.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld)); }); pivot.traverse((o) => { if (o.isSkinnedMesh) { const m = o.bindMatrixInverse.clone().multiply(o.matrixWorld); console.log("  SKIN", id, o.name, o.bindMode, "bi*mw=", m.elements.map((x) => x.toFixed(2)).join(","), "rootBone parent chain:", (() => { const r = []; let b = o.skeleton.bones[0]; while (b) { r.push(b.name || b.type); b = b.parent; } return r.join("<"); })(), "mesh chain:", (() => { const r = []; let b = o; while (b) { r.push(b.name || b.type); b = b.parent; } return r.join("<"); })()); } }); console.log("  VM", id, u, "min", bb.min.toArray().map((x) => x.toFixed(3)).join(","), "max", bb.max.toArray().map((x) => x.toFixed(3)).join(",")); }
+      frames.push([{ obj: pivot }, { obj: hp, color: [90, 140, 90] }]);
+    }
+    renderPerspective(frames, cam, "/tmp/vm.png", { overlay: [[0.695, 0.845, 0.977, 0.97], [0.02, 0.77, 0.33, 0.97], [0.13, 0.7, 0.74, 0.82]] });
+    console.log("  render /tmp/vm.png");
+  }
   if (process.env.RENDER) {
     const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
     const ids = process.env.RENDER === "1" ? WEAPONS.map((w) => w.id) : process.env.RENDER.split(",");

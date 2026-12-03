@@ -883,6 +883,7 @@ G.debugLook = (x, z, yaw, pitch = 0, eye = 1.7) => {
 };
 G.debugReload = (id, u) => {
   const w = WEAPON_MAP[id]; if (!w) return false;
+  const inter = $('intermission'); if (inter) inter.style.visibility = 'hidden';
   addToInventory(id);
   const st = W.inv[id]; st.mag = 0; st.reserve = 999;
   W.def = w; buildViewmodel();
@@ -898,6 +899,17 @@ G.debugReload = (id, u) => {
     else { sh.phase = 'end'; sh.t = ((u - 0.85) / 0.15) * sh.end; }
     W.shell = sh; W.reloadTotal = 3; W.reload = 3 * (1 - u);
   } else { W.shell = null; W.reloadTotal = w.reload || 2; W.reload = W.reloadTotal * (1 - u); }
+  return true;
+};
+
+G.debugSplash = () => {
+  const sp = $('splash');
+  sp.style.transition = ''; sp.style.opacity = '';
+  sp.classList.remove('wide', 'dim', 'lit', 'flash');
+  for (const id of ['splash1', 'splash2', 'splash3']) $(id)?.classList.remove('show', 'out');
+  // перезапустить CSS-анимации
+  sp.querySelectorAll('*').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  runSplash();
   return true;
 };
 
@@ -2107,7 +2119,7 @@ function updateWeapon(dt) {
   v.visible = !scoped && !tp;
   const melee = w.cat === 'melee';
   // поза «от бедра» выше и ближе к центру: оружие не прячется за панелью патронов в правом нижнем углу
-  const hip = melee ? [0.3, -0.32, -0.5] : w.cat === 'pistol' ? [0.16, -0.175, -0.46] : [0.2, -0.2, -0.5];
+  const hip = melee ? [0.3, -0.32, -0.5] : w.cat === 'pistol' ? [0.14, -0.15, -0.42] : [0.18, -0.18, -0.48];
   const adsP = [0, -0.15 + (w.cat === 'pistol' ? -0.02 : 0) - (W.muzzleLocal?.y || 0), -0.38];
   const hs = Math.hypot(player.vel.x, player.vel.z);
   const bob = player.onGround ? Math.min(1, hs / 5) : 0;
@@ -2821,60 +2833,16 @@ function closeTerminal() {
 }
 G.openTerminal = openTerminal;
 G.closeTerminal = closeTerminal;
-// Вынос лица зомби при выходе из игры — картинка выпрыгивает + звук зомби
-let _zombiePopping = false;
-let _zombiePopTimer = null;
-function zombiePop(done) {
-  if (_zombiePopping) { done(); return; }
-  const ov = $('zombiePop');
-  if (!ov) { done(); return; }
-  _zombiePopping = true;
-  document.exitPointerLock?.();
-  audio.scream(); // звук зомби
-  ov.classList.remove('hidden');
-  void ov.offsetWidth; // сброс анимации для повторного вызова
-  ov.classList.add('show');
-  _zombiePopTimer = setTimeout(() => {
-    ov.classList.remove('show');
-    ov.classList.add('hidden');
-    _zombiePopping = false;
-    _zombiePopTimer = null;
-    done();
-  }, 1300);
-}
-// Скример зомби при выходе из приложения (кнопка «Выход») — резкий
-// джамп-скар: лицо сlams-in со вспышкой и трёском, громкий крик,
-// и только потом приложение закрывает окно.
-function zombieScreamer(done) {
-  if (_zombiePopping) { done(); return; }
-  const ov = $('zombiePop');
-  if (!ov) { done(); return; }
-  _zombiePopping = true;
-  document.exitPointerLock?.();
-  audio.jumpScare(); // ОЧЕНЬ громкий скример зомби
-  ov.classList.remove('hidden', 'show', 'scream');
-  void ov.offsetWidth; // сброс анимации для повторного вызова
-  ov.classList.add('scream');
-  _zombiePopTimer = setTimeout(() => {
-    ov.classList.remove('scream');
-    ov.classList.add('hidden');
-    _zombiePopping = false;
-    _zombiePopTimer = null;
-    done();
-  }, 1800);
-}
 G.toMenu = () => {
   resetTouchInputs();
-  zombiePop(() => {
-    if (G.inGame && G.stats) finalizeRun();
-    G.inGame = false;
-    G.playerDead = true;
-    clearEntities();
-    audio.stopAllLoops();
-    document.exitPointerLock?.();
-    $('hud').classList.add('hidden');
-    enterMenu();
-  });
+  if (G.inGame && G.stats) finalizeRun();
+  G.inGame = false;
+  G.playerDead = true;
+  clearEntities();
+  audio.stopAllLoops();
+  document.exitPointerLock?.();
+  $('hud').classList.add('hidden');
+  enterMenu();
 };
 function finalizeRun() {
   if (G.stats.score > save.best.score) save.best.score = G.stats.score;
@@ -2955,19 +2923,60 @@ function runSplash() {
   const sp = $('splash');
   sp.classList.remove('hidden');
   const timers = [];
-  const stage = (id, cls, at) => timers.push(setTimeout(() => { $(id)?.classList.add(cls); }, at));
-  stage('splash1', 'show', 200);
-  stage('splash2', 'show', 2900);
-  stage('splash3', 'show-hold', 5600);
-  timers.push(setTimeout(() => audio.splashHit(), 5600));
-  timers.push(setTimeout(finish, 9800));
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  const show = (id) => $(id)?.classList.add('show');
+  const out = (id) => { const el = $(id); if (el) { el.classList.add('out'); setTimeout(() => el.classList.remove('show', 'out'), 900); } };
+  // Тлеющие угли / пепел
+  const cv = $('spEmbers');
+  const cx = cv?.getContext('2d');
+  const embers = [];
+  let raf = 0;
+  if (cx) {
+    const fit = () => { cv.width = innerWidth * Math.min(devicePixelRatio || 1, 1.5); cv.height = innerHeight * Math.min(devicePixelRatio || 1, 1.5); };
+    fit();
+    const spawn = (y) => embers.push({ x: Math.random() * cv.width, y: y ?? cv.height + 10, r: 0.6 + Math.random() * 2.2, vy: 0.3 + Math.random() * 1.1, vx: -0.3 + Math.random() * 0.6, a: 0.25 + Math.random() * 0.7, ph: Math.random() * 6.28 });
+    for (let i = 0; i < 70; i++) spawn(Math.random() * cv.height);
+    const tick = () => {
+      if (cv.width !== Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5))) fit();
+      cx.clearRect(0, 0, cv.width, cv.height);
+      cx.globalCompositeOperation = 'lighter';
+      for (const e of embers) {
+        e.y -= e.vy; e.ph += 0.03; e.x += e.vx + Math.sin(e.ph) * 0.35;
+        if (e.y < -10) { e.y = cv.height + 10; e.x = Math.random() * cv.width; }
+        const fl = e.a * (0.7 + 0.3 * Math.sin(e.ph * 3));
+        cx.fillStyle = `rgba(255,${110 + (e.r * 30) | 0},60,${fl})`;
+        cx.beginPath(); cx.arc(e.x, e.y, e.r, 0, 6.283); cx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  // Печатающийся текст радиоперехвата
+  const typeRows = () => {
+    const rows = [...sp.querySelectorAll('[data-type]')];
+    let delay = 350;
+    for (const row of rows) {
+      const text = row.dataset.type;
+      row.textContent = '';
+      for (let i = 1; i <= text.length; i++) at(delay + i * 26, () => { row.innerHTML = text.slice(0, i) + '<span class="cur"></span>'; });
+      delay += text.length * 26 + 260;
+      at(delay, () => { row.textContent = text; });
+    }
+  };
+  at(150, () => sp.classList.add('wide'));
+  at(250, () => show('splash1'));
+  at(3100, () => out('splash1'));
+  at(3500, () => { sp.classList.add('dim'); show('splash2'); typeRows(); });
+  at(7600, () => out('splash2'));
+  at(8000, () => { sp.classList.remove('dim'); sp.classList.add('lit', 'flash'); show('splash3'); audio.splashHit(); });
+  at(12200, finish);
   let done = false;
   function finish() {
     if (done) return;
     done = true;
     timers.forEach(clearTimeout);
     sp.style.transition = 'opacity 0.8s'; sp.style.opacity = '0';
-    setTimeout(() => sp.classList.add('hidden'), 800);
+    setTimeout(() => { sp.classList.add('hidden'); cancelAnimationFrame(raf); }, 800);
     audio.init();
     enterMenu();
   }
@@ -3475,7 +3484,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'shop': case 'wardrobe': case 'bestiary': case 'settings': case 'graphics': case 'controls': case 'credits': case 'inventory': ui.open(a); break;
-    case 'exit': zombieScreamer(() => { if (window.native?.quit) window.native.quit(); else window.close(); }); break;
+    case 'exit': if (window.native?.quit) window.native.quit(); else window.close(); break;
     case 'resume': G.resume(); break;
     case 'quitToMenu': G.toMenu(); break;
     case 'retry': G.startGame(G.diffKey); break;

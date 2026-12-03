@@ -193,7 +193,7 @@
     },
     "weapon_glock": {
       "query": "glock 17",
-      "uid": "",
+      "uid": "a8cdd6c2e936484aaf67e1786c8320d9",
       "fallback": [
         "glock 19",
         "glock pistol"
@@ -201,7 +201,8 @@
       "match": "glock",
       "exclude": [
         "d904de00a6f54cd2b37a65be24d88ea6",
-        "0e30e2b86d1048cd8de2aa7dbb6eacf0"
+        "0e30e2b86d1048cd8de2aa7dbb6eacf0",
+        "6f6817e88351410b9f481ff96833956b"
       ],
       "anim": true,
       "animQuery": [
@@ -211,7 +212,11 @@
         "glock 17 animated",
         "glock reload",
         "glock reload animation"
-      ]
+      ],
+      "candidateUids": [
+        "1a4c9d15818a4522aedbeb70919a17da"
+      ],
+      "animTries": 2
     },
     "weapon_deagle": {
       "query": "desert eagle",
@@ -255,19 +260,19 @@
         "revolver animated",
         "magnum revolver reload",
         "magnum revolver reload animation"
-      ],
-      "reloadAnim": false
+      ]
     },
     "weapon_m9": {
       "query": "beretta m9",
-      "uid": "",
+      "uid": "0313ab1888994c14abeaf444d7af3217",
       "fallback": [
         "beretta 92fs",
         "beretta 92"
       ],
       "match": "beretta|\\bm9\\b|92 ?fs",
       "exclude": [
-        "d1200d9aa28f466484f7d3fdd7724e76"
+        "d1200d9aa28f466484f7d3fdd7724e76",
+        "d9bfee3122014675993d1e84b984f439"
       ],
       "reject": "bayonet",
       "anim": true,
@@ -278,7 +283,11 @@
         "beretta m9 animated",
         "beretta 92 reload",
         "beretta 92 reload animation"
-      ]
+      ],
+      "candidateUids": [
+        "b7c78c533ced40cd986c44594b778ed6"
+      ],
+      "animTries": 2
     },
     "weapon_m1911": {
       "query": "colt m1911",
@@ -469,8 +478,7 @@
         "sawed off shotgun reload animation"
       ],
       "animAnyPart": true,
-      "hide": "_2_sawnoff",
-      "pitch": -0.28
+      "hide": "_2_sawnoff"
     },
     "weapon_spas12": {
       "query": "spas 12",
@@ -541,7 +549,7 @@
     },
     "weapon_m1014": {
       "query": "benelli m4",
-      "uid": "",
+      "uid": "226237e0f49c4f69a9fc5a78df6a236c",
       "fallback": [
         "m1014 shotgun",
         "benelli shotgun",
@@ -549,9 +557,9 @@
       ],
       "match": "m1014|benelli",
       "exclude": [
-        "1f0f32e36bb14db6917c2dd1c6634c7b"
+        "1f0f32e36bb14db6917c2dd1c6634c7b",
+        "e0d23db5a8b64ff2980875834b425c4b"
       ],
-      "pitch": -0.2,
       "anim": true,
       "animQuery": [
         "m1014 reload",
@@ -560,7 +568,8 @@
         "m1014 animated",
         "benelli m4 reload",
         "benelli m4 reload animation"
-      ]
+      ],
+      "animTries": 1
     },
     "weapon_ak47": {
       "query": "ak-47",
@@ -677,14 +686,15 @@
     },
     "weapon_mosin": {
       "query": "mosin nagant",
-      "uid": "",
+      "uid": "04f3b1160fb84c159030bec4e21b3780",
       "fallback": [
         "mosin rifle",
         "mosin-nagant 91/30"
       ],
       "match": "mosin",
       "exclude": [
-        "92ede39f23bd40c7982c727dfd7c4be0"
+        "92ede39f23bd40c7982c727dfd7c4be0",
+        "55c00242c4024307a761a89167e39a7c"
       ],
       "anim": true,
       "animQuery": [
@@ -694,7 +704,8 @@
         "mosin nagant animated",
         "mosin reload",
         "mosin reload animation"
-      ]
+      ],
+      "animTries": 1
     },
     "weapon_dragunov": {
       "query": "dragunov svd",
@@ -855,7 +866,7 @@
     },
     "weapon_flamethrower": {
       "query": "flamethrower",
-      "uid": "",
+      "uid": "642643c436914386b7f4c662246a9cd9",
       "fallback": [
         "flame thrower",
         "m2 flamethrower"
@@ -863,7 +874,8 @@
       "match": "flame ?thrower",
       "exclude": [
         "e7c1cdba89454ec291e8a5bcaff446ee",
-        "f754e6703abd45bd9b64fd85105ef12b"
+        "f754e6703abd45bd9b64fd85105ef12b",
+        "f07e8c7dbf224be488308f02bcccd40f"
       ],
       "isolate": false,
       "requireNormal": false,
@@ -875,7 +887,8 @@
         "flamethrower fps animation",
         "flamethrower animated"
       ],
-      "animAnyPart": true
+      "animAnyPart": true,
+      "animTries": 1
     },
     "weapon_snowball": {
       "query": "snowball",
@@ -1193,6 +1206,24 @@
       "texSize": 1024,
       "maxMB": 200,
       "noCollide": "grass|NaturePlants|ivy-leaves"
+    },
+    "map_hongkong": {
+      "query": "hong kong city buildings",
+      "uid": "31c1ede1fcbd49c7af85825905446ec5",
+      "texSize": 1024,
+      "maxMB": 200
+    },
+    "map_oldstreet": {
+      "query": "old street",
+      "uid": "fe1dbb99de9c42bbad72797bb271c211",
+      "texSize": 1024,
+      "maxMB": 200
+    },
+    "map_newyork": {
+      "query": "procedural city",
+      "uid": "56002f4a388745388911a45cf677a7a2",
+      "texSize": 1024,
+      "maxMB": 200
     }
   }
 }
