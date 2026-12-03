@@ -1439,13 +1439,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "7acca98c959a4740b5aa8a42647dfc58",
-    "name": "Abandoned Old Bus",
-    "author": "dylanheyes",
-    "authorUrl": "https://sketchfab.com/dylanheyes",
-    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
+    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
+    "name": "Old Soviet Bus Stop",
+    "author": "Coozy",
+    "authorUrl": "https://sketchfab.com/GameDevNick",
+    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
     "license": "CC Attribution",
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
