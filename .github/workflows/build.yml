@@ -22,11 +22,18 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64.zip
           unzip -q Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64.zip
           chmod +x Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+          DST=~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+          mkdir -p "$DST"
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz
-          unzip -q Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+          TMP=$(mktemp -d)
+          unzip -q Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz -d "$TMP"
+          # the .tpz contains per-platform .zip archives; Godot 4 expects the
+          # extracted template files directly inside the version folder
+          find "$TMP" -name version -exec cp {} "$DST/version" \;
+          find "$TMP" -name '*.zip' -exec unzip -o -q {} -d "$DST" \;
+          find "$TMP" -type f \( -name '*.exe' -o -name 'linux_*' -o -name 'web_*' \) -exec cp {} "$DST/" \;
           echo "--- template layout ---"
-          ls -R ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS} | head -40
+          ls -la "$DST" | head -40
 
       - name: Import project
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --import
@@ -42,7 +49,9 @@ jobs:
           ls -lh build/ || true
           echo "--- godot export output (as annotations) ---"
           while IFS= read -r line; do
-            echo "::error::$line"
+            if echo "$line" | grep -qiE "error|warning|script|template|export|exception|panic|trace"; then
+              echo "::error::$line"
+            fi
           done < export.log
           exit $GODOT_EXIT
 
