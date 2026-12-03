@@ -1203,6 +1203,24 @@
       "maxMB": 400,
       "terrain": true,
       "scale": 3.1
+    },
+    "map_postwar": {
+      "query": "postwar city exterior scene",
+      "uid": "30b694d1a4074855a1116a15a0f75731",
+      "texSize": 1024,
+      "maxMB": 200
+    },
+    "map_ruined": {
+      "query": "ruined city free",
+      "uid": "4b0b0021d91442079a91b075576efe4e",
+      "texSize": 1024,
+      "maxMB": 200
+    },
+    "map_ghost": {
+      "query": "fps map ghost city",
+      "uid": "22cc8a89046a42b4b22438b9f7207176",
+      "texSize": 1024,
+      "maxMB": 200
     }
   }
 }
