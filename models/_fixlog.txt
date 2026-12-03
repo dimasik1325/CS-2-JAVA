@@ -1,3 +1,4 @@
+— map_city.glb: spec/gloss не найден
 — player_hazmat.glb: spec/gloss не найден
 — player_ksk.glb: spec/gloss не найден
 — player_specops.glb: spec/gloss не найден
