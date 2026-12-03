@@ -30,6 +30,10 @@ jobs:
       - name: Скачать .glb модели с Sketchfab
         run: node tools/fetch-sketchfab.js
 
+      - name: Обзор кандидатов Sketchfab (если есть models/survey.json)
+        continue-on-error: true
+        run: node tools/survey-sketchfab.mjs
+
       - name: Диагностика моделей и конвертация SpecGloss
         run: |
           node tools/diag-models.mjs
@@ -59,6 +63,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
           git add -f models/*.glb models/credits.json models/manifest.json models/CREDITS.md models/_diag.json models/_fixlog.txt 2>/dev/null || true
+          git add -f models/_survey.json models/_survey 2>/dev/null || true
           if git diff --cached --quiet; then echo "Модели не изменились"; exit 0; fi
           git commit -m "Модели Sketchfab (.glb) [skip ci]"
           git pull --rebase origin "${GITHUB_REF_NAME}"
