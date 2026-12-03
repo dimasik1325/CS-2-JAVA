@@ -1253,7 +1253,31 @@
       "texSize": 1024,
       "maxMB": 200,
       "noCollide": "Foliage|Object_33 Material",
-      "opaqueGlass": "glass"
+      "opaqueGlass": "glass",
+      "dropToGround": "CarTex|WheelTex",
+      "gloss": {
+        "^CarTex": {
+          "roughness": 0.3,
+          "metalness": 0.35,
+          "envMapIntensity": 1.4
+        },
+        "^WheelTex": {
+          "roughness": 0.6
+        },
+        "CityGen_Streets": {
+          "roughness": 0.55,
+          "envMapIntensity": 1.3
+        },
+        "lanes": {
+          "roughness": 0.45
+        },
+        "side_walks": {
+          "roughness": 0.7
+        },
+        "Glass": {
+          "envMapIntensity": 2.0
+        }
+      }
     }
   }
 }

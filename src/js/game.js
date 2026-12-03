@@ -6,8 +6,10 @@ import { WEAPONS, WEAPON_MAP, upgradeMult } from './weapons.js';
 import { buildWorld, HALF, MOON_OFFSET, floorAt } from './world.js';
 import { Effects } from './effects.js';
 import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
-import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, setWeaponReloadAnim, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
+import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, setWeaponReloadAnim, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, setWorldEnvMap, setModelAnisotropy, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { PostFX, installHeightFog, buildCityEnvironment } from './postfx.js';
+installHeightFog(); // до компиляции первых шейдеров
 import { MAP_ID, MAPS, setActiveMap } from './mapworld.js';
 import { ui, shop, hud, terminal, inventory } from './ui.js';
 
@@ -63,7 +65,19 @@ function targetPixelRatio() {
   const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE_DEVICE ? 2 : 1.25);
   return clamp(dpr * settings.resScale * (settings.dynRes === false ? 1 : dynRes.scale), 0.35, 2.5);
 }
-function applyPixelRatio() { if (renderer) renderer.setPixelRatio(targetPixelRatio()); }
+function applyPixelRatio() { if (renderer) { renderer.setPixelRatio(targetPixelRatio()); postfx?.setPixelRatio(targetPixelRatio()); } }
+// ---- «Графика 2026»: HDR пост-обработка (bloom, GTAO, грейдинг, резкость) ----
+let postfx = null;
+function rebuildPostFX() {
+  if (postfx) { try { postfx.dispose(); } catch (e) { /* ignore */ } postfx = null; }
+  G.postfx = null;
+  if (!renderer || !settings.postfx) return;
+  try {
+    postfx = new PostFX(renderer, scene, camera, viewScene, viewCamera, { msaa: !!settings.antialias, bloom: !!settings.bloom, ao: !!settings.ao });
+    if (settings.ao) postfx.enableAO();
+    G.postfx = postfx;
+  } catch (e) { console.warn('[postfx] отключено:', e); postfx = null; }
+}
 function updateDynRes(dt) {
   if (settings.dynRes === false || !renderer) return;
   dynRes.acc += dt; dynRes.frames++;
@@ -104,6 +118,8 @@ function createRenderer() {
   renderer.autoClear = false;
   canvas.addEventListener('click', onCanvasClick);
   G.renderer = renderer;
+  setModelAnisotropy(Math.min(IS_MOBILE_DEVICE ? 4 : 8, renderer.capabilities.getMaxAnisotropy?.() || 1));
+  rebuildPostFX();
 }
 
 // ======================= СЕНСОРНОЕ СОСТОЯНИЕ (ТЕЛЕФОН) =======================
@@ -209,6 +225,8 @@ function applyShadowSettings() {
   renderer.shadowMap.enabled = settings.shadows;
   world.moonLight.castShadow = settings.shadows;
   const sz = +settings.shadowRes;
+  // мягкие края теней (PCF с диском Фогеля): полутень как у настоящего света, а не «лесенка»
+  world.moonLight.shadow.radius = sz >= 2048 ? 3 : 2;
   if (world.moonLight.shadow.mapSize.x !== sz) {
     world.moonLight.shadow.mapSize.set(sz, sz);
     if (world.moonLight.shadow.map) { world.moonLight.shadow.map.dispose(); world.moonLight.shadow.map = null; }
@@ -223,6 +241,12 @@ G.applySettings = (key) => {
   if (key === 'antialias' && renderer) {
     const curAA = renderer.getContext?.()?.getContextAttributes?.()?.antialias;
     if (curAA !== undefined && curAA !== settings.antialias) { createRenderer(); applyShadowSettings(); }
+    else rebuildPostFX();
+  }
+  if ((all || key === 'postfx' || key === 'bloom' || key === 'ao') && renderer) {
+    const o = postfx?.opts;
+    const stale = !postfx !== !settings.postfx || (postfx && (!!o.bloom !== !!settings.bloom || !!o.ao !== !!settings.ao || !!o.msaa !== !!settings.antialias));
+    if (stale) rebuildPostFX();
   }
   if ((all || key === 'resScale' || key === 'dynRes') && renderer) { if (key === 'resScale' || key === 'dynRes') dynRes.scale = 1; applyPixelRatio(); }
   if ((all || key === 'shadows' || key === 'shadowRes') && renderer) applyShadowSettings();
@@ -880,6 +904,21 @@ G.debugLook = (x, z, yaw, pitch = 0, eye = 1.7) => {
   player.yaw = yaw; player.pitch = pitch; player.vel.set(0, 0, 0);
   for (const z0 of G.zombies) if (z0.model?.root) z0.model.root.visible = false;
   return true;
+};
+// ракурс на ближайшую машину с проходимой точки в ~5 м (для CI-скриншотов)
+G.debugCarView = () => {
+  const cs = world?.mapStats?.carCenters;
+  if (!cs?.length || !world.grid) return null;
+  for (let i = 0; i < cs.length; i++) {
+    const c = cs[(i * 7) % cs.length];
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2, x = c.x + Math.cos(ang) * 5, z = c.z + Math.sin(ang) * 5;
+      const gx = Math.floor(x + HALF), gz = Math.floor(z + HALF);
+      if (gx < 1 || gz < 1 || gx >= world.N - 1 || gz >= world.N - 1 || world.grid[gz * world.N + gx]) continue;
+      return [x, z, Math.atan2(-(c.x - x), -(c.z - z)), -0.2];
+    }
+  }
+  return null;
 };
 G.debugReload = (id, u) => {
   const w = WEAPON_MAP[id]; if (!w) return false;
@@ -3455,6 +3494,7 @@ window.addEventListener('wheel', (e) => { if (G.state === 'playing') cycleWeapon
 window.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('resize', () => {
   if (renderer) renderer.setSize(innerWidth, innerHeight);
+  postfx?.setSize(innerWidth, innerHeight);
   camera.aspect = viewCamera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix(); viewCamera.updateProjectionMatrix();
   updateRotateHint();
@@ -3694,12 +3734,17 @@ function loop(now) {
 
   if (renderer) {
     if (settings.shadows && (_shadowFrame = (_shadowFrame + 1) % 2) === 0) renderer.shadowMap.needsUpdate = true;
-    renderer.clear();
-    renderer.render(scene, camera);
     // В виде от 3-го лица руки/оружие от 1-го лица НЕ рисуются на экране — оружие находится только в руках 3D-персонажа
-    if (!isThirdPersonView() && settings.cameraMode !== 'third' && (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop' || G.state === 'wardrobe')) {
-      renderer.clearDepth();
-      renderer.render(viewScene, viewCamera);
+    const drawView = !isThirdPersonView() && settings.cameraMode !== 'third' && (G.state === 'playing' || G.state === 'dead' || G.state === 'paused' || G.state === 'shop' || G.state === 'wardrobe');
+    let done = false;
+    if (postfx) {
+      try { postfx.render(dt, { drawView, hurt: Math.min(0.6, hud.dmgFlash || 0) }); done = true; } catch (e) { console.warn('[postfx] сбой, прямой рендер:', e); postfx = null; G.postfx = null; }
+    }
+    if (!done) {
+      renderer.setRenderTarget(null);
+      renderer.clear();
+      renderer.render(scene, camera);
+      if (drawView) { renderer.clearDepth(); renderer.render(viewScene, viewCamera); }
     }
   }
 }
@@ -3926,8 +3971,9 @@ async function boot() {
       if (renderer) {
         try {
           const pm = new THREE.PMREMGenerator(renderer);
-          setModelEnvMap(pm.fromScene(new RoomEnvironment(), 0.04).texture);
+          setModelEnvMap(pm.fromScene(new RoomEnvironment(), 0.04).texture); // оружие: студийные блики
           pm.dispose();
+          setWorldEnvMap(buildCityEnvironment(renderer)); // город, машины, зомби: отражения ночного неба и огней
         } catch (e) { console.warn('[boot] envMap:', e); }
       }
       // готовая карта Sketchfab: если скачана — заменяет процедурный город, и тяжёлые здания/машины не нужны

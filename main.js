@@ -135,6 +135,21 @@ function createWindow() {
               await js(`G.debugReload('glock', 0)`);
               for (let i = 0; i < views.length; i++) { const v = views[i]; await js(`G.debugLook(${v.join(',')})`); await snap(`map_${i}`, null, 960); }
               await js(`G.debugLook(${views[0].slice(0, 2).join(',')}, 0.4, -0.05)`);
+              // 2b) графика: пост-обработка выкл / вкл / + GTAO (тот же ракурс) и машины крупно
+              try {
+                const gv = views[4].join(',');
+                const gfx = JSON.parse(await js('JSON.stringify({ postfx: G.settings.postfx, bloom: G.settings.bloom, ao: G.settings.ao, active: !!G.postfx, hdr: !!G.postfx?.hdr })'));
+                res += '\nGFX ' + JSON.stringify(gfx);
+                for (const [tag, p, a] of [['off', false, false], ['on', true, false], ['ao', true, true]]) {
+                  await js(`(G.settings.postfx = ${p}, G.settings.bloom = ${p}, G.settings.ao = ${a}, G.applySettings('postfx'), G.applySettings('ao'), true)`);
+                  await new Promise((r) => setTimeout(r, 900));
+                  await js(`G.debugLook(${gv})`); await snap(`gfx_${tag}`, null, 960);
+                  res += ` ${tag}:${await js('!!G.postfx')}${a ? '/ao=' + (await js('!!G.postfx?.aoPass')) : ''}`;
+                }
+                const car = JSON.parse(await js('JSON.stringify(G.debugCarView ? G.debugCarView() : null)'));
+                if (car) { await js(`G.debugLook(${car.join(',')})`); await snap('cars_0', null, 960); }
+                await js(`(G.settings.postfx = ${gfx.postfx}, G.settings.bloom = ${gfx.bloom}, G.settings.ao = ${gfx.ao}, G.applySettings('postfx'), true)`);
+              } catch (e) { res += '\nGFX-ERROR ' + e.message; }
               // 3) перезарядка: несколько кадров для каждого оружия
               const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,m9,m1911,revolver,uzi,mp5,mp7,p90,ak47,scar,awp,spas12,m1014,sks,mosin,flamethrower').split(',');
               for (const id of rl) for (const u of [0, 0.12, 0.3, 0.5, 0.7, 0.88]) { await js(`G.debugReload('${id}', ${u})`); await snap(`reload_${id}_${String(Math.round(u * 100)).padStart(2, '0')}`); }

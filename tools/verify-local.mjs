@@ -229,6 +229,24 @@ console.log(`  prop templates locally available: ${tplOk} ok, ${tplMiss} missing
       if (badN === 0) ok(`zombies stand on terrain (${okN}/60)`); else bad(`${badN}/60 zombies not on terrain floor`);
     }
     if (process.env.MAPNAMES) { const nm = []; mapGltf.scene.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); nm.push([s.x * s.z, `${o.name}[${o.material?.name}] vis=${o.visible} ${s.x.toFixed(1)}x${s.y.toFixed(1)}x${s.z.toFixed(1)} y=${b.min.y.toFixed(1)}..${b.max.y.toFixed(1)} tris=${(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3}`]); } }); nm.sort((a, b) => b[0] - a[0]); console.log("  MAPNAMES\n   " + nm.map((x) => x[1]).join("\n   ")); }
+    if (process.env.MATINFO) { const seen = new Set(); mapGltf.scene.traverse((o) => { if (!o.isMesh) return; for (const m of [].concat(o.material)) { if (!m || seen.has(m)) continue; seen.add(m); console.log(`  MAT ${m.name} ${m.type} r=${m.roughness?.toFixed(2)} m=${m.metalness?.toFixed(2)} map=${!!m.map} rmap=${!!m.roughnessMap} nmap=${!!m.normalMap} em=${m.emissive?.getHexString()}/${!!m.emissiveMap} aT=${m.alphaTest} env=${m.envMapIntensity}`); } }); }
+    if (process.env.CARINFO) {
+      // колёса машин: кластеры по XZ (ячейка 3 м, flood-fill), низ колеса vs высота дороги под ним
+      mapGltf.scene.updateMatrixWorld(true);
+      const pts = []; const v = new THREE.Vector3();
+      mapGltf.scene.traverse((o) => { if (o.isMesh && /WheelTex/i.test(o.material?.name || '')) { const pa = o.geometry.attributes.position; for (let i = 0; i < pa.count; i += 3) { v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld); pts.push([v.x, v.y, v.z]); } } });
+      const cell = new Map(); for (const p of pts) { const k = Math.floor(p[0] / 1.5) + ',' + Math.floor(p[2] / 1.5); const c = cell.get(k) || { min: 1e9, n: 0, x: p[0], z: p[2] }; c.min = Math.min(c.min, p[1]); c.n++; cell.set(k, c); }
+      const ray = new THREE.Raycaster(); const ground = [];
+      mapGltf.scene.traverse((o) => { if (o.isMesh && o.visible && /Streets|side_walks|Curb|lanes/i.test(o.material?.name || '')) ground.push(o); });
+      // flood-fill соседних ячеек → отдельные машины
+      const seen = new Set(), cars = [];
+      for (const k of cell.keys()) { if (seen.has(k)) continue; const st = [k]; seen.add(k); const car = { min: 1e9, x: 0, z: 0, n: 0, cells: 0 }; while (st.length) { const q = st.pop(); const c = cell.get(q); car.min = Math.min(car.min, c.min); car.x += c.x * c.n; car.z += c.z * c.n; car.n += c.n; car.cells++; const [a, b] = q.split(',').map(Number); for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const nk = (a + dx) + ',' + (b + dz); if (cell.has(nk) && !seen.has(nk)) { seen.add(nk); st.push(nk); } } } car.x /= car.n; car.z /= car.n; cars.push(car); }
+      const gaps = [];
+      for (const c of cars) { ray.set(new THREE.Vector3(c.x, c.min + 0.05, c.z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObjects(ground, false)[0]; gaps.push([+(c.min - (h ? h.point.y : NaN)).toFixed(3), +c.min.toFixed(2), c.x.toFixed(0), c.z.toFixed(0)]); }
+      gaps.sort((a, b) => b[0] - a[0]);
+      const hist = {}; for (const g of gaps) { const b = isNaN(g[0]) ? 'nohit' : (Math.round(g[0] * 10) / 10).toFixed(1); hist[b] = (hist[b] || 0) + 1; }
+      console.log('  CARINFO cars=' + gaps.length + ' hist(gap m)=' + JSON.stringify(hist) + ' top=' + JSON.stringify(gaps.slice(0, 8)) + ' groundMeshes=' + ground.length + ' mapY=' + mapGltf.scene.position.y);
+    }
     if (process.env.MAPRENDER) {
       const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
       renderTiles([mapGltf.scene], `/tmp/map_${MAP_ID}.png`, { tile: 700, cols: 1 });

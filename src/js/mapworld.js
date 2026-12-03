@@ -123,6 +123,111 @@ function fixUpAxis(src) {
 }
 
 // Подготовка карты (один раз): масштаб, центрирование, уровень земли, карта высот
+
+// машины в готовых картах (CityGen и т.п.) часто стоят на 0.3–1 м выше дороги: режем меши машин на отдельные
+// машины (кластеры вершин по XZ) и опускаем каждую так, чтобы низ колёс касался дороги под ней
+function dropVehiclesToGround(src, cfg) {
+  if (!cfg.dropToGround) return null;
+  const re = new RegExp(cfg.dropToGround, 'i');
+  const wheelRe = cfg.wheels ? new RegExp(cfg.wheels, 'i') : /wheel|tire|tyre/i;
+  src.updateMatrixWorld(true);
+  const cars = [], ground = [];
+  src.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
+    const nm = (o.name || '') + ' ' + [].concat(o.material).map((x) => x?.name || '').join(' ');
+    if (re.test(nm)) cars.push(o);
+    else {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      if (b.max.y - b.min.y < 0.6) ground.push(o); // плоские меши: дорога, тротуар, бордюр, разметка
+    }
+  });
+  if (!cars.length) return null;
+  const C = 0.3, cells = new Map(), wpos = [];
+  const v = new THREE.Vector3();
+  cars.forEach((m, mi) => {
+    const pa = m.geometry.attributes.position, wheel = wheelRe.test((m.material?.name || '') + ' ' + m.name);
+    const w = new Float32Array(pa.count * 3);
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld);
+      w[i * 3] = v.x; w[i * 3 + 1] = v.y; w[i * 3 + 2] = v.z;
+      const k = Math.floor(v.x / C) * 100003 + Math.floor(v.z / C);
+      let c = cells.get(k); if (!c) cells.set(k, c = { gx: Math.floor(v.x / C), gz: Math.floor(v.z / C), minW: 1e9, min: 1e9, car: -1 });
+      if (wheel) c.minW = Math.min(c.minW, v.y); c.min = Math.min(c.min, v.y);
+    }
+    wpos[mi] = w;
+  });
+  // flood-fill соседних ячеек → машины
+  const list = [];
+  for (const c of cells.values()) {
+    if (c.car >= 0) continue;
+    const car = { minW: 1e9, min: 1e9, x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, dy: 0 }; const id = list.length; list.push(car);
+    const st = [c]; c.car = id;
+    while (st.length) {
+      const q = st.pop();
+      car.minW = Math.min(car.minW, q.minW); car.min = Math.min(car.min, q.min);
+      car.x0 = Math.min(car.x0, q.gx); car.x1 = Math.max(car.x1, q.gx); car.z0 = Math.min(car.z0, q.gz); car.z1 = Math.max(car.z1, q.gz);
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const n = cells.get((q.gx + dx) * 100003 + q.gz + dz);
+        if (n && n.car < 0) { n.car = id; st.push(n); }
+      }
+    }
+  }
+  const ray = new THREE.Raycaster(); const down = new THREE.Vector3(0, -1, 0);
+  let moved = 0, maxGap = 0;
+  for (const car of list) {
+    if (car.minW > 1e8) continue; // куски кузова без колёс: сдвиг возьмём у ближайшей машины с колёсами
+    const bottom = car.minW;
+    const sx = (car.x1 - car.x0 + 1) * C, sz = (car.z1 - car.z0 + 1) * C;
+    if (Math.max(sx, sz) > 16) continue; // слиплась целая улица — не трогаем
+    // высота дороги: несколько лучей под машиной, берём самую высокую точку опоры
+    let gy = -1e9;
+    for (const [fx, fz] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+      ray.set(v.set((car.x0 + (car.x1 - car.x0 + 1) * fx) * C, bottom + 0.25, (car.z0 + (car.z1 - car.z0 + 1) * fz) * C), down);
+      ray.far = 4;
+      const h = ray.intersectObjects(ground, false)[0];
+      if (h) gy = Math.max(gy, h.point.y);
+    }
+    if (gy < -1e8) continue;
+    const gap = bottom - gy;
+    if (gap > 0.04 && gap < 3) { car.dy = -gap; moved++; maxGap = Math.max(maxGap, gap); }
+  }
+  // отдельные куски без колёс (крыша, бампер, стёкла) едут вместе с ближайшей машиной
+  let orphans = 0;
+  const wheeled = list.filter((c) => c.minW < 1e8);
+  for (const car of list) {
+    if (car.minW < 1e8) continue;
+    const cx = (car.x0 + car.x1) / 2, cz = (car.z0 + car.z1) / 2;
+    let best = null, bd = 1e9;
+    for (const w of wheeled) {
+      const dx = Math.max(w.x0 - cx, 0, cx - w.x1), dz = Math.max(w.z0 - cz, 0, cz - w.z1);
+      const d = Math.hypot(dx, dz);
+      if (d < bd) { bd = d; best = w; }
+    }
+    if (best && bd * C < 2.5) { car.dy = best.dy; orphans++; }
+  }
+  if (!moved) return { cars: list.length, moved: 0 };
+  const inv = new THREE.Matrix4();
+  cars.forEach((m, mi) => {
+    const pa = m.geometry.attributes.position, w = wpos[mi];
+    const out = new Float32Array(pa.count * 3);
+    inv.copy(m.matrixWorld).invert();
+    for (let i = 0; i < pa.count; i++) {
+      const x = w[i * 3], z = w[i * 3 + 2];
+      const c = cells.get(Math.floor(x / C) * 100003 + Math.floor(z / C));
+      v.set(x, w[i * 3 + 1] + (c ? list[c.car].dy : 0), z).applyMatrix4(inv);
+      out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z;
+    }
+    const g = m.geometry.clone();
+    g.setAttribute('position', new THREE.BufferAttribute(out, 3));
+    g.computeBoundingBox(); g.computeBoundingSphere();
+    m.geometry = g;
+  });
+  const out = { cars: wheeled.length, parts: list.length, orphans, moved, maxGap: +maxGap.toFixed(2) };
+  // центры машин (для отладочных скриншотов) — не попадают в JSON статистики
+  Object.defineProperty(out, 'centers', { value: wheeled.map((c) => new THREE.Vector3((c.x0 + c.x1 + 1) / 2 * C, c.minW + c.dy, (c.z0 + c.z1 + 1) / 2 * C)) });
+  return out;
+}
 export function prepareMap(gltf, cfg = {}) {
   if (gltf.userData.mapPrepared) return gltf.userData.mapPrepared;
   const src = gltf.scene;
@@ -131,6 +236,7 @@ export function prepareMap(gltf, cfg = {}) {
   root.add(src);
   const terrain = !!cfg.terrain;
   const hidden = cleanMap(src, cfg);
+  const vehicles = dropVehiclesToGround(src, cfg);
   // стеклянные фасады небоскрёбов (почти прозрачные + transmission) выглядят как «висящие этажи» — делаем их тонированным непрозрачным стеклом
   if (cfg.opaqueGlass) {
     const gRe = new RegExp(cfg.opaqueGlass, 'i');
@@ -148,6 +254,26 @@ export function prepareMap(gltf, cfg = {}) {
         return n;
       };
       o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
+    });
+  }
+  // «мокрый» асфальт, лакированные машины, стекло: { "регэксп имени материала": { roughness, metalness, envMapIntensity } }
+  // roughness — множитель для материалов с roughnessMap, иначе абсолютное значение
+  if (cfg.gloss) {
+    const rules = Object.entries(cfg.gloss).map(([k, v]) => [new RegExp(k, 'i'), v]);
+    const done = new Set();
+    src.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) {
+        if (!m || done.has(m)) continue;
+        const r = rules.find(([re]) => re.test(m.name || ''));
+        if (!r) continue;
+        done.add(m);
+        const v = r[1];
+        if (v.roughness != null && 'roughness' in m) m.roughness = m.roughnessMap ? m.roughness * v.roughness : v.roughness;
+        if (v.metalness != null && 'metalness' in m) m.metalness = v.metalness;
+        if (v.envMapIntensity != null) m.envMapIntensity = v.envMapIntensity;
+        m.needsUpdate = true;
+      }
     });
   }
   const rotated = cfg.upAxis === 'z' ? (src.rotation.x -= Math.PI / 2, src.updateMatrixWorld(true), true) : (terrain && cfg.upAxis !== 'y' ? fixUpAxis(src) : false);
@@ -349,8 +475,10 @@ export function prepareMap(gltf, cfg = {}) {
       const f = floor[gz * W + gx];
       return Number.isNaN(f) ? 0 : f;
     },
-    stats: { meshes: meshes.length, hiddenTool: hidden, rotated, terrain, tris: Math.round(tris), size: fullBox.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), blockedCells: blocked, voidCells: voids, cells: W * W, floorMin },
+    stats: { meshes: meshes.length, hiddenTool: hidden, vehicles, rotated, terrain, tris: Math.round(tris), size: fullBox.getSize(new THREE.Vector3()).toArray().map((v) => +v.toFixed(1)), blockedCells: blocked, voidCells: voids, cells: W * W, floorMin },
   };
+  root.updateMatrixWorld(true);
+  prepared.carCenters = (vehicles?.centers || []).map((v) => v.clone().applyMatrix4(root.matrixWorld));
   gltf.userData.mapPrepared = prepared;
   return prepared;
 }

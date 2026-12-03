@@ -772,6 +772,7 @@ export function buildWorld(scene, opts) {
     mapPrep.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     const rects = buildMapColliders(mapPrep, addCollider, rayProxy);
     mapStats = { ...mapPrep.stats, half: mapPrep.half, scale: +mapPrep.scale.toFixed(4), ground: mapPrep.ground, rects };
+    Object.defineProperty(mapStats, 'carCenters', { value: mapPrep.carCenters || [] });
     modelInfo._map = mapStats;
   }
 

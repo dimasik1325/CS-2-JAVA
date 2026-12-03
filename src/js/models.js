@@ -500,6 +500,11 @@ export function getPropTemplate(name) {
 }
 let envMap = null; // карта окружения для PBR-материалов моделей (иначе металл выглядит чёрным)
 export function setModelEnvMap(tex) { envMap = tex; }
+// отдельное окружение для мира (ночной город) и анизотропная фильтрация текстур (чёткий асфальт и фасады под углом)
+let worldEnvMap = null, maxAniso = 1;
+export function setWorldEnvMap(tex) { worldEnvMap = tex; }
+export function setModelAnisotropy(n) { maxAniso = Math.max(1, n | 0); }
+const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
 const _bv = new THREE.Vector3();
 let _sourcesPromise = null;
 
@@ -1009,10 +1014,13 @@ function prepareGltf(gltf, name) {
       for (const m of ms) {
         if (!m) continue;
         sanitizeModelMaterial(m, o, name);
-        if (envMap && 'envMap' in m && !m.envMap) {
-          m.envMap = envMap;
-          m.envMapIntensity = name.startsWith('weapon_') ? 1.0 : (isProp ? 0.55 : isMap ? 0.4 : 0.35);
+        const isWeapon = name.startsWith('weapon_');
+        const env = isWeapon ? envMap : (worldEnvMap || envMap);
+        if (env && 'envMap' in m && !m.envMap) {
+          m.envMap = env;
+          m.envMapIntensity = isWeapon ? 1.0 : worldEnvMap ? (isProp ? 0.9 : isMap ? 1.0 : 0.6) : (isProp ? 0.55 : isMap ? 0.4 : 0.35);
         }
+        if (maxAniso > 1 && (isMap || isProp || isWeapon)) for (const k of TEX_KEYS) if (m[k] && m[k].anisotropy < maxAniso) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
         if (isLamp && /glass|bulb|light|emis|glow|lantern_glass|lamp_head/i.test((m.name || '') + ' ' + (o.name || ''))) {
           if ('emissive' in m) {
             m.emissive = new THREE.Color(name === 'prop_lantern' ? 0xff8248 : 0xffd48e);
