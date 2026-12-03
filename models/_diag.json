@@ -1207,34 +1207,26 @@
     ]
   },
   "prop_bus.glb": {
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "extensionsUsed": [
-      "EXT_texture_webp"
+      "EXT_texture_webp",
+      "KHR_materials_clearcoat"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 5,
+    "materialCount": 8,
     "materials": [
       {
-        "name": "base",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "roof",
+        "name": "Body",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "roughnessFactor": 0.602535788142162
+          "roughnessFactor": 0.5640989657598154
         }
       },
       {
-        "name": "metal",
+        "name": "Windows",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -1243,7 +1235,17 @@
         }
       },
       {
-        "name": "glass",
+        "name": "Trim",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.9132061242020992
+        }
+      },
+      {
+        "name": "Headlights",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -1252,9 +1254,38 @@
         }
       },
       {
-        "name": "seat",
+        "name": "Indicator",
         "hasSpecGloss": false,
         "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Brakelights",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Wheels",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false
+        }
+      },
+      {
+        "name": "Chrome",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_clearcoat"
+        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
@@ -3077,48 +3108,16 @@
     ]
   },
   "weapon_rpg.glb": {
-    "sizeKB": 4312,
+    "sizeKB": 1352,
     "extensionsUsed": [
-      "EXT_texture_webp"
+      "EXT_texture_webp",
+      "KHR_materials_specular"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 5,
+    "materialCount": 3,
     "materials": [
       {
-        "name": "Viewer_Cube__0",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.6
-        }
-      },
-      {
-        "name": "MI_Manny_02",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.9775623804578437
-        }
-      },
-      {
-        "name": "MI_Manny_01",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.9543509563404913
-        }
-      },
-      {
-        "name": "rpg-7",
+        "name": "Rocket_MAT",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -3127,9 +3126,22 @@
         }
       },
       {
-        "name": "rockets",
+        "name": "Metal_MAT",
         "hasSpecGloss": false,
-        "extensions": [],
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Wood_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
@@ -3481,103 +3493,26 @@
     ]
   },
   "weapon_uzi.glb": {
-    "sizeKB": 6725,
+    "sizeKB": 1627,
     "extensionsUsed": [
-      "EXT_texture_webp",
-      "KHR_materials_specular",
-      "KHR_texture_transform"
+      "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 9,
+    "materialCount": 2,
     "materials": [
+      {
+        "name": "UZI_Magazine_and_Bullet",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
       {
         "name": "material",
         "hasSpecGloss": false,
         "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.7763932022500211
-        }
-      },
-      {
-        "name": "Background",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0.42452502841003775,
-          "roughnessFactor": 0.8211145618000169
-        }
-      },
-      {
-        "name": "Cloths",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Watch",
-        "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Watch_Emission",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8307319146358634
-        }
-      },
-      {
-        "name": "Body",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8712446359873569
-        }
-      },
-      {
-        "name": "Gloves",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "material_7",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "UZI_Magazine_and_Bullet",
-        "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_specular"
-        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true

@@ -496,73 +496,14 @@
     }
   },
   "weapon_rpg": {
-    "uid": "f2bef085e0164a34a4b090c73dcdc3f5",
-    "name": "RPG-7 Animations",
-    "author": "TheParaziT",
-    "authorUrl": "https://sketchfab.com/TheParaziT",
-    "url": "https://sketchfab.com/models/f2bef085e0164a34a4b090c73dcdc3f5",
+    "uid": "1cebe4e79cf14e5bb8ed57a134c6bd02",
+    "name": "RPG7 / Blender - Substance Painter",
+    "author": "Satisfaction",
+    "authorUrl": "https://sketchfab.com/poilpi54",
+    "url": "https://sketchfab.com/models/1cebe4e79cf14e5bb8ed57a134c6bd02",
     "license": "CC Attribution",
-    "sizeKB": 4312,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "anim": {
-      "clips": [
-        {
-          "name": "MC_RPG7_inspect",
-          "dur": 3
-        },
-        {
-          "name": "MC_RPG7_show",
-          "dur": 1.22
-        },
-        {
-          "name": "MC_RPG7_shoot",
-          "dur": 0.55
-        },
-        {
-          "name": "MC_RPG7_shoot_dry",
-          "dur": 0.95
-        },
-        {
-          "name": "MC_RPG7_after_shoot",
-          "dur": 0.83
-        },
-        {
-          "name": "MC_RPG7_reload",
-          "dur": 3.77
-        },
-        {
-          "name": "MC_RPG7_idle",
-          "dur": 6.67
-        },
-        {
-          "name": "MC_RPG7_ready_to_low",
-          "dur": 0.8
-        },
-        {
-          "name": "MC_RPG7_hide",
-          "dur": 0.67
-        },
-        {
-          "name": "MC_RPG7_walk_fwd_cycle",
-          "dur": 1.7
-        },
-        {
-          "name": "MC_RPG7_walk_fwd_end",
-          "dur": 0.7
-        },
-        {
-          "name": "MC_RPG7_walk_fwd_loop",
-          "dur": 0.83
-        }
-      ],
-      "parts": [
-        "hammer_0161",
-        "missile_release_0162",
-        "trigger_0163"
-      ],
-      "mags": [],
-      "armRig": false
-    }
+    "sizeKB": 1352,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_flamethrower": {
     "uid": "f07e8c7dbf224be488308f02bcccd40f",
@@ -912,78 +853,14 @@
     "animTried": "{\"q\":[\"m1911 reload\",\"m1911 reload animation\",\"m1911 fps animation\",\"m1911 animated\",\"colt 1911 reload\",\"colt 1911 reload animation\"],\"m\":\"1911|colt\",\"r\":null,\"x\":2,\"v\":2}"
   },
   "weapon_uzi": {
-    "uid": "73266e9f1eb949b69a3ab11d8f636048",
-    "name": "UZI | First Person Animations (2026 Remake)",
-    "author": "1Matzh",
-    "authorUrl": "https://sketchfab.com/1Matzh",
-    "url": "https://sketchfab.com/models/73266e9f1eb949b69a3ab11d8f636048",
+    "uid": "6d997976cf5845b48c6e8b7495b3551b",
+    "name": "UZI",
+    "author": "Gintoki1234",
+    "authorUrl": "https://sketchfab.com/Gintoki1234",
+    "url": "https://sketchfab.com/models/6d997976cf5845b48c6e8b7495b3551b",
     "license": "CC Attribution",
-    "sizeKB": 6725,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "anim": {
-      "clips": [
-        {
-          "name": "rig|Equip",
-          "dur": 2.23
-        },
-        {
-          "name": "rig|Idle",
-          "dur": 2.47
-        },
-        {
-          "name": "rig|Idle_2",
-          "dur": 3.63
-        },
-        {
-          "name": "rig|Walk",
-          "dur": 1.3
-        },
-        {
-          "name": "rig|Run",
-          "dur": 0.83
-        },
-        {
-          "name": "rig|Aim_In",
-          "dur": 0.57
-        },
-        {
-          "name": "rig|Aim_Out",
-          "dur": 0.7
-        },
-        {
-          "name": "rig|Fire",
-          "dur": 0.27
-        },
-        {
-          "name": "rig|Firemode",
-          "dur": 0.37
-        },
-        {
-          "name": "rig|Reload",
-          "dur": 2.03
-        },
-        {
-          "name": "rig|Reload_Empty",
-          "dur": 3.7
-        },
-        {
-          "name": "rig|Inspect",
-          "dur": 5.6
-        }
-      ],
-      "parts": [
-        "UZI Trigger_0729",
-        "UZI Bullet C_0730",
-        "UZI Bullets_0734",
-        "UZI Mag_0713"
-      ],
-      "mags": [
-        "UZI Bullet C_0730",
-        "UZI Bullets_0734",
-        "UZI Mag_0713"
-      ],
-      "armRig": true
-    }
+    "sizeKB": 1627,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_pump": {
     "uid": "c4145394ffca4f13be7be74a128df7b7",
@@ -1347,13 +1224,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
-    "name": "Old Soviet Bus Stop",
-    "author": "Coozy",
-    "authorUrl": "https://sketchfab.com/GameDevNick",
-    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
+    "uid": "7acca98c959a4740b5aa8a42647dfc58",
+    "name": "Abandoned Old Bus",
+    "author": "dylanheyes",
+    "authorUrl": "https://sketchfab.com/dylanheyes",
+    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
     "license": "CC Attribution",
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {

@@ -24,7 +24,7 @@
 | weapon_ak47 | [AKM reload animation](https://sketchfab.com/models/5e5b027e946c45658eea4342876645f8) | [Vlasov Daniil](https://sketchfab.com/dan741vlasov) | CC Attribution |
 | weapon_m4a1 | [RIFLE | M4A1-S Weapon Model (CS2)](https://sketchfab.com/models/4ced85fd77e04b71ade5ab11cb28c529) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
 | weapon_awp | [RIFLE | AWP (Black Version) Weapon Model (CS2)](https://sketchfab.com/models/4fdba3983d8b4039b5110e7d65df67a7) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
-| weapon_rpg | [RPG-7 Animations](https://sketchfab.com/models/f2bef085e0164a34a4b090c73dcdc3f5) | [TheParaziT](https://sketchfab.com/TheParaziT) | CC Attribution |
+| weapon_rpg | [RPG7 / Blender - Substance Painter](https://sketchfab.com/models/1cebe4e79cf14e5bb8ed57a134c6bd02) | [Satisfaction](https://sketchfab.com/poilpi54) | CC Attribution |
 | weapon_flamethrower | [Medieval Machines - Flamethrower(draft)](https://sketchfab.com/models/f07e8c7dbf224be488308f02bcccd40f) | [Mason Amadeus](https://sketchfab.com/MasonAmadeus) | CC Attribution |
 | zombie_police | [Thriller zombie police](https://sketchfab.com/models/86e3d6cf08084e69985ed2df1744e372) | [snake2881](https://sketchfab.com/snake2881) | CC Attribution |
 | zombie_skeleton | [Skeleton Lord](https://sketchfab.com/models/a3f7b44275cf4c489ad62c535268ac16) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
@@ -55,7 +55,7 @@
 | weapon_sledgehammer | [Industrial Hammer](https://sketchfab.com/models/d30e737ffa4c4e05b722fc422572bcd6) | [Siesta](https://sketchfab.com/siesta) | CC Attribution |
 | weapon_glock | [Glock 49](https://sketchfab.com/models/6f6817e88351410b9f481ff96833956b) | [Nexor](https://sketchfab.com/Ghazanfarr) | CC Attribution |
 | weapon_m1911 | [Colt Government Model 1911 "Pre-Series 70"](https://sketchfab.com/models/d678acd79a3e48c7a390922192a3cc2f) | [8sianDude](https://sketchfab.com/haoliu95) | CC Attribution |
-| weapon_uzi | [UZI | First Person Animations (2026 Remake)](https://sketchfab.com/models/73266e9f1eb949b69a3ab11d8f636048) | [1Matzh](https://sketchfab.com/1Matzh) | CC Attribution |
+| weapon_uzi | [UZI](https://sketchfab.com/models/6d997976cf5845b48c6e8b7495b3551b) | [Gintoki1234](https://sketchfab.com/Gintoki1234) | CC Attribution |
 | weapon_pump | [Model 12 Pump Action Shotgun Free Standard](https://sketchfab.com/models/c4145394ffca4f13be7be74a128df7b7) | [the9thearl](https://sketchfab.com/the9thearl) | Free Standard |
 | weapon_spas12 | [The Franchi SPAS-12](https://sketchfab.com/models/dfb4e1671b5b49e7b8a54cd120fc4d9f) | [Ecler](https://sketchfab.com/ecler) | CC Attribution |
 | weapon_aa12 | [aa12](https://sketchfab.com/models/fc7872c0d30a4c2081cfd3a24a05c2b1) | [ASHISH](https://sketchfab.com/Ashish0096) | CC Attribution-ShareAlike |
@@ -79,7 +79,7 @@
 | prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
 | prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
 | prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
-| prop_bus | [Old Soviet Bus Stop](https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d) | [Coozy](https://sketchfab.com/GameDevNick) | CC Attribution |
+| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
 | prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
 | prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
 | prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |
