@@ -9,7 +9,7 @@ import { Zombie, ZOMBIE_TYPES, pickZombieType } from './zombies.js';
 import { buildWeapon, buildPickup, loadCustomModels, customModels, cloneCustomWeapon, setWeaponReloadAnim, cloneCustomZombie, clonePlayerModel, cloneGrenadeModel, modelInfo, setModelEnvMap, PROP_IDS, boxGeo, cylGeo, capGeo } from './models.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MAP_ID, MAPS, setActiveMap } from './mapworld.js';
-import { ui, shop, hud, terminal } from './ui.js';
+import { ui, shop, hud, terminal, inventory } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -854,6 +854,52 @@ G.thirdPersonState = () => {
     meleeKatanaTipSpan,
   };
 };
+
+// ---- отладочные кадры (CI делает скриншоты: превью в оружейной, перезарядка, карта) ----
+G.debugFreeze = false;
+G.weaponIds = () => WEAPONS.map((w) => w.id);
+G.debugResume = () => {
+  for (const id of ['inventory', 'shop', 'pause']) $(id)?.classList.add('hidden');
+  inventory.close?.(); shop.running = false;
+  ui.stack = []; ui.showBase(null);
+  $('hud').classList.remove('hidden');
+  G.state = 'playing';
+  settings.cameraMode = 'first';
+  return true;
+};
+G.debugInvPreview = (id) => {
+  if (G.state === 'playing') openInventory();
+  inventory._showPreview(id);
+  inventory.holder.rotation.y = 0.6;
+  const r = $('invPreviewCanvas').getBoundingClientRect();
+  return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+};
+G.debugLook = (x, z, yaw, pitch = 0, eye = 1.7) => {
+  player.pos.set(x, 1.7, z); player.feet = world?.floorAt ? world.floorAt(x, z) : 0; player.eye = eye;
+  player.yaw = yaw; player.pitch = pitch; player.vel.set(0, 0, 0);
+  for (const z0 of G.zombies) if (z0.model?.root) z0.model.root.visible = false;
+  return true;
+};
+G.debugReload = (id, u) => {
+  const w = WEAPON_MAP[id]; if (!w) return false;
+  addToInventory(id);
+  const st = W.inv[id]; st.mag = 0; st.reserve = 999;
+  W.def = w; buildViewmodel();
+  if (playerAvatar) playerAvatar.setWeapon(w);
+  W.switching = 0; W.swing = -1; W.quick = -1; W.inspect = -1; W.ads = 0; W.kick = 0; W.flashT = 0; W.spin = 0;
+  const kind = reloadKind(w); W.rk = kind; W.reloadEmpty = true; W.reloadStage = 99; W.reloadCommitted = true;
+  if (u <= 0) { W.reload = 0; W.shell = null; return true; }
+  if (kind === 'shell') {
+    const each = SHELL_TIME[w.id] || 0.4;
+    const sh = { phase: 'start', t: 0, start: 0.35, each, end: 0.4, loaded: 0, stop: false };
+    if (u < 0.15) sh.t = (u / 0.15) * sh.start;
+    else if (u < 0.85) { sh.phase = 'load'; sh.t = ((((u - 0.15) / 0.7) * 3) % 1) * each; }
+    else { sh.phase = 'end'; sh.t = ((u - 0.85) / 0.15) * sh.end; }
+    W.shell = sh; W.reloadTotal = 3; W.reload = 3 * (1 - u);
+  } else { W.shell = null; W.reloadTotal = w.reload || 2; W.reload = W.reloadTotal * (1 - u); }
+  return true;
+};
+
 G.materialAudit = () => {
   let glbBadOpaque = 0, glbBadSide = 0, glbBadTrans = 0, glbChecked = 0;
   for (const [name, gltf] of Object.entries(customModels)) {
@@ -3551,7 +3597,7 @@ let fpsAcc = 0, fpsFrames = 0;
 let _loopRunning = false;
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = G.debugFreeze ? 0 : Math.min(0.05, (now - last) / 1000);
   last = now;
   fpsAcc += dt; fpsFrames++;
   if (fpsAcc > 0.5) { $('fps').textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`; fpsAcc = 0; fpsFrames = 0; }

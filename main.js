@@ -103,6 +103,45 @@ function createWindow() {
             const termCheck = await win.webContents.executeJavaScript('JSON.stringify(G.terminalAudit())');
             res += '\nTERM-CHECK ' + termCheck;
           } catch (e) { res += '\nTERM-ERROR ' + e.message; }
+          // скриншоты для визуальной проверки (ZS_SHOTS=папка): превью оружия, перезарядка, карта
+          if (process.env.ZS_SHOTS) {
+            const dir = process.env.ZS_SHOTS;
+            let nShots = 0;
+            try {
+              fs.mkdirSync(dir, { recursive: true });
+              const js = (code) => win.webContents.executeJavaScript(code);
+              const frames = (n = 3) => js(`new Promise((r) => { let k = ${n}; const f = () => (--k <= 0 ? r(1) : requestAnimationFrame(f)); requestAnimationFrame(f); })`);
+              const snap = async (name, rect, width = 640) => {
+                await frames(3);
+                let img = rect ? await win.webContents.capturePage(rect) : await win.webContents.capturePage();
+                if (width && img.getSize().width > width) img = img.resize({ width });
+                fs.writeFileSync(path.join(dir, name + '.jpg'), img.toJPEG(78)); nShots++;
+              };
+              await js(`(G.settings.cameraMode = 'first', G.state !== 'playing' && G.startGame('normal'), G.debugResume(), G.debugFreeze = true, true)`);
+              const ids = JSON.parse(await js('JSON.stringify(G.weaponIds())'));
+              // 1) превью в оружейной (десктоп и телефонная раскладка)
+              for (const [tag, W, H] of [['pc', 1280, 720], ['phone', 844, 390]]) {
+                win.setMinimumSize(320, 240); win.setContentSize(W, H); await new Promise((r) => setTimeout(r, 400));
+                for (const id of ids) {
+                  const r = await js(`JSON.stringify(G.debugInvPreview('${id}'))`).then(JSON.parse);
+                  if (!r || !r.w) continue;
+                  await snap(`inv_${tag}_${id}`, { x: Math.max(0, r.x - 6), y: Math.max(0, r.y - 6), width: r.w + 12, height: r.h + 12 }, 0);
+                }
+                await js('G.debugResume()');
+              }
+              win.setContentSize(1280, 720); await new Promise((r) => setTimeout(r, 400));
+              // 2) карта
+              const views = JSON.parse(await js(`JSON.stringify((() => { const s = G.world?.playerStart || { x: 0, z: 0 }; return [[s.x, s.z, 0, 0], [s.x, s.z, Math.PI / 2, 0], [s.x, s.z, Math.PI, 0], [s.x, s.z, -Math.PI / 2, 0], [s.x, s.z, 0.6, -0.35], [s.x, s.z, 0, -1.25, 60], [s.x, s.z, 2.4, -0.9, 30]]; })())`));
+              await js(`G.debugReload('glock', 0)`);
+              for (let i = 0; i < views.length; i++) { const v = views[i]; await js(`G.debugLook(${v.join(',')})`); await snap(`map_${i}`, null, 960); }
+              await js(`G.debugLook(${views[0].slice(0, 2).join(',')}, 0.4, -0.05)`);
+              // 3) перезарядка: несколько кадров для каждого оружия
+              const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,revolver,uzi,mp5,vector,ak47,m4a1,scar,awp,pump,dbarrel,rpg,m60,minigun,flamethrower').split(',');
+              for (const id of rl) for (const u of [0, 0.12, 0.3, 0.5, 0.7, 0.88]) { await js(`G.debugReload('${id}', ${u})`); await snap(`reload_${id}_${String(Math.round(u * 100)).padStart(2, '0')}`); }
+              await js(`G.debugReload('glock', 0), G.debugFreeze = false, true`);
+            } catch (e) { res += '\nSHOTS-ERROR ' + e.message; }
+            res += `\nSHOTS ${nShots}`;
+          }
         } catch (e) { res = 'ERROR ' + e.message; }
         fs.writeFileSync(process.env.ZS_SMOKE, res + '\n' + logs.join('\n'));
         app.exit(0);

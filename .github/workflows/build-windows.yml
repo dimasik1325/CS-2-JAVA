@@ -112,11 +112,13 @@ jobs:
         shell: pwsh
         run: |
           $env:ZS_SMOKE = "$PWD\smoke.txt"
+          $env:ZS_SHOTS = "$PWD\shots"
           Start-Process -FilePath "dist\win-unpacked\Zombies Shooter.exe" -Wait -ArgumentList "--use-angle=swiftshader"
           Get-Content smoke.txt
           $firstLine = (Get-Content smoke.txt -TotalCount 1) -replace '%', '%25'
           Write-Output "::notice title=smoke::$firstLine"
           Get-Content smoke.txt | Where-Object { $_ -match '^TP-CHECK ' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=tp::$t" }
+          Get-Content smoke.txt | Where-Object { $_ -match '^SHOTS' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=shots::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MAT-CHECK ' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=mat::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL (player_|prop_grenade)' } | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=player::$t" }
           Get-Content smoke.txt | Where-Object { $_ -match '^MODEL (_worldProps|prop_)' } | Select-Object -First 1 | ForEach-Object { $t = $_ -replace '%', '%25'; Write-Output "::notice title=prop::$t" }
@@ -127,6 +129,14 @@ jobs:
           if (-not (Select-String -Path smoke.txt -Pattern '"tpOk":true' -Quiet)) { throw "Smoke test failed: third-person check failed" }
           if (-not (Select-String -Path smoke.txt -Pattern '"matOk":true' -Quiet)) { throw "Smoke test failed: material/depth audit failed" }
           if (-not (Select-String -Path smoke.txt -Pattern '"termOk":true' -Quiet)) { throw "Smoke test failed: terminal commands audit failed" }
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-shots
+          path: shots/
+          if-no-files-found: ignore
 
       - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4

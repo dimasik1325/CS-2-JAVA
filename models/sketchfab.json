@@ -246,7 +246,7 @@
       "exclude": [
         "3def6e3980e64dfa832f298004ce1b94"
       ],
-      "pitch": -0.3,
+      "pitch": -0.05,
       "anim": true,
       "animQuery": [
         "revolver reload",
@@ -341,7 +341,8 @@
       "reject": "exploded|parts|disassembl|kit",
       "anim": false,
       "reloadAnim": false,
-      "maxMB": 120
+      "maxMB": 120,
+      "hide": "^UZI_Bullet"
     },
     "weapon_mp5": {
       "query": "mp5",
@@ -419,7 +420,8 @@
         "kriss vector reload animation",
         "kriss vector fps animation",
         "kriss vector animated"
-      ]
+      ],
+      "flip": true
     },
     "weapon_pump": {
       "query": "remington 870",
@@ -467,7 +469,8 @@
         "sawed off shotgun reload animation"
       ],
       "animAnyPart": true,
-      "hide": "_2_sawnoff"
+      "hide": "_2_sawnoff",
+      "pitch": -0.28
     },
     "weapon_spas12": {
       "query": "spas 12",
@@ -783,7 +786,9 @@
         "m60 machine gun animated",
         "m249 reload",
         "m249 reload animation"
-      ]
+      ],
+      "flip": true,
+      "roll": 3.1416
     },
     "weapon_minigun": {
       "query": "minigun",

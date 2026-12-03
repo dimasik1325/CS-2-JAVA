@@ -23,8 +23,8 @@ android {
         applicationId "com.dimasik1325.zombiesshooter"
         minSdk 24
         targetSdk 34
-        versionCode 121
-        versionName "1.2.1"
+        versionCode 122
+        versionName "1.2.2"
     }
 
     signingConfigs {

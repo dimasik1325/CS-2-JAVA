@@ -1278,7 +1278,7 @@ function visibleBox(root) {
 
 // угол наклона верхнего профиля передней части оружия (после ориентации q): ствол → горизонталь
 const _lvP = new THREE.Vector3();
-function levelAngle(pts, q) {
+export function levelAngle(pts, q) {
   let zmin = Infinity, zmax = -Infinity;
   const tp = new Float32Array(pts.length * 2);
   for (let i = 0; i < pts.length; i++) {

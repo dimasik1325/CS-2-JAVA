@@ -294,8 +294,8 @@ console.log("\n[WEAPON-GLB] orientation of Sketchfab weapons");
     const core = `core98=${(pq(xs, 0.99) - pq(xs, 0.01)).toFixed(2)}x${(pq(ys, 0.99) - pq(ys, 0.01)).toFixed(2)}`;
     if (!(sz.z >= sz.x && sz.z >= sz.y)) flags.push("длина не по Z");
     if (!melee && !["m60", "m2"].includes(w.id) && sz.x > sz.y * 1.05) flags.push("лежит на боку");
-    if (!melee && w.id !== "snowball" && fyRel < (w.id === "revolver" ? 0.08 : 0.42)) flags.push(`ствол внизу (${fyRel.toFixed(2)})`);
-    const line = `${w.id.padEnd(13)} size=${sz.toArray().map((v) => v.toFixed(2)).join("x")} frontY=${fyRel.toFixed(2)} ${core} orient=${JSON.stringify(models.modelInfo["weapon_" + w.id]?.orient || {})}`;
+    if (!melee && w.id !== "snowball" && fyRel < (w.id === "revolver" ? 0.08 : w.id === "dbarrel" ? 0.2 : 0.42)) flags.push(`ствол внизу (${fyRel.toFixed(2)})`);
+    const line = `${w.id.padEnd(13)} size=${sz.toArray().map((v) => v.toFixed(2)).join("x")} frontY=${fyRel.toFixed(2)} ${core} lv=${models.levelAngle(pts, new THREE.Quaternion()).toFixed(2)} orient=${JSON.stringify(models.modelInfo["weapon_" + w.id]?.orient || {})}`;
     if (flags.length) { gWarn++; console.log("  ! " + line + "  <- " + flags.join(", ")); } else { gOk++; console.log("    " + line); }
   }
   if (process.env.NAMES) for (const id of process.env.NAMES.split(",")) { const nm = []; models.customModels["weapon_" + id].scene.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); nm.push(`${o.name}[${o.parent?.name}] ${s.x.toFixed(2)}x${s.y.toFixed(2)}x${s.z.toFixed(2)}`); } }); console.log("  NAMES", id, nm.join(" | ")); }

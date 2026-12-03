@@ -9,6 +9,63 @@ import { audio } from './audio.js';
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Math.floor(n).toLocaleString('ru-RU');
 
+
+// ---- 3D-превью оружия: модель гарантированно помещается в рамку при любом угле поворота ----
+function previewPoints(root, max = 1400) {
+  root.updateMatrixWorld(true);
+  const meshes = [];
+  root.traverseVisible((o) => { if (o.isMesh && o.geometry?.attributes?.position) meshes.push(o); });
+  let total = 0; for (const m of meshes) total += m.geometry.attributes.position.count;
+  const step = Math.max(1, Math.floor(total / max));
+  const pts = [];
+  for (const m of meshes) {
+    const pa = m.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i += step) pts.push(m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld));
+  }
+  return pts;
+}
+// подогнать масштаб: проекция модели (вращается вокруг Y) занимает не больше `fill` кадра
+function fitPreview(group, camera, fill = 0.84) {
+  const pts = previewPoints(group);
+  if (!pts.length) return null;
+  const box = new THREE.Box3().setFromPoints(pts);
+  const c = box.getCenter(new THREE.Vector3());
+  const D = camera.position.z;
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), th = tv * camera.aspect;
+  const ANG = 24, cs = [], sn = [];
+  for (let a = 0; a < ANG; a++) { cs.push(Math.cos((a / ANG) * Math.PI * 2)); sn.push(Math.sin((a / ANG) * Math.PI * 2)); }
+  const fits = (k) => {
+    for (let a = 0; a < ANG; a++) {
+      for (const p of pts) {
+        const x = p.x - c.x, y = p.y - c.y, z = p.z - c.z;
+        const rx = (x * cs[a] + z * sn[a]) * k, rz = (-x * sn[a] + z * cs[a]) * k, ry = y * k;
+        const d = D - rz;
+        if (d < 0.2) return false;
+        if (Math.abs(rx / d) > th * fill || Math.abs(ry / d) > tv * fill) return false;
+      }
+    }
+    return true;
+  };
+  const sz = box.getSize(new THREE.Vector3());
+  let lo = 0, hi = 4 / Math.max(1e-4, sz.x, sz.y, sz.z);
+  for (let i = 0; i < 26; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  group.scale.multiplyScalar(lo);
+  group.position.copy(c).multiplyScalar(-lo);
+  const pivot = new THREE.Group(); pivot.add(group); pivot.rotation.y = Math.PI / 2;
+  pivot.position.y = camera.position.y;
+  return pivot;
+}
+// размер canvas мог измениться (поворот экрана, ресайз окна) — обновить и переподогнать
+function syncPreviewSize(view) {
+  if (!view.renderer) return false;
+  const cw = view.canvas.clientWidth, ch = view.canvas.clientHeight;
+  if (!cw || !ch || (cw === view._cw && ch === view._ch)) return false;
+  view._cw = cw; view._ch = ch;
+  view.renderer.setSize(cw, ch, false);
+  view.camera.aspect = cw / ch; view.camera.updateProjectionMatrix();
+  return true;
+}
+
 export const ui = {
   G: null,
   stack: [],
@@ -308,6 +365,7 @@ export const shop = {
     const loop = () => {
       if (!this.running) return;
       this.holder.rotation.y += 0.01;
+      if (syncPreviewSize(this)) this.renderDetail();
       if (this.renderer) this.renderer.render(this.scene, this.camera);
       requestAnimationFrame(loop);
     };
@@ -355,13 +413,9 @@ export const shop = {
     this.holder.clear();
     const cm = customModels['weapon_' + w.id];
     const m = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
-    const box = new THREE.Box3().setFromObject(m.group);
-    const size = box.getSize(new THREE.Vector3());
-    const k = 1.9 / Math.max(size.x, size.y, size.z);
-    m.group.scale.setScalar(k);
-    m.group.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-k));
-    const pivot = new THREE.Group(); pivot.add(m.group); pivot.rotation.y = Math.PI / 2;
-    this.holder.add(pivot);
+    syncPreviewSize(this);
+    const pivot = fitPreview(m.group, this.camera);
+    if (pivot) this.holder.add(pivot);
 
     const owned = save.owned.includes(w.id);
     const lvl = save.upgrades[w.id] || 0;
@@ -505,6 +559,7 @@ export const inventory = {
     const loop = () => {
       if (!this.running) return;
       this.holder.rotation.y += 0.008;
+      if (syncPreviewSize(this)) this._showPreview(this._previewId);
       if (this.renderer) this.renderer.render(this.scene, this.camera);
       requestAnimationFrame(loop);
     };
@@ -611,19 +666,16 @@ export const inventory = {
   hint(t) { $('invHint').textContent = t; },
 
   _showPreview(weaponId) {
+    this._previewId = weaponId;
     this.holder.clear();
     if (!weaponId) return;
     const w = WEAPON_MAP[weaponId];
     const cm = customModels['weapon_' + w.id];
     try {
       const m = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
-      const box = new THREE.Box3().setFromObject(m.group);
-      const size = box.getSize(new THREE.Vector3());
-      const k = 1.9 / Math.max(size.x, size.y, size.z);
-      m.group.scale.setScalar(k);
-      m.group.position.copy(box.getCenter(new THREE.Vector3()).multiplyScalar(-k));
-      const pivot = new THREE.Group(); pivot.add(m.group); pivot.rotation.y = Math.PI / 2;
-      this.holder.add(pivot);
+      syncPreviewSize(this);
+      const pivot = fitPreview(m.group, this.camera);
+      if (pivot) this.holder.add(pivot);
     } catch (e) { /* ignore preview errors */ }
   },
 };
