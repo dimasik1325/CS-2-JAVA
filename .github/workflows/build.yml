@@ -25,7 +25,8 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
           wget -q https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-${GODOT_STATUS}/Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz
           unzip -q Godot_v${GODOT_VERSION}-${GODOT_STATUS}_export_templates.tpz -d ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
-          ls ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS}
+          echo "--- template layout ---"
+          ls -R ~/.local/share/godot/export_templates/${GODOT_VERSION}.${GODOT_STATUS} | head -40
 
       - name: Import project
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --import
@@ -33,16 +34,27 @@ jobs:
       - name: Export Windows .exe
         run: |
           mkdir -p build
-          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CS2-Java.exe
-          ls -lh build/
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path . --export-release "Windows Desktop" build/CS2-Java.exe 2>&1 | tee export.log
+          echo "GODOT_EXIT=${PIPESTATUS[0]}" | tee -a export.log
+          echo "--- build dir ---"
+          ls -lh build/ || true
+
+      - name: Upload export diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-diagnostics
+          path: export.log
 
       - name: Upload artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: CS2-Java-Windows
           path: build/CS2-Java.exe
 
       - name: Publish GitHub Release with .exe
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
