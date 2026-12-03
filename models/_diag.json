@@ -1034,6 +1034,778 @@
       }
     ]
   },
+  "map_ghost.glb": {
+    "sizeKB": 7300,
+    "extensionsUsed": [
+      "EXT_texture_webp",
+      "KHR_materials_specular"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 30,
+    "materials": [
+      {
+        "name": "BLD_L_gedungA_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungA_part1_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungA_part2_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungB_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungB_part1_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungB_part2_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungC_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungD_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_STR_jalanan_1_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_STR_jalanan_2_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungE_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "VHC_L_mobilKusam01_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "VHC_L_vec_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "VHC_L_burnedCar_ID1_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "VHC_L_burnedCar_ID2_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungF_MAT.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungG_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungH_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0.11764705882352941,
+          "roughnessFactor": 0.8823529411764706
+        }
+      },
+      {
+        "name": "BLD_L_gedungI_MAT.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0.11764705882352941,
+          "roughnessFactor": 0.8823529411764706
+        }
+      },
+      {
+        "name": "BLD_L_gedungK_atap_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungK_basketballCourt_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungK_dinding_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungK_gate_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungK_lantai_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungK_tanggaBatu_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungL_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungM_MAT",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungM_floor_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BLD_L_gedungM_wall_MAT",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "BAKE",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.5
+        }
+      }
+    ]
+  },
+  "map_postwar.glb": {
+    "sizeKB": 6664,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 26,
+    "materials": [
+      {
+        "name": "ciel",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "TexturesCom_NaturePlants0052_1_alphamasked_S",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "TexturesCom_NaturePlants0038_1_alphamasked_S",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "TexturesCom_NaturePlants0005_1_alphamasked_S",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "gravas",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "grass",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "ivy-tronc.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "ivy-leaves.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "ivy-tronc",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "ivy-leaves",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "TexturesCom_MetalFences0005_S",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "monticule",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "voiture.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "glass-voiture.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.76
+        }
+      },
+      {
+        "name": "vide-voiture.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "jante.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "voiture",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.922
+        }
+      },
+      {
+        "name": "glass-voiture",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.76
+        }
+      },
+      {
+        "name": "jante",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.91
+        }
+      },
+      {
+        "name": "structure-toile",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "TexturesCom_RoadsBarriers0011_4_S",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "wall.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "wall.buidings.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "wall",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "route",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "name": "TexturesCom_BuildingsTallHouse0057_S",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 1
+        }
+      }
+    ]
+  },
+  "map_ruined.glb": {
+    "sizeKB": 20296,
+    "extensionsUsed": [
+      "EXT_texture_webp"
+    ],
+    "hasSpecGlossInUsed": false,
+    "materialCount": 16,
+    "materials": [
+      {
+        "name": "Material.001",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.163667593498492
+        }
+      },
+      {
+        "name": "Material.019",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.8211145618000169
+        }
+      },
+      {
+        "name": "Material.002",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.005",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.006",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.008",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.007",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.009",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.011",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.013",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.014",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.015",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.017",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.018",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.020",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0
+        }
+      },
+      {
+        "name": "Material.021",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "metallicFactor": 0,
+          "roughnessFactor": 0.1818866226671577
+        }
+      }
+    ]
+  },
   "player_hazmat.glb": {
     "sizeKB": 2194,
     "extensionsUsed": [
@@ -1872,34 +2644,26 @@
     ]
   },
   "prop_bus.glb": {
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "extensionsUsed": [
-      "EXT_texture_webp"
+      "EXT_texture_webp",
+      "KHR_materials_clearcoat"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 5,
+    "materialCount": 8,
     "materials": [
       {
-        "name": "base",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "roof",
+        "name": "Body",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "roughnessFactor": 0.602535788142162
+          "roughnessFactor": 0.5640989657598154
         }
       },
       {
-        "name": "metal",
+        "name": "Windows",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -1908,7 +2672,17 @@
         }
       },
       {
-        "name": "glass",
+        "name": "Trim",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.9132061242020992
+        }
+      },
+      {
+        "name": "Headlights",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -1917,9 +2691,38 @@
         }
       },
       {
-        "name": "seat",
+        "name": "Indicator",
         "hasSpecGloss": false,
         "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Brakelights",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Wheels",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false
+        }
+      },
+      {
+        "name": "Chrome",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_clearcoat"
+        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true

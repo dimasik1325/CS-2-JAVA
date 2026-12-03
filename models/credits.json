@@ -1347,13 +1347,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
-    "name": "Old Soviet Bus Stop",
-    "author": "Coozy",
-    "authorUrl": "https://sketchfab.com/GameDevNick",
-    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
+    "uid": "7acca98c959a4740b5aa8a42647dfc58",
+    "name": "Abandoned Old Bus",
+    "author": "dylanheyes",
+    "authorUrl": "https://sketchfab.com/dylanheyes",
+    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
     "license": "CC Attribution",
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
@@ -1494,6 +1494,36 @@
     "url": "https://sketchfab.com/models/40d31731af1b46b59addd81ed5750db0",
     "license": "CC Attribution",
     "sizeKB": 1322,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_postwar": {
+    "uid": "30b694d1a4074855a1116a15a0f75731",
+    "name": "Postwar City - Exterior Scene",
+    "author": "Aurélien Martel",
+    "authorUrl": "https://sketchfab.com/aurelien_martel",
+    "url": "https://sketchfab.com/models/30b694d1a4074855a1116a15a0f75731",
+    "license": "CC Attribution",
+    "sizeKB": 6664,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_ruined": {
+    "uid": "4b0b0021d91442079a91b075576efe4e",
+    "name": "Ruined city FREE (5)",
+    "author": "dasy444",
+    "authorUrl": "https://sketchfab.com/dasy444",
+    "url": "https://sketchfab.com/models/4b0b0021d91442079a91b075576efe4e",
+    "license": "Free Standard",
+    "sizeKB": 20296,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_ghost": {
+    "uid": "22cc8a89046a42b4b22438b9f7207176",
+    "name": "[FPS MAP] Ghost city",
+    "author": "Rzyas",
+    "authorUrl": "https://sketchfab.com/rzyas",
+    "url": "https://sketchfab.com/models/22cc8a89046a42b4b22438b9f7207176",
+    "license": "CC Attribution",
+    "sizeKB": 7300,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }

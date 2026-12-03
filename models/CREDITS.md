@@ -79,7 +79,7 @@
 | prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
 | prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
 | prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
-| prop_bus | [Old Soviet Bus Stop](https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d) | [Coozy](https://sketchfab.com/GameDevNick) | CC Attribution |
+| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
 | prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
 | prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
 | prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |
@@ -94,3 +94,6 @@
 | map_city | [abandoned city street for games](https://sketchfab.com/models/0232bce6a27d477c947b6ef4e985fff2) | [dasy444](https://sketchfab.com/dasy444) | Free Standard |
 | map_dust2 | [De_dust2](https://sketchfab.com/models/935c47ecc9574a29a72df694c4f84d5d) | [Leafia dev.](https://sketchfab.com/Leaf_dev) | CC Attribution |
 | zombie_overlord | [Lesser Cyclops Variant Rig](https://sketchfab.com/models/40d31731af1b46b59addd81ed5750db0) | [DM-913](https://sketchfab.com/SuperKapoo913) | CC Attribution |
+| map_postwar | [Postwar City - Exterior Scene](https://sketchfab.com/models/30b694d1a4074855a1116a15a0f75731) | [Aurélien Martel](https://sketchfab.com/aurelien_martel) | CC Attribution |
+| map_ruined | [Ruined city FREE (5)](https://sketchfab.com/models/4b0b0021d91442079a91b075576efe4e) | [dasy444](https://sketchfab.com/dasy444) | Free Standard |
+| map_ghost | [[FPS MAP] Ghost city](https://sketchfab.com/models/22cc8a89046a42b4b22438b9f7207176) | [Rzyas](https://sketchfab.com/rzyas) | CC Attribution |
