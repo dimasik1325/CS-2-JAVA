@@ -130,6 +130,22 @@ jobs:
           if (-not (Select-String -Path smoke.txt -Pattern '"matOk":true' -Quiet)) { throw "Smoke test failed: material/depth audit failed" }
           if (-not (Select-String -Path smoke.txt -Pattern '"termOk":true' -Quiet)) { throw "Smoke test failed: terminal commands audit failed" }
 
+      - name: Commit screenshots to branch
+        if: always()
+        shell: bash
+        run: |
+          [ -d shots ] || exit 0
+          mkdir -p "$RUNNER_TEMP/shots" && cp -r shots/. "$RUNNER_TEMP/shots/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git checkout -q -f "origin/$GITHUB_REF_NAME" || exit 0
+            rm -rf ci-shots && mkdir ci-shots && cp "$RUNNER_TEMP/shots/"* ci-shots/
+            git add -f ci-shots && git commit -q -m "CI screenshots [skip ci]" || exit 0
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

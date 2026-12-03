@@ -2133,10 +2133,12 @@ function updateWeapon(dt) {
     const u = clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1);
     const k = _sm(0.02, 0.10, u) * (1 - _sm(0.76, 0.94, u));
     const f = w.cat === 'pistol' ? 0.6 : 1;
-    px -= 0.02 * k * f;  // чуть к центру
-    py -= 0.03 * k * f;  // чуть ниже — виден магазин/окно/ствол
-    pz += 0.02 * k * f;  // чуть ближе — крупнее, детали видны
-    ry += 0.03 * k * f;  // чуть к камере
+    // оружие поднимается к центру экрана и разворачивается окном магазина к игроку —
+    // иначе магазин и левая рука уходят под нижний край кадра и перезарядку не видно
+    px -= 0.07 * k * f;  // к центру
+    py += 0.10 * k * f;  // выше — магазинный колодец в кадре
+    pz += 0.05 * k * f;  // ближе — крупнее
+    ry += 0.12 * k * f;  // левым боком к камере
   }
   // бег
   if (G.sprinting) { rx -= 0.25; ry += 0.6; px -= 0.05; py -= 0.04; }
@@ -2264,7 +2266,7 @@ function weaponReloadPose(w, vmc, u, work) {
   const kind = W.rk;
   const R = vmc.rest, M = vmc.magwell;
   const [cz, cx, cpx, cpy] = spec.cant;
-  o.rz += work * cz; o.rx -= work * cx; o.px -= work * cpx; o.py += work * cpy;
+  o.rz += work * cz; o.rx -= work * cx * 0.35; o.px -= work * cpx; o.py += work * cpy;
   lh.visible = true;
   const pouch = V3(...spec.pouch);
   const drop = M.clone().add(V3(...spec.drop));
