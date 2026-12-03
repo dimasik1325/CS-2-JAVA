@@ -506,23 +506,23 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_flamethrower": {
-    "uid": "f07e8c7dbf224be488308f02bcccd40f",
-    "name": "Medieval Machines - Flamethrower(draft)",
-    "author": "Mason Amadeus",
-    "authorUrl": "https://sketchfab.com/MasonAmadeus",
-    "url": "https://sketchfab.com/models/f07e8c7dbf224be488308f02bcccd40f",
+    "uid": "642643c436914386b7f4c662246a9cd9",
+    "name": "flamethrower Animated",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/642643c436914386b7f4c662246a9cd9",
     "license": "CC Attribution",
-    "sizeKB": 979,
+    "sizeKB": 1340,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
     "anim": {
       "clips": [
         {
-          "name": "Animation",
-          "dur": 1
+          "name": "allanims",
+          "dur": 6.5
         }
       ],
       "parts": [
-        "Lever_19"
+        "trigger"
       ],
       "mags": [],
       "armRig": false
@@ -589,15 +589,35 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_m9": {
-    "uid": "d9bfee3122014675993d1e84b984f439",
-    "name": "Beretta 92FS Inox \"Sword Cutlass\"",
-    "author": "raimeiyonke",
-    "authorUrl": "https://sketchfab.com/raimeiyonke",
-    "url": "https://sketchfab.com/models/d9bfee3122014675993d1e84b984f439",
+    "uid": "b7c78c533ced40cd986c44594b778ed6",
+    "name": "heavy pistol animated",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/b7c78c533ced40cd986c44594b778ed6",
     "license": "CC Attribution",
-    "sizeKB": 1670,
+    "sizeKB": 1483,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "animTried": "{\"q\":[\"beretta m9 reload\",\"beretta m9 reload animation\",\"beretta m9 fps animation\",\"beretta m9 animated\",\"beretta 92 reload\",\"beretta 92 reload animation\"],\"m\":\"beretta|\\\\bm9\\\\b|92 ?fs\",\"r\":\"bayonet\",\"x\":1,\"v\":2}"
+    "anim": {
+      "clips": [
+        {
+          "name": "allanims",
+          "dur": 8.27
+        }
+      ],
+      "parts": [
+        "slidecatch",
+        "bullet",
+        "clip",
+        "trigger",
+        "hammer",
+        "slide"
+      ],
+      "mags": [
+        "bullet",
+        "clip"
+      ],
+      "armRig": false
+    }
   },
   "weapon_vector": {
     "uid": "54530c888cfd4ae7aab3c3852b229c7e",
@@ -831,15 +851,35 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "weapon_glock": {
-    "uid": "6f6817e88351410b9f481ff96833956b",
-    "name": "Glock 49",
-    "author": "Nexor",
-    "authorUrl": "https://sketchfab.com/Ghazanfarr",
-    "url": "https://sketchfab.com/models/6f6817e88351410b9f481ff96833956b",
+    "uid": "a8cdd6c2e936484aaf67e1786c8320d9",
+    "name": "fps pistol Animated",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/a8cdd6c2e936484aaf67e1786c8320d9",
     "license": "CC Attribution",
-    "sizeKB": 1302,
+    "sizeKB": 1382,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "animTried": "{\"q\":[\"glock 17 reload\",\"glock 17 reload animation\",\"glock 17 fps animation\",\"glock 17 animated\",\"glock reload\",\"glock reload animation\"],\"m\":\"glock\",\"r\":null,\"x\":2,\"v\":2}"
+    "anim": {
+      "clips": [
+        {
+          "name": "allanims",
+          "dur": 7.8
+        }
+      ],
+      "parts": [
+        "bullet",
+        "clip",
+        "lid",
+        "slide",
+        "slidecatch",
+        "trigger"
+      ],
+      "mags": [
+        "bullet",
+        "clip"
+      ],
+      "armRig": false
+    }
   },
   "weapon_m1911": {
     "uid": "d678acd79a3e48c7a390922192a3cc2f",
@@ -1019,15 +1059,33 @@
     "animTried": "{\"q\":[\"sks reload\",\"sks reload animation\",\"sks fps animation\",\"sks animated\"],\"m\":\"\\\\bsks\\\\b\",\"r\":null,\"x\":1,\"v\":2}"
   },
   "weapon_mosin": {
-    "uid": "55c00242c4024307a761a89167e39a7c",
-    "name": "Mosin Nagant M91",
-    "author": "Doink",
-    "authorUrl": "https://sketchfab.com/Doinkoloink",
-    "url": "https://sketchfab.com/models/55c00242c4024307a761a89167e39a7c",
+    "uid": "04f3b1160fb84c159030bec4e21b3780",
+    "name": "sniper animated",
+    "author": "DJMaesen",
+    "authorUrl": "https://sketchfab.com/bumstrum",
+    "url": "https://sketchfab.com/models/04f3b1160fb84c159030bec4e21b3780",
     "license": "CC Attribution",
-    "sizeKB": 778,
+    "sizeKB": 1425,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
-    "animTried": "{\"q\":[\"mosin nagant reload\",\"mosin nagant reload animation\",\"mosin nagant fps animation\",\"mosin nagant animated\",\"mosin reload\",\"mosin reload animation\"],\"m\":\"mosin\",\"r\":null,\"x\":1,\"v\":2}"
+    "anim": {
+      "clips": [
+        {
+          "name": "allanims",
+          "dur": 6.83
+        }
+      ],
+      "parts": [
+        "trigger",
+        "bolt",
+        "bullet",
+        "mag"
+      ],
+      "mags": [
+        "bullet",
+        "mag"
+      ],
+      "armRig": false
+    }
   },
   "weapon_dragunov": {
     "uid": "d4a9412275aa4974b146ad8ce9dc5fc2",
@@ -1224,13 +1282,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "7acca98c959a4740b5aa8a42647dfc58",
-    "name": "Abandoned Old Bus",
-    "author": "dylanheyes",
-    "authorUrl": "https://sketchfab.com/dylanheyes",
-    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
+    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
+    "name": "Old Soviet Bus Stop",
+    "author": "Coozy",
+    "authorUrl": "https://sketchfab.com/GameDevNick",
+    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
     "license": "CC Attribution",
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
@@ -1371,6 +1429,36 @@
     "url": "https://sketchfab.com/models/30b694d1a4074855a1116a15a0f75731",
     "license": "CC Attribution",
     "sizeKB": 6664,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_hongkong": {
+    "uid": "31c1ede1fcbd49c7af85825905446ec5",
+    "name": "Full Gameready City Buildings IV [HongKong]",
+    "author": "abhayexe",
+    "authorUrl": "https://sketchfab.com/abhayexe",
+    "url": "https://sketchfab.com/models/31c1ede1fcbd49c7af85825905446ec5",
+    "license": "Free Standard",
+    "sizeKB": 19138,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_oldstreet": {
+    "uid": "fe1dbb99de9c42bbad72797bb271c211",
+    "name": "Old street",
+    "author": "Pasha",
+    "authorUrl": "https://sketchfab.com/Pasha.",
+    "url": "https://sketchfab.com/models/fe1dbb99de9c42bbad72797bb271c211",
+    "license": "CC Attribution",
+    "sizeKB": 8168,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "map_newyork": {
+    "uid": "56002f4a388745388911a45cf677a7a2",
+    "name": "Procedural City 3",
+    "author": "abhayexe",
+    "authorUrl": "https://sketchfab.com/abhayexe",
+    "url": "https://sketchfab.com/models/56002f4a388745388911a45cf677a7a2",
+    "license": "Free Standard",
+    "sizeKB": 13081,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }
