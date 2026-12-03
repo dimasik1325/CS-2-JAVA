@@ -549,17 +549,16 @@
     },
     "weapon_saiga12": {
       "query": "saiga 12",
-      "uid": "",
+      "uid": "8c911e4dbe9145dfaf7b269bb351f6b4",
       "fallback": [
         "saiga shotgun",
         "vepr 12"
       ],
-      "match": "saiga[- ]?12|saiga shotgun|vepr[- ]?12",
+      "match": "saiga|vepr",
       "exclude": [
         "2bd3f94f5ba34188a7dfb02fe45445c1",
         "3d031dfeb2ad45beb19e89977225a631"
       ],
-      "reject": "9 ?mm|carbine|rifle",
       "anim": true,
       "animQuery": [
         "saiga 12 reload",
@@ -568,7 +567,12 @@
         "saiga 12 animated",
         "saiga reload",
         "saiga reload animation"
-      ]
+      ],
+      "animTries": 1,
+      "animAnyPart": true,
+      "reloadClip": "Armature|Saiga_Reload_Full",
+      "hide": "^arms$|^arms_",
+      "maxMB": 120
     },
     "weapon_m1014": {
       "query": "benelli m4",
@@ -786,13 +790,13 @@
     },
     "weapon_barrett": {
       "query": "barrett m82",
-      "uid": "",
+      "uid": "ff516fd86b334cb2b73882f78ff3234d",
       "fallback": [
         "barrett m107",
         "barrett 50 cal",
         "m82a1"
       ],
-      "match": "barrett|m82|m107",
+      "match": "barrett|m82|m107|heavy sniper",
       "exclude": [
         "6ad968a934b44294822259bba60b5a42",
         "69d12bfd535248838e245afb66f94836"
@@ -806,7 +810,10 @@
         "barrett m82 animated",
         "barrett reload",
         "barrett reload animation"
-      ]
+      ],
+      "animTries": 1,
+      "animAnyPart": true,
+      "reloadClip": "Armature|PreviewAnim"
     },
     "weapon_m60": {
       "query": "m60 machine gun",
@@ -857,7 +864,7 @@
     },
     "weapon_rpg": {
       "query": "rpg-7",
-      "uid": "1cebe4e79cf14e5bb8ed57a134c6bd02",
+      "uid": "ba38024def3449eda57261d43ecab7db",
       "fallback": [
         "rpg 7 launcher",
         "rpg7"
@@ -867,9 +874,11 @@
         "99c0af8a1803490a86edc48cd3bfc700",
         "f2bef085e0164a34a4b090c73dcdc3f5"
       ],
-      "anim": false,
-      "reloadAnim": false,
-      "maxMB": 120
+      "anim": true,
+      "maxMB": 120,
+      "animTries": 1,
+      "animAnyPart": true,
+      "reloadClip": "shoot_relaod"
     },
     "weapon_m32": {
       "query": "m32 grenade launcher",

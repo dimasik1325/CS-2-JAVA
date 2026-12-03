@@ -138,7 +138,7 @@ function createWindow() {
               // 2b) графика: пост-обработка выкл / вкл / + GTAO (тот же ракурс) и машины крупно
               try {
                 const gv = views[4].join(',');
-                const gfx = JSON.parse(await js('JSON.stringify({ postfx: G.settings.postfx, bloom: G.settings.bloom, ao: G.settings.ao, active: !!G.postfx, hdr: !!G.postfx?.hdr })'));
+                const gfx = JSON.parse(await js('JSON.stringify({ postfx: G.settings.postfx, bloom: G.settings.bloom, ao: G.settings.ao, motionBlur: G.settings.motionBlur, active: !!G.postfx, hdr: !!G.postfx?.hdr, res: G.renderSize() })'));
                 res += '\nGFX ' + JSON.stringify(gfx);
                 for (const [tag, p, a] of [['off', false, false], ['on', true, false], ['ao', true, true]]) {
                   await js(`(G.settings.postfx = ${p}, G.settings.bloom = ${p}, G.settings.ao = ${a}, G.applySettings('postfx'), G.applySettings('ao'), true)`);
@@ -146,12 +146,27 @@ function createWindow() {
                   await js(`G.debugLook(${gv})`); await snap(`gfx_${tag}`, null, 960);
                   res += ` ${tag}:${await js('!!G.postfx')}${a ? '/ao=' + (await js('!!G.postfx?.aoPass')) : ''}`;
                 }
+                // motion blur: камера поворачивается во время съёмки
+                await js(`(G.settings.motionBlur = true, G.settings.motionBlurAmt = 1, G.applySettings('motionBlur'), true)`);
+                await new Promise((r) => setTimeout(r, 600));
+                await js(`(G.debugLook(${gv}), G.debugFreeze = false, G._spin = setInterval(() => { G.player.yaw += 0.045; }, 16), true)`);
+                await new Promise((r) => setTimeout(r, 350));
+                await snap('gfx_blur', null, 960);
+                res += ` blur:${await js('!!G.postfx?.blurPass')}`;
+                await js('(clearInterval(G._spin), G.debugFreeze = true, true)');
+                // разрешение экрана из настроек: 640 и 2560 по ширине → размер буфера кадра
+                for (const rw of [640, 2560, 'auto']) {
+                  await js(`(G.settings.resolution = ${JSON.stringify(rw)}, G.settings.dynRes = false, G.applySettings('resolution'), true)`);
+                  await new Promise((r) => setTimeout(r, 300));
+                  res += ` res${rw}:${await js('JSON.stringify(G.renderSize())')}`;
+                }
+                await js(`(G.settings.dynRes = true, G.applySettings('dynRes'), true)`);
                 const car = JSON.parse(await js('JSON.stringify(G.debugCarView ? G.debugCarView() : null)'));
                 if (car) { await js(`G.debugLook(${car.join(',')})`); await snap('cars_0', null, 960); }
-                await js(`(G.settings.postfx = ${gfx.postfx}, G.settings.bloom = ${gfx.bloom}, G.settings.ao = ${gfx.ao}, G.applySettings('postfx'), true)`);
+                await js(`(G.settings.postfx = ${gfx.postfx}, G.settings.bloom = ${gfx.bloom}, G.settings.ao = ${gfx.ao}, G.settings.motionBlur = ${gfx.motionBlur}, G.applySettings('postfx'), true)`);
               } catch (e) { res += '\nGFX-ERROR ' + e.message; }
               // 3) перезарядка: несколько кадров для каждого оружия
-              const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,m9,m1911,revolver,uzi,mp5,mp7,p90,ak47,scar,awp,spas12,m1014,sks,mosin,flamethrower').split(',');
+              const rl = (process.env.ZS_SHOTS_RELOAD || 'glock,deagle,m9,m1911,revolver,uzi,mp5,mp7,p90,ak47,scar,awp,spas12,m1014,sks,mosin,flamethrower,saiga12,rpg,barrett').split(',');
               for (const id of rl) for (const u of [0, 0.12, 0.3, 0.5, 0.7, 0.88]) { await js(`G.debugReload('${id}', ${u})`); await snap(`reload_${id}_${String(Math.round(u * 100)).padStart(2, '0')}`); }
               await js(`G.debugReload('glock', 0), G.debugFreeze = false, true`);
               // 4) заставка
