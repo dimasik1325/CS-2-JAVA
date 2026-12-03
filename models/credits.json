@@ -478,5 +478,415 @@
     "license": "CC Attribution",
     "sizeKB": 2194,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_axe": {
+    "uid": "977cc90264a341279de402d5fc199137",
+    "name": "Fire axe",
+    "author": "Aparicio Silva 3D",
+    "authorUrl": "https://sketchfab.com/apariciosilva3D",
+    "url": "https://sketchfab.com/models/977cc90264a341279de402d5fc199137",
+    "license": "CC Attribution",
+    "sizeKB": 317,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_katana": {
+    "uid": "bee6931856084cd4886b2901226bca6a",
+    "name": "Katana",
+    "author": "Joan LP",
+    "authorUrl": "https://sketchfab.com/joanlahots",
+    "url": "https://sketchfab.com/models/bee6931856084cd4886b2901226bca6a",
+    "license": "CC Attribution",
+    "sizeKB": 574,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_sledgehammer": {
+    "uid": "c34e055ded1a47da83a09554be363167",
+    "name": "wall tools",
+    "author": "local.yany",
+    "authorUrl": "https://sketchfab.com/local.yany",
+    "url": "https://sketchfab.com/models/c34e055ded1a47da83a09554be363167",
+    "license": "CC Attribution",
+    "sizeKB": 687,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_glock": {
+    "uid": "0e30e2b86d1048cd8de2aa7dbb6eacf0",
+    "name": "Glock17",
+    "author": "R4fsan_",
+    "authorUrl": "https://sketchfab.com/R4fsan_",
+    "url": "https://sketchfab.com/models/0e30e2b86d1048cd8de2aa7dbb6eacf0",
+    "license": "Free Standard",
+    "sizeKB": 164,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m1911": {
+    "uid": "e9c4fa703b6f4b388d84068c417da642",
+    "name": "Colt 1911",
+    "author": "Hung Do",
+    "authorUrl": "https://sketchfab.com/hungdo",
+    "url": "https://sketchfab.com/models/e9c4fa703b6f4b388d84068c417da642",
+    "license": "CC Attribution",
+    "sizeKB": 1441,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_uzi": {
+    "uid": "ddbe56cd82614ce3bac4f64ff38c3afd",
+    "name": "Micro Compact SMG",
+    "author": "zanybat",
+    "authorUrl": "https://sketchfab.com/zanybat",
+    "url": "https://sketchfab.com/models/ddbe56cd82614ce3bac4f64ff38c3afd",
+    "license": "Free Standard",
+    "sizeKB": 350,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_pump": {
+    "uid": "7e9700e7ae63461f9cfcdd741dfe1bb4",
+    "name": "Remington 870 with Magpul furniture",
+    "author": "rwroclav",
+    "authorUrl": "https://sketchfab.com/rwroclav",
+    "url": "https://sketchfab.com/models/7e9700e7ae63461f9cfcdd741dfe1bb4",
+    "license": "CC Attribution",
+    "sizeKB": 934,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_spas12": {
+    "uid": "3375e411d98f43639c753494557666af",
+    "name": "Franchi-SPAS 12",
+    "author": "stilobique",
+    "authorUrl": "https://sketchfab.com/stilobique",
+    "url": "https://sketchfab.com/models/3375e411d98f43639c753494557666af",
+    "license": "CC Attribution-ShareAlike",
+    "sizeKB": 2568,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_aa12": {
+    "uid": "59da5e7a6f634badad496c82d8ee569e",
+    "name": "aa12 gun",
+    "author": "opavikE3530H",
+    "authorUrl": "https://sketchfab.com/opavikE3530H",
+    "url": "https://sketchfab.com/models/59da5e7a6f634badad496c82d8ee569e",
+    "license": "Free Standard",
+    "sizeKB": 165,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m1014": {
+    "uid": "1f0f32e36bb14db6917c2dd1c6634c7b",
+    "name": "Benelli M3 Super 90",
+    "author": "nebula075",
+    "authorUrl": "https://sketchfab.com/nebula075",
+    "url": "https://sketchfab.com/models/1f0f32e36bb14db6917c2dd1c6634c7b",
+    "license": "CC Attribution",
+    "sizeKB": 855,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_scar": {
+    "uid": "b98364cb50dc4647a503c1dd69743984",
+    "name": "Fn-Scar",
+    "author": "Kelisei Ventura",
+    "authorUrl": "https://sketchfab.com/frankestudios71",
+    "url": "https://sketchfab.com/models/b98364cb50dc4647a503c1dd69743984",
+    "license": "CC Attribution",
+    "sizeKB": 1134,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m16": {
+    "uid": "7b08c1fdc69b4d38bd2246dd1bd85136",
+    "name": "Barrett M468 - Assault Rifle",
+    "author": "Zack_Hawley",
+    "authorUrl": "https://sketchfab.com/Zack_Hawley",
+    "url": "https://sketchfab.com/models/7b08c1fdc69b4d38bd2246dd1bd85136",
+    "license": "CC Attribution",
+    "sizeKB": 3211,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_sks": {
+    "uid": "ada722d492344cba8633be150eea7e85",
+    "name": "SKS Semi Automatic Rifle",
+    "author": "MaX3Dd",
+    "authorUrl": "https://sketchfab.com/MaX3Dd",
+    "url": "https://sketchfab.com/models/ada722d492344cba8633be150eea7e85",
+    "license": "CC Attribution",
+    "sizeKB": 821,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_mosin": {
+    "uid": "92ede39f23bd40c7982c727dfd7c4be0",
+    "name": "Mosin Nagant M91",
+    "author": "MaX3Dd",
+    "authorUrl": "https://sketchfab.com/MaX3Dd",
+    "url": "https://sketchfab.com/models/92ede39f23bd40c7982c727dfd7c4be0",
+    "license": "CC Attribution",
+    "sizeKB": 1091,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_dragunov": {
+    "uid": "5bd6e65022a644829ac7bda4f853a46c",
+    "name": "Magazine Dragunov sniper rifle (Ak-47)10 bullets",
+    "author": "Aleksandr",
+    "authorUrl": "https://sketchfab.com/sannf4",
+    "url": "https://sketchfab.com/models/5bd6e65022a644829ac7bda4f853a46c",
+    "license": "CC Attribution",
+    "sizeKB": 1047,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_barrett": {
+    "uid": "6ad968a934b44294822259bba60b5a42",
+    "name": "Barrett 50.cal textured",
+    "author": "olofunot",
+    "authorUrl": "https://sketchfab.com/olofunot",
+    "url": "https://sketchfab.com/models/6ad968a934b44294822259bba60b5a42",
+    "license": "CC Attribution",
+    "sizeKB": 2525,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m60": {
+    "uid": "3bd29c932abf42078d0f757d9553cadf",
+    "name": "M60 | Free game-ready",
+    "author": "Matej Ondra",
+    "authorUrl": "https://sketchfab.com/mianted",
+    "url": "https://sketchfab.com/models/3bd29c932abf42078d0f757d9553cadf",
+    "license": "CC Attribution",
+    "sizeKB": 2797,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_minigun": {
+    "uid": "e5cd8cf4b8dd466dbe86bf0d07a97844",
+    "name": "Classic Army Vulcan M134-A2 Mini Gun",
+    "author": "h8pitts",
+    "authorUrl": "https://sketchfab.com/h8pitts",
+    "url": "https://sketchfab.com/models/e5cd8cf4b8dd466dbe86bf0d07a97844",
+    "license": "CC Attribution",
+    "sizeKB": 326,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "weapon_m32": {
+    "uid": "bd41a09301f04127b873dc3db3829885",
+    "name": "XM148 Grenade launcher",
+    "author": "Ovidiu Barat",
+    "authorUrl": "https://sketchfab.com/OvidiuBarat",
+    "url": "https://sketchfab.com/models/bd41a09301f04127b873dc3db3829885",
+    "license": "CC Attribution",
+    "sizeKB": 626,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_house_2": {
+    "uid": "24647aacba62408aaf20f8c41366b647",
+    "name": "Simple abandoned House",
+    "author": "trashbinkr",
+    "authorUrl": "https://sketchfab.com/ChristopherKR",
+    "url": "https://sketchfab.com/models/24647aacba62408aaf20f8c41366b647",
+    "license": "Free Standard",
+    "sizeKB": 3577,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_building_tower": {
+    "uid": "400c9069181a4342a7142433dfa3466e",
+    "name": "Modern apartment interior",
+    "author": "Katydid",
+    "authorUrl": "https://sketchfab.com/Katydid.",
+    "url": "https://sketchfab.com/models/400c9069181a4342a7142433dfa3466e",
+    "license": "CC Attribution",
+    "sizeKB": 4884,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_ruin_building": {
+    "uid": "de5c730a18624d2491c6a5fd1990c164",
+    "name": "Destroyed Building 1",
+    "author": "LeeMoorhead",
+    "authorUrl": "https://sketchfab.com/LeeMoorhead",
+    "url": "https://sketchfab.com/models/de5c730a18624d2491c6a5fd1990c164",
+    "license": "CC Attribution",
+    "sizeKB": 636,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_warehouse": {
+    "uid": "698a34300af34095ac6593f348585daa",
+    "name": "Abandoned Warehouse",
+    "author": "Arsen Ismailov",
+    "authorUrl": "https://sketchfab.com/fdgasd7",
+    "url": "https://sketchfab.com/models/698a34300af34095ac6593f348585daa",
+    "license": "CC Attribution",
+    "sizeKB": 13521,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_gas_station": {
+    "uid": "ad5f6816d35a4944a034b80443a62cfa",
+    "name": "old Gas Station",
+    "author": "Wardster",
+    "authorUrl": "https://sketchfab.com/WardsterSAW",
+    "url": "https://sketchfab.com/models/ad5f6816d35a4944a034b80443a62cfa",
+    "license": "CC Attribution",
+    "sizeKB": 3928,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_streetlight": {
+    "uid": "c3111f60cc7a4615ac660832815a419d",
+    "name": "Free Light Pole",
+    "author": "GameAssetsFin",
+    "authorUrl": "https://sketchfab.com/MarkoJantti",
+    "url": "https://sketchfab.com/models/c3111f60cc7a4615ac660832815a419d",
+    "license": "CC Attribution",
+    "sizeKB": 848,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_car_sedan": {
+    "uid": "e6eb97a68d13436093ebe6dcb188e774",
+    "name": "Abandoned car",
+    "author": "cirno",
+    "authorUrl": "https://sketchfab.com/cirnoB",
+    "url": "https://sketchfab.com/models/e6eb97a68d13436093ebe6dcb188e774",
+    "license": "CC Attribution",
+    "sizeKB": 484,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_car_police": {
+    "uid": "836acd459df5409f9eaf2b39bcf0be4e",
+    "name": "Police Car",
+    "author": "TheRenderCreator",
+    "authorUrl": "https://sketchfab.com/therendercreator",
+    "url": "https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e",
+    "license": "CC Attribution",
+    "sizeKB": 298,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_car_van": {
+    "uid": "f2bcbf4be65e41f8aeb848263f2ac31e",
+    "name": "Game-ready van",
+    "author": "d3nG",
+    "authorUrl": "https://sketchfab.com/d3ng",
+    "url": "https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e",
+    "license": "CC Attribution",
+    "sizeKB": 2739,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_car_suv": {
+    "uid": "66ef51a84c9843dda53bf0b4b9020011",
+    "name": "Crashed Abandoned Car - Game Ready",
+    "author": "Rashad Ibrahimli",
+    "authorUrl": "https://sketchfab.com/rashad-brahimli",
+    "url": "https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011",
+    "license": "CC Attribution",
+    "sizeKB": 831,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_bus": {
+    "uid": "7acca98c959a4740b5aa8a42647dfc58",
+    "name": "Abandoned Old Bus",
+    "author": "dylanheyes",
+    "authorUrl": "https://sketchfab.com/dylanheyes",
+    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
+    "license": "CC Attribution",
+    "sizeKB": 2664,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_helicopter": {
+    "uid": "c8d2dac8bf544d1ea8d81b15bdb24ed4",
+    "name": "Merlin MK2 Helicopter",
+    "author": "sudreyskr",
+    "authorUrl": "https://sketchfab.com/sudreyskr",
+    "url": "https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4",
+    "license": "CC Attribution",
+    "sizeKB": 2609,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_container": {
+    "uid": "e8faf20c091542a98bbe1d6bcbe8b8af",
+    "name": "Shipping Container",
+    "author": "Gerhald",
+    "authorUrl": "https://sketchfab.com/Gerhald",
+    "url": "https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af",
+    "license": "CC Attribution",
+    "sizeKB": 369,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_dumpster": {
+    "uid": "ebf966490833403697b983449f605ddb",
+    "name": "Rusty Street Trash Can – Low Poly / Free",
+    "author": "marcosnegrao",
+    "authorUrl": "https://sketchfab.com/marcosnegrao",
+    "url": "https://sketchfab.com/models/ebf966490833403697b983449f605ddb",
+    "license": "CC Attribution",
+    "sizeKB": 348,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_crate": {
+    "uid": "dcd7089487f147f7b162d69bb5cd14cc",
+    "name": "Military Crate - 4096px²",
+    "author": "Mark Peters",
+    "authorUrl": "https://sketchfab.com/mark-peters",
+    "url": "https://sketchfab.com/models/dcd7089487f147f7b162d69bb5cd14cc",
+    "license": "CC Attribution",
+    "sizeKB": 1677,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_barrier": {
+    "uid": "c25d5825dc544c77866ce4853554fc93",
+    "name": "Concrete Barrier",
+    "author": "3dsofsan",
+    "authorUrl": "https://sketchfab.com/3dsofsan",
+    "url": "https://sketchfab.com/models/c25d5825dc544c77866ce4853554fc93",
+    "license": "CC Attribution",
+    "sizeKB": 211,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_sandbags": {
+    "uid": "38f07ac2de9b484c952e72353c606b5d",
+    "name": "Sandbags / Sandbag Wall - Low Poly",
+    "author": "wallstreetgoat",
+    "authorUrl": "https://sketchfab.com/wallstreetgoat",
+    "url": "https://sketchfab.com/models/38f07ac2de9b484c952e72353c606b5d",
+    "license": "CC Attribution",
+    "sizeKB": 222,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_tree": {
+    "uid": "fd10e7d9a4b042c5b6ba5e2d90ed2efb",
+    "name": "[ FREE ] Magic Gemme",
+    "author": "ArchViz",
+    "authorUrl": "https://sketchfab.com/Archivz",
+    "url": "https://sketchfab.com/models/fd10e7d9a4b042c5b6ba5e2d90ed2efb",
+    "license": "CC Attribution",
+    "sizeKB": 14,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_tree_dead": {
+    "uid": "33ccce6111604656a4b5709483670ec3",
+    "name": "Dead Tree",
+    "author": "MaX3Dd",
+    "authorUrl": "https://sketchfab.com/MaX3Dd",
+    "url": "https://sketchfab.com/models/33ccce6111604656a4b5709483670ec3",
+    "license": "CC Attribution",
+    "sizeKB": 294,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_medkit": {
+    "uid": "9cc0fb2e1bed40f386c80d7fb74164b2",
+    "name": "Resident Evil Med Box",
+    "author": "highcomp134",
+    "authorUrl": "https://sketchfab.com/highcomp134",
+    "url": "https://sketchfab.com/models/9cc0fb2e1bed40f386c80d7fb74164b2",
+    "license": "CC Attribution",
+    "sizeKB": 65,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_ammo_box": {
+    "uid": "4d14272e44bd4bb6898d91b223296606",
+    "name": "AmmoCans_GameReady_Animated_PBR_FREE!",
+    "author": "Alexandr Chub",
+    "authorUrl": "https://sketchfab.com/DT7",
+    "url": "https://sketchfab.com/models/4d14272e44bd4bb6898d91b223296606",
+    "license": "CC Attribution",
+    "sizeKB": 303,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
+  },
+  "prop_armor_vest": {
+    "uid": "abe8e567ae72431384ee7535845b6f45",
+    "name": "Modern Tactical Vest / Plate Carrier",
+    "author": "Exactly",
+    "authorUrl": "https://sketchfab.com/txyrm70",
+    "url": "https://sketchfab.com/models/abe8e567ae72431384ee7535845b6f45",
+    "license": "CC Attribution",
+    "sizeKB": 860,
+    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }

@@ -50,3 +50,44 @@
 | player_swat | [Game Ready Swat Character](https://sketchfab.com/models/15e16f4b988f4dd1b0e71eeff4362e5c) | [dolon56](https://sketchfab.com/dolon56) | CC Attribution |
 | player_specops | [female specops](https://sketchfab.com/models/367a37bf5c0b48e688195d915c5496a2) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | player_hazmat | [Employee](https://sketchfab.com/models/9d1098bc72a74bb1b6371aef4b987100) | [dotflare](https://sketchfab.com/Dotflare) | CC Attribution |
+| weapon_axe | [Fire axe](https://sketchfab.com/models/977cc90264a341279de402d5fc199137) | [Aparicio Silva 3D](https://sketchfab.com/apariciosilva3D) | CC Attribution |
+| weapon_katana | [Katana](https://sketchfab.com/models/bee6931856084cd4886b2901226bca6a) | [Joan LP](https://sketchfab.com/joanlahots) | CC Attribution |
+| weapon_sledgehammer | [wall tools](https://sketchfab.com/models/c34e055ded1a47da83a09554be363167) | [local.yany](https://sketchfab.com/local.yany) | CC Attribution |
+| weapon_glock | [Glock17](https://sketchfab.com/models/0e30e2b86d1048cd8de2aa7dbb6eacf0) | [R4fsan_](https://sketchfab.com/R4fsan_) | Free Standard |
+| weapon_m1911 | [Colt 1911](https://sketchfab.com/models/e9c4fa703b6f4b388d84068c417da642) | [Hung Do](https://sketchfab.com/hungdo) | CC Attribution |
+| weapon_uzi | [Micro Compact SMG](https://sketchfab.com/models/ddbe56cd82614ce3bac4f64ff38c3afd) | [zanybat](https://sketchfab.com/zanybat) | Free Standard |
+| weapon_pump | [Remington 870 with Magpul furniture](https://sketchfab.com/models/7e9700e7ae63461f9cfcdd741dfe1bb4) | [rwroclav](https://sketchfab.com/rwroclav) | CC Attribution |
+| weapon_spas12 | [Franchi-SPAS 12](https://sketchfab.com/models/3375e411d98f43639c753494557666af) | [stilobique](https://sketchfab.com/stilobique) | CC Attribution-ShareAlike |
+| weapon_aa12 | [aa12 gun](https://sketchfab.com/models/59da5e7a6f634badad496c82d8ee569e) | [opavikE3530H](https://sketchfab.com/opavikE3530H) | Free Standard |
+| weapon_m1014 | [Benelli M3 Super 90](https://sketchfab.com/models/1f0f32e36bb14db6917c2dd1c6634c7b) | [nebula075](https://sketchfab.com/nebula075) | CC Attribution |
+| weapon_scar | [Fn-Scar](https://sketchfab.com/models/b98364cb50dc4647a503c1dd69743984) | [Kelisei Ventura](https://sketchfab.com/frankestudios71) | CC Attribution |
+| weapon_m16 | [Barrett M468 - Assault Rifle](https://sketchfab.com/models/7b08c1fdc69b4d38bd2246dd1bd85136) | [Zack_Hawley](https://sketchfab.com/Zack_Hawley) | CC Attribution |
+| weapon_sks | [SKS Semi Automatic Rifle](https://sketchfab.com/models/ada722d492344cba8633be150eea7e85) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
+| weapon_mosin | [Mosin Nagant M91](https://sketchfab.com/models/92ede39f23bd40c7982c727dfd7c4be0) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
+| weapon_dragunov | [Magazine Dragunov sniper rifle (Ak-47)10 bullets](https://sketchfab.com/models/5bd6e65022a644829ac7bda4f853a46c) | [Aleksandr](https://sketchfab.com/sannf4) | CC Attribution |
+| weapon_barrett | [Barrett 50.cal textured](https://sketchfab.com/models/6ad968a934b44294822259bba60b5a42) | [olofunot](https://sketchfab.com/olofunot) | CC Attribution |
+| weapon_m60 | [M60 | Free game-ready](https://sketchfab.com/models/3bd29c932abf42078d0f757d9553cadf) | [Matej Ondra](https://sketchfab.com/mianted) | CC Attribution |
+| weapon_minigun | [Classic Army Vulcan M134-A2 Mini Gun](https://sketchfab.com/models/e5cd8cf4b8dd466dbe86bf0d07a97844) | [h8pitts](https://sketchfab.com/h8pitts) | CC Attribution |
+| weapon_m32 | [XM148 Grenade launcher](https://sketchfab.com/models/bd41a09301f04127b873dc3db3829885) | [Ovidiu Barat](https://sketchfab.com/OvidiuBarat) | CC Attribution |
+| prop_house_2 | [Simple abandoned House](https://sketchfab.com/models/24647aacba62408aaf20f8c41366b647) | [trashbinkr](https://sketchfab.com/ChristopherKR) | Free Standard |
+| prop_building_tower | [Modern apartment interior](https://sketchfab.com/models/400c9069181a4342a7142433dfa3466e) | [Katydid](https://sketchfab.com/Katydid.) | CC Attribution |
+| prop_ruin_building | [Destroyed Building 1](https://sketchfab.com/models/de5c730a18624d2491c6a5fd1990c164) | [LeeMoorhead](https://sketchfab.com/LeeMoorhead) | CC Attribution |
+| prop_warehouse | [Abandoned Warehouse](https://sketchfab.com/models/698a34300af34095ac6593f348585daa) | [Arsen Ismailov](https://sketchfab.com/fdgasd7) | CC Attribution |
+| prop_gas_station | [old Gas Station](https://sketchfab.com/models/ad5f6816d35a4944a034b80443a62cfa) | [Wardster](https://sketchfab.com/WardsterSAW) | CC Attribution |
+| prop_streetlight | [Free Light Pole](https://sketchfab.com/models/c3111f60cc7a4615ac660832815a419d) | [GameAssetsFin](https://sketchfab.com/MarkoJantti) | CC Attribution |
+| prop_car_sedan | [Abandoned car](https://sketchfab.com/models/e6eb97a68d13436093ebe6dcb188e774) | [cirno](https://sketchfab.com/cirnoB) | CC Attribution |
+| prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
+| prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
+| prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
+| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
+| prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
+| prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
+| prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |
+| prop_crate | [Military Crate - 4096px²](https://sketchfab.com/models/dcd7089487f147f7b162d69bb5cd14cc) | [Mark Peters](https://sketchfab.com/mark-peters) | CC Attribution |
+| prop_barrier | [Concrete Barrier](https://sketchfab.com/models/c25d5825dc544c77866ce4853554fc93) | [3dsofsan](https://sketchfab.com/3dsofsan) | CC Attribution |
+| prop_sandbags | [Sandbags / Sandbag Wall - Low Poly](https://sketchfab.com/models/38f07ac2de9b484c952e72353c606b5d) | [wallstreetgoat](https://sketchfab.com/wallstreetgoat) | CC Attribution |
+| prop_tree | [[ FREE ] Magic Gemme](https://sketchfab.com/models/fd10e7d9a4b042c5b6ba5e2d90ed2efb) | [ArchViz](https://sketchfab.com/Archivz) | CC Attribution |
+| prop_tree_dead | [Dead Tree](https://sketchfab.com/models/33ccce6111604656a4b5709483670ec3) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | CC Attribution |
+| prop_medkit | [Resident Evil Med Box](https://sketchfab.com/models/9cc0fb2e1bed40f386c80d7fb74164b2) | [highcomp134](https://sketchfab.com/highcomp134) | CC Attribution |
+| prop_ammo_box | [AmmoCans_GameReady_Animated_PBR_FREE!](https://sketchfab.com/models/4d14272e44bd4bb6898d91b223296606) | [Alexandr Chub](https://sketchfab.com/DT7) | CC Attribution |
+| prop_armor_vest | [Modern Tactical Vest / Plate Carrier](https://sketchfab.com/models/abe8e567ae72431384ee7535845b6f45) | [Exactly](https://sketchfab.com/txyrm70) | CC Attribution |
