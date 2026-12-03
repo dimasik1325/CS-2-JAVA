@@ -2655,26 +2655,34 @@
     ]
   },
   "prop_bus.glb": {
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "extensionsUsed": [
-      "EXT_texture_webp",
-      "KHR_materials_clearcoat"
+      "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 8,
+    "materialCount": 5,
     "materials": [
       {
-        "name": "Body",
+        "name": "base",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "roof",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "roughnessFactor": 0.5640989657598154
+          "roughnessFactor": 0.602535788142162
         }
       },
       {
-        "name": "Windows",
+        "name": "metal",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2683,17 +2691,7 @@
         }
       },
       {
-        "name": "Trim",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "roughnessFactor": 0.9132061242020992
-        }
-      },
-      {
-        "name": "Headlights",
+        "name": "glass",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2702,38 +2700,9 @@
         }
       },
       {
-        "name": "Indicator",
+        "name": "seat",
         "hasSpecGloss": false,
         "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Brakelights",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Wheels",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false
-        }
-      },
-      {
-        "name": "Chrome",
-        "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_clearcoat"
-        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
