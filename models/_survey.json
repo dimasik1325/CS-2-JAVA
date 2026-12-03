@@ -1,0 +1,7722 @@
+[
+ {
+  "cat": "cs2",
+  "uid": "7c72450ac7e0472eb9b647b6efee2984",
+  "name": "ANIMAL & FOOD | Chicken Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 449,
+  "faces": 11543,
+  "glbMB": 8,
+  "tex": 6,
+  "anim": 20,
+  "q": [
+   "cs2"
+  ],
+  "idx": 0,
+  "clips": [
+   {
+    "n": "bounce",
+    "d": 0.71,
+    "ch": 51
+   },
+   {
+    "n": "bounce_water",
+    "d": 0.71,
+    "ch": 51
+   },
+   {
+    "n": "bunnyhop",
+    "d": 0.54,
+    "ch": 51
+   },
+   {
+    "n": "chicken_scared01",
+    "d": 1.17,
+    "ch": 51
+   },
+   {
+    "n": "chicken_scared02",
+    "d": 0.83,
+    "ch": 51
+   },
+   {
+    "n": "chicken_squat_cycle01",
+    "d": 7.67,
+    "ch": 51
+   },
+   {
+    "n": "chicken_squat_cycle02",
+    "d": 11.17,
+    "ch": 51
+   },
+   {
+    "n": "chicken_squat_start",
+    "d": 0.63,
+    "ch": 51
+   },
+   {
+    "n": "chicken_start_walk02",
+    "d": 0.5,
+    "ch": 51
+   },
+   {
+    "n": "flap_falling",
+    "d": 0.63,
+    "ch": 51
+   },
+   {
+    "n": "flap",
+    "d": 0.63,
+    "ch": 51
+   },
+   {
+    "n": "idle01",
+    "d": 6.33,
+    "ch": 51
+   },
+   {
+    "n": "idle01_water",
+    "d": 12.63,
+    "ch": 51
+   },
+   {
+    "n": "peck_idle2",
+    "d": 8.63,
+    "ch": 51
+   },
+   {
+    "n": "ref",
+    "d": 0,
+    "ch": 51
+   },
+   {
+    "n": "run01",
+    "d": 1.17,
+    "ch": 51
+   },
+   {
+    "n": "run01flap",
+    "d": 1.17,
+    "ch": 51
+   },
+   {
+    "n": "run01flap_water",
+    "d": 1.17,
+    "ch": 51
+   },
+   {
+    "n": "walk01",
+    "d": 1.25,
+    "ch": 51
+   },
+   {
+    "n": "walk01_water",
+    "d": 0.63,
+    "ch": 51
+   }
+  ],
+  "nClips": 20,
+  "arm": false,
+  "skins": 2,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "4ef8917ccf024dbbaab4f9ff61696def",
+  "name": "ARMOR | Armor and Helmet Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 380,
+  "faces": 10250,
+  "glbMB": 1.7,
+  "tex": 7,
+  "anim": 2,
+  "q": [
+   "cs2"
+  ],
+  "idx": 1,
+  "clips": [
+   {
+    "n": "@ref_0",
+    "d": 0,
+    "ch": 2
+   },
+   {
+    "n": "ref",
+    "d": 0,
+    "ch": 2
+   }
+  ],
+  "nClips": 2,
+  "arm": true,
+  "skins": 2,
+  "nodes": [
+   "w_eq_armor.vmdl_c_2",
+   "w_eq_armor.vmdl_c.w_eq_armor_bg_studio_lod0_1",
+   "weapon_hand_r_0",
+   "weapon_hand_l_3"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "7f18aaccd0ee4694a36646101a12339e",
+  "name": "SAS | CS2 Agent Model Blue",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 350,
+  "faces": 16469,
+  "glbMB": 61.5,
+  "tex": 14,
+  "anim": 394,
+  "q": [
+   "cs2"
+  ],
+  "idx": 2
+ },
+ {
+  "cat": "cs2",
+  "uid": "23ad3d7fb46b40e59cab7937654e2691",
+  "name": "RIFLE | AWP Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 307,
+  "faces": 39769,
+  "glbMB": 45.7,
+  "tex": 3,
+  "anim": 22,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle",
+   "sniper"
+  ],
+  "idx": 3
+ },
+ {
+  "cat": "cs2",
+  "uid": "5521aa7c020a48a9b6f1ee9c0c055d2e",
+  "name": "FREE | Bread Pack (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 258,
+  "faces": 4438,
+  "glbMB": 1.1,
+  "tex": 13,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 4,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "cfb76a05bfd84ee38ce6663ee3ee5ecf",
+  "name": "RIFLE | M4A4 Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 241,
+  "faces": 45422,
+  "glbMB": 50.6,
+  "tex": 3,
+  "anim": 79,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle"
+  ],
+  "idx": 5
+ },
+ {
+  "cat": "cs2",
+  "uid": "6706dd502e214389adc3245a3b019258",
+  "name": "FREE | Fruits and Vegetables Pack (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 225,
+  "faces": 5660,
+  "glbMB": 1.1,
+  "tex": 29,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 6,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "ffff93713abe49fbbe62eba3eea2b287",
+  "name": "PISTOL | Desert Eagle Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 216,
+  "faces": 18269,
+  "glbMB": 44.4,
+  "tex": 3,
+  "anim": 52,
+  "q": [
+   "cs2",
+   "weapon model",
+   "pistol"
+  ],
+  "idx": 7
+ },
+ {
+  "cat": "cs2",
+  "uid": "4fdba3983d8b4039b5110e7d65df67a7",
+  "name": "RIFLE | AWP (Black Version) Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 215,
+  "faces": 39769,
+  "glbMB": 43.4,
+  "tex": 3,
+  "anim": 66,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle",
+   "sniper"
+  ],
+  "idx": 8
+ },
+ {
+  "cat": "cs2",
+  "uid": "ca14fcc22cda4b2dbd8bf6c936285bac",
+  "name": "BOMB | C4 Explosive Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 215,
+  "faces": 17949,
+  "glbMB": 39.5,
+  "tex": 4,
+  "anim": 72,
+  "q": [
+   "cs2",
+   "weapon model"
+  ],
+  "idx": 9,
+  "clips": [
+   {
+    "n": "does_not_use",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "dropped",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "dropped_weapons/models/glock18/weapon_pist_glock18.vmdl_c",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "dropped_weapons/models/usp_silencer/weapon_pist_usp_silencer",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_attach_weapons/models/usp_silencer/weapon_pist_u",
+    "d": 4.83,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_detach_weapons/models/usp_silencer/weapon_pist_u",
+    "d": 4.83,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_draw",
+    "d": 1.21,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_draw_weapons/models/glock18/weapon_pist_glock18.",
+    "d": 1.13,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_draw_weapons/models/usp_silencer/weapon_pist_usp",
+    "d": 1,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_idle",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_idle_weapons/models/glock18/weapon_pist_glock18.",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_idle_weapons/models/usp_silencer/weapon_pist_usp",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_end",
+    "d": 0.88,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_end_weapons/models/glock18/weapon_pist_",
+    "d": 3.42,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_end_weapons/models/usp_silencer/weapon_",
+    "d": 3.42,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_loop",
+    "d": 2.67,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_loop_weapons/models/glock18/weapon_pist",
+    "d": 1.5,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_loop_weapons/models/usp_silencer/weapon",
+    "d": 1.5,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_start",
+    "d": 3.17,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_start_weapons/models/glock18/weapon_pis",
+    "d": 3,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_start_weapons/models/usp_silencer/weapo",
+    "d": 3,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01",
+    "d": 4.08,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_weapons/models/glock18/weapon_pist_gloc",
+    "d": 6.46,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_weapons/models/usp_silencer/weapon_pist",
+    "d": 6.46,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat02_end",
+    "d": 1.04,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat02_loop",
+    "d": 0.83,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat02_start",
+    "d": 3,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat02",
+    "d": 4.17,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat03_end",
+    "d": 1.96,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat03_loop",
+    "d": 0.38,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat03_start",
+    "d": 1.88,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat03",
+    "d": 3.83,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_plantend",
+    "d": 0.5,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_plantexit",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_plantstart",
+    "d": 2.5,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_reload_weapons/models/glock18/weapon_pist_glock1",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_reload_weapons/models/usp_silencer/weapon_pist_u",
+    "d": 2.17,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_shoot1_additive_weapons/models/glock18/weapon_pi",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_shoot1_weapons/models/glock18/weapon_pist_glock1",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_shoot_empty_additive_weapons/models/glock18/weap",
+    "d": 0,
+    "ch": 1
+   }
+  ],
+  "nClips": 72,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_r_0"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "6b2244ba66274c71abdd194d0b04f731",
+  "name": "RIFLE | AK-47 Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 198,
+  "faces": 26133,
+  "glbMB": 51.3,
+  "tex": 3,
+  "anim": 53,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle"
+  ],
+  "idx": 10
+ },
+ {
+  "cat": "cs2",
+  "uid": "efbb2d92da5c429eafa91ad1b0b10b65",
+  "name": "TOOL | Spanner Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 164,
+  "faces": 9628,
+  "glbMB": 2.3,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "cs2",
+   "weapon model"
+  ],
+  "idx": 11,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_r_2"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "5e0c452b1e2e4d7c9ea80638a94afaac",
+  "name": "PISTOL | USP-S Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 156,
+  "faces": 18918,
+  "glbMB": 41.5,
+  "tex": 3,
+  "anim": 26,
+  "q": [
+   "cs2",
+   "weapon model",
+   "pistol"
+  ],
+  "idx": 12
+ },
+ {
+  "cat": "cs2",
+  "uid": "5dbf712384a3450f87ebbe502155df18",
+  "name": "FBI | CS2 Agent Model №1",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 150,
+  "faces": 22104,
+  "glbMB": 32.2,
+  "tex": 15,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 13,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_30",
+   "arm_lower_l_27",
+   "hand_l_24",
+   "weapon_hand_l_4",
+   "arm_lower_l_twist_25",
+   "arm_lower_l_twist1_26",
+   "arm_upper_l_twist_28",
+   "arm_upper_l_twist1_29",
+   "arm_upper_r_60",
+   "arm_lower_r_57",
+   "hand_r_54",
+   "weapon_hand_r_34",
+   "arm_lower_r_twist_55",
+   "arm_lower_r_twist1_56",
+   "arm_upper_r_twist_58",
+   "arm_upper_r_twist1_59"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "8334fb41c59249958df92fb8a0a44528",
+  "name": "SAS | CS2 Agent Model Red",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 147,
+  "faces": 16469,
+  "glbMB": 31.8,
+  "tex": 14,
+  "anim": 6,
+  "q": [
+   "cs2"
+  ],
+  "idx": 14,
+  "clips": [
+   {
+    "n": "eye_test_characters/models/ctm_sas/ctm_sas_variantf.vmdl_c_s",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "eye_test",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "eye_test_sas green",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_sas/ctm_sas_variantf.vmd",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "tools_preview",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "tools_preview_sas green",
+    "d": 0,
+    "ch": 83
+   }
+  ],
+  "nClips": 6,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_30",
+   "arm_lower_l_27",
+   "hand_l_24",
+   "weapon_hand_l_4",
+   "arm_lower_l_twist_25",
+   "arm_lower_l_twist1_26",
+   "arm_upper_l_twist_28",
+   "arm_upper_l_twist1_29",
+   "arm_upper_r_58",
+   "arm_lower_r_55",
+   "hand_r_52",
+   "weapon_hand_r_32",
+   "arm_lower_r_twist_53",
+   "arm_lower_r_twist1_54",
+   "arm_upper_r_twist_56",
+   "arm_upper_r_twist1_57"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "8038371f5fec48618e2e768eccd1012f",
+  "name": "GENDARMERIE | CS2 Agent Model Mask",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 146,
+  "faces": 21919,
+  "glbMB": 26.5,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 15,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "characters/models/ctm_gendarmerie/ctm_gendarmerie_variantb.vmdl_77",
+   "characters/models/ctm_gendarmerie/ctm_gendarmerie_variantb..001_76",
+   "arm_upper_l_29",
+   "arm_lower_l_26",
+   "hand_l_23",
+   "arm_lower_l_twist_24",
+   "arm_lower_l_twist1_25",
+   "arm_upper_l_twist1_27",
+   "arm_upper_l_twist_28",
+   "arm_upper_r_56",
+   "arm_lower_r_53",
+   "hand_r_50",
+   "arm_lower_r_twist_51",
+   "arm_lower_r_twist1_52",
+   "arm_upper_r_twist1_54",
+   "arm_upper_r_twist_55"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "a1497ad74c5b41e9a2db063ba1b69aca",
+  "name": "BALKAN | CS2 Agent Model Dragomir №2",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 145,
+  "faces": 29826,
+  "glbMB": 45.1,
+  "tex": 12,
+  "anim": 120,
+  "q": [
+   "cs2"
+  ],
+  "idx": 16
+ },
+ {
+  "cat": "cs2",
+  "uid": "d3c03698e6ec4880a0c2d71aedb9a3a9",
+  "name": "HEAVY | CS2 Agent Model (CT)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 139,
+  "faces": 20647,
+  "glbMB": 31.1,
+  "tex": 16,
+  "anim": 4,
+  "q": [
+   "cs2"
+  ],
+  "idx": 17,
+  "clips": [
+   {
+    "n": "eye_test_characters/models/ctm_gendarmerie/ctm_gendarmerie_.",
+    "d": 0,
+    "ch": 76
+   },
+   {
+    "n": "eye_test",
+    "d": 0,
+    "ch": 79
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_gendarmerie/ctm_gendarm.",
+    "d": 0,
+    "ch": 78
+   },
+   {
+    "n": "tools_preview",
+    "d": 0,
+    "ch": 79
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_28",
+   "arm_lower_l_25",
+   "hand_l_22",
+   "arm_lower_l_twist_23",
+   "arm_lower_l_twist1_24",
+   "arm_upper_l_twist_26",
+   "arm_upper_l_twist1_27",
+   "arm_upper_r_55",
+   "arm_lower_r_52",
+   "hand_r_49",
+   "arm_lower_r_twist_50",
+   "arm_lower_r_twist1_51",
+   "arm_upper_r_twist_53",
+   "arm_upper_r_twist1_54"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "019465e8ecfd43b687d963f7b0aadf81",
+  "name": "RIFLE | AK-47 (Ver.2) Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 137,
+  "faces": 26133,
+  "glbMB": 48.6,
+  "tex": 3,
+  "anim": 81,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle"
+  ],
+  "idx": 18
+ },
+ {
+  "cat": "cs2",
+  "uid": "7c3670f707c94b228bcaeffdaa0d4f7a",
+  "name": "PROFESSIONAL | CS2 Agent Model Miami",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 131,
+  "faces": 30856,
+  "glbMB": 39.1,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 19,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_28",
+   "arm_lower_l_25",
+   "hand_l_22",
+   "arm_lower_l_twist_23",
+   "arm_lower_l_twist1_24",
+   "arm_upper_l_twist1_26",
+   "arm_upper_l_twist_27",
+   "arm_upper_r_55",
+   "arm_lower_r_52",
+   "hand_r_49",
+   "arm_lower_r_twist_50",
+   "arm_lower_r_twist1_51",
+   "arm_upper_r_twist1_53",
+   "arm_upper_r_twist_54"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "6e665ed1605b4833bdc772102ced6904",
+  "name": "TOOL | Hammer Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 129,
+  "faces": 5078,
+  "glbMB": 3.5,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "cs2",
+   "weapon model"
+  ],
+  "idx": 20,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_r_2"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "def8721bce56427c928aa227f5d80048",
+  "name": "TOOL | Axe Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 125,
+  "faces": 3420,
+  "glbMB": 2.7,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "cs2",
+   "weapon model"
+  ],
+  "idx": 21,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_r_1"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "c4829f084346419888184552f5d2cb62",
+  "name": "HEALTHSHOT | Injector Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 121,
+  "faces": 4668,
+  "glbMB": 0.7,
+  "tex": 4,
+  "anim": 23,
+  "q": [
+   "cs2",
+   "weapon model"
+  ],
+  "idx": 22,
+  "clips": [
+   {
+    "n": "dropped_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 0,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_draw",
+    "d": 1,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_draw_weapons/models/taser/weapon_pist_taser.vmdl",
+    "d": 1,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_idle",
+    "d": 6.67,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_idle_weapons/models/taser/weapon_pist_taser.vmdl",
+    "d": 0,
+    "ch": 3
+   },
+   {
+    "n": "firstperson_inject",
+    "d": 1.88,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_lookat01_blend_weapons/models/taser/weapon_pist_",
+    "d": 6.42,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_lookat01_end_weapons/models/taser/weapon_pist_ta",
+    "d": 3.38,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_lookat01_loop_weapons/models/taser/weapon_pist_t",
+    "d": 1.5,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_lookat01_start_weapons/models/taser/weapon_pist_",
+    "d": 3,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_lookat01_weapons/models/taser/weapon_pist_taser.",
+    "d": 6.42,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_shoot1_additive_weapons/models/taser/weapon_pist",
+    "d": 0.42,
+    "ch": 6
+   },
+   {
+    "n": "firstperson_shoot1_weapons/models/taser/weapon_pist_taser.vm",
+    "d": 0.46,
+    "ch": 6
+   },
+   {
+    "n": "holstered_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 0,
+    "ch": 6
+   },
+   {
+    "n": "inventory_icon_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 0,
+    "ch": 6
+   },
+   {
+    "n": "inventory_inspect_weapons/models/taser/weapon_pist_taser.vmd",
+    "d": 0,
+    "ch": 6
+   },
+   {
+    "n": "sh_pstl_catch_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 0.96,
+    "ch": 6
+   },
+   {
+    "n": "sh_pstl_deploy_02_weapons/models/taser/weapon_pist_taser.vmd",
+    "d": 1,
+    "ch": 6
+   },
+   {
+    "n": "sh_pstl_deploy_03_weapons/models/taser/weapon_pist_taser.vmd",
+    "d": 1,
+    "ch": 6
+   },
+   {
+    "n": "sh_pstl_deploy_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 1,
+    "ch": 6
+   },
+   {
+    "n": "sh_pstl_firing_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 0.38,
+    "ch": 6
+   },
+   {
+    "n": "sh_pstl_stand_reload_weapons/models/taser/weapon_pist_taser.",
+    "d": 2.54,
+    "ch": 6
+   },
+   {
+    "n": "tools_preview_weapons/models/taser/weapon_pist_taser.vmdl_c",
+    "d": 0,
+    "ch": 6
+   }
+  ],
+  "nClips": 23,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_r_5"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "0c83f3a838074dc8be8a47a3383b3fc4",
+  "name": "BALKAN | CS2 Agent Model Romanov",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 113,
+  "faces": 25377,
+  "glbMB": 38.5,
+  "tex": 12,
+  "anim": 22,
+  "q": [
+   "cs2"
+  ],
+  "idx": 23,
+  "clips": [
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi.vmdl_c",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_variantf.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_variantg.vmd",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_variantg.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_varianth.vmd",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_varianth.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_varianti.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_variantj.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_variantk.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "eye_test_characters/models/tm_balkan/tm_balkan_variantl.vmdl",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi.vmdl_c",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variant",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variant.",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variantf",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variantg",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_varianth",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_varianti",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variantj",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variantk",
+    "d": 0,
+    "ch": 73
+   },
+   {
+    "n": "tools_preview_characters/models/tm_balkan/tm_balkan_variantl",
+    "d": 0,
+    "ch": 73
+   }
+  ],
+  "nClips": 22,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_28",
+   "arm_lower_l_25",
+   "hand_l_22",
+   "arm_lower_l_twist1_23",
+   "arm_lower_l_twist_24",
+   "arm_upper_l_twist1_26",
+   "arm_upper_l_twist_27",
+   "arm_upper_r_55",
+   "arm_lower_r_52",
+   "hand_r_49",
+   "arm_lower_r_twist1_50",
+   "arm_lower_r_twist_51",
+   "arm_upper_r_twist1_53",
+   "arm_upper_r_twist_54"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "4ced85fd77e04b71ade5ab11cb28c529",
+  "name": "RIFLE | M4A1-S Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 105,
+  "faces": 45376,
+  "glbMB": 40.5,
+  "tex": 3,
+  "anim": 28,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle"
+  ],
+  "idx": 24
+ },
+ {
+  "cat": "cs2",
+  "uid": "e4d0e6d6a1d3415682c4da568f4a90de",
+  "name": "Infernus | DEADLOCK Hero Model",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 101,
+  "faces": 70321,
+  "glbMB": 16.7,
+  "tex": 15,
+  "anim": 2,
+  "q": [
+   "cs2"
+  ],
+  "idx": 25,
+  "clips": [
+   {
+    "n": "bindpose",
+    "d": 0,
+    "ch": 109
+   },
+   {
+    "n": "turn_90_r",
+    "d": 0.83,
+    "ch": 109
+   }
+  ],
+  "nClips": 2,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_L_25",
+   "arm_lower_L_22",
+   "hand_L_19",
+   "arm_lower_L_TWIST_20",
+   "arm_lower_L_TWIST1_21",
+   "arm_upper_L_TWIST_23",
+   "arm_upper_L_TWIST1_24",
+   "arm_upper_R_64",
+   "arm_lower_R_61",
+   "hand_R_58",
+   "arm_lower_R_TWIST_59",
+   "arm_lower_R_TWIST1_60",
+   "arm_upper_R_TWIST_62",
+   "arm_upper_R_TWIST1_63"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "fa50dee1de004abd80b4577dffd4e5c1",
+  "name": "FBI | CS2 Agent Model №3",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 100,
+  "faces": 20654,
+  "glbMB": 37.6,
+  "tex": 16,
+  "anim": 52,
+  "q": [
+   "cs2"
+  ],
+  "idx": 26,
+  "clips": [
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c..",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c._",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c__",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c_f",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c..",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c._",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c__",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_c",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_f",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c..",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c._",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c__",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_c",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_f",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_fbi black1",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_fbi white.001_fbi black1",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_fbi white_fbi black1",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vmd",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vmd",
+    "d": 0,
+    "ch": 87
+   }
+  ],
+  "nClips": 52,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_30",
+   "arm_lower_l_27",
+   "hand_l_24",
+   "weapon_hand_l_4",
+   "arm_lower_l_twist_25",
+   "arm_lower_l_twist1_26",
+   "arm_upper_l_twist_28",
+   "arm_upper_l_twist1_29",
+   "arm_upper_r_60",
+   "arm_lower_r_57",
+   "hand_r_54",
+   "weapon_hand_r_34",
+   "arm_lower_r_twist_55",
+   "arm_lower_r_twist1_56",
+   "arm_upper_r_twist_58",
+   "arm_upper_r_twist1_59"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "ea6331c4dda04457916df350e688a079",
+  "name": "HEAVY | CS2 Agent Model (T)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 98,
+  "faces": 16860,
+  "glbMB": 33,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 27,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_29",
+   "arm_lower_l_26",
+   "hand_l_23",
+   "arm_lower_l_twist_24",
+   "arm_lower_l_twist1_25",
+   "arm_upper_l_twist_27",
+   "arm_upper_l_twist1_28",
+   "arm_upper_r_57",
+   "arm_lower_r_54",
+   "hand_r_51",
+   "arm_lower_r_twist_52",
+   "arm_lower_r_twist1_53",
+   "arm_upper_r_twist_55",
+   "arm_upper_r_twist1_56"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "125aa3eea297477aafdf12bfdb1f5dba",
+  "name": "SAS | CS2 Agent Model Green",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 98,
+  "faces": 16469,
+  "glbMB": 31.8,
+  "tex": 14,
+  "anim": 4,
+  "q": [
+   "cs2"
+  ],
+  "idx": 28,
+  "clips": [
+   {
+    "n": "eye_test_characters/models/ctm_sas/ctm_sas_variantf.vmdl_c",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "eye_test",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "tools_preview",
+    "d": 0,
+    "ch": 83
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_sas/ctm_sas_variantf.vmd",
+    "d": 0,
+    "ch": 83
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_30",
+   "arm_lower_l_27",
+   "hand_l_24",
+   "weapon_hand_l_4",
+   "arm_lower_l_twist_25",
+   "arm_lower_l_twist1_26",
+   "arm_upper_l_twist_28",
+   "arm_upper_l_twist1_29",
+   "arm_upper_r_58",
+   "arm_lower_r_55",
+   "hand_r_52",
+   "weapon_hand_r_32",
+   "arm_lower_r_twist_53",
+   "arm_lower_r_twist1_54",
+   "arm_upper_r_twist_56",
+   "arm_upper_r_twist1_57"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "a27577f5052e41d6b48571afd13c1fd4",
+  "name": "FBI | CS2 Agent Model №2",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 98,
+  "faces": 20594,
+  "glbMB": 36.9,
+  "tex": 15,
+  "anim": 52,
+  "q": [
+   "cs2"
+  ],
+  "idx": 29,
+  "clips": [
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c..",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_varianta.vmdl_c_f",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c..",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_c",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantb.vmdl_c_f",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c..",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c.0",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_c",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_characters/models/ctm_fbi/ctm_fbi_variantg.vmdl_c_f",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_fbi white.001",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "eye_test_fbi white",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vm_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_varianta.vmd",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm.",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vm_",
+    "d": 0,
+    "ch": 87
+   },
+   {
+    "n": "tools_preview_characters/models/ctm_fbi/ctm_fbi_variantb.vmd",
+    "d": 0,
+    "ch": 87
+   }
+  ],
+  "nClips": 52,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_l_30",
+   "arm_lower_l_27",
+   "hand_l_24",
+   "weapon_hand_l_4",
+   "arm_lower_l_twist_25",
+   "arm_lower_l_twist1_26",
+   "arm_upper_l_twist_28",
+   "arm_upper_l_twist1_29",
+   "arm_upper_r_60",
+   "arm_lower_r_57",
+   "hand_r_54",
+   "weapon_hand_r_34",
+   "arm_lower_r_twist_55",
+   "arm_lower_r_twist1_56",
+   "arm_upper_r_twist_58",
+   "arm_upper_r_twist1_59"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "2d6533ffb1204f738ef0b8f61b8854c7",
+  "name": "PISTOL | USP (no silencer) Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 97,
+  "faces": 16270,
+  "glbMB": 41.3,
+  "tex": 3,
+  "anim": 26,
+  "q": [
+   "cs2",
+   "weapon model",
+   "pistol"
+  ],
+  "idx": 30
+ },
+ {
+  "cat": "cs2",
+  "uid": "23068c01997140519f9832e8bbcd97d4",
+  "name": "BALKAN | CS2 Agent Model Dragomir №1",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 97,
+  "faces": 29826,
+  "glbMB": 40.9,
+  "tex": 12,
+  "anim": 52,
+  "q": [
+   "cs2"
+  ],
+  "idx": 31
+ },
+ {
+  "cat": "cs2",
+  "uid": "e016bf97a2c14ab5bb37e11259f8d275",
+  "name": "Kelvin | DEADLOCK Hero Model",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 78,
+  "faces": 88098,
+  "glbMB": 33.7,
+  "tex": 26,
+  "anim": 1,
+  "q": [
+   "cs2"
+  ],
+  "idx": 32,
+  "clips": [
+   {
+    "n": "turn_90_r",
+    "d": 0.71,
+    "ch": 81
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_upper_L_19",
+   "arm_lower_L_18",
+   "hand_L_17",
+   "arm_upper_R_48",
+   "arm_lower_R_47",
+   "hand_R_46",
+   "rack_slider_28"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "4710ad34989b4088914f6718bdafb215",
+  "name": "RIFLE | M4A1 (no silencer) Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 77,
+  "faces": 43260,
+  "glbMB": 40.3,
+  "tex": 3,
+  "anim": 28,
+  "q": [
+   "cs2",
+   "weapon model",
+   "rifle"
+  ],
+  "idx": 33
+ },
+ {
+  "cat": "cs2",
+  "uid": "06a9a65504154be1b3564bb885e24ba2",
+  "name": "DEFUSE | Defuse Kit Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 71,
+  "faces": 1240,
+  "glbMB": 0.5,
+  "tex": 7,
+  "anim": 0,
+  "q": [
+   "cs2",
+   "weapon model"
+  ],
+  "idx": 34,
+  "clips": [],
+  "nClips": 0,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_l_20"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "189152d969c44236be6bff9c5542c67b",
+  "name": "TASER | Zeus x27 Gun Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 45,
+  "faces": 8244,
+  "glbMB": 32.8,
+  "tex": 4,
+  "anim": 20,
+  "q": [
+   "cs2",
+   "weapon model",
+   "pistol"
+  ],
+  "idx": 35,
+  "clips": [
+   {
+    "n": "dropped",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_draw",
+    "d": 1,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_idle",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_blend",
+    "d": 6.42,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_end",
+    "d": 3.38,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_loop",
+    "d": 1.5,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01_start",
+    "d": 3,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_lookat01",
+    "d": 6.42,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_shoot1_additive",
+    "d": 0.42,
+    "ch": 1
+   },
+   {
+    "n": "firstperson_shoot1",
+    "d": 0.46,
+    "ch": 1
+   },
+   {
+    "n": "holstered",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "inventory_icon",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "inventory_inspect",
+    "d": 0,
+    "ch": 1
+   },
+   {
+    "n": "sh_pstl_catch",
+    "d": 0.96,
+    "ch": 1
+   },
+   {
+    "n": "sh_pstl_deploy_02",
+    "d": 1,
+    "ch": 1
+   },
+   {
+    "n": "sh_pstl_deploy_03",
+    "d": 1,
+    "ch": 1
+   },
+   {
+    "n": "sh_pstl_deploy",
+    "d": 1,
+    "ch": 1
+   },
+   {
+    "n": "sh_pstl_firing",
+    "d": 0.38,
+    "ch": 1
+   },
+   {
+    "n": "sh_pstl_stand_reload",
+    "d": 2.54,
+    "ch": 1
+   },
+   {
+    "n": "tools_preview",
+    "d": 0,
+    "ch": 1
+   }
+  ],
+  "nClips": 20,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "weapon_hand_r_0"
+  ]
+ },
+ {
+  "cat": "cs2",
+  "uid": "6518366a185f40af862de7b4416bd566",
+  "name": "Shiv | DEADLOCK Hero Model",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 41,
+  "faces": 67272,
+  "glbMB": 61.8,
+  "tex": 32,
+  "anim": 1,
+  "q": [
+   "cs2",
+   "pistol",
+   "shotgun"
+  ],
+  "idx": 36
+ },
+ {
+  "cat": "cs2",
+  "uid": "11299bdc340b4447b33a0897ae1bdd15",
+  "name": "MEDAL | CS2 Terrorist Coin",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 36,
+  "faces": 4772,
+  "glbMB": 1.4,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 37,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "afbd8d1940fb4761ba635b1d89cbaf29",
+  "name": "MEDAL | CS2 Counter-Terrorist Coin",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 35,
+  "faces": 8334,
+  "glbMB": 1.8,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 38,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "303f7213ecf84b918fbcdf6c4e21ee00",
+  "name": "MEDAL | CS2 5 Year Coin",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 13,
+  "faces": 3708,
+  "glbMB": 3,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 39,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "245bca46e61d4d4297eb659225e185ee",
+  "name": "MEDAL | CS2 CSGO Coin",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 11,
+  "faces": 51127,
+  "glbMB": 8.4,
+  "tex": 10,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 40,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "cs2",
+  "uid": "0d7bec027a9d4b5896ea2f180baadce1",
+  "name": "MEDAL | CS2 Valeria Pin",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 6,
+  "faces": 204,
+  "glbMB": 2.1,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "cs2"
+  ],
+  "idx": 41,
+  "clips": [],
+  "nClips": 0,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "19035a72cdcb4abfa2c161de32823e6b",
+  "name": "Demon Dragon Full Texture",
+  "user": "endlessvoidmc",
+  "lic": "CC Attribution",
+  "likes": 1087,
+  "faces": 312688,
+  "glbMB": 31.7,
+  "tex": 2,
+  "anim": 3,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 0
+ },
+ {
+  "cat": "anim",
+  "uid": "06cb55f941d94dc8b95ac46f92d89e7c",
+  "name": "Animated triceratops skeleton",
+  "user": "Zacxophone",
+  "lic": "CC0 Public Domain",
+  "likes": 1041,
+  "faces": 29160,
+  "glbMB": 22.5,
+  "tex": 3,
+  "anim": 6,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 1,
+  "clips": [
+   {
+    "n": "Armature|IdleGround",
+    "d": 6.62,
+    "ch": 109
+   },
+   {
+    "n": "Armature|RiseUp",
+    "d": 3.63,
+    "ch": 109
+   },
+   {
+    "n": "Armature|Roar",
+    "d": 6.5,
+    "ch": 109
+   },
+   {
+    "n": "Armature|RoarToWalk",
+    "d": 2.87,
+    "ch": 109
+   },
+   {
+    "n": "Armature|Walk",
+    "d": 2.48,
+    "ch": 109
+   },
+   {
+    "n": "Armature|Fall",
+    "d": 5.73,
+    "ch": 109
+   }
+  ],
+  "nClips": 6,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "hand.r.1_011",
+   "hand.r.2_012",
+   "hand.r.3_013",
+   "hand.r.4_014",
+   "hand.l.1_030",
+   "hand.l.2_031",
+   "hand.l.3_032",
+   "hand.l.4_033",
+   "Ik.hand.r_0109",
+   "Ik.hand.r_end_0137",
+   "Ik.hand.l_0110",
+   "Ik.hand.l_end_0138"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "26adfd631730494ab0fc80c806eada77",
+  "name": "Colt M1911",
+  "user": "FrenchBaguette",
+  "lic": "CC Attribution",
+  "likes": 917,
+  "faces": 2059,
+  "glbMB": 11.6,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "m1911 animated",
+   "colt 1911 animated",
+   "pistol animated"
+  ],
+  "idx": 2,
+  "clips": [
+   {
+    "n": "Fire",
+    "d": 6.67,
+    "ch": 6
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "joint_slide_02",
+   "pCylinder5"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "7abebe340aca4f46b36368417b3ca920",
+  "name": "Mark 23  Animated (Free)",
+  "user": "barcodegames",
+  "lic": "Free Standard",
+  "likes": 657,
+  "faces": 7762,
+  "glbMB": 2.3,
+  "tex": 3,
+  "anim": 4,
+  "q": [
+   "pistol reload",
+   "pistol animated"
+  ],
+  "idx": 3,
+  "clips": [
+   {
+    "n": "Reload",
+    "d": 3.77,
+    "ch": 29
+   },
+   {
+    "n": "Shoot",
+    "d": 4.1,
+    "ch": 9
+   },
+   {
+    "n": "Hide",
+    "d": 4.47,
+    "ch": 8
+   },
+   {
+    "n": "Draw",
+    "d": 5.33,
+    "ch": 8
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "LeftArm1_04",
+   "LeftForeArm1_05",
+   "LeftHand1_00",
+   "LeftHandThumb1_1_06",
+   "LeftHandThumb2_1_07",
+   "LeftHandThumb3_1_08",
+   "LeftHandThumb4_1_09",
+   "LeftHandIndex1_1_010",
+   "LeftHandIndex2_1_011",
+   "LeftHandIndex3_1_012",
+   "LeftHandIndex4_1_013",
+   "LeftHandMiddle1_1_014",
+   "LeftHandMiddle2_1_015",
+   "LeftHandMiddle3_1_016",
+   "LeftHandMiddle4_1_017",
+   "LeftHandRing1_1_018",
+   "LeftHandRing2_1_019",
+   "LeftHandRing3_1_020",
+   "LeftHandRing4_1_021",
+   "LeftHandPinky1_1_022",
+   "LeftHandPinky2_1_023",
+   "LeftHandPinky3_1_024",
+   "LeftHandPinky4_1_025",
+   "RightArm1_027",
+   "RightForeArm1_028",
+   "RightHand1_029",
+   "RightHandThumb1_1_030",
+   "RightHandThumb2_1_031",
+   "RightHandThumb3_1_032",
+   "RightHandThumb4_1_033"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "648847589fec4ecc9b91d7cdcc9c4d84",
+  "name": "Sci-fi rifle M13-Gaus",
+  "user": "irons",
+  "lic": "CC Attribution",
+  "likes": 595,
+  "faces": 13318,
+  "glbMB": 25.6,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "sniper rifle animated",
+   "rifle animated"
+  ],
+  "idx": 4,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 3.33,
+    "ch": 4
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "2ab775a1c67141d9a03bb5c92c115b36",
+  "name": "Halo-Infinite-Master-Chief-rigged-walk.",
+  "user": "bensimulator1",
+  "lic": "CC Attribution",
+  "likes": 574,
+  "faces": 29550,
+  "glbMB": 70.2,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "rifle animated"
+  ],
+  "idx": 5
+ },
+ {
+  "cat": "anim",
+  "uid": "bd896167e7ca44f19597d3afe6a8d83f",
+  "name": "animated pistol",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 552,
+  "faces": 21947,
+  "glbMB": 28.1,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 6,
+  "clips": [
+   {
+    "n": "allanimations",
+    "d": 8.8,
+    "ch": 58
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_00",
+   "L_forearm_02",
+   "R_arm_025",
+   "R_forearm_027",
+   "shell_1",
+   "shell_1_beretta_0",
+   "mag",
+   "mag_beretta_0",
+   "shell",
+   "shell_beretta_0",
+   "shell_1_2",
+   "shell_1_2_beretta_0",
+   "slide",
+   "slide_beretta_0",
+   "armsmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "27eff140c2804d6c9d12e57aa206dcce",
+  "name": "city",
+  "user": "mortalityrexotable",
+  "lic": "CC Attribution",
+  "likes": 518,
+  "faces": 112323,
+  "glbMB": 78.4,
+  "tex": 35,
+  "anim": 2,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 7
+ },
+ {
+  "cat": "anim",
+  "uid": "afad51522f28489aa4ce7f50caf0cf66",
+  "name": "ManThing",
+  "user": "shedmon",
+  "lic": "CC Attribution",
+  "likes": 506,
+  "faces": 27606,
+  "glbMB": 38.1,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 8
+ },
+ {
+  "cat": "anim",
+  "uid": "38f052a2027346e2943b4c76d2572415",
+  "name": "Steampunk Revolver (With Animations)",
+  "user": "eduardokuhn",
+  "lic": "CC Attribution",
+  "likes": 503,
+  "faces": 68037,
+  "glbMB": 12.9,
+  "tex": 3,
+  "anim": 3,
+  "q": [
+   "revolver animated"
+  ],
+  "idx": 9,
+  "clips": [
+   {
+    "n": "OpenCylinders",
+    "d": 4.5,
+    "ch": 4
+   },
+   {
+    "n": "Shoot_Caliber_1",
+    "d": 1.58,
+    "ch": 6
+   },
+   {
+    "n": "Shoot_Caliber_2",
+    "d": 1.38,
+    "ch": 3
+   }
+  ],
+  "nClips": 3,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "CylinderRod_01",
+   "Cylinder_02",
+   "Cylinder_end_012",
+   "CylinderRod2_03",
+   "Cylinder2_04",
+   "Cylinder2_end_017",
+   "Slide_09",
+   "Slide_end_018"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "d99ca22f06134e8dab28fdfa75d87f31",
+  "name": "Medieval Civilian 3",
+  "user": "livrosparacriancas",
+  "lic": "Free Standard",
+  "likes": 501,
+  "faces": 21410,
+  "glbMB": 14.4,
+  "tex": 21,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 10,
+  "clips": [
+   {
+    "n": "mixamo.com",
+    "d": 0,
+    "ch": 46
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "mixamorig:LeftArm_09",
+   "mixamorig:LeftForeArm_010",
+   "mixamorig:LeftHand_011",
+   "mixamorig:LeftHandThumb1_012",
+   "mixamorig:LeftHandThumb2_013",
+   "mixamorig:LeftHandThumb3_014",
+   "mixamorig:LeftHandThumb4_015",
+   "mixamorig:LeftHandIndex1_016",
+   "mixamorig:LeftHandIndex2_017",
+   "mixamorig:LeftHandIndex3_018",
+   "mixamorig:LeftHandIndex4_019",
+   "mixamorig:LeftHandMiddle1_020",
+   "mixamorig:LeftHandMiddle2_021",
+   "mixamorig:LeftHandMiddle3_022",
+   "mixamorig:LeftHandMiddle4_023",
+   "mixamorig:LeftHandRing1_024",
+   "mixamorig:LeftHandRing2_025",
+   "mixamorig:LeftHandRing3_026",
+   "mixamorig:LeftHandRing4_027",
+   "mixamorig:LeftHandPinky1_028",
+   "mixamorig:LeftHandPinky2_029",
+   "mixamorig:LeftHandPinky3_030",
+   "mixamorig:LeftHandPinky4_031",
+   "mixamorig:RightArm_033",
+   "mixamorig:RightForeArm_034",
+   "mixamorig:RightHand_035",
+   "mixamorig:RightHandThumb1_036",
+   "mixamorig:RightHandThumb2_037",
+   "mixamorig:RightHandThumb3_038",
+   "mixamorig:RightHandThumb4_039"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "567b79c2367e4b0d8090a1bafd7cafcc",
+  "name": "Shotgun MR-133 (animated)",
+  "user": "gluma",
+  "lic": "CC Attribution",
+  "likes": 486,
+  "faces": 21864,
+  "glbMB": 50.1,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "mp5 animated",
+   "mp7 animated",
+   "shotgun animated",
+   "rifle animated"
+  ],
+  "idx": 11
+ },
+ {
+  "cat": "anim",
+  "uid": "143a2b1ea5eb4385ae90a73657aca3bc",
+  "name": "Nathan Animated 003 - Walking 3D Man",
+  "user": "renderpeople",
+  "lic": "CC Attribution",
+  "likes": 473,
+  "faces": 21506,
+  "glbMB": 20,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 12,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 2.23,
+    "ch": 88
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "rp_nathan_animated_003_walking_upperarm_l_024",
+   "rp_nathan_animated_003_walking_lowerarm_l_025",
+   "rp_nathan_animated_003_walking_hand_l_026",
+   "rp_nathan_animated_003_walking_lowerarm_twist_l_046",
+   "rp_nathan_animated_003_walking_upperarm_twist_l_047",
+   "rp_nathan_animated_003_walking_upperarm_r_049",
+   "rp_nathan_animated_003_walking_lowerarm_r_050",
+   "rp_nathan_animated_003_walking_hand_r_051",
+   "rp_nathan_animated_003_walking_lowerarm_twist_r_072",
+   "rp_nathan_animated_003_walking_upperarm_twist_r_073"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "56531c4be5984ff5af0c6eb59b75b272",
+  "name": "Halo: Infinite Assault Rifle - Remake",
+  "user": "Glitch5970",
+  "lic": "CC Attribution",
+  "likes": 447,
+  "faces": 50700,
+  "glbMB": 44.5,
+  "tex": 16,
+  "anim": 1,
+  "q": [
+   "rifle reload",
+   "rifle animated"
+  ],
+  "idx": 13
+ },
+ {
+  "cat": "anim",
+  "uid": "deb9b27965064f85a7f482599f5a69a8",
+  "name": "Scourger Rig",
+  "user": "SuperKapoo913",
+  "lic": "CC Attribution",
+  "likes": 434,
+  "faces": 81670,
+  "glbMB": 42.1,
+  "tex": 12,
+  "anim": 4,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 14
+ },
+ {
+  "cat": "anim",
+  "uid": "92a2efa3086b4eec8ee93b910ce77aa1",
+  "name": "SG553 Assault Rifle",
+  "user": "wburton95",
+  "lic": "CC Attribution",
+  "likes": 433,
+  "faces": 8881,
+  "glbMB": 8.4,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "rifle animated"
+  ],
+  "idx": 15,
+  "clips": [
+   {
+    "n": "Armature|ArmatureAction",
+    "d": 12.08,
+    "ch": 5
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "mag_01",
+   "mag_end_08",
+   "bolt_02",
+   "bolt_end_05"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "eae1ba5b43ae4bc89b0647fb5d8a2d27",
+  "name": "sniper animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 427,
+  "faces": 20747,
+  "glbMB": 27.2,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "sniper rifle reload",
+   "sniper rifle animated",
+   "rifle reload",
+   "rifle animated"
+  ],
+  "idx": 16,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 6.5,
+    "ch": 46
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_025",
+   "boltback",
+   "boltback_sniper_0",
+   "bolt",
+   "bolt_sniper_0",
+   "mag",
+   "mag_sniper_0",
+   "arms"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "dc448c3be0e74f96a55fb475a13433cf",
+  "name": "Sophia Animated 003 - Animated 3D Woman",
+  "user": "renderpeople",
+  "lic": "CC Attribution",
+  "likes": 417,
+  "faces": 16475,
+  "glbMB": 13.5,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 17,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 20.37,
+    "ch": 87
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "rp_sophia_animated_003_idling_upperarm_l_024",
+   "rp_sophia_animated_003_idling_lowerarm_l_025",
+   "rp_sophia_animated_003_idling_hand_l_026",
+   "rp_sophia_animated_003_idling_lowerarm_twist_l_046",
+   "rp_sophia_animated_003_idling_upperarm_twist_l_047",
+   "rp_sophia_animated_003_idling_upperarm_r_049",
+   "rp_sophia_animated_003_idling_lowerarm_r_050",
+   "rp_sophia_animated_003_idling_hand_r_051",
+   "rp_sophia_animated_003_idling_lowerarm_twist_r_072",
+   "rp_sophia_animated_003_idling_upperarm_twist_r_073"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "4cb82518b83e4176a4b131273b6294c5",
+  "name": "Monster",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 416,
+  "faces": 5802,
+  "glbMB": 8.5,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 18,
+  "clips": [
+   {
+    "n": "allanimations",
+    "d": 17.33,
+    "ch": 65
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "L_arm_015",
+   "R_arm_00",
+   "L_handconstrain",
+   "R_handconstrain",
+   "L_arm_Goal",
+   "L_arm_Pole",
+   "R_arm_Goal",
+   "R_arm_Pole"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "afd305cdd4cb450f80b59f24b4b3e236",
+  "name": "Chair Lift",
+  "user": "Kagelok",
+  "lic": "CC Attribution",
+  "likes": 412,
+  "faces": 26632,
+  "glbMB": 71.4,
+  "tex": 88,
+  "anim": 1,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 19
+ },
+ {
+  "cat": "anim",
+  "uid": "30d1b612b2334a8294b02692b8c10cf1",
+  "name": "animated pistol",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 408,
+  "faces": 13589,
+  "glbMB": 25.2,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "pistol reload",
+   "pistol animated"
+  ],
+  "idx": 20,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 9,
+    "ch": 38
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_02",
+   "R_arm_025",
+   "slide",
+   "slide_talon_0",
+   "mag",
+   "mag_talon_0",
+   "arms"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "fabbdb28933b4209a49405a6d7842490",
+  "name": "Animated Rifle",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 396,
+  "faces": 25578,
+  "glbMB": 9.1,
+  "tex": 9,
+  "anim": 5,
+  "q": [
+   "rifle reload",
+   "rifle animated"
+  ],
+  "idx": 21,
+  "clips": [
+   {
+    "n": "Armature|Take",
+    "d": 0.83,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Shoot",
+    "d": 0.42,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Reload",
+    "d": 5.63,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Watch",
+    "d": 5,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Hide",
+    "d": 0.83,
+    "ch": 55
+   }
+  ],
+  "nClips": 5,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "hand_IK_L.L_05",
+   "hand_IK_L.L_end_066",
+   "upperarm_L.L_08",
+   "lowerarm_L.L_09",
+   "hand_L.L_010",
+   "twist_arm_1_L.L_029",
+   "twist_arm_1_L.L_end_072",
+   "twist_arm_3_L.L_030",
+   "twist_arm_3_L.L_end_073",
+   "twist_arm_2_L.L_031",
+   "twist_arm_2_L.L_end_074",
+   "upperarm_L.R_033",
+   "lowerarm_L.R_034",
+   "hand_L.R_035",
+   "twist_arm_1_L.R_055",
+   "twist_arm_1_L.R_end_080",
+   "twist_arm_3_L.R_056",
+   "twist_arm_3_L.R_end_081",
+   "twist_arm_2_L.R_057",
+   "twist_arm_2_L.R_end_082",
+   "hand_IK_L.R_059",
+   "hand_IK_L.R_end_084",
+   "Mag_061",
+   "Mag_end_086"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "c6436897da494b4e8e1f8188aea620c6",
+  "name": ".Fuse Woman 1",
+  "user": "livrosparacriancas",
+  "lic": "CC Attribution",
+  "likes": 383,
+  "faces": 25434,
+  "glbMB": 6.2,
+  "tex": 12,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 22,
+  "clips": [
+   {
+    "n": "mixamo.com",
+    "d": 0,
+    "ch": 46
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "mixamorig:LeftArm_09",
+   "mixamorig:LeftForeArm_010",
+   "mixamorig:LeftHand_011",
+   "mixamorig:LeftHandThumb1_012",
+   "mixamorig:LeftHandThumb2_013",
+   "mixamorig:LeftHandThumb3_014",
+   "mixamorig:LeftHandThumb4_015",
+   "mixamorig:LeftHandIndex1_016",
+   "mixamorig:LeftHandIndex2_017",
+   "mixamorig:LeftHandIndex3_018",
+   "mixamorig:LeftHandIndex4_019",
+   "mixamorig:LeftHandMiddle1_020",
+   "mixamorig:LeftHandMiddle2_021",
+   "mixamorig:LeftHandMiddle3_022",
+   "mixamorig:LeftHandMiddle4_023",
+   "mixamorig:LeftHandRing1_024",
+   "mixamorig:LeftHandRing2_025",
+   "mixamorig:LeftHandRing3_026",
+   "mixamorig:LeftHandRing4_027",
+   "mixamorig:LeftHandPinky1_028",
+   "mixamorig:LeftHandPinky2_029",
+   "mixamorig:LeftHandPinky3_030",
+   "mixamorig:LeftHandPinky4_031",
+   "mixamorig:RightArm_033",
+   "mixamorig:RightForeArm_034",
+   "mixamorig:RightHand_035",
+   "mixamorig:RightHandThumb1_036",
+   "mixamorig:RightHandThumb2_037",
+   "mixamorig:RightHandThumb3_038",
+   "mixamorig:RightHandThumb4_039"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "18c96b42cf7d433ca72df475cd6ec4d8",
+  "name": "Rainbow morph animation",
+  "user": "senyul",
+  "lic": "CC Attribution",
+  "likes": 367,
+  "faces": 128000,
+  "glbMB": 9.2,
+  "tex": 100,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 23,
+  "clips": [
+   {
+    "n": "Object_0",
+    "d": 3.33,
+    "ch": 100
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "83307e082fe14162960712d22d25b5e4",
+  "name": "battle rifle animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution-ShareAlike",
+  "likes": 366,
+  "faces": 20776,
+  "glbMB": 28.2,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "rifle reload",
+   "rifle animated"
+  ],
+  "idx": 24,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 8.3,
+    "ch": 38
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "L_arm_02",
+   "R_arm_025",
+   "handle",
+   "handle_FAL_0",
+   "clip",
+   "clip_FAL_0",
+   "magrelease",
+   "magrelease_FAL_0",
+   "bolt",
+   "bolt_FAL_0",
+   "arms"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "1a4c9d15818a4522aedbeb70919a17da",
+  "name": "Pistol 43 Tactical | FPS Animations",
+  "user": "dan741vlasov",
+  "lic": "CC Attribution",
+  "likes": 342,
+  "faces": 9341,
+  "glbMB": 27.5,
+  "tex": 6,
+  "anim": 6,
+  "q": [
+   "pistol reload"
+  ],
+  "idx": 25,
+  "clips": [
+   {
+    "n": "Hands|Inspect",
+    "d": 4.33,
+    "ch": 52
+   },
+   {
+    "n": "Hands|Reloat_t",
+    "d": 1.67,
+    "ch": 51
+   },
+   {
+    "n": "Hands|Shot",
+    "d": 0.28,
+    "ch": 29
+   },
+   {
+    "n": "Hands|Reloat_f",
+    "d": 2.17,
+    "ch": 52
+   },
+   {
+    "n": "Hands|Run",
+    "d": 2.78,
+    "ch": 29
+   },
+   {
+    "n": "Hands|Walk",
+    "d": 4.7,
+    "ch": 29
+   }
+  ],
+  "nClips": 6,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Hands",
+   "l_upperarm_01",
+   "l_forearm_02",
+   "l_arm_foretwist_020",
+   "l_arm_foretwist_end_063",
+   "r_upperarm_00",
+   "r_forearm_026",
+   "r_arm_foretwist_043",
+   "r_arm_foretwist_end_074",
+   "r_arm_2_foretwist_044",
+   "r_arm_2_foretwist_end_075",
+   "Slide_051",
+   "Slide_end_079",
+   "Magazine_054",
+   "Magazine2_056",
+   "Magazine2_end_083"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "8531db503d434c5fb2a52b9e9dd64858",
+  "name": "Low Poly Treasure Chest Set",
+  "user": "fongoose",
+  "lic": "CC Attribution",
+  "likes": 337,
+  "faces": 384,
+  "glbMB": 3.6,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 26,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 2.33,
+    "ch": 5
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "e65e0fef4e0743868c8d5bff36d61116",
+  "name": "Manuel Animated 001 - 3D Dancing Man",
+  "user": "renderpeople",
+  "lic": "CC Attribution",
+  "likes": 317,
+  "faces": 23406,
+  "glbMB": 39,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 27
+ },
+ {
+  "cat": "anim",
+  "uid": "3b81c991e9c84236a5c03895f9ca0aa3",
+  "name": "357 Python Revolver (Rigged/Game Ready)",
+  "user": "InfuriatingScholar",
+  "lic": "CC Attribution",
+  "likes": 313,
+  "faces": 18680,
+  "glbMB": 7,
+  "tex": 9,
+  "anim": 1,
+  "q": [
+   "revolver reload"
+  ],
+  "idx": 28,
+  "clips": [
+   {
+    "n": "Rigged parts",
+    "d": 5.13,
+    "ch": 10
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 2,
+  "nodes": [
+   "Revolver_Armatur",
+   "Cylinder_04",
+   "Cylinder_end_026",
+   "Shell1",
+   "Shell2",
+   "Shell3",
+   "Shell4",
+   "Shell5",
+   "Shell6",
+   "Shell1_018",
+   "Shell1_end_040",
+   "Shell2_019",
+   "Shell2_end_041",
+   "Shell3_020",
+   "Shell3_end_042",
+   "Shell4_021",
+   "Shell4_end_043",
+   "Shell5_022",
+   "Shell5_end_044",
+   "Shell6_023",
+   "Shell6_end_045"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "442372b7f02b4730882d41d959726156",
+  "name": "Model 53A - Flatback Sea Turtle",
+  "user": "DigitalLife3D",
+  "lic": "CC Attribution",
+  "likes": 313,
+  "faces": 34736,
+  "glbMB": 33.2,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 29
+ },
+ {
+  "cat": "anim",
+  "uid": "87eace51092749aba1a51072850a7401",
+  "name": "Weapo Panel UI",
+  "user": "chambersu1996",
+  "lic": "CC Attribution",
+  "likes": 310,
+  "faces": 24760,
+  "glbMB": 6.3,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "shotgun animated",
+   "sniper rifle animated",
+   "pistol animated",
+   "rifle animated"
+  ],
+  "idx": 30,
+  "clips": [
+   {
+    "n": "Armature|ArmatureAction",
+    "d": 10,
+    "ch": 24
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "MagicPanel.000",
+   "Armature",
+   "RayMeleePanelBG.002_RayHandLogo_0",
+   "MagicPanel.004",
+   "MagicPanel.004_MagicPanel.O_0",
+   "MagicPanel.005",
+   "MagicPanel.005_MagicPanel.M_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "23ad3d7fb46b40e59cab7937654e2691",
+  "name": "RIFLE | AWP Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 307,
+  "faces": 39769,
+  "glbMB": 45.7,
+  "tex": 3,
+  "anim": 22,
+  "q": [
+   "sniper rifle animated",
+   "rifle animated"
+  ],
+  "idx": 31
+ },
+ {
+  "cat": "anim",
+  "uid": "b7c78c533ced40cd986c44594b778ed6",
+  "name": "heavy pistol animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 297,
+  "faces": 19903,
+  "glbMB": 24.1,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 32,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 8.27,
+    "ch": 39
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "slidecatch",
+   "slidecatch_talon_0",
+   "clip",
+   "clip_talon_0",
+   "slide",
+   "slide_talon_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "806f8327bed34fc3b0e3911d01f0566d",
+  "name": "sawnoff animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 292,
+  "faces": 18425,
+  "glbMB": 22,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "shotgun animated"
+  ],
+  "idx": 33,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 9,
+    "ch": 45
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e49e299a729e43928b5817b6c28158ad",
+  "name": "Snowman Monster",
+  "user": "Batuhan13",
+  "lic": "CC Attribution",
+  "likes": 286,
+  "faces": 21406,
+  "glbMB": 15.5,
+  "tex": 7,
+  "anim": 3,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 34,
+  "clips": [
+   {
+    "n": "TPose",
+    "d": 0,
+    "ch": 91
+   },
+   {
+    "n": "Idle",
+    "d": 1.56,
+    "ch": 434
+   },
+   {
+    "n": "Walk",
+    "d": 0.76,
+    "ch": 465
+   }
+  ],
+  "nClips": 3,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_stretch.l_011",
+   "c_arm_bend.l_013",
+   "forearm.l_014",
+   "hand.l_015",
+   "hand_rot_twist.l_052",
+   "forearm_stretch.l_053",
+   "c_forearm_bend.l_054",
+   "forearm_twist.l_055",
+   "arm_stretch.r_057",
+   "c_arm_bend.r_059",
+   "forearm.r_060",
+   "hand.r_061",
+   "hand_rot_twist.r_098",
+   "forearm_stretch.r_099",
+   "c_forearm_bend.r_0100",
+   "forearm_twist.r_0101",
+   "arm_stretch_dupli_001.l_0103",
+   "c_arm_bend_dupli_001.l_0105",
+   "forearm_dupli_001.l_0106",
+   "hand_dupli_001.l_0107",
+   "hand_rot_twist_dupli_001.l_0144",
+   "forearm_stretch_dupli_001.l_0145",
+   "c_forearm_bend_dupli_001.l_0146",
+   "forearm_twist_dupli_001.l_0148",
+   "arm_stretch_dupli_001.r_0150",
+   "c_arm_bend_dupli_001.r_0152",
+   "forearm_dupli_001.r_0153",
+   "hand_dupli_001.r_0154",
+   "hand_rot_twist_dupli_001.r_0191",
+   "forearm_stretch_dupli_001.r_0192"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "662fc74dda2646cfb48fc610705768ef",
+  "name": "M4 - FPS Weapon Animations Pack (v.1)",
+  "user": "barcodegames",
+  "lic": "CC Attribution",
+  "likes": 285,
+  "faces": 14814,
+  "glbMB": 11.5,
+  "tex": 10,
+  "anim": 5,
+  "q": [
+   "rifle reload",
+   "rifle animated"
+  ],
+  "idx": 35,
+  "clips": [
+   {
+    "n": "Draw",
+    "d": 10,
+    "ch": 52
+   },
+   {
+    "n": "Reload",
+    "d": 3.67,
+    "ch": 52
+   },
+   {
+    "n": "Fire",
+    "d": 8.33,
+    "ch": 52
+   },
+   {
+    "n": "Reload_Empty",
+    "d": 7.5,
+    "ch": 52
+   },
+   {
+    "n": "Holster",
+    "d": 8.93,
+    "ch": 52
+   }
+  ],
+  "nClips": 5,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "RightArm_03",
+   "RightForeArm_04",
+   "RightHand_05",
+   "RightHandThumb1_06",
+   "RightHandThumb2_07",
+   "RightHandThumb3_08",
+   "RightHandThumb4_09",
+   "RightHandIndex1_010",
+   "RightHandIndex2_011",
+   "RightHandIndex3_012",
+   "RightHandIndex4_013",
+   "RightHandMiddle1_014",
+   "RightHandMiddle2_015",
+   "RightHandMiddle3_016",
+   "RightHandMiddle4_017",
+   "RightHandRing1_018",
+   "RightHandRing2_019",
+   "RightHandRing3_020",
+   "RightHandRing4_021",
+   "RightHandPinky1_022",
+   "RightHandPinky2_023",
+   "RightHandPinky3_024",
+   "RightHandPinky4_025",
+   "LeftArm_026",
+   "LeftForeArm_027",
+   "LeftHand_028",
+   "LeftHandThumb1_029",
+   "LeftHandThumb2_030",
+   "LeftHandThumb3_031",
+   "LeftHandThumb4_032"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "ea3dad7478624495a5a46f40127b0579",
+  "name": "fps animated smg",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 278,
+  "faces": 21422,
+  "glbMB": 22.1,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "smg animated"
+  ],
+  "idx": 36,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 7.8,
+    "ch": 41
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "bolt",
+   "bolt_smg45_0",
+   "clip",
+   "clip_smg45_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "255b9ed86bf14874b17aacf7fa930d0c",
+  "name": "TheMinotaur - Phone Modular Stylized Dungeon Kit",
+  "user": "alejandro_gc",
+  "lic": "CC Attribution",
+  "likes": 272,
+  "faces": 10792,
+  "glbMB": 5,
+  "tex": 9,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 37,
+  "clips": [
+   {
+    "n": "Minotaur Idle",
+    "d": 7,
+    "ch": 25
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature.001",
+   "mixamorig:LeftArm_011",
+   "mixamorig:LeftForeArm_012",
+   "mixamorig:LeftHand_02",
+   "mixamorig:LeftHand_end_026",
+   "mixamorig:RightArm_00",
+   "mixamorig:RightForeArm_01",
+   "mixamorig:RightHand_014",
+   "mixamorig:RightHand_end_027"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "39f1767e68834396b9ea1beea41c0abf",
+  "name": "Low Poly Futuristic Sci Fi Sub Machine Gun",
+  "user": "docjana",
+  "lic": "CC Attribution",
+  "likes": 263,
+  "faces": 688,
+  "glbMB": 6.6,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "machine gun animated",
+   "smg animated"
+  ],
+  "idx": 38,
+  "clips": [
+   {
+    "n": "C4D Animation Take",
+    "d": 3.33,
+    "ch": 23
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "handle"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "a8cdd6c2e936484aaf67e1786c8320d9",
+  "name": "fps pistol Animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 262,
+  "faces": 18526,
+  "glbMB": 22.8,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 39,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 7.8,
+    "ch": 39
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "clip",
+   "clip_Mat_0",
+   "slide",
+   "slide_Mat_0",
+   "slidecatch",
+   "slidecatch_Mat_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "51b4dafa7fa745c0af8e3772d0ac8a33",
+  "name": "doll",
+  "user": "lucq22",
+  "lic": "CC Attribution",
+  "likes": 261,
+  "faces": 49105,
+  "glbMB": 9.7,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 40,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 2,
+    "ch": 15
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "pCylinder16",
+   "pCylinder16_blinn1_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "b43678fd487a475298b0d680d5b42ae9",
+  "name": "Renaissance Rifle",
+  "user": "denis_cliofas",
+  "lic": "CC Attribution",
+  "likes": 261,
+  "faces": 4513,
+  "glbMB": 50.3,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "scar animated",
+   "pistol animated",
+   "rifle animated"
+  ],
+  "idx": 41
+ },
+ {
+  "cat": "anim",
+  "uid": "54530c888cfd4ae7aab3c3852b229c7e",
+  "name": "Kriss Vector Animated( Free)",
+  "user": "barcodegames",
+  "lic": "CC Attribution",
+  "likes": 260,
+  "faces": 12418,
+  "glbMB": 2.8,
+  "tex": 3,
+  "anim": 4,
+  "q": [
+   "smg reload",
+   "smg animated"
+  ],
+  "idx": 42,
+  "clips": [
+   {
+    "n": "Draw",
+    "d": 4.67,
+    "ch": 9
+   },
+   {
+    "n": "Shoot",
+    "d": 3.57,
+    "ch": 8
+   },
+   {
+    "n": "Reload",
+    "d": 3.33,
+    "ch": 25
+   },
+   {
+    "n": "Hide",
+    "d": 4.13,
+    "ch": 9
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "mag_j_03",
+   "LeftArm1_06",
+   "LeftForeArm1_07",
+   "LeftHand1_00",
+   "LeftHandThumb1_1_08",
+   "LeftHandThumb2_1_09",
+   "LeftHandThumb3_1_010",
+   "LeftHandThumb4_1_011",
+   "LeftHandIndex1_1_012",
+   "LeftHandIndex2_1_013",
+   "LeftHandIndex3_1_014",
+   "LeftHandIndex4_1_015",
+   "LeftHandMiddle1_1_016",
+   "LeftHandMiddle2_1_017",
+   "LeftHandMiddle3_1_018",
+   "LeftHandMiddle4_1_019",
+   "LeftHandRing1_1_020",
+   "LeftHandRing2_1_021",
+   "LeftHandRing3_1_022",
+   "LeftHandRing4_1_023",
+   "LeftHandPinky1_1_024",
+   "LeftHandPinky2_1_025",
+   "LeftHandPinky3_1_026",
+   "LeftHandPinky4_1_027",
+   "RightArm1_029",
+   "RightForeArm1_030",
+   "RightHand1_031",
+   "RightHandThumb1_1_032",
+   "RightHandThumb2_1_033",
+   "RightHandThumb3_1_034"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "ef18b1cce6834df7804ea63aa61ce63a",
+  "name": "CheyTac M300 (McMillan stock)",
+  "user": "FrenchBaguette",
+  "lic": "CC Attribution",
+  "likes": 259,
+  "faces": 8071,
+  "glbMB": 22.4,
+  "tex": 2,
+  "anim": 1,
+  "q": [
+   "sniper rifle animated",
+   "rifle animated"
+  ],
+  "idx": 43,
+  "clips": [
+   {
+    "n": "Fire",
+    "d": 8.33,
+    "ch": 5
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "joint_bolt1_01",
+   "joint_bolt2_02",
+   "imagePlane1",
+   "imagePlane2",
+   "imagePlane3",
+   "imagePlane4",
+   "pCylinder19",
+   "pCylinder20",
+   "pCylinder23",
+   "pCylinder24",
+   "pasted__pCylinder23",
+   "pasted__pCylinder23_Case_0",
+   "pasted__pCylinder23_Bullet_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e419c918c8ea4c5fa3be2d9eacb911a5",
+  "name": "Scarlet - Dancing - Silent Hill",
+  "user": "ShaxerTakkuY",
+  "lic": "CC Attribution",
+  "likes": 249,
+  "faces": 17078,
+  "glbMB": 2.5,
+  "tex": 5,
+  "anim": 1,
+  "q": [
+   "scar animated"
+  ],
+  "idx": 44,
+  "clips": [
+   {
+    "n": "mixamo.com",
+    "d": 2.27,
+    "ch": 52
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "mixamorig:LeftArm_09",
+   "mixamorig:LeftForeArm_010",
+   "mixamorig:LeftHand_011",
+   "mixamorig:LeftHandThumb1_012",
+   "mixamorig:LeftHandThumb2_013",
+   "mixamorig:LeftHandThumb3_014",
+   "mixamorig:LeftHandThumb4_015",
+   "mixamorig:LeftHandIndex1_016",
+   "mixamorig:LeftHandIndex2_017",
+   "mixamorig:LeftHandIndex3_018",
+   "mixamorig:LeftHandIndex4_019",
+   "mixamorig:LeftHandMiddle1_020",
+   "mixamorig:LeftHandMiddle2_021",
+   "mixamorig:LeftHandMiddle3_022",
+   "mixamorig:LeftHandMiddle4_023",
+   "mixamorig:LeftHandRing1_024",
+   "mixamorig:LeftHandRing2_025",
+   "mixamorig:LeftHandRing3_026",
+   "mixamorig:LeftHandRing4_027",
+   "mixamorig:LeftHandPinky1_028",
+   "mixamorig:LeftHandPinky2_029",
+   "mixamorig:LeftHandPinky3_030",
+   "mixamorig:LeftHandPinky4_031",
+   "mixamorig:RightArm_033",
+   "mixamorig:RightForeArm_034",
+   "mixamorig:RightHand_035",
+   "mixamorig:RightHandThumb1_036",
+   "mixamorig:RightHandThumb2_037",
+   "mixamorig:RightHandThumb3_038",
+   "mixamorig:RightHandThumb4_039"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "b68e6cc1f2ce462bb0d34275adaa1110",
+  "name": "Cyberpunk Police bot [Animation ready]",
+  "user": "everlastinggrey",
+  "lic": "CC Attribution",
+  "likes": 247,
+  "faces": 30112,
+  "glbMB": 61.2,
+  "tex": 10,
+  "anim": 1,
+  "q": [
+   "shotgun animated"
+  ],
+  "idx": 45
+ },
+ {
+  "cat": "anim",
+  "uid": "cfb76a05bfd84ee38ce6663ee3ee5ecf",
+  "name": "RIFLE | M4A4 Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 241,
+  "faces": 45422,
+  "glbMB": 50.6,
+  "tex": 3,
+  "anim": 79,
+  "q": [
+   "rifle animated"
+  ],
+  "idx": 46
+ },
+ {
+  "cat": "anim",
+  "uid": "c3d3cf425869463a84d650c15e3af0d2",
+  "name": "shotgun animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 240,
+  "faces": 16726,
+  "glbMB": 29.7,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "shotgun animated"
+  ],
+  "idx": 47,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 4.67,
+    "ch": 37
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_023",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armMesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "f676c7f92fb04b6596d60977e7ace040",
+  "name": "Steven Universe: The Space Race",
+  "user": "asideofchidori",
+  "lic": "CC Attribution",
+  "likes": 233,
+  "faces": 118138,
+  "glbMB": 9.4,
+  "tex": 15,
+  "anim": 1,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 48,
+  "clips": [
+   {
+    "n": "Scene Animation",
+    "d": 5,
+    "ch": 50
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "arm left shoulder 1_073",
+   "arm left shoulder 2_074",
+   "arm left elbow_075",
+   "arm left elbow twist_076",
+   "arm left helper_077",
+   "arm left wrist_078",
+   "arm left finger 5a_079",
+   "arm left finger 5b_080",
+   "arm left finger 5c_081",
+   "arm left finger 2a_082",
+   "arm left finger 2b_083",
+   "arm left finger 2c_084",
+   "arm left finger 3a_085",
+   "arm left finger 3b_086",
+   "arm left finger 3c_087",
+   "arm left finger 4a_088",
+   "arm left finger 4b_089",
+   "arm left finger 4c_090",
+   "arm left finger 1a_091",
+   "arm left finger 1b_092",
+   "arm left finger 1c_093",
+   "arm right shoulder 1_094",
+   "arm right shoulder 2_095",
+   "arm right elbow_096",
+   "arm right elbow twist_097",
+   "arm right helper_098",
+   "arm right wrist_099",
+   "arm right finger 2a_0100",
+   "arm right finger 2b_0101",
+   "arm right finger 2c_0102"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "226237e0f49c4f69a9fc5a78df6a236c",
+  "name": "shotgun animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 232,
+  "faces": 22570,
+  "glbMB": 22.3,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "shotgun animated"
+  ],
+  "idx": 49,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 6,
+    "ch": 39
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "642643c436914386b7f4c662246a9cd9",
+  "name": "flamethrower Animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 224,
+  "faces": 20716,
+  "glbMB": 21.3,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "flamethrower animated"
+  ],
+  "idx": 50,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 6.5,
+    "ch": 43
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e0bbe625b9504ed59db273c310e1cce7",
+  "name": "AnimatedPistol",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 223,
+  "faces": 25216,
+  "glbMB": 18.4,
+  "tex": 9,
+  "anim": 4,
+  "q": [
+   "pistol reload",
+   "pistol animated"
+  ],
+  "idx": 51,
+  "clips": [
+   {
+    "n": "Armature|Take",
+    "d": 0.33,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Shoot",
+    "d": 0.33,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Reload",
+    "d": 3.67,
+    "ch": 58
+   },
+   {
+    "n": "Armature|Hide",
+    "d": 0.47,
+    "ch": 55
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "hand_IK_L.L_05",
+   "hand_IK_L.L_end_066",
+   "upperarm_L.L_08",
+   "lowerarm_L.L_09",
+   "hand_L.L_010",
+   "twist_arm_1_L.L_029",
+   "twist_arm_1_L.L_end_072",
+   "twist_arm_3_L.L_030",
+   "twist_arm_3_L.L_end_073",
+   "twist_arm_2_L.L_031",
+   "twist_arm_2_L.L_end_074",
+   "upperarm_L.R_033",
+   "lowerarm_L.R_034",
+   "hand_L.R_035",
+   "twist_arm_1_L.R_055",
+   "twist_arm_1_L.R_end_080",
+   "twist_arm_3_L.R_056",
+   "twist_arm_3_L.R_end_081",
+   "twist_arm_2_L.R_057",
+   "twist_arm_2_L.R_end_082",
+   "hand_IK_L.R_059",
+   "hand_IK_L.R_end_084",
+   "Mag_062",
+   "Mag_end_087",
+   "Cylinder.001"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e77e2cd81dc048b998fd4652da644eb0",
+  "name": "fps smg9 animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 218,
+  "faces": 22168,
+  "glbMB": 22.1,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "smg animated"
+  ],
+  "idx": 52,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 7.37,
+    "ch": 39
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "bolt",
+   "bolt_smg9_0",
+   "mag",
+   "mag_smg9_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "ffff93713abe49fbbe62eba3eea2b287",
+  "name": "PISTOL | Desert Eagle Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 216,
+  "faces": 18269,
+  "glbMB": 44.4,
+  "tex": 3,
+  "anim": 52,
+  "q": [
+   "revolver animated",
+   "pistol animated"
+  ],
+  "idx": 53
+ },
+ {
+  "cat": "anim",
+  "uid": "0313ab1888994c14abeaf444d7af3217",
+  "name": "Beretta Pistol FPS ANIMATION",
+  "user": "Alexander_Ovelar",
+  "lic": "CC Attribution",
+  "likes": 216,
+  "faces": 17875,
+  "glbMB": 52.6,
+  "tex": 5,
+  "anim": 1,
+  "q": [
+   "pistol reload"
+  ],
+  "idx": 54
+ },
+ {
+  "cat": "anim",
+  "uid": "4fdba3983d8b4039b5110e7d65df67a7",
+  "name": "RIFLE | AWP (Black Version) Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 215,
+  "faces": 39769,
+  "glbMB": 43.4,
+  "tex": 3,
+  "anim": 66,
+  "q": [
+   "sniper rifle animated",
+   "rifle animated"
+  ],
+  "idx": 55
+ },
+ {
+  "cat": "anim",
+  "uid": "3ab8ed35c31c43aea8ccb971110b218a",
+  "name": "Turret Gun Flash - Animated",
+  "user": "berkgedik",
+  "lic": "CC Attribution",
+  "likes": 209,
+  "faces": 3592,
+  "glbMB": 30.2,
+  "tex": 5,
+  "anim": 1,
+  "q": [
+   "machine gun animated",
+   "smg animated",
+   "rifle animated"
+  ],
+  "idx": 56
+ },
+ {
+  "cat": "anim",
+  "uid": "415cd71f76c24d1b914f367ba9d5fcf4",
+  "name": "Animated Pistol",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 207,
+  "faces": 21122,
+  "glbMB": 16.9,
+  "tex": 8,
+  "anim": 4,
+  "q": [
+   "pistol reload",
+   "pistol animated"
+  ],
+  "idx": 57,
+  "clips": [
+   {
+    "n": "Akito Rig|Idle",
+    "d": 3.33,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Reload",
+    "d": 3.33,
+    "ch": 74
+   },
+   {
+    "n": "Akito Rig|Shoot",
+    "d": 0.67,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Take",
+    "d": 0.83,
+    "ch": 72
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Upperarm.R_00",
+   "Forearm.R_01",
+   "Hand.R_06",
+   "Fk Arm.R_033",
+   "Fk Arm.R_end_093",
+   "Ik Hand.R_034",
+   "Ik Hand.R_end_094",
+   "Upperarm.L_040",
+   "Forearm.L_041",
+   "Hand.L_045",
+   "Fk Arm.L_072",
+   "Fk Arm.L_end_0112",
+   "Ik Hand.L_074",
+   "Ik Hand.L_end_0114",
+   "Mag_078",
+   "Mag_end_0118",
+   "GhostWire Akito Hands",
+   "Cylinder.057_Material.001_0",
+   "Cylinder.058_Material.001_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "a34b6d0ddc774744bc3567d6afc0878f",
+  "name": "revolver animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 205,
+  "faces": 20416,
+  "glbMB": 24.3,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "revolver animated"
+  ],
+  "idx": 58,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 10.67,
+    "ch": 41
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_00",
+   "R_arm_024",
+   "cylinder",
+   "cylinder_revolver_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armmesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "6b2244ba66274c71abdd194d0b04f731",
+  "name": "RIFLE | AK-47 Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 198,
+  "faces": 26133,
+  "glbMB": 51.3,
+  "tex": 3,
+  "anim": 53,
+  "q": [
+   "rifle animated"
+  ],
+  "idx": 59
+ },
+ {
+  "cat": "anim",
+  "uid": "55e18a2851ba4a23a207015decdbe260",
+  "name": "Rifle Animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 196,
+  "faces": 14696,
+  "glbMB": 28.3,
+  "tex": 9,
+  "anim": 1,
+  "q": [
+   "rifle reload"
+  ],
+  "idx": 60,
+  "clips": [
+   {
+    "n": "allanimationsloop",
+    "d": 5.5,
+    "ch": 31
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_024",
+   "bolt",
+   "bolt_rifle_0",
+   "clip",
+   "clip_rifle_0",
+   "shell",
+   "shell_rifle_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "handlow"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "19278d5f4a334f4abf320bc303ff9be1",
+  "name": "Animated MP5",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 194,
+  "faces": 31239,
+  "glbMB": 12.8,
+  "tex": 5,
+  "anim": 3,
+  "q": [
+   "mp5 reload",
+   "mp5 animated",
+   "mp7 animated",
+   "smg reload",
+   "smg animated"
+  ],
+  "idx": 61,
+  "clips": [
+   {
+    "n": "Armature|Reload",
+    "d": 3.6,
+    "ch": 71
+   },
+   {
+    "n": "Armature|Shoot",
+    "d": 0.4,
+    "ch": 71
+   },
+   {
+    "n": "Armature|Take",
+    "d": 0.8,
+    "ch": 71
+   }
+  ],
+  "nClips": 3,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "UpperArm.R_02",
+   "LowerArm.R_03",
+   "Hand.R_04",
+   "UpperArm_Controller.R_033",
+   "UpperArm_Controller.R_end_090",
+   "UpperArm.L_034",
+   "LowerArm.L_035",
+   "Hand.L_036",
+   "UpperArm_Controller.L_065",
+   "UpperArm_Controller.L_end_0102",
+   "Mag_077",
+   "Mag_end_0112",
+   "DMC5_Nero_ArmR",
+   "Shape_Arm_L",
+   "Shape_Arm_R"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "9550b93d28354568adceb360981caa1b",
+  "name": "Free Animated Low Poly Cartoon Skeleton",
+  "user": "overactiongamestudio",
+  "lic": "CC Attribution",
+  "likes": 193,
+  "faces": 6558,
+  "glbMB": 0.6,
+  "tex": 1,
+  "anim": 4,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 62,
+  "clips": [
+   {
+    "n": "skeleton-skeleton|idle",
+    "d": 1,
+    "ch": 18
+   },
+   {
+    "n": "skeleton-skeleton|attack",
+    "d": 1,
+    "ch": 25
+   },
+   {
+    "n": "skeleton-skeleton|run",
+    "d": 1,
+    "ch": 28
+   },
+   {
+    "n": "skeleton-skeleton|spawn",
+    "d": 1.5,
+    "ch": 29
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "upperarm.L_05",
+   "lowerarm.L_06",
+   "hand.L_07",
+   "upperarm.R_011",
+   "lowerarm.R_012",
+   "hand.R_013",
+   "arm.ik.L_019",
+   "arm.ik.L_end_038",
+   "arm.ik.R_020",
+   "arm.ik.R_end_039"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "2b369cacbd3a4d19b39353f6cf60b8a9",
+  "name": "Stylized Wolf",
+  "user": "ESOOOO",
+  "lic": "CC Attribution",
+  "likes": 190,
+  "faces": 7928,
+  "glbMB": 2.2,
+  "tex": 2,
+  "anim": 2,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 63,
+  "clips": [
+   {
+    "n": "metarig|Idle",
+    "d": 1.63,
+    "ch": 41
+   },
+   {
+    "n": "metarig|Idle_2",
+    "d": 4.21,
+    "ch": 43
+   }
+  ],
+  "nClips": 2,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "611a30cdda4f4c3ab5663b2afe331707",
+  "name": "Stylized Air Fighters (Animated)",
+  "user": "misiek13",
+  "lic": "CC Attribution",
+  "likes": 188,
+  "faces": 892856,
+  "glbMB": 79.5,
+  "tex": 17,
+  "anim": 1,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 64
+ },
+ {
+  "cat": "anim",
+  "uid": "3aac9057f3d34959910cf7d725438565",
+  "name": "Small Glytchbug",
+  "user": "pinguinoconpulgares",
+  "lic": "CC Attribution",
+  "likes": 185,
+  "faces": 826,
+  "glbMB": 0.7,
+  "tex": 1,
+  "anim": 2,
+  "q": [
+   "machine gun animated"
+  ],
+  "idx": 65,
+  "clips": [
+   {
+    "n": "SMALL BUGG IDLE",
+    "d": 2.46,
+    "ch": 25
+   },
+   {
+    "n": "SMALL BUG BONESAction",
+    "d": 1.21,
+    "ch": 25
+   }
+  ],
+  "nClips": 2,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "abccdd11ebc944249e98ec47e01c3d23",
+  "name": "Sci-Fi Assault Rifle (Fusion Core)",
+  "user": "masterjett16",
+  "lic": "CC Attribution",
+  "likes": 185,
+  "faces": 155981,
+  "glbMB": 41.2,
+  "tex": 59,
+  "anim": 1,
+  "q": [
+   "rifle reload"
+  ],
+  "idx": 66
+ },
+ {
+  "cat": "anim",
+  "uid": "b6b5c68faeca4b3596a187f55322e0d3",
+  "name": "HK-47 Pistol (version 1)",
+  "user": "soujagah",
+  "lic": "CC Attribution",
+  "likes": 183,
+  "faces": 4955,
+  "glbMB": 25.6,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 67,
+  "clips": [
+   {
+    "n": "Animation",
+    "d": 3.33,
+    "ch": 8
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 9,
+  "nodes": [
+   "Magazine"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e048ba220f9e49c29a3e808cddc22a0a",
+  "name": "Animated Shotgun",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 178,
+  "faces": 28596,
+  "glbMB": 22.3,
+  "tex": 11,
+  "anim": 7,
+  "q": [
+   "shotgun reload",
+   "shotgun animated"
+  ],
+  "idx": 68,
+  "clips": [
+   {
+    "n": "Armature|Take",
+    "d": 0.63,
+    "ch": 55
+   },
+   {
+    "n": "Armature|Watch",
+    "d": 2.5,
+    "ch": 58
+   },
+   {
+    "n": "Armature|Shoot",
+    "d": 1.04,
+    "ch": 58
+   },
+   {
+    "n": "Armature|ReloadStart",
+    "d": 0.63,
+    "ch": 56
+   },
+   {
+    "n": "Armature|Reload",
+    "d": 0.71,
+    "ch": 56
+   },
+   {
+    "n": "Armature|ReloadEnd",
+    "d": 0.71,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Hide",
+    "d": 0.63,
+    "ch": 56
+   }
+  ],
+  "nClips": 7,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "hand_IK_L.L_05",
+   "hand_IK_L.L_end_066",
+   "upperarm_L.L_08",
+   "lowerarm_L.L_09",
+   "hand_L.L_010",
+   "twist_arm_1_L.L_029",
+   "twist_arm_1_L.L_end_072",
+   "twist_arm_3_L.L_030",
+   "twist_arm_3_L.L_end_073",
+   "twist_arm_2_L.L_031",
+   "twist_arm_2_L.L_end_074",
+   "upperarm_L.R_033",
+   "lowerarm_L.R_034",
+   "hand_L.R_035",
+   "twist_arm_1_L.R_055",
+   "twist_arm_1_L.R_end_080",
+   "twist_arm_3_L.R_056",
+   "twist_arm_3_L.R_end_081",
+   "twist_arm_2_L.R_057",
+   "twist_arm_2_L.R_end_082",
+   "hand_IK_L.R_059",
+   "hand_IK_L.R_end_084",
+   "Shell_062",
+   "Shell_end_087",
+   "Cylinder"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "dd4e4e0c1a0a428882b96bf4117ec0e1",
+  "name": "Wooden Fantasy Portal - Low Poly Cartoon Style",
+  "user": "cjmitchell",
+  "lic": "CC Attribution",
+  "likes": 169,
+  "faces": 99145,
+  "glbMB": 58.3,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 69
+ },
+ {
+  "cat": "anim",
+  "uid": "afd0c02ccc1847e2a787917dad5ba260",
+  "name": "SCAR",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 165,
+  "faces": 48533,
+  "glbMB": 18.6,
+  "tex": 9,
+  "anim": 7,
+  "q": [
+   "scar reload"
+  ],
+  "idx": 70,
+  "clips": [
+   {
+    "n": "Armature|Take",
+    "d": 0.83,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Idle",
+    "d": 0,
+    "ch": 19
+   },
+   {
+    "n": "Armature|Shoot",
+    "d": 0.42,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Reload",
+    "d": 4.58,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Walk",
+    "d": 2.83,
+    "ch": 57
+   },
+   {
+    "n": "Armature|Run",
+    "d": 2.83,
+    "ch": 56
+   },
+   {
+    "n": "Armature|Hide",
+    "d": 0.83,
+    "ch": 57
+   }
+  ],
+  "nClips": 7,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Armature",
+   "hand_IK_L.L_05",
+   "hand_IK_L.L_end_066",
+   "upperarm_L.L_08",
+   "lowerarm_L.L_09",
+   "hand_L.L_010",
+   "twist_arm_1_L.L_029",
+   "twist_arm_1_L.L_end_072",
+   "twist_arm_3_L.L_030",
+   "twist_arm_3_L.L_end_073",
+   "twist_arm_2_L.L_031",
+   "twist_arm_2_L.L_end_074",
+   "upperarm_L.R_033",
+   "lowerarm_L.R_034",
+   "hand_L.R_035",
+   "twist_arm_1_L.R_055",
+   "twist_arm_1_L.R_end_080",
+   "twist_arm_3_L.R_056",
+   "twist_arm_3_L.R_end_081",
+   "twist_arm_2_L.R_057",
+   "twist_arm_2_L.R_end_082",
+   "hand_IK_L.R_059",
+   "hand_IK_L.R_end_084",
+   "Mag_062",
+   "Mag_end_087"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "16a51fb94d014102b61a20fafd15f18d",
+  "name": "Saiga-9mm FPS Animation",
+  "user": "Alexander_Ovelar",
+  "lic": "CC Attribution",
+  "likes": 164,
+  "faces": 31046,
+  "glbMB": 67.1,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "saiga 12 reload"
+  ],
+  "idx": 71
+ },
+ {
+  "cat": "anim",
+  "uid": "d39a0dee0f054c21b6751f7821aa7a8e",
+  "name": "3DRT - Fantasy Warrior",
+  "user": "3DRT.com",
+  "lic": "CC Attribution",
+  "likes": 163,
+  "faces": 2504,
+  "glbMB": 3.4,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 72,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 33.37,
+    "ch": 47
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Bip01 L UpperArm_02",
+   "Bip01 L Forearm_03",
+   "Bip01 L Hand_04",
+   "Bip01 L Hand_04_0",
+   "Bip01 R UpperArm_020",
+   "Bip01 R Forearm_021",
+   "Bip01 R Hand_022",
+   "Bip01 R Hand_022_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "cbe1e14b09094a09b8b59deca84e2922",
+  "name": "pistol animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 163,
+  "faces": 14257,
+  "glbMB": 23.8,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 73,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 7.13,
+    "ch": 38
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_023",
+   "clip",
+   "clip_pistol1_0",
+   "bolt",
+   "bolt_pistol1_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armMesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "47e36fe71fd942a68eccfba2b2865f87",
+  "name": "Pelter - Artillery Mech",
+  "user": "Lagst",
+  "lic": "Free Standard",
+  "likes": 159,
+  "faces": 11508,
+  "glbMB": 75.9,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "machine gun animated"
+  ],
+  "idx": 74
+ },
+ {
+  "cat": "anim",
+  "uid": "5e0c452b1e2e4d7c9ea80638a94afaac",
+  "name": "PISTOL | USP-S Weapon Model (CS2)",
+  "user": "kill6lucius",
+  "lic": "CC Attribution",
+  "likes": 156,
+  "faces": 18918,
+  "glbMB": 41.5,
+  "tex": 3,
+  "anim": 26,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 75
+ },
+ {
+  "cat": "anim",
+  "uid": "0e083ec8b51f476080ad0d8827d96fca",
+  "name": "Halo - Battle Rifle",
+  "user": "Glitch5970",
+  "lic": "CC Attribution",
+  "likes": 150,
+  "faces": 16208,
+  "glbMB": 35.2,
+  "tex": 13,
+  "anim": 1,
+  "q": [
+   "rifle reload"
+  ],
+  "idx": 76
+ },
+ {
+  "cat": "anim",
+  "uid": "5e64d6245bba4a819b9fef578c34b3fe",
+  "name": "Animated Scar",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 145,
+  "faces": 27321,
+  "glbMB": 16.1,
+  "tex": 4,
+  "anim": 4,
+  "q": [
+   "scar reload"
+  ],
+  "idx": 77,
+  "clips": [
+   {
+    "n": "Akito Rig|Idle",
+    "d": 2.08,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Reload",
+    "d": 4.33,
+    "ch": 74
+   },
+   {
+    "n": "Akito Rig|Shoot",
+    "d": 0.42,
+    "ch": 73
+   },
+   {
+    "n": "Akito Rig|Take",
+    "d": 0.63,
+    "ch": 72
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Upperarm.R_00",
+   "Forearm.R_01",
+   "Hand.R_06",
+   "Fk Arm.R_033",
+   "Fk Arm.R_end_093",
+   "Ik Hand.R_034",
+   "Ik Hand.R_end_094",
+   "Upperarm.L_040",
+   "Forearm.L_041",
+   "Hand.L_045",
+   "Fk Arm.L_072",
+   "Fk Arm.L_end_0112",
+   "Ik Hand.L_074",
+   "Ik Hand.L_end_0114",
+   "Mag_077",
+   "Mag_end_0117",
+   "GhostWire Akito Hands",
+   "mag",
+   "Cylinder.057_Material.001_0",
+   "Cylinder.058_Material.001_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "c24e049dccfe4a1d837b1b0ae1461636",
+  "name": "Shotgun animation set",
+  "user": "dan741vlasov",
+  "lic": "CC Attribution",
+  "likes": 142,
+  "faces": 10843,
+  "glbMB": 1.4,
+  "tex": 0,
+  "anim": 6,
+  "q": [
+   "shotgun reload"
+  ],
+  "idx": 78,
+  "clips": [
+   {
+    "n": "Reload",
+    "d": 3.25,
+    "ch": 48
+   },
+   {
+    "n": "Walk",
+    "d": 1.75,
+    "ch": 48
+   },
+   {
+    "n": "Run",
+    "d": 2.33,
+    "ch": 48
+   },
+   {
+    "n": "Equip",
+    "d": 1.03,
+    "ch": 48
+   },
+   {
+    "n": "Shoot",
+    "d": 0.33,
+    "ch": 48
+   },
+   {
+    "n": "Unequip",
+    "d": 1.08,
+    "ch": 48
+   }
+  ],
+  "nClips": 6,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "l_upperarm_01",
+   "l_forearm_02",
+   "l_arm_foretwist_020",
+   "l_arm_foretwist_end_059",
+   "r_upperarm_026",
+   "r_forearm_027",
+   "r_arm_foretwist_00",
+   "r_arm_foretwist_end_070",
+   "r_arm_2_foretwist_044",
+   "r_arm_2_foretwist_end_071"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "9c05037d7d114ff28a82d8a83003b2bd",
+  "name": "HK 416 A7 FPS ANIMATION",
+  "user": "Alexander_Ovelar",
+  "lic": "CC Attribution",
+  "likes": 141,
+  "faces": 36220,
+  "glbMB": 68.7,
+  "tex": 8,
+  "anim": 1,
+  "q": [
+   "rifle reload"
+  ],
+  "idx": 79
+ },
+ {
+  "cat": "anim",
+  "uid": "c3fbde75977e421bb78e0e7c7fd7a0a3",
+  "name": "Low poly Character animated - Elf guardian",
+  "user": "Karthiknaidu97",
+  "lic": "CC Attribution",
+  "likes": 140,
+  "faces": 27820,
+  "glbMB": 9.6,
+  "tex": 9,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 80,
+  "clips": [
+   {
+    "n": "forestguardianlowpoly_textured_idle|Armature|mixamo.com|Laye",
+    "d": 10.17,
+    "ch": 65
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "mixamorig:LeftArm_09",
+   "mixamorig:LeftForeArm_010",
+   "mixamorig:LeftHand_011",
+   "mixamorig:LeftHandThumb1_012",
+   "mixamorig:LeftHandThumb2_013",
+   "mixamorig:LeftHandThumb3_014",
+   "mixamorig:LeftHandThumb4_015",
+   "mixamorig:LeftHandThumb4_end_066",
+   "mixamorig:LeftHandIndex1_016",
+   "mixamorig:LeftHandIndex2_017",
+   "mixamorig:LeftHandIndex3_018",
+   "mixamorig:LeftHandIndex4_019",
+   "mixamorig:LeftHandIndex4_end_067",
+   "mixamorig:LeftHandMiddle1_020",
+   "mixamorig:LeftHandMiddle2_021",
+   "mixamorig:LeftHandMiddle3_022",
+   "mixamorig:LeftHandMiddle4_023",
+   "mixamorig:LeftHandMiddle4_end_068",
+   "mixamorig:LeftHandRing1_024",
+   "mixamorig:LeftHandRing2_025",
+   "mixamorig:LeftHandRing3_026",
+   "mixamorig:LeftHandRing4_027",
+   "mixamorig:LeftHandRing4_end_069",
+   "mixamorig:LeftHandPinky1_028",
+   "mixamorig:LeftHandPinky2_029",
+   "mixamorig:LeftHandPinky3_030",
+   "mixamorig:LeftHandPinky4_031",
+   "mixamorig:LeftHandPinky4_end_070",
+   "mixamorig:RightArm_033",
+   "mixamorig:RightForeArm_034"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "6f1c4ddea5954dd2babeacab341e1c4c",
+  "name": "AnimatedPistol",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 139,
+  "faces": 12207,
+  "glbMB": 14.9,
+  "tex": 4,
+  "anim": 4,
+  "q": [
+   "pistol reload"
+  ],
+  "idx": 81,
+  "clips": [
+   {
+    "n": "Akito Rig|Idle",
+    "d": 2.08,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Reload",
+    "d": 4.58,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Shoot",
+    "d": 0.63,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Take",
+    "d": 0.63,
+    "ch": 72
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Upperarm.R_00",
+   "Forearm.R_01",
+   "Hand.R_06",
+   "Fk Arm.R_033",
+   "Fk Arm.R_end_093",
+   "Ik Hand.R_034",
+   "Ik Hand.R_end_094",
+   "Upperarm.L_040",
+   "Forearm.L_041",
+   "Hand.L_045",
+   "Fk Arm.L_072",
+   "Fk Arm.L_end_0112",
+   "Ik Hand.L_074",
+   "Ik Hand.L_end_0114",
+   "Slide_077",
+   "Slide_end_0117",
+   "Mag_078",
+   "Mag_end_0118",
+   "GhostWire Akito Hands",
+   "slide",
+   "Cylinder.057_Material.001_0",
+   "Cylinder.058_Material.001_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "c381802c29de4d2ba63fddb9821fed95",
+  "name": "Free Animated Low Poly Cartoon Chest Kit",
+  "user": "overactiongamestudio",
+  "lic": "Free Standard",
+  "likes": 135,
+  "faces": 2988,
+  "glbMB": 0.4,
+  "tex": 1,
+  "anim": 6,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 82,
+  "clips": [
+   {
+    "n": "GoldenChest|CloseChest",
+    "d": 0.46,
+    "ch": 1
+   },
+   {
+    "n": "GoldenChest|OpenChest",
+    "d": 0.46,
+    "ch": 1
+   },
+   {
+    "n": "SilverChest[|CloseChest",
+    "d": 0.46,
+    "ch": 1
+   },
+   {
+    "n": "SilverChest[|OpenChest",
+    "d": 0.46,
+    "ch": 1
+   },
+   {
+    "n": "WoodenChest|CloseChest",
+    "d": 0.46,
+    "ch": 1
+   },
+   {
+    "n": "WoodenChest|OpenChest",
+    "d": 0.46,
+    "ch": 1
+   }
+  ],
+  "nClips": 6,
+  "arm": false,
+  "skins": 3,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "b0dbf778b81e4afba4edf11336e2a099",
+  "name": "Animated Engine V8",
+  "user": "meeww",
+  "lic": "CC Attribution",
+  "likes": 131,
+  "faces": 157680,
+  "glbMB": 8.3,
+  "tex": 40,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 83,
+  "clips": [
+   {
+    "n": "Object_0",
+    "d": 10.42,
+    "ch": 93
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "Cylinder_043_4_0",
+   "Cylinder_026_6_0",
+   "Cylinder_025_12_0",
+   "Cylinder_18_0",
+   "Cylinder_042_24_0",
+   "Cylinder_039_34_0",
+   "Cylinder_040_38_0",
+   "Cylinder_038_42_0",
+   "Cylinder_041_56_0",
+   "Cylinder_045_68_0",
+   "Cylinder_016_70_0",
+   "Cylinder_001_72_0",
+   "Cylinder_014_74_0",
+   "Cylinder_028_76_0",
+   "Cylinder_004_78_0",
+   "Cylinder_036_82_0",
+   "Cylinder_035_88_0",
+   "Cylinder_033_102_0",
+   "Cylinder_044_104_0",
+   "Cylinder_034_106_0",
+   "Cylinder_009_124_0",
+   "Cylinder_002_126_0",
+   "Cylinder_013_128_0",
+   "Cylinder_012_130_0",
+   "Cylinder_008_132_0",
+   "Cylinder_003_134_0",
+   "Cylinder_011_136_0",
+   "Cylinder_007_138_0",
+   "Cylinder_006_140_0",
+   "Cylinder_010_142_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "faf517bf83fd4029b4814f28f09881bb",
+  "name": "dual smgs",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 130,
+  "faces": 17424,
+  "glbMB": 31.3,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "smg reload",
+   "smg animated"
+  ],
+  "idx": 84
+ },
+ {
+  "cat": "anim",
+  "uid": "482f72f27d614e9b8de3ac1ad0cbb96e",
+  "name": "smg animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 130,
+  "faces": 15548,
+  "glbMB": 28.3,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "smg animated"
+  ],
+  "idx": 85,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 6.17,
+    "ch": 38
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_023",
+   "bolt",
+   "bolt_smg_0",
+   "clip",
+   "clip_smg_0",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "armMesh"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "b63e34393404494b9463db6111932961",
+  "name": "Micro Uzi",
+  "user": "FFeller",
+  "lic": "CC Attribution",
+  "likes": 128,
+  "faces": 11286,
+  "glbMB": 11.6,
+  "tex": 15,
+  "anim": 1,
+  "q": [
+   "uzi animated",
+   "smg animated"
+  ],
+  "idx": 86,
+  "clips": [
+   {
+    "n": "Scene",
+    "d": 1.25,
+    "ch": 5
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "magazine",
+   "magazine_magazine_0",
+   "slide",
+   "slide_slide_0",
+   "shell",
+   "shell_shell_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e0f83ee6b70d4ce58736cf2fb79c5c45",
+  "name": "Daftcia Punk - Animated",
+  "user": "FatOfTheLand",
+  "lic": "CC Attribution",
+  "likes": 126,
+  "faces": 9978,
+  "glbMB": 34.6,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "smg animated"
+  ],
+  "idx": 87
+ },
+ {
+  "cat": "anim",
+  "uid": "001bec4277414a62bb8ad9b2a1a7abcb",
+  "name": "sawnoffs Animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 125,
+  "faces": 17002,
+  "glbMB": 30,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "shotgun reload",
+   "shotgun animated"
+  ],
+  "idx": 88,
+  "clips": [
+   {
+    "n": "CINEMA_4D_Main",
+    "d": 5,
+    "ch": 45
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_025",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "arms"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "c57b0a289af147c68c4b06d9ef960469",
+  "name": "AK47 Reload Animation - Free Download",
+  "user": "davidfalke",
+  "lic": "CC Attribution",
+  "likes": 124,
+  "faces": 20393,
+  "glbMB": 7.1,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "rifle reload"
+  ],
+  "idx": 89,
+  "clips": [
+   {
+    "n": "Take 001",
+    "d": 4,
+    "ch": 92
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "bn_AK_magRelease_08",
+   "bn_handRoot_r_correct_00",
+   "bn_handRoot_r_014",
+   "bn_handRoot_r2_correct_01",
+   "bn_handRoot_r2_015",
+   "bn_thumb_r_inhand_001_correct_02",
+   "bn_thumb_r_inhand_001_016",
+   "bn_index_inhand_002_correct_060",
+   "bn_index_inhand_002_019",
+   "bn_middle_inhand_003_correct_064",
+   "bn_middle_inhand_003_023",
+   "bn_ring_inhand_002_correct_068",
+   "bn_ring_inhand_002_027",
+   "bn_handRoot_r5_correct_075",
+   "bn_handRoot_r5_035",
+   "bn_handRoot_r2_correct_076",
+   "bn_handRoot_r2_036",
+   "bn_thumb_l_inhand_001_correct_077",
+   "bn_thumb_l_inhand_001_037",
+   "bn_index_inhand_002_correct_079",
+   "bn_index_inhand_002_040",
+   "bn_middle_inhand_003_correct_083",
+   "bn_middle_inhand_003_044",
+   "bn_ring_inhand_002_correct_087",
+   "bn_ring_inhand_002_048",
+   "bn_AK_magazin_055",
+   "bn_AK_magazin1_056",
+   "SM_hand",
+   "pasted__CC_GRP_Hand_r",
+   "pasted__CC_GRP_Hand_r"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "90e6574b25c647b9a05b3c6a97181258",
+  "name": "Flying Synthwave bird",
+  "user": "hans.fredo",
+  "lic": "CC Attribution",
+  "likes": 122,
+  "faces": 1064,
+  "glbMB": 0.3,
+  "tex": 0,
+  "anim": 10,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 90,
+  "clips": [
+   {
+    "n": "Armature.001|Scene|Scene",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.001|Scene|Scene.001",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.002|Scene|Scene",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.002|Scene|Scene.001",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.003|Scene|Scene",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.003|Scene|Scene.001",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.004|Scene|Scene",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature.004|Scene|Scene.001",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature|Scene|Scene",
+    "d": 0.68,
+    "ch": 7
+   },
+   {
+    "n": "Armature|Scene|Scene.001",
+    "d": 0.68,
+    "ch": 7
+   }
+  ],
+  "nClips": 10,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "a648a91fcef2415d869ddfea1f6b1a37",
+  "name": "H3-NT41 WRECKR Battle Mobile G13 17MY2000",
+  "user": "shaz13",
+  "lic": "CC Attribution",
+  "likes": 122,
+  "faces": 153068,
+  "glbMB": 67.9,
+  "tex": 87,
+  "anim": 1,
+  "q": [
+   "machine gun animated"
+  ],
+  "idx": 91
+ },
+ {
+  "cat": "anim",
+  "uid": "e6968ca2b65947b1a48cb4abacd28870",
+  "name": "🏴 Always higher 🏴",
+  "user": "Lambo_SC04",
+  "lic": "CC Attribution",
+  "likes": 121,
+  "faces": 9788,
+  "glbMB": 65.6,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 92
+ },
+ {
+  "cat": "anim",
+  "uid": "c26d7f5aa72f4b01a6da4578caa8f07f",
+  "name": "9mm Pistol | First Person Animations",
+  "user": "1Matzh",
+  "lic": "CC Attribution",
+  "likes": 119,
+  "faces": 29321,
+  "glbMB": 72.9,
+  "tex": 18,
+  "anim": 10,
+  "q": [
+   "pistol reload"
+  ],
+  "idx": 93
+ },
+ {
+  "cat": "anim",
+  "uid": "fd0084763faf4affaf4ef184ad58cde4",
+  "name": "Darkling Ball (animated)",
+  "user": "diegoichinose",
+  "lic": "CC Attribution",
+  "likes": 112,
+  "faces": 284,
+  "glbMB": 0,
+  "tex": 0,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 94,
+  "clips": [
+   {
+    "n": "Armature|ArmatureAction",
+    "d": 1.25,
+    "ch": 3
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "Armature"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "dfb1ea6de9814c3fa949410b86992329",
+  "name": "Flame Thrower Test (animated)",
+  "user": "Ujjwal-Chauhan",
+  "lic": "CC Attribution",
+  "likes": 111,
+  "faces": 2421621,
+  "glbMB": 74.7,
+  "tex": 0,
+  "anim": 1,
+  "q": [
+   "flamethrower animated"
+  ],
+  "idx": 95
+ },
+ {
+  "cat": "anim",
+  "uid": "3cbb368a78814d1e91ec04dd76a32ce9",
+  "name": "Soviet 9mm automatic pistol",
+  "user": "aaadragon",
+  "lic": "CC Attribution",
+  "likes": 111,
+  "faces": 125390,
+  "glbMB": 43.1,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "pistol animated"
+  ],
+  "idx": 96
+ },
+ {
+  "cat": "anim",
+  "uid": "1cfaabe4c0bd4db189d4768ead272e8a",
+  "name": "Animated Rifle",
+  "user": "teenjust500",
+  "lic": "CC Attribution",
+  "likes": 107,
+  "faces": 30250,
+  "glbMB": 16.4,
+  "tex": 4,
+  "anim": 4,
+  "q": [
+   "rifle reload"
+  ],
+  "idx": 97,
+  "clips": [
+   {
+    "n": "Akito Rig|Idle",
+    "d": 2.08,
+    "ch": 71
+   },
+   {
+    "n": "Akito Rig|Reload",
+    "d": 3.96,
+    "ch": 73
+   },
+   {
+    "n": "Akito Rig|Shoot",
+    "d": 0.42,
+    "ch": 72
+   },
+   {
+    "n": "Akito Rig|Take",
+    "d": 0.63,
+    "ch": 71
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "Upperarm.R_00",
+   "Forearm.R_01",
+   "Hand.R_06",
+   "Fk Arm.R_033",
+   "Fk Arm.R_end_092",
+   "Ik Hand.R_034",
+   "Ik Hand.R_end_093",
+   "Upperarm.L_040",
+   "Forearm.L_041",
+   "Hand.L_045",
+   "Fk Arm.L_072",
+   "Fk Arm.L_end_0111",
+   "Ik Hand.L_074",
+   "Ik Hand.L_end_0113",
+   "Mag_077",
+   "Mag_end_0116",
+   "GhostWire Akito Hands",
+   "Cylinder.057_Material.001_0",
+   "Cylinder.058_Material.001_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "56abb403dabc49d9bfa577a5ad103695",
+  "name": "Interactive Chronicles of Acorn trophy",
+  "user": "Rotalice2",
+  "lic": "CC Attribution",
+  "likes": 101,
+  "faces": 1912857,
+  "glbMB": 74.1,
+  "tex": 40,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 98
+ },
+ {
+  "cat": "anim",
+  "uid": "0b0eef627f7b4ca8b425096196213601",
+  "name": "revolver animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 100,
+  "faces": 14996,
+  "glbMB": 29.4,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "revolver animated"
+  ],
+  "idx": 99,
+  "clips": [
+   {
+    "n": "allanims",
+    "d": 11.3,
+    "ch": 44
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "L_arm_01",
+   "R_arm_025",
+   "L_arm_Pole",
+   "R_arm_Pole",
+   "arms"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "fc28816ea7314daaa27df4d7f1be2c5e",
+  "name": "Animated Sky drop",
+  "user": "assetfactory",
+  "lic": "Free Standard",
+  "likes": 99,
+  "faces": 18532,
+  "glbMB": 12.4,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "sks animated"
+  ],
+  "idx": 100,
+  "clips": [
+   {
+    "n": "skydrop_armature|skydrop_action_1",
+    "d": 16.67,
+    "ch": 2
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": [
+   "skydrop_armature"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "93d113fb565e4ccfbf72bfd86a2ead43",
+  "name": "Toad Warrior",
+  "user": "SmugglersStudio",
+  "lic": "CC Attribution",
+  "likes": 98,
+  "faces": 6040,
+  "glbMB": 3.8,
+  "tex": 1,
+  "anim": 5,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 101,
+  "clips": [
+   {
+    "n": "idle",
+    "d": 9.93,
+    "ch": 59
+   },
+   {
+    "n": "look-around",
+    "d": 6.43,
+    "ch": 59
+   },
+   {
+    "n": "run",
+    "d": 0.7,
+    "ch": 59
+   },
+   {
+    "n": "attack",
+    "d": 1.63,
+    "ch": 59
+   },
+   {
+    "n": "jump-attack",
+    "d": 2.03,
+    "ch": 59
+   }
+  ],
+  "nClips": 5,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "arm_stretch.l_010",
+   "arm_twist.l_011",
+   "arm_twist_2.l_012",
+   "forearm_stretch.l_013",
+   "forearm_twist.l_015",
+   "forearm_twist_2.l_016",
+   "hand.l_017",
+   "arm_stretch.r_019",
+   "arm_twist.r_020",
+   "arm_twist_2.r_021",
+   "forearm_stretch.r_022",
+   "forearm_twist.r_024",
+   "forearm_twist_2.r_025",
+   "hand.r_026"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e2815a5bea3a4e3895b3c29a2586e671",
+  "name": "FPS Character Animation Pack Pistol",
+  "user": "DuqueCD7",
+  "lic": "CC Attribution",
+  "likes": 97,
+  "faces": 26484,
+  "glbMB": 53.4,
+  "tex": 11,
+  "anim": 11,
+  "q": [
+   "shotgun animated"
+  ],
+  "idx": 102
+ },
+ {
+  "cat": "anim",
+  "uid": "f5174e499bff4d96b528c891b08c2015",
+  "name": "SNIPER FPS ANIMATION",
+  "user": "Alexander_Ovelar",
+  "lic": "CC Attribution",
+  "likes": 94,
+  "faces": 21840,
+  "glbMB": 57.5,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "sniper rifle reload",
+   "pistol reload",
+   "rifle reload"
+  ],
+  "idx": 103
+ },
+ {
+  "cat": "anim",
+  "uid": "e23cf490057c4f1fb690f9dd480e24cd",
+  "name": "Ghost",
+  "user": "SimberGI",
+  "lic": "CC Attribution",
+  "likes": 92,
+  "faces": 1314,
+  "glbMB": 1.3,
+  "tex": 1,
+  "anim": 1,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 104,
+  "clips": [
+   {
+    "n": "Take 01",
+    "d": 21.88,
+    "ch": 56
+   }
+  ],
+  "nClips": 1,
+  "arm": true,
+  "skins": 2,
+  "nodes": [
+   "Armature",
+   "Armature_rootJoint",
+   "Bone_Armature",
+   "upper_arm.L_metarig",
+   "forearm.L_metarig",
+   "hand.L_metarig",
+   "upper_arm.R_metarig",
+   "forearm.R_metarig",
+   "hand.R_metarig"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "93e5143258aa48b4a20c836177969f34",
+  "name": "Pistol Animations (BLENDER)",
+  "user": "martinezequielgorno",
+  "lic": "CC Attribution",
+  "likes": 91,
+  "faces": 14333,
+  "glbMB": 34,
+  "tex": 17,
+  "anim": 9,
+  "q": [
+   "pistol reload"
+  ],
+  "idx": 105
+ },
+ {
+  "cat": "anim",
+  "uid": "8d2bc3af236c40329233964ac0b19793",
+  "name": "Rodin sci-fi gun",
+  "user": "jungle_jim",
+  "lic": "CC Attribution",
+  "likes": 89,
+  "faces": 39780,
+  "glbMB": 9.9,
+  "tex": 2,
+  "anim": 1,
+  "q": [
+   "revolver animated"
+  ],
+  "idx": 106,
+  "clips": [
+   {
+    "n": "6342664161792_TempMotion",
+    "d": 0,
+    "ch": 2
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 1,
+  "nodes": []
+ },
+ {
+  "cat": "anim",
+  "uid": "04f3b1160fb84c159030bec4e21b3780",
+  "name": "sniper animated",
+  "user": "bumstrum",
+  "lic": "CC Attribution",
+  "likes": 85,
+  "faces": 16902,
+  "glbMB": 30.9,
+  "tex": 7,
+  "anim": 1,
+  "q": [
+   "sniper rifle animated"
+  ],
+  "idx": 107
+ },
+ {
+  "cat": "anim",
+  "uid": "bad9b51d074944d7887c62d3569acf8a",
+  "name": "Cartoon Wood Tank",
+  "user": "Kagelok",
+  "lic": "CC Attribution",
+  "likes": 84,
+  "faces": 28256,
+  "glbMB": 24.1,
+  "tex": 15,
+  "anim": 1,
+  "q": [
+   "machine gun animated"
+  ],
+  "idx": 108,
+  "clips": [
+   {
+    "n": "Take 01",
+    "d": 16.63,
+    "ch": 63
+   }
+  ],
+  "nClips": 1,
+  "arm": false,
+  "skins": 0,
+  "nodes": [
+   "Cylinder.001",
+   "Cylinder.001_0",
+   "Cylinder.004",
+   "Cylinder.004_0",
+   "Cylinder.009",
+   "Cylinder.009_0",
+   "Cylinder.008",
+   "Cylinder.008_0",
+   "Cylinder.006",
+   "Cylinder.006_0",
+   "Cylinder.003",
+   "Cylinder.003_0",
+   "Cylinder.000",
+   "Cylinder.000_0",
+   "Cylinder.002",
+   "Cylinder.002_0"
+  ]
+ },
+ {
+  "cat": "anim",
+  "uid": "e49c999cc7ce4668a7fdeff328ad0b93",
+  "name": "Animated Stylized Character - Rogue Warrior",
+  "user": "Karthiknaidu97",
+  "lic": "CC Attribution",
+  "likes": 82,
+  "faces": 38450,
+  "glbMB": 7,
+  "tex": 5,
+  "anim": 4,
+  "q": [
+   "rpg animated"
+  ],
+  "idx": 109,
+  "clips": [
+   {
+    "n": "Character_animated_warrior|Attack",
+    "d": 3.42,
+    "ch": 65
+   },
+   {
+    "n": "Character_animated_warrior|Idle",
+    "d": 2.38,
+    "ch": 65
+   },
+   {
+    "n": "Character_animated_warrior|Run",
+    "d": 0.92,
+    "ch": 65
+   },
+   {
+    "n": "Character_animated_warrior|Walk",
+    "d": 1.71,
+    "ch": 65
+   }
+  ],
+  "nClips": 4,
+  "arm": true,
+  "skins": 1,
+  "nodes": [
+   "mixamorig:LeftArm_09",
+   "mixamorig:LeftForeArm_010",
+   "mixamorig:LeftHand_011",
+   "mixamorig:LeftHandThumb1_012",
+   "mixamorig:LeftHandThumb2_013",
+   "mixamorig:LeftHandThumb3_014",
+   "mixamorig:LeftHandThumb4_015",
+   "mixamorig:LeftHandThumb4_end_066",
+   "mixamorig:LeftHandIndex1_016",
+   "mixamorig:LeftHandIndex2_017",
+   "mixamorig:LeftHandIndex3_018",
+   "mixamorig:LeftHandIndex4_019",
+   "mixamorig:LeftHandIndex4_end_067",
+   "mixamorig:LeftHandMiddle1_020",
+   "mixamorig:LeftHandMiddle2_021",
+   "mixamorig:LeftHandMiddle3_022",
+   "mixamorig:LeftHandMiddle4_023",
+   "mixamorig:LeftHandMiddle4_end_068",
+   "mixamorig:LeftHandRing1_024",
+   "mixamorig:LeftHandRing2_025",
+   "mixamorig:LeftHandRing3_026",
+   "mixamorig:LeftHandRing4_027",
+   "mixamorig:LeftHandRing4_end_069",
+   "mixamorig:LeftHandPinky1_028",
+   "mixamorig:LeftHandPinky2_029",
+   "mixamorig:LeftHandPinky3_030",
+   "mixamorig:LeftHandPinky4_031",
+   "mixamorig:LeftHandPinky4_end_070",
+   "mixamorig:RightArm_033",
+   "mixamorig:RightForeArm_034"
+  ]
+ },
+ {
+  "cat": "map",
+  "uid": "8568d9d14a994b9cae59499f0dbed21e",
+  "name": "FREE 1975 Porsche 911 (930) Turbo",
+  "user": "lionsharp",
+  "lic": "CC Attribution",
+  "likes": 7343,
+  "faces": 241265,
+  "glbMB": 74.2,
+  "tex": 27,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 0
+ },
+ {
+  "cat": "map",
+  "uid": "30b694d1a4074855a1116a15a0f75731",
+  "name": "Postwar City - Exterior Scene",
+  "user": "aurelien_martel",
+  "lic": "CC Attribution",
+  "likes": 5142,
+  "faces": 114469,
+  "glbMB": 116.1,
+  "tex": 22,
+  "anim": 0,
+  "q": [
+   "city",
+   "post apocalyptic city",
+   "war city"
+  ],
+  "idx": 1
+ },
+ {
+  "cat": "map",
+  "uid": "eb4f6dc9d4e3455ea3435385faf58b60",
+  "name": "Simple grass chunks",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 3788,
+  "faces": 77966,
+  "glbMB": 144.6,
+  "tex": 11,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 2
+ },
+ {
+  "cat": "map",
+  "uid": "2938b8237531482d9750ce2717fbe099",
+  "name": "Lowpoly Animal Skulls - 1",
+  "user": "norgeotloic",
+  "lic": "CC Attribution",
+  "likes": 3395,
+  "faces": 87497,
+  "glbMB": 61.7,
+  "tex": 69,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 3
+ },
+ {
+  "cat": "map",
+  "uid": "e215b6fd60ca48ddabaa77373f35176c",
+  "name": "TEREM",
+  "user": "uvnik",
+  "lic": "CC Attribution",
+  "likes": 3156,
+  "faces": 132174,
+  "glbMB": 13.2,
+  "tex": 6,
+  "anim": 1,
+  "q": [
+   "chernobyl"
+  ],
+  "idx": 4
+ },
+ {
+  "cat": "map",
+  "uid": "1f50f0d6ec5a493d8e91d7db1106b324",
+  "name": "City",
+  "user": "jeandiz",
+  "lic": "CC Attribution",
+  "likes": 3104,
+  "faces": 80408,
+  "glbMB": 103.3,
+  "tex": 12,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "modular city",
+   "city block",
+   "city environment",
+   "urban environment",
+   "soviet city"
+  ],
+  "idx": 5
+ },
+ {
+  "cat": "map",
+  "uid": "6a0e3b97a8a54f2a909d351322916293",
+  "name": "Neighbourhood City Modular lowpoly",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 2744,
+  "faces": 415317,
+  "glbMB": 84.4,
+  "tex": 60,
+  "anim": 0,
+  "q": [
+   "city",
+   "modular city",
+   "city environment",
+   "neighborhood"
+  ],
+  "idx": 6
+ },
+ {
+  "cat": "map",
+  "uid": "32b8b82bb1e9489c993799c91967a916",
+  "name": "City Props Collection volume 1",
+  "user": "TampaJoey",
+  "lic": "Free Standard",
+  "likes": 2449,
+  "faces": 70831,
+  "glbMB": 53.6,
+  "tex": 90,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "game ready city",
+   "street map"
+  ],
+  "idx": 7
+ },
+ {
+  "cat": "map",
+  "uid": "31c1ede1fcbd49c7af85825905446ec5",
+  "name": "Full Gameready City Buildings IV [HongKong]",
+  "user": "abhayexe",
+  "lic": "Free Standard",
+  "likes": 1976,
+  "faces": 369465,
+  "glbMB": 87.2,
+  "tex": 49,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "modular city",
+   "post apocalyptic city",
+   "street scene",
+   "city environment",
+   "urban environment",
+   "game ready city",
+   "city level"
+  ],
+  "idx": 8
+ },
+ {
+  "cat": "map",
+  "uid": "c80dba249d9547cbb48d00828d23cfa7",
+  "name": "Modern City Block",
+  "user": "akselmot",
+  "lic": "Free Standard",
+  "likes": 1951,
+  "faces": 61244,
+  "glbMB": 25.3,
+  "tex": 21,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "city block",
+   "town street",
+   "street scene",
+   "city environment",
+   "urban environment",
+   "game ready city"
+  ],
+  "idx": 9
+ },
+ {
+  "cat": "map",
+  "uid": "f668f36f01d44a6cae4b6bfa2f9b3021",
+  "name": "[FIXED] New York, Highway Interstate 95",
+  "user": "99.Miles",
+  "lic": "Free Standard",
+  "likes": 1929,
+  "faces": 112031,
+  "glbMB": 122.3,
+  "tex": 64,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "street scene",
+   "city environment",
+   "urban environment",
+   "city level",
+   "street map"
+  ],
+  "idx": 10
+ },
+ {
+  "cat": "map",
+  "uid": "200fc33b8a2b4da98e71590feeb255a8",
+  "name": "Stylized Little Japanese Town Street",
+  "user": "misiek13",
+  "lic": "CC Attribution",
+  "likes": 1855,
+  "faces": 234744,
+  "glbMB": 86.1,
+  "tex": 27,
+  "anim": 0,
+  "q": [
+   "town street"
+  ],
+  "idx": 11
+ },
+ {
+  "cat": "map",
+  "uid": "hliAt7xc6YU2XjXh5G4lzmQwFmR",
+  "name": "Future Car",
+  "user": "dennish2010",
+  "lic": "CC Attribution",
+  "likes": 1759,
+  "faces": 130636,
+  "glbMB": 48,
+  "tex": 6,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street"
+  ],
+  "idx": 12
+ },
+ {
+  "cat": "map",
+  "uid": "2c02d343100f4e129f6d26ebdae128e3",
+  "name": "Beautiful city",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 1603,
+  "faces": 190864,
+  "glbMB": 43.4,
+  "tex": 21,
+  "anim": 0,
+  "q": [
+   "city",
+   "game ready city"
+  ],
+  "idx": 13
+ },
+ {
+  "cat": "map",
+  "uid": "db883b9fd31f438e94abd3cb8cb3ead5",
+  "name": "Star Wars inspired low poly buildings",
+  "user": "ondrasaur",
+  "lic": "CC Attribution",
+  "likes": 1560,
+  "faces": 68642,
+  "glbMB": 4.4,
+  "tex": 1,
+  "anim": 0,
+  "q": [
+   "city",
+   "city environment"
+  ],
+  "idx": 14
+ },
+ {
+  "cat": "map",
+  "uid": "dd400ed693cf416e940c5b8e3107205e",
+  "name": "Old Residential Building [4k]",
+  "user": "andrej.grave",
+  "lic": "CC Attribution",
+  "likes": 1506,
+  "faces": 276689,
+  "glbMB": 137.4,
+  "tex": 15,
+  "anim": 0,
+  "q": [
+   "city",
+   "post apocalyptic city",
+   "game ready city",
+   "soviet city"
+  ],
+  "idx": 15
+ },
+ {
+  "cat": "map",
+  "uid": "ff13d8c9407f4796886a689a758dc862",
+  "name": "[FREE] London, Kinnaird House",
+  "user": "99.Miles",
+  "lic": "CC Attribution",
+  "likes": 1462,
+  "faces": 53853,
+  "glbMB": 85.1,
+  "tex": 11,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "city environment",
+   "urban environment"
+  ],
+  "idx": 16
+ },
+ {
+  "cat": "map",
+  "uid": "7378e7fb9c914c39880d9913a6f4e1d6",
+  "name": "Downtown Buildings Set - Low Poly model",
+  "user": "DanielZhabotinsky",
+  "lic": "CC Attribution",
+  "likes": 1457,
+  "faces": 45584,
+  "glbMB": 31.4,
+  "tex": 44,
+  "anim": 0,
+  "q": [
+   "city",
+   "downtown",
+   "city environment",
+   "urban environment"
+  ],
+  "idx": 17
+ },
+ {
+  "cat": "map",
+  "uid": "2e358ed084524a8f963c146a19637815",
+  "name": "city",
+  "user": "mortalityrexotable",
+  "lic": "CC Attribution",
+  "likes": 1453,
+  "faces": 207499,
+  "glbMB": 23.6,
+  "tex": 100,
+  "anim": 0,
+  "q": [
+   "city"
+  ],
+  "idx": 18
+ },
+ {
+  "cat": "map",
+  "uid": "493a69b451284ff88346c7b3e4e1b5a7",
+  "name": "street city (7) for games FREE",
+  "user": "dasy444",
+  "lic": "Free Standard",
+  "likes": 1444,
+  "faces": 93172,
+  "glbMB": 17.7,
+  "tex": 12,
+  "anim": 0,
+  "q": [
+   "city",
+   "city street",
+   "street scene",
+   "soviet city",
+   "european street"
+  ],
+  "idx": 19
+ },
+ {
+  "cat": "map",
+  "uid": "04dc9402b74d43ef86c4795311c0e4bb",
+  "name": "Tanabata evening - Kyoto inspired city scene",
+  "user": "mathiastossens",
+  "lic": "CC Attribution",
+  "likes": 1396,
+  "faces": 177012,
+  "glbMB": 82.9,
+  "tex": 66,
+  "anim": 0,
+  "q": [
+   "city"
+  ],
+  "idx": 20
+ },
+ {
+  "cat": "map",
+  "uid": "cf337d8398274b23acdb1d10c72924f4",
+  "name": "Hong Kong Monster building Modular Low Poly LOD",
+  "user": "abhayexe",
+  "lic": "Free Standard",
+  "likes": 1337,
+  "faces": 253351,
+  "glbMB": 31,
+  "tex": 14,
+  "anim": 0,
+  "q": [
+   "modular city"
+  ],
+  "idx": 21
+ },
+ {
+  "cat": "map",
+  "uid": "108841754fd3485886c1dde13301d341",
+  "name": "San Francisco City",
+  "user": "abimaelgonzalez",
+  "lic": "CC Attribution",
+  "likes": 1331,
+  "faces": 46390,
+  "glbMB": 32,
+  "tex": 26,
+  "anim": 0,
+  "q": [
+   "city environment",
+   "urban environment"
+  ],
+  "idx": 22
+ },
+ {
+  "cat": "map",
+  "uid": "b15e6344acd844eabc823e1cc8332574",
+  "name": "Brownstone Building Set - Low poly model",
+  "user": "DanielZhabotinsky",
+  "lic": "CC Attribution",
+  "likes": 1308,
+  "faces": 68393,
+  "glbMB": 26.2,
+  "tex": 30,
+  "anim": 0,
+  "q": [
+   "city environment",
+   "urban environment"
+  ],
+  "idx": 23
+ },
+ {
+  "cat": "map",
+  "uid": "14941a37dcbf4efd9c1f1d713aa157de",
+  "name": "city",
+  "user": "abhayexe",
+  "lic": "CC Attribution",
+  "likes": 1235,
+  "faces": 173660,
+  "glbMB": 35.5,
+  "tex": 90,
+  "anim": 0,
+  "q": [
+   "game ready city",
+   "game map"
+  ],
+  "idx": 24
+ },
+ {
+  "cat": "map",
+  "uid": "696dfa212fda4240817615bdccb373d0",
+  "name": "Game pirate adventure map",
+  "user": "799105734",
+  "lic": "CC Attribution",
+  "likes": 1222,
+  "faces": 59256,
+  "glbMB": 7.8,
+  "tex": 4,
+  "anim": 1,
+  "q": [
+   "game map"
+  ],
+  "idx": 25
+ },
+ {
+  "cat": "map",
+  "uid": "1386c844619e4006a916383158f7ade5",
+  "name": "Dusty path in the fields",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 1221,
+  "faces": 447772,
+  "glbMB": 141.3,
+  "tex": 10,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 26
+ },
+ {
+  "cat": "map",
+  "uid": "784358d2b44a43398079770d316b6de7",
+  "name": "modular kit city builder starter kit",
+  "user": "Badboy17Aiden",
+  "lic": "CC Attribution",
+  "likes": 1162,
+  "faces": 198528,
+  "glbMB": 41.9,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "modular city",
+   "game ready city"
+  ],
+  "idx": 27
+ },
+ {
+  "cat": "map",
+  "uid": "79e616eab10644f88cb772ddf71bfe0a",
+  "name": "Freeman Alley Dataset",
+  "user": "matousekfoto",
+  "lic": "CC Attribution",
+  "likes": 1136,
+  "faces": 1068824,
+  "glbMB": 133.9,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "city street",
+   "town street",
+   "suburb"
+  ],
+  "idx": 28
+ },
+ {
+  "cat": "map",
+  "uid": "925230e8f5ef414d96e32e75078f9b58",
+  "name": "Futuristic Dystopian City Gameready",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 1098,
+  "faces": 601439,
+  "glbMB": 30.4,
+  "tex": 25,
+  "anim": 0,
+  "q": [
+   "modular city",
+   "abandoned city",
+   "city block",
+   "neighborhood"
+  ],
+  "idx": 29
+ },
+ {
+  "cat": "map",
+  "uid": "53e0980d555a4af6b921cc00c208e4a3",
+  "name": "Osaka downtown",
+  "user": "matousekfoto",
+  "lic": "CC Attribution",
+  "likes": 1077,
+  "faces": 794368,
+  "glbMB": 61.4,
+  "tex": 1,
+  "anim": 0,
+  "q": [
+   "city street",
+   "downtown",
+   "town street",
+   "city environment",
+   "urban environment"
+  ],
+  "idx": 30
+ },
+ {
+  "cat": "map",
+  "uid": "4749ba1722774d3eb101199d51bd39b8",
+  "name": "Futatsugoya Tunnel “Abandoned road” japan",
+  "user": "fujisan",
+  "lic": "CC Attribution",
+  "likes": 1076,
+  "faces": 392594,
+  "glbMB": 98.4,
+  "tex": 12,
+  "anim": 0,
+  "q": [
+   "abandoned city"
+  ],
+  "idx": 31
+ },
+ {
+  "cat": "map",
+  "uid": "8e1ba8a437c4460eaaa643953eaf79d0",
+  "name": "LOWPOLY CITY STREET PACK BUILDINGS STYLIZED",
+  "user": "haykel1993",
+  "lic": "CC Attribution",
+  "likes": 1042,
+  "faces": 73186,
+  "glbMB": 20.2,
+  "tex": 37,
+  "anim": 0,
+  "q": [
+   "city street",
+   "street scene"
+  ],
+  "idx": 32
+ },
+ {
+  "cat": "map",
+  "uid": "d17f102674e84593831f80bc4a451d4d",
+  "name": "Stylised Rocks Asset Pack",
+  "user": "Bl4ckGh0st",
+  "lic": "CC Attribution",
+  "likes": 1031,
+  "faces": 336872,
+  "glbMB": 104,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 33
+ },
+ {
+  "cat": "map",
+  "uid": "179a1e6a0a154031a60f300fc73d9dd8",
+  "name": "American Road",
+  "user": "jimbogies",
+  "lic": "CC Attribution",
+  "likes": 1014,
+  "faces": 51360,
+  "glbMB": 102.8,
+  "tex": 9,
+  "anim": 0,
+  "q": [
+   "american street"
+  ],
+  "idx": 34
+ },
+ {
+  "cat": "map",
+  "uid": "d3d7c14c576547e8912df310eb1f0476",
+  "name": "Asian Buildings Set",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 995,
+  "faces": 299382,
+  "glbMB": 107.3,
+  "tex": 197,
+  "anim": 0,
+  "q": [
+   "city environment"
+  ],
+  "idx": 35
+ },
+ {
+  "cat": "map",
+  "uid": "d80ccca6a8304d898a5932c7d1b0e595",
+  "name": "Leaves in the garden",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 993,
+  "faces": 519858,
+  "glbMB": 101.7,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 36
+ },
+ {
+  "cat": "map",
+  "uid": "56002f4a388745388911a45cf677a7a2",
+  "name": "Procedural City 3",
+  "user": "abhayexe",
+  "lic": "Free Standard",
+  "likes": 957,
+  "faces": 280835,
+  "glbMB": 93.7,
+  "tex": 49,
+  "anim": 0,
+  "q": [
+   "modular city"
+  ],
+  "idx": 37
+ },
+ {
+  "cat": "map",
+  "uid": "c2a33cf0165b497cabd5e4a22599277b",
+  "name": "Procedural City 5",
+  "user": "abhayexe",
+  "lic": "Free Standard",
+  "likes": 952,
+  "faces": 416522,
+  "glbMB": 101.2,
+  "tex": 67,
+  "anim": 0,
+  "q": [
+   "city street"
+  ],
+  "idx": 38
+ },
+ {
+  "cat": "map",
+  "uid": "0d32be87779243749417ec783fb3ef60",
+  "name": "City Ruins Environment",
+  "user": "falk",
+  "lic": "CC Attribution",
+  "likes": 937,
+  "faces": 55992,
+  "glbMB": 15.8,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "abandoned city",
+   "destroyed city",
+   "city environment"
+  ],
+  "idx": 39
+ },
+ {
+  "cat": "map",
+  "uid": "ce6629040efb4883b354074e678d2e86",
+  "name": "Abandoned water canal",
+  "user": "novikto",
+  "lic": "CC Attribution",
+  "likes": 937,
+  "faces": 224730,
+  "glbMB": 82.4,
+  "tex": 45,
+  "anim": 0,
+  "q": [
+   "urban environment"
+  ],
+  "idx": 40
+ },
+ {
+  "cat": "map",
+  "uid": "cc0eff24a1664b80877cfa071b4c1209",
+  "name": "City street",
+  "user": "Artemis26",
+  "lic": "CC Attribution",
+  "likes": 924,
+  "faces": 1098474,
+  "glbMB": 56,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "city street"
+  ],
+  "idx": 41
+ },
+ {
+  "cat": "map",
+  "uid": "688a186605d4456c998544b7fe536081",
+  "name": "Futuristic City",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 920,
+  "faces": 754517,
+  "glbMB": 104.3,
+  "tex": 49,
+  "anim": 2,
+  "q": [
+   "city street",
+   "modular city",
+   "town street",
+   "street scene",
+   "game map",
+   "street map",
+   "neighborhood"
+  ],
+  "idx": 42
+ },
+ {
+  "cat": "map",
+  "uid": "3b61335c2a004a9ea31c8dab59471222",
+  "name": "CyberCity_2099_V2",
+  "user": "Animateria",
+  "lic": "CC Attribution",
+  "likes": 920,
+  "faces": 149533,
+  "glbMB": 30.5,
+  "tex": 41,
+  "anim": 0,
+  "q": [
+   "game ready city",
+   "game map"
+  ],
+  "idx": 43
+ },
+ {
+  "cat": "map",
+  "uid": "ff99cb2d6b97453eb2220f5de0aed60c",
+  "name": "Clover Spring",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 918,
+  "faces": 635458,
+  "glbMB": 100.4,
+  "tex": 8,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 44
+ },
+ {
+  "cat": "map",
+  "uid": "3488e40ceca846bb9023f894a749c398",
+  "name": "City Grid Block",
+  "user": "antoniojmonteiro",
+  "lic": "CC Attribution",
+  "likes": 911,
+  "faces": 284518,
+  "glbMB": 47.2,
+  "tex": 0,
+  "anim": 0,
+  "q": [
+   "modular city",
+   "city block"
+  ],
+  "idx": 45
+ },
+ {
+  "cat": "map",
+  "uid": "74ce2820d1024d6e90c9cc5001ea1983",
+  "name": "Chinese market",
+  "user": "Katydid.",
+  "lic": "Free Standard",
+  "likes": 888,
+  "faces": 70426,
+  "glbMB": 13.6,
+  "tex": 63,
+  "anim": 0,
+  "q": [
+   "street scene"
+  ],
+  "idx": 46
+ },
+ {
+  "cat": "map",
+  "uid": "d86d86d99991483c87339637d16401a7",
+  "name": "Countryside Scene Free",
+  "user": "abhayexe",
+  "lic": "CC Attribution",
+  "likes": 874,
+  "faces": 403926,
+  "glbMB": 97.8,
+  "tex": 33,
+  "anim": 0,
+  "q": [
+   "game ready city",
+   "game map"
+  ],
+  "idx": 47
+ },
+ {
+  "cat": "map",
+  "uid": "580ec212875a44ba95391762929f609c",
+  "name": "Trees in the park Anthropos",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 844,
+  "faces": 283410,
+  "glbMB": 117.1,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 48
+ },
+ {
+  "cat": "map",
+  "uid": "b3dcef1c31e04dcd883f682f21617381",
+  "name": "City",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 843,
+  "faces": 204218,
+  "glbMB": 21.2,
+  "tex": 100,
+  "anim": 0,
+  "q": [
+   "game ready city",
+   "game map"
+  ],
+  "idx": 49
+ },
+ {
+  "cat": "map",
+  "uid": "c00b3b8c71594890a2a3c46c20a30b5c",
+  "name": "City Scene",
+  "user": "mortalityrexotable",
+  "lic": "Free Standard",
+  "likes": 827,
+  "faces": 1289786,
+  "glbMB": 89.7,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "city street",
+   "town street",
+   "street scene",
+   "neighborhood"
+  ],
+  "idx": 50
+ },
+ {
+  "cat": "map",
+  "uid": "03a5255bb9624d4e82cb8e15e0070b70",
+  "name": "Full Gameready City Buildings III [HongKong]",
+  "user": "abhayexe",
+  "lic": "CC Attribution",
+  "likes": 826,
+  "faces": 622953,
+  "glbMB": 117.4,
+  "tex": 123,
+  "anim": 0,
+  "q": [
+   "modular city"
+  ],
+  "idx": 51
+ },
+ {
+  "cat": "map",
+  "uid": "42b57039275c4da0941a2706f617f95a",
+  "name": "Restaurant in the evening",
+  "user": "Katydid.",
+  "lic": "Free Standard",
+  "likes": 822,
+  "faces": 163642,
+  "glbMB": 34.2,
+  "tex": 45,
+  "anim": 0,
+  "q": [
+   "street scene"
+  ],
+  "idx": 52
+ },
+ {
+  "cat": "map",
+  "uid": "1c5c2dc9995c437882eb7da6d25156ba",
+  "name": "Road",
+  "user": "tnikita",
+  "lic": "CC Attribution",
+  "likes": 810,
+  "faces": 857572,
+  "glbMB": 60,
+  "tex": 18,
+  "anim": 0,
+  "q": [
+   "city street"
+  ],
+  "idx": 53
+ },
+ {
+  "cat": "map",
+  "uid": "8776eb46f8d549069eab1e123c913e8e",
+  "name": "Starry Night",
+  "user": "Tycho_Magnetic_Anomaly",
+  "lic": "CC Attribution",
+  "likes": 785,
+  "faces": 1092779,
+  "glbMB": 88.1,
+  "tex": 3,
+  "anim": 1,
+  "q": [
+   "neighborhood"
+  ],
+  "idx": 54
+ },
+ {
+  "cat": "map",
+  "uid": "ed0701bcb94c4b1692bd97a54df19ad7",
+  "name": "New York blvd.",
+  "user": "matousekfoto",
+  "lic": "CC Attribution",
+  "likes": 761,
+  "faces": 747899,
+  "glbMB": 64.3,
+  "tex": 2,
+  "anim": 0,
+  "q": [
+   "city street",
+   "downtown",
+   "american street"
+  ],
+  "idx": 55
+ },
+ {
+  "cat": "map",
+  "uid": "d81380e64c2c4b85b4cf58910f649312",
+  "name": "The Convenience Store",
+  "user": "TehMerow",
+  "lic": "CC Attribution",
+  "likes": 759,
+  "faces": 186004,
+  "glbMB": 12.9,
+  "tex": 14,
+  "anim": 0,
+  "q": [
+   "neighborhood"
+  ],
+  "idx": 56
+ },
+ {
+  "cat": "map",
+  "uid": "fe1dbb99de9c42bbad72797bb271c211",
+  "name": "Old street",
+  "user": "Pasha.",
+  "lic": "CC Attribution",
+  "likes": 756,
+  "faces": 87000,
+  "glbMB": 29.2,
+  "tex": 99,
+  "anim": 0,
+  "q": [
+   "street scene"
+  ],
+  "idx": 57
+ },
+ {
+  "cat": "map",
+  "uid": "b5d2833c258f4054a01ee2b4ef85adf0",
+  "name": "Maple trees pack (lowpoly, game ready, LODs)",
+  "user": "lolipop_1707",
+  "lic": "CC Attribution",
+  "likes": 756,
+  "faces": 152260,
+  "glbMB": 59.6,
+  "tex": 43,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 58
+ },
+ {
+  "cat": "map",
+  "uid": "76329ebc18f44fbbbe8f35b9bdf3ac4d",
+  "name": "Roman Ruins in Medieval London",
+  "user": "Andywoodhead",
+  "lic": "CC Attribution",
+  "likes": 746,
+  "faces": 48587,
+  "glbMB": 86.3,
+  "tex": 51,
+  "anim": 0,
+  "q": [
+   "city street",
+   "abandoned city",
+   "town street",
+   "street scene"
+  ],
+  "idx": 59
+ },
+ {
+  "cat": "map",
+  "uid": "1a0feafb044148e585bfe588afe617b8",
+  "name": "Small Red Gas Station",
+  "user": "SmashedBones",
+  "lic": "CC Attribution",
+  "likes": 746,
+  "faces": 616890,
+  "glbMB": 95.7,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "city environment"
+  ],
+  "idx": 60
+ },
+ {
+  "cat": "map",
+  "uid": "4b0b0021d91442079a91b075576efe4e",
+  "name": "Ruined city FREE (5)",
+  "user": "dasy444",
+  "lic": "Free Standard",
+  "likes": 745,
+  "faces": 424560,
+  "glbMB": 81.5,
+  "tex": 31,
+  "anim": 0,
+  "q": [
+   "abandoned city",
+   "ruined city"
+  ],
+  "idx": 61
+ },
+ {
+  "cat": "map",
+  "uid": "4abb909bb6c24e47bc683b9bdfc00938",
+  "name": "TC City Sections",
+  "user": "distance880",
+  "lic": "CC Attribution",
+  "likes": 742,
+  "faces": 595812,
+  "glbMB": 106.2,
+  "tex": 20,
+  "anim": 0,
+  "q": [
+   "modular city"
+  ],
+  "idx": 62
+ },
+ {
+  "cat": "map",
+  "uid": "5ad2c436655e41ee923d358de0fafeeb",
+  "name": "Thunderclap Temple",
+  "user": "patrix",
+  "lic": "CC Attribution-ShareAlike",
+  "likes": 732,
+  "faces": 437840,
+  "glbMB": 52.7,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 63
+ },
+ {
+  "cat": "map",
+  "uid": "c87b96181fd249ae8de1ac14575ec475",
+  "name": "Railway tank",
+  "user": "dmitriev_nd",
+  "lic": "CC Attribution",
+  "likes": 723,
+  "faces": 45287,
+  "glbMB": 41.9,
+  "tex": 9,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 64
+ },
+ {
+  "cat": "map",
+  "uid": "f3dc37ced5d548ef98c7ee8bd2ad5491",
+  "name": "Japanese Electric Pole",
+  "user": "LiliumLetifer",
+  "lic": "CC Attribution",
+  "likes": 720,
+  "faces": 84988,
+  "glbMB": 20.3,
+  "tex": 6,
+  "anim": 0,
+  "q": [
+   "neighborhood"
+  ],
+  "idx": 65
+ },
+ {
+  "cat": "map",
+  "uid": "4737b6ee73ed4634ad5b414558fdfa45",
+  "name": "New York City",
+  "user": "mortalityrexotable",
+  "lic": "CC Attribution",
+  "likes": 712,
+  "faces": 310151,
+  "glbMB": 96,
+  "tex": 67,
+  "anim": 0,
+  "q": [
+   "modular city",
+   "game ready city",
+   "game map"
+  ],
+  "idx": 66
+ },
+ {
+  "cat": "map",
+  "uid": "555992efd5c74cf299f5a3ab4acd0a3b",
+  "name": "Floating Island of the Potion Brewer",
+  "user": "vilmariina",
+  "lic": "CC Attribution",
+  "likes": 712,
+  "faces": 55545,
+  "glbMB": 7.2,
+  "tex": 16,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 67
+ },
+ {
+  "cat": "map",
+  "uid": "3c11ac40e38442489df9a0a7193ee62c",
+  "name": "Street 2",
+  "user": "Pasha.",
+  "lic": "Free Standard",
+  "likes": 709,
+  "faces": 833159,
+  "glbMB": 72.9,
+  "tex": 99,
+  "anim": 0,
+  "q": [
+   "city street",
+   "street scene",
+   "game ready city"
+  ],
+  "idx": 68
+ },
+ {
+  "cat": "map",
+  "uid": "36a716f3ce0c47f2a37a424789414b90",
+  "name": "Cyberpunk station",
+  "user": "Daniel.Orlando.Tapia",
+  "lic": "CC Attribution",
+  "likes": 708,
+  "faces": 275800,
+  "glbMB": 18.6,
+  "tex": 9,
+  "anim": 0,
+  "q": [
+   "city street"
+  ],
+  "idx": 69
+ },
+ {
+  "cat": "map",
+  "uid": "437c621c016c4f15a68b106ba2c4db87",
+  "name": "Seoul City | Gameready | Render | Blender | PBR",
+  "user": "abhayexe",
+  "lic": "Free Standard",
+  "likes": 700,
+  "faces": 226595,
+  "glbMB": 115.5,
+  "tex": 77,
+  "anim": 0,
+  "q": [
+   "city street",
+   "modular city",
+   "street scene",
+   "street map"
+  ],
+  "idx": 70
+ },
+ {
+  "cat": "map",
+  "uid": "4118802ad14243d59f34c2be3fa77cd4",
+  "name": "Stránská rock 1",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 695,
+  "faces": 84283,
+  "glbMB": 107.2,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "game map"
+  ],
+  "idx": 71
+ },
+ {
+  "cat": "map",
+  "uid": "628f90b70c5547a5852862265c9b1f34",
+  "name": "Monteriggioni: HIGH quality",
+  "user": "omnidirectional",
+  "lic": "CC Attribution",
+  "likes": 682,
+  "faces": 999999,
+  "glbMB": 82.6,
+  "tex": 10,
+  "anim": 0,
+  "q": [
+   "war city"
+  ],
+  "idx": 72
+ },
+ {
+  "cat": "map",
+  "uid": "a07277044a1444168553b32614dccf10",
+  "name": "Modular City",
+  "user": "re1monsen",
+  "lic": "CC Attribution",
+  "likes": 681,
+  "faces": 949785,
+  "glbMB": 93.6,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "modular city"
+  ],
+  "idx": 73
+ },
+ {
+  "cat": "map",
+  "uid": "d19549af2c6c45638cedaa70f805414b",
+  "name": "Forest house ruin",
+  "user": "matousekfoto",
+  "lic": "CC Attribution",
+  "likes": 679,
+  "faces": 990000,
+  "glbMB": 95.7,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "old town"
+  ],
+  "idx": 74
+ },
+ {
+  "cat": "map",
+  "uid": "3a3f5aa2c04840bf8437eec822ec5481",
+  "name": "Abandoned mansion bedroom",
+  "user": "Katydid.",
+  "lic": "Free Standard",
+  "likes": 675,
+  "faces": 53702,
+  "glbMB": 15.8,
+  "tex": 22,
+  "anim": 0,
+  "q": [
+   "street scene"
+  ],
+  "idx": 75
+ },
+ {
+  "cat": "map",
+  "uid": "e5cdc0a52c074d82af6b7d087043acba",
+  "name": "Japan street",
+  "user": "abhayexe",
+  "lic": "CC Attribution",
+  "likes": 654,
+  "faces": 71916,
+  "glbMB": 24.3,
+  "tex": 17,
+  "anim": 0,
+  "q": [
+   "street scene",
+   "urban environment"
+  ],
+  "idx": 76
+ },
+ {
+  "cat": "map",
+  "uid": "765ade489c3f4636924307b133994d37",
+  "name": "Desert_City",
+  "user": "mikeyxpc",
+  "lic": "CC Attribution",
+  "likes": 654,
+  "faces": 317187,
+  "glbMB": 73.3,
+  "tex": 13,
+  "anim": 0,
+  "q": [
+   "game ready city",
+   "city level"
+  ],
+  "idx": 77
+ },
+ {
+  "cat": "map",
+  "uid": "400c9069181a4342a7142433dfa3466e",
+  "name": "Modern apartment interior",
+  "user": "Katydid.",
+  "lic": "CC Attribution",
+  "likes": 651,
+  "faces": 60084,
+  "glbMB": 10.1,
+  "tex": 46,
+  "anim": 0,
+  "q": [
+   "town street",
+   "street scene",
+   "old town"
+  ],
+  "idx": 78
+ },
+ {
+  "cat": "map",
+  "uid": "4be117df2df0425e82e8a9ed85a0302d",
+  "name": "Facade Skrivanova 8, Brno",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 648,
+  "faces": 94005,
+  "glbMB": 77.9,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "city street",
+   "street map"
+  ],
+  "idx": 79
+ },
+ {
+  "cat": "map",
+  "uid": "f6ffeb1103814fd08f093c21575776e5",
+  "name": "Street_[town]",
+  "user": "yuuuusukeeee",
+  "lic": "CC Attribution",
+  "likes": 645,
+  "faces": 372400,
+  "glbMB": 17.1,
+  "tex": 0,
+  "anim": 0,
+  "q": [
+   "city street",
+   "town street",
+   "street map"
+  ],
+  "idx": 80
+ },
+ {
+  "cat": "map",
+  "uid": "da04bbf692c14d39a6afe63d565af073",
+  "name": "Vegetation Pack",
+  "user": "mortalityrexotable",
+  "lic": "CC Attribution",
+  "likes": 629,
+  "faces": 1314982,
+  "glbMB": 120.7,
+  "tex": 23,
+  "anim": 0,
+  "q": [
+   "town street",
+   "street scene",
+   "neighborhood"
+  ],
+  "idx": 81
+ },
+ {
+  "cat": "map",
+  "uid": "8166f60247344c47b9354b6b3730e38d",
+  "name": "Concrete trash bin",
+  "user": "matousekfoto",
+  "lic": "CC Attribution",
+  "likes": 620,
+  "faces": 351350,
+  "glbMB": 82.2,
+  "tex": 1,
+  "anim": 0,
+  "q": [
+   "town street"
+  ],
+  "idx": 82
+ },
+ {
+  "cat": "map",
+  "uid": "b594e987104840418c1f3c126ed0d9eb",
+  "name": "Hong Kong night street scene free-game ready",
+  "user": "Pasha.",
+  "lic": "CC Attribution",
+  "likes": 620,
+  "faces": 569392,
+  "glbMB": 52,
+  "tex": 100,
+  "anim": 0,
+  "q": [
+   "street scene",
+   "game ready city"
+  ],
+  "idx": 83
+ },
+ {
+  "cat": "map",
+  "uid": "246100389e1f49fc9d325473abc04723",
+  "name": "Destroyed Russian tank T-72b",
+  "user": "3dtomchuk",
+  "lic": "CC Attribution",
+  "likes": 618,
+  "faces": 1479562,
+  "glbMB": 95.3,
+  "tex": 2,
+  "anim": 0,
+  "q": [
+   "war city",
+   "destroyed city"
+  ],
+  "idx": 84
+ },
+ {
+  "cat": "map",
+  "uid": "116132645224458da6e4d9dd45c294b4",
+  "name": "Flatiron Building",
+  "user": "mohamedhussien",
+  "lic": "CC Attribution",
+  "likes": 603,
+  "faces": 185514,
+  "glbMB": 41.4,
+  "tex": 2,
+  "anim": 0,
+  "q": [
+   "city block",
+   "neighborhood"
+  ],
+  "idx": 85
+ },
+ {
+  "cat": "map",
+  "uid": "8fb4773d006a4917a65aebf320515998",
+  "name": "The facade of an old house",
+  "user": "3dhdscan",
+  "lic": "CC Attribution",
+  "likes": 595,
+  "faces": 60712,
+  "glbMB": 36.8,
+  "tex": 2,
+  "anim": 0,
+  "q": [
+   "downtown",
+   "street map"
+  ],
+  "idx": 86
+ },
+ {
+  "cat": "map",
+  "uid": "b4c3c957fad245d580e7a7d1a01c526b",
+  "name": "Futuristic city",
+  "user": "Pasha.",
+  "lic": "CC Attribution",
+  "likes": 592,
+  "faces": 184584,
+  "glbMB": 15.6,
+  "tex": 4,
+  "anim": 0,
+  "q": [
+   "game ready city",
+   "old town"
+  ],
+  "idx": 87
+ },
+ {
+  "cat": "map",
+  "uid": "74cc9216f2c24efa96fe2554897e5966",
+  "name": "London Financial District",
+  "user": "333DDD-oficial",
+  "lic": "CC Attribution",
+  "likes": 569,
+  "faces": 1718627,
+  "glbMB": 143.1,
+  "tex": 3,
+  "anim": 0,
+  "q": [
+   "downtown"
+  ],
+  "idx": 88
+ },
+ {
+  "cat": "map",
+  "uid": "a694ac17a90a45f89f6b588de65fadc6",
+  "name": "city",
+  "user": "abhayexe",
+  "lic": "CC Attribution",
+  "likes": 552,
+  "faces": 409394,
+  "glbMB": 83,
+  "tex": 90,
+  "anim": 0,
+  "q": [
+   "game ready city"
+  ],
+  "idx": 89
+ }
+]
