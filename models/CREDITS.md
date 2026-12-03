@@ -54,12 +54,12 @@
 | weapon_katana | [Katanas](https://sketchfab.com/models/faf3427097d84f69851ee507a2f8eff9) | [LP Cupcake](https://sketchfab.com/Andrewlxlxl99) | CC Attribution |
 | weapon_sledgehammer | [Industrial Hammer](https://sketchfab.com/models/d30e737ffa4c4e05b722fc422572bcd6) | [Siesta](https://sketchfab.com/siesta) | CC Attribution |
 | weapon_glock | [fps pistol Animated](https://sketchfab.com/models/a8cdd6c2e936484aaf67e1786c8320d9) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
-| weapon_m1911 | [AnimatedPistol](https://sketchfab.com/models/e0bbe625b9504ed59db273c310e1cce7) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_m1911 | [animated pistol](https://sketchfab.com/models/30d1b612b2334a8294b02692b8c10cf1) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_uzi | [Micro Uzi](https://sketchfab.com/models/b63e34393404494b9463db6111932961) | [FFeller](https://sketchfab.com/FFeller) | CC Attribution |
 | weapon_pump | [Model 12 Pump Action Shotgun Free Standard](https://sketchfab.com/models/c4145394ffca4f13be7be74a128df7b7) | [the9thearl](https://sketchfab.com/the9thearl) | Free Standard |
 | weapon_spas12 | [shotgun animated](https://sketchfab.com/models/c3d3cf425869463a84d650c15e3af0d2) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_aa12 | [aa12](https://sketchfab.com/models/fc7872c0d30a4c2081cfd3a24a05c2b1) | [ASHISH](https://sketchfab.com/Ashish0096) | CC Attribution-ShareAlike |
-| weapon_m1014 | [Animated Shotgun](https://sketchfab.com/models/e048ba220f9e49c29a3e808cddc22a0a) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
+| weapon_m1014 | [shotgun animated](https://sketchfab.com/models/226237e0f49c4f69a9fc5a78df6a236c) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_scar | [SCAR](https://sketchfab.com/models/afd0c02ccc1847e2a787917dad5ba260) | [JUST](https://sketchfab.com/teenjust500) | CC Attribution |
 | weapon_m16 | [M16 A2 Assault Rifle - Animated](https://sketchfab.com/models/bd4ff595b593447f9a7f1d95f501fb6c) | [user77](https://sketchfab.com/user77) | CC Attribution-ShareAlike |
 | weapon_sks | [Rifle Animated](https://sketchfab.com/models/55e18a2851ba4a23a207015decdbe260) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
@@ -79,7 +79,7 @@
 | prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
 | prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
 | prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
-| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
+| prop_bus | [Old Soviet Bus Stop](https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d) | [Coozy](https://sketchfab.com/GameDevNick) | CC Attribution |
 | prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
 | prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
 | prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |

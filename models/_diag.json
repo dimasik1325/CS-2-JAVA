@@ -2655,26 +2655,34 @@
     ]
   },
   "prop_bus.glb": {
-    "sizeKB": 2664,
+    "sizeKB": 804,
     "extensionsUsed": [
-      "EXT_texture_webp",
-      "KHR_materials_clearcoat"
+      "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 8,
+    "materialCount": 5,
     "materials": [
       {
-        "name": "Body",
+        "name": "base",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "roof",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "roughnessFactor": 0.5640989657598154
+          "roughnessFactor": 0.602535788142162
         }
       },
       {
-        "name": "Windows",
+        "name": "metal",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2683,17 +2691,7 @@
         }
       },
       {
-        "name": "Trim",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "roughnessFactor": 0.9132061242020992
-        }
-      },
-      {
-        "name": "Headlights",
+        "name": "glass",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2702,38 +2700,9 @@
         }
       },
       {
-        "name": "Indicator",
+        "name": "seat",
         "hasSpecGloss": false,
         "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Brakelights",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "Wheels",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false
-        }
-      },
-      {
-        "name": "Chrome",
-        "hasSpecGloss": false,
-        "extensions": [
-          "KHR_materials_clearcoat"
-        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
@@ -4138,48 +4107,15 @@
     ]
   },
   "weapon_m1014.glb": {
-    "sizeKB": 2520,
+    "sizeKB": 1636,
     "extensionsUsed": [
       "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 6,
+    "materialCount": 2,
     "materials": [
       {
-        "name": "shape_pose__0",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.6
-        }
-      },
-      {
-        "name": "sleeve_st6_generalist",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8409117639992059
-        }
-      },
-      {
-        "name": "glove_hardknuckle",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8131602002038294
-        }
-      },
-      {
-        "name": "Material.001",
+        "name": "material",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -4188,23 +4124,12 @@
         }
       },
       {
-        "name": "Material.005",
+        "name": "shotgun",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
-        }
-      },
-      {
-        "name": "crosshair",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8040408205773457
         }
       }
     ]
@@ -4238,48 +4163,15 @@
     ]
   },
   "weapon_m1911.glb": {
-    "sizeKB": 2115,
+    "sizeKB": 1241,
     "extensionsUsed": [
       "EXT_texture_webp"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 5,
+    "materialCount": 2,
     "materials": [
       {
-        "name": "shape_pose__0",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.6
-        }
-      },
-      {
-        "name": "sleeve_st6_generalist",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8409117639992059
-        }
-      },
-      {
-        "name": "glove_hardknuckle",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8131602002038294
-        }
-      },
-      {
-        "name": "Colt",
+        "name": "talon",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -4288,14 +4180,12 @@
         }
       },
       {
-        "name": "crosshair",
+        "name": "arms",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8040408205773457
+          "baseColorTexture": true
         }
       }
     ]
