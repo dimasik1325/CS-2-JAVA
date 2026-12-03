@@ -1431,16 +1431,6 @@
     "sizeKB": 6664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "map_hongkong": {
-    "uid": "31c1ede1fcbd49c7af85825905446ec5",
-    "name": "Full Gameready City Buildings IV [HongKong]",
-    "author": "abhayexe",
-    "authorUrl": "https://sketchfab.com/abhayexe",
-    "url": "https://sketchfab.com/models/31c1ede1fcbd49c7af85825905446ec5",
-    "license": "Free Standard",
-    "sizeKB": 19138,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "map_oldstreet": {
     "uid": "fe1dbb99de9c42bbad72797bb271c211",
     "name": "Old street",

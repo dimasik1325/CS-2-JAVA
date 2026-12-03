@@ -291,7 +291,7 @@
     },
     "weapon_m1911": {
       "query": "colt m1911",
-      "uid": "",
+      "uid": "e0bbe625b9504ed59db273c310e1cce7",
       "fallback": [
         "1911 pistol",
         "colt 1911"
@@ -299,7 +299,8 @@
       "match": "1911|colt",
       "exclude": [
         "e9c4fa703b6f4b388d84068c417da642",
-        "cca5663136694ff9ac24e6f8f01911e7"
+        "cca5663136694ff9ac24e6f8f01911e7",
+        "d678acd79a3e48c7a390922192a3cc2f"
       ],
       "anim": true,
       "animQuery": [
@@ -309,11 +310,15 @@
         "m1911 animated",
         "colt 1911 reload",
         "colt 1911 reload animation"
-      ]
+      ],
+      "candidateUids": [
+        "30d1b612b2334a8294b02692b8c10cf1"
+      ],
+      "animTries": 2
     },
     "weapon_cz75": {
       "query": "cz 75 pistol",
-      "uid": "",
+      "uid": "cbe1e14b09094a09b8b59deca84e2922",
       "fallback": [
         "cz75",
         "cz shadow",
@@ -321,7 +326,8 @@
       ],
       "match": "cz[ -]?(75|shadow|p[- ]?0?\\d)",
       "exclude": [
-        "60e9d1a73be84cdbb20a4f606aea3a67"
+        "60e9d1a73be84cdbb20a4f606aea3a67",
+        "455fc253735b4dd7a072fb64ae816ef6"
       ],
       "anim": true,
       "animQuery": [
@@ -331,11 +337,15 @@
         "cz 75 animated",
         "cz75 reload",
         "cz75 reload animation"
-      ]
+      ],
+      "candidateUids": [
+        "bd896167e7ca44f19597d3afe6a8d83f"
+      ],
+      "animTries": 2
     },
     "weapon_uzi": {
       "query": "uzi",
-      "uid": "6d997976cf5845b48c6e8b7495b3551b",
+      "uid": "b63e34393404494b9463db6111932961",
       "fallback": [
         "imi uzi",
         "mac 10",
@@ -345,17 +355,18 @@
       "exclude": [
         "ddbe56cd82614ce3bac4f64ff38c3afd",
         "48ea3c70f68449baa3e88752834f308c",
-        "73266e9f1eb949b69a3ab11d8f636048"
+        "73266e9f1eb949b69a3ab11d8f636048",
+        "6d997976cf5845b48c6e8b7495b3551b"
       ],
       "reject": "exploded|parts|disassembl|kit",
-      "anim": false,
-      "reloadAnim": false,
+      "anim": true,
       "maxMB": 120,
-      "hide": "^UZI_Bullet"
+      "animTries": 1,
+      "animAnyPart": true
     },
     "weapon_mp5": {
       "query": "mp5",
-      "uid": "",
+      "uid": "482f72f27d614e9b8de3ac1ad0cbb96e",
       "fallback": [
         "hk mp5",
         "mp5 smg",
@@ -363,7 +374,8 @@
       ],
       "match": "mp[- ]?5",
       "exclude": [
-        "fad0226e1dcf4af180f707a5509d3a4e"
+        "fad0226e1dcf4af180f707a5509d3a4e",
+        "19278d5f4a334f4abf320bc303ff9be1"
       ],
       "anim": true,
       "animQuery": [
@@ -372,18 +384,19 @@
         "mp5 fps animation",
         "mp5 animated"
       ],
-      "reloadAnim": false
+      "animTries": 1
     },
     "weapon_mp7": {
       "query": "mp7",
-      "uid": "",
+      "uid": "ea3dad7478624495a5a46f40127b0579",
       "fallback": [
         "hk mp7",
         "mp7a1"
       ],
       "match": "mp[- ]?7",
       "exclude": [
-        "1c279385747d413dbcddebe1a24151e8"
+        "1c279385747d413dbcddebe1a24151e8",
+        "a4daa40f66124b29b8c0c5118ff8abc7"
       ],
       "anim": true,
       "animQuery": [
@@ -391,18 +404,20 @@
         "mp7 reload animation",
         "mp7 fps animation",
         "mp7 animated"
-      ]
+      ],
+      "animTries": 1
     },
     "weapon_p90": {
       "query": "fn p90",
-      "uid": "",
+      "uid": "e77e2cd81dc048b998fd4652da644eb0",
       "fallback": [
         "p90 smg",
         "p90"
       ],
       "match": "p[- ]?90",
       "exclude": [
-        "3b5371ff0db24407ab592997e5038ad3"
+        "3b5371ff0db24407ab592997e5038ad3",
+        "f8217eac4ab0410484db9eec0439f357"
       ],
       "anim": true,
       "animQuery": [
@@ -410,7 +425,8 @@
         "p90 reload animation",
         "p90 fps animation",
         "p90 animated"
-      ]
+      ],
+      "animTries": 1
     },
     "weapon_vector": {
       "query": "kriss vector",
@@ -482,7 +498,7 @@
     },
     "weapon_spas12": {
       "query": "spas 12",
-      "uid": "",
+      "uid": "c3d3cf425869463a84d650c15e3af0d2",
       "fallback": [
         "spas-12 shotgun",
         "franchi spas"
@@ -490,7 +506,8 @@
       "match": "spas",
       "exclude": [
         "a37fe66b2380406e874c67e79ac4ff03",
-        "3375e411d98f43639c753494557666af"
+        "3375e411d98f43639c753494557666af",
+        "dfb4e1671b5b49e7b8a54cd120fc4d9f"
       ],
       "anim": true,
       "animQuery": [
@@ -500,7 +517,9 @@
         "spas 12 animated",
         "spas-12 reload",
         "spas-12 reload animation"
-      ]
+      ],
+      "animTries": 1,
+      "animAnyPart": true
     },
     "weapon_aa12": {
       "query": "aa-12",
@@ -549,7 +568,7 @@
     },
     "weapon_m1014": {
       "query": "benelli m4",
-      "uid": "226237e0f49c4f69a9fc5a78df6a236c",
+      "uid": "e048ba220f9e49c29a3e808cddc22a0a",
       "fallback": [
         "m1014 shotgun",
         "benelli shotgun",
@@ -569,7 +588,11 @@
         "benelli m4 reload",
         "benelli m4 reload animation"
       ],
-      "animTries": 1
+      "animTries": 2,
+      "candidateUids": [
+        "226237e0f49c4f69a9fc5a78df6a236c"
+      ],
+      "animAnyPart": true
     },
     "weapon_ak47": {
       "query": "ak-47",
@@ -621,7 +644,7 @@
     },
     "weapon_scar": {
       "query": "fn scar",
-      "uid": "",
+      "uid": "afd0c02ccc1847e2a787917dad5ba260",
       "fallback": [
         "scar-h",
         "scar-l",
@@ -629,9 +652,9 @@
       ],
       "match": "\\bscar\\b|scar[- ]?(h|l|17|16)",
       "exclude": [
-        "b98364cb50dc4647a503c1dd69743984"
+        "b98364cb50dc4647a503c1dd69743984",
+        "5e64d6245bba4a819b9fef578c34b3fe"
       ],
-      "up": "y",
       "anim": true,
       "animQuery": [
         "scar reload",
@@ -641,7 +664,10 @@
         "scar-h reload",
         "scar-h reload animation"
       ],
-      "reloadAnim": false
+      "candidateUids": [
+        "83307e082fe14162960712d22d25b5e4"
+      ],
+      "animTries": 2
     },
     "weapon_m16": {
       "query": "m16a4",
@@ -667,14 +693,15 @@
     },
     "weapon_sks": {
       "query": "sks rifle",
-      "uid": "",
+      "uid": "55e18a2851ba4a23a207015decdbe260",
       "fallback": [
         "sks carbine",
         "sks"
       ],
       "match": "\\bsks\\b",
       "exclude": [
-        "ada722d492344cba8633be150eea7e85"
+        "ada722d492344cba8633be150eea7e85",
+        "2f44bffbd75a4b359fe1d2538b5d6d10"
       ],
       "anim": true,
       "animQuery": [
@@ -682,7 +709,8 @@
         "sks reload animation",
         "sks fps animation",
         "sks animated"
-      ]
+      ],
+      "animTries": 1
     },
     "weapon_mosin": {
       "query": "mosin nagant",
@@ -709,14 +737,15 @@
     },
     "weapon_dragunov": {
       "query": "dragunov svd",
-      "uid": "",
+      "uid": "eae1ba5b43ae4bc89b0647fb5d8a2d27",
       "fallback": [
         "svd sniper rifle",
         "dragunov"
       ],
       "match": "dragunov|\\bsvd",
       "exclude": [
-        "5bd6e65022a644829ac7bda4f853a46c"
+        "5bd6e65022a644829ac7bda4f853a46c",
+        "d4a9412275aa4974b146ad8ce9dc5fc2"
       ],
       "reject": "magazine",
       "anim": true,
@@ -728,7 +757,7 @@
         "dragunov reload",
         "dragunov reload animation"
       ],
-      "reloadAnim": false
+      "animTries": 1
     },
     "weapon_awp": {
       "query": "awp sniper rifle",
@@ -1207,23 +1236,20 @@
       "maxMB": 200,
       "noCollide": "grass|NaturePlants|ivy-leaves"
     },
-    "map_hongkong": {
-      "query": "hong kong city buildings",
-      "uid": "31c1ede1fcbd49c7af85825905446ec5",
-      "texSize": 1024,
-      "maxMB": 200
-    },
     "map_oldstreet": {
       "query": "old street",
       "uid": "fe1dbb99de9c42bbad72797bb271c211",
       "texSize": 1024,
-      "maxMB": 200
+      "maxMB": 200,
+      "roofBlock": 4
     },
     "map_newyork": {
       "query": "procedural city",
       "uid": "56002f4a388745388911a45cf677a7a2",
       "texSize": 1024,
-      "maxMB": 200
+      "maxMB": 200,
+      "roofBlock": 6,
+      "noCollide": "Foliage"
     }
   }
 }

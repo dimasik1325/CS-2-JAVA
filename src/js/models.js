@@ -666,7 +666,7 @@ function isolateMainObject(scene) {
 
 // ======================= АНИМАЦИЯ ПЕРЕЗАРЯДКИ ИЗ GLB =======================
 // Узлы, которые двигаются при перезарядке (магазин, патроны, гильзы)
-const RELOAD_PART_RE = /mag|clip|bullet|shell|round|slug|cartridge|ammo|drum|rocket|missile|grenade/i;
+const RELOAD_PART_RE = /mag|clip|bullet|shell|round|slug|cartridge|ammo|drum|rocket|missile|grenade|canister/i;
 const ARM_BONE_RE = /hand|arm|finger|thumb|index|middle|ring|pinky|wrist|elbow|shoulder|clavicle|palm|knuckle/i;
 function trackNode(tr) { const n = tr.name; const i = n.lastIndexOf('.'); return n.slice(0, i).split(/[/]/).pop(); }
 // Окно перезарядки внутри одной общей дорожки ("allanims", "Scene"): самый длинный отрезок, где двигаются магазин/патроны

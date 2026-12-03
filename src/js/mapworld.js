@@ -7,17 +7,19 @@
 import * as THREE from 'three';
 
 export const MAPS = [
+  { id: 'map_newyork', name: 'МЕГАПОЛИС', sub: 'Объёмные кварталы · огромная карта', icon: '🌆' },
+  { id: 'map_oldstreet', name: 'СТАРАЯ УЛИЦА', sub: 'Кирпичные дома · узкие улочки', icon: '🧱' },
   { id: 'map_postwar', name: 'ПОСЛЕВОЕННЫЙ ГОРОД', sub: 'Разрушенные кварталы · большая карта', icon: '🏙' },
   { id: 'map_city', name: 'ЗАБРОШЕННАЯ УЛИЦА', sub: 'Тесные переулки · ближний бой', icon: '🏚' },
 ];
-// выбранная карта хранится в localStorage (меню → «Карта»); по умолчанию — большой «Послевоенный город»
+// выбранная карта хранится в localStorage (меню → «Карта»); по умолчанию — «Мегаполис» (объёмные дома)
 export let MAP_ID = (() => {
-  try { const v = globalThis.localStorage?.getItem('zs_map'); if (v && MAPS.some((m) => m.id === v)) return v; } catch (e) { /* нет storage */ }
-  return 'map_postwar';
+  try { const v = globalThis.localStorage?.getItem('zs_map2'); if (v && MAPS.some((m) => m.id === v)) return v; } catch (e) { /* нет storage */ }
+  return 'map_newyork';
 })();
 export function setActiveMap(id, persist = false) {
   if (MAPS.some((m) => m.id === id)) MAP_ID = id;
-  if (persist) try { globalThis.localStorage?.setItem('zs_map', MAP_ID); } catch (e) { /* ignore */ }
+  if (persist) try { globalThis.localStorage?.setItem('zs_map2', MAP_ID); } catch (e) { /* ignore */ }
   return MAP_ID;
 }
 export const MAP_RES = 0.5; // размер ячейки карты высот, м
@@ -71,7 +73,8 @@ function cleanMap(src, cfg = {}) {
     const label = (m.name || '') + ' ' + mats.map((x) => x.name || '').join(' ');
     const tc = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
     const diag = boxes[i].getSize(_a).length();
-    const sky = (diag > allDiag * 0.85 && tc < 400) || (diag > allDiag * 0.6 && /(^|[^a-z])(sky|ciel|dome|hdri|sphere)/i.test(label));
+    const flat = _a.y < diag * 0.02; // плоская плоскость на всю карту — это земля/дорога, а не небо
+    const sky = (!flat && diag > allDiag * 0.85 && tc < 400) || (diag > allDiag * 0.6 && /(^|[^a-z])(sky|ciel|dome|hdri|sphere)/i.test(label));
     if (TOOL_RE.test(label) || sky || (hideRe && hideRe.test(label)) || mats.every((x) => x.visible === false || (x.transparent && x.opacity < 0.02))) { m.visible = false; hidden++; }
   });
   return hidden;
@@ -158,12 +161,19 @@ export function prepareMap(gltf, cfg = {}) {
     const top = new Float32Array(W * W).fill(-1e9);
     const has = new Uint8Array(W * W);
     const STEP = 0.34;
+    // roofBlock: дома-«коробки» без интерьера — ячейки под горизонтальной крышей выше roofBlock м считаются зданием
+    const roofY = cfg.roofBlock ? +cfg.roofBlock : 0;
     forEachTriangle(colMeshes, (wp, a, b, c) => {
       const ax = wp[a], ay = wp[a + 1], az = wp[a + 2];
       const bx = wp[b], by = wp[b + 1], bz = wp[b + 2];
       const cx = wp[c], cy = wp[c + 1], cz = wp[c + 2];
       const minY = Math.min(ay, by, cy);
-      const grounded = minY < 1.5; // стены, столбы, машины, заборы (а не крыши, навесы, кроны)
+      let grounded = minY < 1.5; // стены, столбы, машины, заборы (а не крыши, навесы, кроны)
+      if (roofY && !grounded && minY > roofY) {
+        _e1.set(bx - ax, by - ay, bz - az); _e2.set(cx - ax, cy - ay, cz - az); _n.crossVectors(_e1, _e2);
+        const len = _n.length();
+        if (len > 1e-9 && Math.abs(_n.y) / len > 0.9) grounded = true;
+      }
       const maxEdge = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - ax, cz - az), Math.hypot(cx - bx, cz - bz));
       const n = Math.max(1, Math.min(1500, Math.ceil(maxEdge / STEP)));
       for (let i = 0; i <= n; i++) {
