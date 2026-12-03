@@ -7,13 +7,13 @@
 import * as THREE from 'three';
 
 export const MAPS = [
-  { id: 'map_dust2', name: 'DUST II', sub: 'Пустынный город · большая карта', icon: '🏜' },
+  { id: 'map_postwar', name: 'ПОСЛЕВОЕННЫЙ ГОРОД', sub: 'Разрушенные кварталы · большая карта', icon: '🏙' },
   { id: 'map_city', name: 'ЗАБРОШЕННАЯ УЛИЦА', sub: 'Тесные переулки · ближний бой', icon: '🏚' },
 ];
-// выбранная карта хранится в localStorage (меню → «Карта»); по умолчанию — большая DUST II
+// выбранная карта хранится в localStorage (меню → «Карта»); по умолчанию — большой «Послевоенный город»
 export let MAP_ID = (() => {
   try { const v = globalThis.localStorage?.getItem('zs_map'); if (v && MAPS.some((m) => m.id === v)) return v; } catch (e) { /* нет storage */ }
-  return 'map_dust2';
+  return 'map_postwar';
 })();
 export function setActiveMap(id, persist = false) {
   if (MAPS.some((m) => m.id === id)) MAP_ID = id;
@@ -58,7 +58,8 @@ function forEachTriangle(meshes, cb) {
 }
 
 // скрыть служебные меши и «небесный куб»
-function cleanMap(src) {
+function cleanMap(src, cfg = {}) {
+  const hideRe = cfg.hide ? new RegExp(cfg.hide, 'i') : null;
   let hidden = 0;
   const meshes = meshList(src);
   src.updateMatrixWorld(true);
@@ -70,8 +71,8 @@ function cleanMap(src) {
     const label = (m.name || '') + ' ' + mats.map((x) => x.name || '').join(' ');
     const tc = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
     const diag = boxes[i].getSize(_a).length();
-    const sky = diag > allDiag * 0.85 && tc < 400;
-    if (TOOL_RE.test(label) || sky || mats.every((x) => x.visible === false || (x.transparent && x.opacity < 0.02))) { m.visible = false; hidden++; }
+    const sky = (diag > allDiag * 0.85 && tc < 400) || (diag > allDiag * 0.6 && /(^|[^a-z])(sky|ciel|dome|hdri|sphere)/i.test(label));
+    if (TOOL_RE.test(label) || sky || (hideRe && hideRe.test(label)) || mats.every((x) => x.visible === false || (x.transparent && x.opacity < 0.02))) { m.visible = false; hidden++; }
   });
   return hidden;
 }
@@ -98,7 +99,7 @@ export function prepareMap(gltf, cfg = {}) {
   root.name = 'sketchfabMap';
   root.add(src);
   const terrain = !!cfg.terrain;
-  const hidden = cleanMap(src);
+  const hidden = cleanMap(src, cfg);
   const rotated = cfg.upAxis === 'z' ? (src.rotation.x -= Math.PI / 2, src.updateMatrixWorld(true), true) : (terrain && cfg.upAxis !== 'y' ? fixUpAxis(src) : false);
   root.updateMatrixWorld(true);
   const meshes = meshList(src);
@@ -149,12 +150,15 @@ export function prepareMap(gltf, cfg = {}) {
   let blocked = 0, voids = 0, floorMin = 0;
   let floor = null;
 
+  // меши без коллизий (трава, кусты, плющ): видимы, но не блокируют проход
+  const ncRe = cfg.noCollide ? new RegExp(cfg.noCollide, 'i') : null;
+  const colMeshes = ncRe ? meshes.filter((m) => !ncRe.test((m.name || '') + ' ' + [].concat(m.material).map((x) => x?.name || '').join(' '))) : meshes;
   if (!terrain) {
     // 2) карта высот препятствий (плоская карта)
     const top = new Float32Array(W * W).fill(-1e9);
     const has = new Uint8Array(W * W);
     const STEP = 0.34;
-    forEachTriangle(meshes, (wp, a, b, c) => {
+    forEachTriangle(colMeshes, (wp, a, b, c) => {
       const ax = wp[a], ay = wp[a + 1], az = wp[a + 2];
       const bx = wp[b], by = wp[b + 1], bz = wp[b + 2];
       const cx = wp[c], cy = wp[c + 1], cz = wp[c + 2];

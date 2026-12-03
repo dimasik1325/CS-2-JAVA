@@ -1196,61 +1196,12 @@
       "scale": 3.2,
       "groundY": -0.055
     },
-    "map_dust2": {
-      "query": "de_dust2",
-      "uid": "935c47ecc9574a29a72df694c4f84d5d",
-      "texSize": 512,
-      "maxMB": 400,
-      "terrain": true,
-      "scale": 3.1
-    },
     "map_postwar": {
       "query": "postwar city exterior scene",
       "uid": "30b694d1a4074855a1116a15a0f75731",
       "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_ruined": {
-      "query": "ruined city free",
-      "uid": "4b0b0021d91442079a91b075576efe4e",
-      "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_ghost": {
-      "query": "fps map ghost city",
-      "uid": "22cc8a89046a42b4b22438b9f7207176",
-      "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_desert": {
-      "query": "desert city",
-      "uid": "765ade489c3f4636924307b133994d37",
-      "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_bigcity": {
-      "query": "city game map",
-      "uid": "b3dcef1c31e04dcd883f682f21617381",
-      "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_block": {
-      "query": "modern city block",
-      "uid": "c80dba249d9547cbb48d00828d23cfa7",
-      "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_street": {
-      "query": "city street corridor",
-      "uid": "14941a37dcbf4efd9c1f1d713aa157de",
-      "texSize": 1024,
-      "maxMB": 200
-    },
-    "map_nuketown": {
-      "query": "nuketown",
-      "uid": "d692296e16e34d499a6fd7508a0e1b3a",
-      "texSize": 1024,
-      "maxMB": 200
+      "maxMB": 200,
+      "noCollide": "grass|NaturePlants|ivy-leaves"
     }
   }
 }

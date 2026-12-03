@@ -174,7 +174,9 @@ console.log(`  prop templates locally available: ${tplOk} ok, ${tplMiss} missing
 // ---------- MAP (готовая карта Sketchfab) ----------
 {
   const worldMod = await import(pathToFileURL(path.join(root, "src/js/world.js")).href);
-  const { MAP_ID } = await import(pathToFileURL(path.join(root, "src/js/mapworld.js")).href);
+  const mwMod = await import(pathToFileURL(path.join(root, "src/js/mapworld.js")).href);
+  if (process.env.MAPID) mwMod.setActiveMap(process.env.MAPID);
+  const MAP_ID = mwMod.MAP_ID;
   let mapGltf = null;
   if (process.env.MAP_FILE) {
     const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
@@ -225,6 +227,12 @@ console.log(`  prop templates locally available: ${tplOk} ok, ${tplMiss} missing
       const ys = mw.spawnPoints.map((p) => p.y); const lv = new Set(ys.map((y) => Math.round(y)));
       console.log(`  terrain: spawn floor levels=${[...lv].sort((a, b) => a - b).join(",")} start.y=${mw.playerStart.y?.toFixed(2)} zombieFloorErr max=${maxErr.toFixed(2)}`);
       if (badN === 0) ok(`zombies stand on terrain (${okN}/60)`); else bad(`${badN}/60 zombies not on terrain floor`);
+    }
+    if (process.env.MAPNAMES) { const nm = []; mapGltf.scene.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const s = b.getSize(new THREE.Vector3()); nm.push([s.x * s.z, `${o.name}[${o.material?.name}] vis=${o.visible} ${s.x.toFixed(1)}x${s.y.toFixed(1)}x${s.z.toFixed(1)} y=${b.min.y.toFixed(1)}..${b.max.y.toFixed(1)} tris=${(o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3}`]); } }); nm.sort((a, b) => b[0] - a[0]); console.log("  MAPNAMES\n   " + nm.map((x) => x[1]).join("\n   ")); }
+    if (process.env.MAPRENDER) {
+      const { renderTiles } = await import(pathToFileURL(path.join(root, "tools/render-silhouettes.mjs")).href);
+      renderTiles([mapGltf.scene], `/tmp/map_${MAP_ID}.png`, { tile: 700, cols: 1 });
+      console.log(`  render /tmp/map_${MAP_ID}.png`);
     }
     const am = auditWorld(mw);
     if (am.worldBadOpaque === 0 && am.worldTransWriteDepth === 0) ok("map world materials depth-correct"); else bad(`map world materials bad ${JSON.stringify(am)}`);

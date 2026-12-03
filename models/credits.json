@@ -1476,16 +1476,6 @@
     "sizeKB": 2758,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
-  "map_dust2": {
-    "uid": "935c47ecc9574a29a72df694c4f84d5d",
-    "name": "De_dust2",
-    "author": "Leafia dev.",
-    "authorUrl": "https://sketchfab.com/Leaf_dev",
-    "url": "https://sketchfab.com/models/935c47ecc9574a29a72df694c4f84d5d",
-    "license": "CC Attribution",
-    "sizeKB": 8371,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
   "zombie_overlord": {
     "uid": "40d31731af1b46b59addd81ed5750db0",
     "name": "Lesser Cyclops Variant Rig",
@@ -1504,76 +1494,6 @@
     "url": "https://sketchfab.com/models/30b694d1a4074855a1116a15a0f75731",
     "license": "CC Attribution",
     "sizeKB": 6664,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_ruined": {
-    "uid": "4b0b0021d91442079a91b075576efe4e",
-    "name": "Ruined city FREE (5)",
-    "author": "dasy444",
-    "authorUrl": "https://sketchfab.com/dasy444",
-    "url": "https://sketchfab.com/models/4b0b0021d91442079a91b075576efe4e",
-    "license": "Free Standard",
-    "sizeKB": 20296,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_ghost": {
-    "uid": "22cc8a89046a42b4b22438b9f7207176",
-    "name": "[FPS MAP] Ghost city",
-    "author": "Rzyas",
-    "authorUrl": "https://sketchfab.com/rzyas",
-    "url": "https://sketchfab.com/models/22cc8a89046a42b4b22438b9f7207176",
-    "license": "CC Attribution",
-    "sizeKB": 7300,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_desert": {
-    "uid": "765ade489c3f4636924307b133994d37",
-    "name": "Desert_City",
-    "author": "LÉONARDO S2",
-    "authorUrl": "https://sketchfab.com/mikeyxpc",
-    "url": "https://sketchfab.com/models/765ade489c3f4636924307b133994d37",
-    "license": "CC Attribution",
-    "sizeKB": 22174,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_bigcity": {
-    "uid": "b3dcef1c31e04dcd883f682f21617381",
-    "name": "City",
-    "author": "golukumar",
-    "authorUrl": "https://sketchfab.com/mortalityrexotable",
-    "url": "https://sketchfab.com/models/b3dcef1c31e04dcd883f682f21617381",
-    "license": "Free Standard",
-    "sizeKB": 15799,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_block": {
-    "uid": "c80dba249d9547cbb48d00828d23cfa7",
-    "name": "Modern City Block",
-    "author": "akselmot",
-    "authorUrl": "https://sketchfab.com/akselmot",
-    "url": "https://sketchfab.com/models/c80dba249d9547cbb48d00828d23cfa7",
-    "license": "Free Standard",
-    "sizeKB": 4931,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_street": {
-    "uid": "14941a37dcbf4efd9c1f1d713aa157de",
-    "name": "city",
-    "author": "abhayexe",
-    "authorUrl": "https://sketchfab.com/abhayexe",
-    "url": "https://sketchfab.com/models/14941a37dcbf4efd9c1f1d713aa157de",
-    "license": "CC Attribution",
-    "sizeKB": 6596,
-    "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
-  },
-  "map_nuketown": {
-    "uid": "d692296e16e34d499a6fd7508a0e1b3a",
-    "name": "NukeTown From Call Of Duty..",
-    "author": "Ghost",
-    "authorUrl": "https://sketchfab.com/thenoooob12",
-    "url": "https://sketchfab.com/models/d692296e16e34d499a6fd7508a0e1b3a",
-    "license": "CC Attribution",
-    "sizeKB": 15094,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   }
 }

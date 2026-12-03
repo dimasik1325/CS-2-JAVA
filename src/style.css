@@ -1644,7 +1644,7 @@ body.touch-mode .center-msg small { font-size: clamp(13px, 2.8vw, 18px); }
 .map-card.current { border-color: rgba(120, 220, 140, 0.7); box-shadow: 0 0 0 1px rgba(120, 220, 140, 0.35) inset; }
 .map-card.loading { opacity: 0.6; pointer-events: none; }
 .mc-art { position: relative; height: 130px; display: flex; align-items: center; justify-content: center; }
-.mc-art.map_dust2 { background: radial-gradient(circle at 70% 30%, rgba(255, 220, 150, 0.55), transparent 55%), linear-gradient(160deg, #c79a5a, #8a5e2c 55%, #4a3218); }
+.mc-art.map_postwar { background: radial-gradient(circle at 70% 30%, rgba(255, 170, 110, 0.45), transparent 55%), linear-gradient(160deg, #6d6a66, #403c39 55%, #1e1b1a); }
 .mc-art.map_city { background: radial-gradient(circle at 30% 25%, rgba(160, 190, 255, 0.25), transparent 55%), linear-gradient(160deg, #3b4350, #20252e 60%, #101318); }
 .mc-icon { font-size: 58px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); }
 .mc-tag { position: absolute; top: 10px; left: 10px; font: 800 11px/1 Consolas, monospace; letter-spacing: 2px; padding: 5px 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); color: #ffcf6a; }
