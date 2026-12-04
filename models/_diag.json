@@ -2677,34 +2677,26 @@
     ]
   },
   "prop_bus.glb": {
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "extensionsUsed": [
-      "EXT_texture_webp"
+      "EXT_texture_webp",
+      "KHR_materials_clearcoat"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 5,
+    "materialCount": 8,
     "materials": [
       {
-        "name": "base",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": true
-        }
-      },
-      {
-        "name": "roof",
+        "name": "Body",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,
-          "roughnessFactor": 0.602535788142162
+          "roughnessFactor": 0.5640989657598154
         }
       },
       {
-        "name": "metal",
+        "name": "Windows",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2713,7 +2705,17 @@
         }
       },
       {
-        "name": "glass",
+        "name": "Trim",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true,
+          "roughnessFactor": 0.9132061242020992
+        }
+      },
+      {
+        "name": "Headlights",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -2722,9 +2724,38 @@
         }
       },
       {
-        "name": "seat",
+        "name": "Indicator",
         "hasSpecGloss": false,
         "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Brakelights",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "Wheels",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": false
+        }
+      },
+      {
+        "name": "Chrome",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_clearcoat"
+        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true
@@ -3652,26 +3683,16 @@
     ]
   },
   "weapon_ak47.glb": {
-    "sizeKB": 2096,
+    "sizeKB": 5461,
     "extensionsUsed": [
-      "EXT_texture_webp"
+      "EXT_texture_webp",
+      "KHR_materials_specular"
     ],
     "hasSpecGlossInUsed": false,
-    "materialCount": 3,
+    "materialCount": 4,
     "materials": [
       {
-        "name": "Parallax",
-        "hasSpecGloss": false,
-        "extensions": [],
-        "specGloss": null,
-        "pbr": {
-          "baseColorTexture": false,
-          "metallicFactor": 0,
-          "roughnessFactor": 0.8211145618000169
-        }
-      },
-      {
-        "name": "AK_mat",
+        "name": "Material.000",
         "hasSpecGloss": false,
         "extensions": [],
         "specGloss": null,
@@ -3680,9 +3701,29 @@
         }
       },
       {
-        "name": "Arms",
+        "name": "Material.007",
         "hasSpecGloss": false,
         "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "M_Gloves_Black",
+        "hasSpecGloss": false,
+        "extensions": [],
+        "specGloss": null,
+        "pbr": {
+          "baseColorTexture": true
+        }
+      },
+      {
+        "name": "M_Shirt_BlackCamo2",
+        "hasSpecGloss": false,
+        "extensions": [
+          "KHR_materials_specular"
+        ],
         "specGloss": null,
         "pbr": {
           "baseColorTexture": true,

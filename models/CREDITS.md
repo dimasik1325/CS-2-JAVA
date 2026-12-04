@@ -21,7 +21,7 @@
 | weapon_mp5 | [smg animated](https://sketchfab.com/models/482f72f27d614e9b8de3ac1ad0cbb96e) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_p90 | [fps smg9 animated](https://sketchfab.com/models/e77e2cd81dc048b998fd4652da644eb0) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
 | weapon_dbarrel | [sawnoffs Animated](https://sketchfab.com/models/001bec4277414a62bb8ad9b2a1a7abcb) | [DJMaesen](https://sketchfab.com/bumstrum) | CC Attribution |
-| weapon_ak47 | [AKM reload animation](https://sketchfab.com/models/5e5b027e946c45658eea4342876645f8) | [Vlasov Daniil](https://sketchfab.com/dan741vlasov) | CC Attribution |
+| weapon_ak47 | [FPS Character Animation Pack Ak-47](https://sketchfab.com/models/b95778a564094fc3a49d1d6a3b6a30ab) | [Cristian David Duque Camacho](https://sketchfab.com/DuqueCD7) | CC Attribution |
 | weapon_m4a1 | [RIFLE | M4A1-S Weapon Model (CS2)](https://sketchfab.com/models/4ced85fd77e04b71ade5ab11cb28c529) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
 | weapon_awp | [RIFLE | AWP (Black Version) Weapon Model (CS2)](https://sketchfab.com/models/4fdba3983d8b4039b5110e7d65df67a7) | [gettan](https://sketchfab.com/kill6lucius) | CC Attribution |
 | weapon_rpg | [RPG7](https://sketchfab.com/models/ba38024def3449eda57261d43ecab7db) | [m7md_3bdh](https://sketchfab.com/m7md_3bdh) | CC Attribution |
@@ -79,7 +79,7 @@
 | prop_car_police | [Police Car](https://sketchfab.com/models/836acd459df5409f9eaf2b39bcf0be4e) | [TheRenderCreator](https://sketchfab.com/therendercreator) | CC Attribution |
 | prop_car_van | [Game-ready van](https://sketchfab.com/models/f2bcbf4be65e41f8aeb848263f2ac31e) | [d3nG](https://sketchfab.com/d3ng) | CC Attribution |
 | prop_car_suv | [Crashed Abandoned Car - Game Ready](https://sketchfab.com/models/66ef51a84c9843dda53bf0b4b9020011) | [Rashad Ibrahimli](https://sketchfab.com/rashad-brahimli) | CC Attribution |
-| prop_bus | [Old Soviet Bus Stop](https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d) | [Coozy](https://sketchfab.com/GameDevNick) | CC Attribution |
+| prop_bus | [Abandoned Old Bus](https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58) | [dylanheyes](https://sketchfab.com/dylanheyes) | CC Attribution |
 | prop_helicopter | [Merlin MK2 Helicopter](https://sketchfab.com/models/c8d2dac8bf544d1ea8d81b15bdb24ed4) | [sudreyskr](https://sketchfab.com/sudreyskr) | CC Attribution |
 | prop_container | [Shipping Container](https://sketchfab.com/models/e8faf20c091542a98bbe1d6bcbe8b8af) | [Gerhald](https://sketchfab.com/Gerhald) | CC Attribution |
 | prop_dumpster | [Rusty Street Trash Can – Low Poly / Free](https://sketchfab.com/models/ebf966490833403697b983449f605ddb) | [marcosnegrao](https://sketchfab.com/marcosnegrao) | CC Attribution |

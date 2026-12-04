@@ -334,33 +334,70 @@
     }
   },
   "weapon_ak47": {
-    "uid": "5e5b027e946c45658eea4342876645f8",
-    "name": "AKM reload animation",
-    "author": "Vlasov Daniil",
-    "authorUrl": "https://sketchfab.com/dan741vlasov",
-    "url": "https://sketchfab.com/models/5e5b027e946c45658eea4342876645f8",
+    "uid": "b95778a564094fc3a49d1d6a3b6a30ab",
+    "name": "FPS Character Animation Pack Ak-47",
+    "author": "Cristian David Duque Camacho",
+    "authorUrl": "https://sketchfab.com/DuqueCD7",
+    "url": "https://sketchfab.com/models/b95778a564094fc3a49d1d6a3b6a30ab",
     "license": "CC Attribution",
-    "sizeKB": 2096,
+    "sizeKB": 5461,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}",
     "anim": {
       "clips": [
         {
-          "name": "mag1|Reload",
-          "dur": 4.35
+          "name": "RIG_UE5_Comando_AK_Equip",
+          "dur": 1.83
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Aim_Fire",
+          "dur": 0.67
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Fire",
+          "dur": 0.67
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Hold",
+          "dur": 0.75
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Idle",
+          "dur": 2.5
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Idle_Aim",
+          "dur": 2.5
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Reload",
+          "dur": 4.58
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Walk",
+          "dur": 1
+        },
+        {
+          "name": "RIG_UE5_Comando_AK_Walk_Aim",
+          "dur": 1
+        },
+        {
+          "name": "RIG_UE5_Comando_AK__Run",
+          "dur": 0.79
+        },
+        {
+          "name": "RIG_UE5_Comando_Natural_pose",
+          "dur": 0
         }
       ],
       "parts": [
-        "bolt_051",
-        "mag_button_052",
-        "mag1_053",
-        "mag2_054"
+        "Trigger_02",
+        "bolt_03",
+        "Magazine_04"
       ],
       "mags": [
-        "mag_button_052",
-        "mag1_053",
-        "mag2_054"
+        "Magazine_04"
       ],
-      "armRig": false
+      "armRig": true
     }
   },
   "weapon_m4a1": {
@@ -1504,13 +1541,13 @@
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_bus": {
-    "uid": "fe4d132434c24e1c8447a6d1190e8c6d",
-    "name": "Old Soviet Bus Stop",
-    "author": "Coozy",
-    "authorUrl": "https://sketchfab.com/GameDevNick",
-    "url": "https://sketchfab.com/models/fe4d132434c24e1c8447a6d1190e8c6d",
+    "uid": "7acca98c959a4740b5aa8a42647dfc58",
+    "name": "Abandoned Old Bus",
+    "author": "dylanheyes",
+    "authorUrl": "https://sketchfab.com/dylanheyes",
+    "url": "https://sketchfab.com/models/7acca98c959a4740b5aa8a42647dfc58",
     "license": "CC Attribution",
-    "sizeKB": 804,
+    "sizeKB": 2664,
     "pp": "{\"c\":null,\"m\":null,\"d\":null,\"s\":null}"
   },
   "prop_helicopter": {
