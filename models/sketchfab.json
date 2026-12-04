@@ -625,7 +625,13 @@
       "isolate": false,
       "animTries": 1,
       "animAny": true,
-      "maxMB": 120
+      "maxMB": 120,
+      "reloadClip": "RIG_UE5_Comando_AK_Reload",
+      "reloadRange": [
+        0.7,
+        3.3
+      ],
+      "hide": "^Object_2[56]$"
     },
     "weapon_m4a1": {
       "query": "m4a1",

@@ -314,3 +314,19 @@ test('refreshSeason: живой объект сезона и награды об
   SD.refreshSeason(Date.now());
   assert.equal(SD.SEASON.id, before);
 });
+
+test('манифест моделей: окна перезарядки корректны, АК-47 играет родной клип перезарядки', async () => {
+  const fs = await import('node:fs');
+  const cfg = JSON.parse(fs.readFileSync(new URL('../models/sketchfab.json', import.meta.url), 'utf8'));
+  for (const [name, e] of Object.entries(cfg.weapons)) {
+    if (e.reloadRange) {
+      assert.equal(e.reloadRange.length, 2, name);
+      assert.ok(e.reloadRange[0] >= 0 && e.reloadRange[1] - e.reloadRange[0] > 0.3, name);
+    }
+    if (e.hide) assert.doesNotThrow(() => new RegExp(e.hide), name);
+  }
+  const ak = cfg.weapons.weapon_ak47;
+  assert.equal(ak.uid, 'b95778a564094fc3a49d1d6a3b6a30ab');
+  assert.match(ak.reloadClip, /reload/i);
+  assert.equal(ak.animTries, 1, 'при отказе модели не подменять её случайным результатом поиска');
+});
