@@ -602,7 +602,7 @@
     },
     "weapon_ak47": {
       "query": "ak-47",
-      "uid": "",
+      "uid": "b95778a564094fc3a49d1d6a3b6a30ab",
       "fallback": [
         "akm",
         "ak 47 rifle",
@@ -623,8 +623,9 @@
         "akm reload animation"
       ],
       "isolate": false,
-      "restAt": "end",
-      "hideBones": "^mag2"
+      "animTries": 1,
+      "animAny": true,
+      "maxMB": 120
     },
     "weapon_m4a1": {
       "query": "m4a1",

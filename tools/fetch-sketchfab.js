@@ -128,7 +128,8 @@ function inspectRawGlb(rawPath, kind, entry) {
         }
       }
       if (!clips.length) return { ok: false, reason: 'нет анимаций' };
-      if (!mags.size && !(entry.animAnyPart && parts.size))
+      // animAny: скелетный FPS-риг (кости с произвольными именами) — достаточно наличия клипов
+      if (!entry.animAny && !mags.size && !(entry.animAnyPart && parts.size))
         return {
           ok: false,
           reason: `нет анимированного магазина/патрона (детали: ${[...parts].slice(0, 6).join(', ') || '—'})`,
