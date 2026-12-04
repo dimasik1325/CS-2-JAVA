@@ -631,7 +631,20 @@
         0.7,
         3.3
       ],
-      "hide": "^Object_2[56]$"
+      "hide": "^Object_2[56]$",
+      "fpsRig": {
+        "eye": [
+          0,
+          1.57,
+          0.08
+        ],
+        "forward": "+z",
+        "reload": [
+          0.35,
+          3.8
+        ],
+        "equipSpeed": 1.6
+      }
     },
     "weapon_m4a1": {
       "query": "m4a1",

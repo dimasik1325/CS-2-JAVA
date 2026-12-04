@@ -24,6 +24,8 @@ import {
   loadCustomModels,
   customModels,
   cloneCustomWeapon,
+  hasFpsRig,
+  cloneFpsRig,
   setWeaponReloadAnim,
   cloneCustomZombie,
   clonePlayerModel,
@@ -720,7 +722,65 @@ function buildTacticalFpForearm(withWatch = false) {
   return g;
 }
 
+// вид от 1-го лица из FPS-рига модели: свои руки и клипы модели (idle/aim/fire/walk/run/equip/reload)
+function makeRigViewmodel(w) {
+  const rv = cloneFpsRig(customModels['weapon_' + w.id], 'weapon_' + w.id);
+  const pivot = new THREE.Group();
+  pivot.add(rv.group);
+  const lh = new THREE.Group();
+  lh.visible = false;
+  pivot.add(lh);
+  const fl = new THREE.Group();
+  const p1 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), flashMat);
+  fl.add(p1);
+  const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.32), flashMat);
+  p2.rotation.y = Math.PI / 2;
+  p2.position.z = -0.1;
+  fl.add(p2);
+  fl.position.copy(rv.muzzle);
+  fl.visible = false;
+  pivot.add(fl);
+  pivot.traverse((o) => {
+    if (o.isMesh) o.frustumCulled = false;
+  });
+  // дульный срез в координатах кости корпуса: вспышка следует за оружием в любой позе рук
+  pivot.updateMatrixWorld(true);
+  const muzzleBone = rv.gunBone ? rv.gunBone.worldToLocal(rv.muzzle.clone()) : null;
+  return {
+    pivot,
+    flash: fl,
+    spinner: null,
+    muzzleLocal: rv.muzzle.clone(),
+    lh,
+    item: null,
+    rest: new THREE.Vector3(),
+    magwell: new THREE.Vector3(0, -0.13, -0.1),
+    port: new THREE.Vector3(0.03, -0.05, -0.1),
+    twoHanded: false,
+    anim: null,
+    rig: rv.controller,
+    rigGunBone: rv.gunBone,
+    rigMuzzleBone: muzzleBone,
+  };
+}
+const _rigMz = new THREE.Vector3();
+function syncRigMuzzle(vmc) {
+  if (!vmc.rigGunBone || !vmc.rigMuzzleBone) return;
+  vmc.pivot.updateMatrixWorld(true);
+  vmc.rigGunBone.localToWorld(_rigMz.copy(vmc.rigMuzzleBone));
+  vmc.pivot.worldToLocal(_rigMz);
+  vmc.flash.position.copy(_rigMz);
+  vmc.muzzleLocal.copy(_rigMz);
+}
+
 function makeViewmodel(w) {
+  if (w.cat !== 'melee' && hasFpsRig('weapon_' + w.id)) {
+    try {
+      return makeRigViewmodel(w);
+    } catch (e) {
+      console.warn('FPS-риг', w.id, e);
+    }
+  }
   const cm = customModels['weapon_' + w.id];
   const vm = cm ? cloneCustomWeapon(cm, w.vmLen, 'weapon_' + w.id, w.cat === 'melee') : buildWeapon(w);
   const pivot = new THREE.Group();
@@ -869,6 +929,7 @@ function buildViewmodel() {
   W.muzzleLocal = vmc.muzzleLocal;
   viewHolder.add(vmc.pivot);
   W.view = vmc.pivot;
+  if (vmc.rig) vmc.rig.equip();
   bus.emit(EVENTS.WEAPON_SWITCH, { weapon: w, view: vmc.pivot });
 }
 // заранее собрать стартовый набор моделей оружия в руках; остальные догружаются фоном во время заставки/меню
@@ -1675,6 +1736,7 @@ function fireOnce() {
     W.kick = Math.min(1, W.kick + 0.25 + r * 5);
     W.bloom = Math.min(0.08, W.bloom + r * 0.35);
     W.flashT = 0.05;
+    W.vm?.rig?.fire(W.ads > 0.5);
     if (w.cat === 'shotgun' || w.id === 'rpg' || w.id === 'awp') G.shake(0.15);
   }
   if (!G.infiniteAmmo && st.mag <= 0 && st.reserve > 0)
@@ -3142,24 +3204,35 @@ function updateWeapon(dt) {
   v.visible = !scoped && !tp;
   const melee = w.cat === 'melee';
   // поза «от бедра» выше и ближе к центру: оружие не прячется за панелью патронов в правом нижнем углу
-  const hip = melee ? [0.3, -0.32, -0.5] : w.cat === 'pistol' ? [0.14, -0.15, -0.42] : [0.18, -0.18, -0.48];
-  const adsP = [0, -0.15 + (w.cat === 'pistol' ? -0.02 : 0) - (W.muzzleLocal?.y || 0), -0.38];
+  // FPS-риг модели: глаза рига совпадают с камерой, позы (от бедра, прицел, бег) задают клипы модели
+  const rigVm = W.vm?.rig ? W.vm : null;
+  const hip = rigVm
+    ? [0, 0, 0]
+    : melee
+      ? [0.3, -0.32, -0.5]
+      : w.cat === 'pistol'
+        ? [0.14, -0.15, -0.42]
+        : [0.18, -0.18, -0.48];
+  const adsP = rigVm
+    ? [0, 0, 0]
+    : [0, -0.15 + (w.cat === 'pistol' ? -0.02 : 0) - (W.muzzleLocal?.y || 0), -0.38];
   const hs = Math.hypot(player.vel.x, player.vel.z);
-  const bob = player.onGround ? Math.min(1, hs / 5) : 0;
+  const bob = (player.onGround ? Math.min(1, hs / 5) : 0) * (rigVm ? 0.4 : 1);
   const bx = Math.sin(player.bob) * 0.015 * bob * (1 - W.ads * 0.8);
   const by = Math.abs(Math.cos(player.bob)) * 0.015 * bob * (1 - W.ads * 0.8);
   let px = lerp(hip[0], adsP[0], W.ads) + bx - W.swayX * 0.5;
   let py = lerp(hip[1], adsP[1], W.ads) - by + W.swayY * 0.5;
   let pz = lerp(hip[2], adsP[2], W.ads) + W.kick * 0.07;
-  let rx = W.kick * 0.12 + (melee ? 0.35 : 0),
+  let rx = W.kick * (rigVm ? 0.05 : 0.12) + (melee ? 0.35 : 0),
     ry = W.swayX * 1.5,
     rz = 0;
+  if (rigVm) pz -= W.kick * 0.04;
   if (melee && w.id !== 'knife') {
     rx = 0.75;
     rz = -0.35;
   }
-  // переключение
-  if (W.switching > 0) {
+  // переключение (у FPS-рига — свой клип доставания)
+  if (W.switching > 0 && !rigVm) {
     const k = W.switching / 0.35;
     py -= k * 0.35;
     rx -= k * 0.8;
@@ -3171,6 +3244,16 @@ function updateWeapon(dt) {
     vmc.lh.rotation.set(0, 0, 0);
     vmc.lh.visible = vmc.twoHanded;
     if (vmc.item) vmc.item.visible = false;
+  }
+  if (rigVm) {
+    // клипы рига: перезарядка синхронно с таймером игры, иначе прицел/ходьба/бег/покой (выстрел и доставание — разовые)
+    rigVm.rig.update(dt, {
+      reloadU: W.reload > 0 ? clamp(1 - W.reload / Math.max(0.05, W.reloadTotal), 0, 1) : -1,
+      ads: W.ads,
+      moving: player.onGround && hs > 0.6,
+      sprint: !!G.sprinting,
+    });
+    syncRigMuzzle(rigVm);
   }
   // анимация перезарядки самой модели (магазин, затвор, патроны) — синхронно с таймером перезарядки
   if (vmc?.anim)
@@ -3189,7 +3272,7 @@ function updateWeapon(dt) {
     ry += 0.06 * k * f;
     px -= 0.05 * k * f;
     py += 0.05 * k * f;
-  } else if (W.reload > 0 && vmc) {
+  } else if (W.reload > 0 && vmc && !rigVm) {
     const o = reloadPose(w, vmc);
     if (vmc.anim && vmc.item) vmc.item.visible = false;
     px += o.px;
@@ -3212,8 +3295,8 @@ function updateWeapon(dt) {
     ry += 0.1 * k * f; // стволом к центру экрана
     rx += 0.1 * k * f; // ствол чуть вверх — низ оружия (магазин) виден
   }
-  // бег
-  if (G.sprinting) {
+  // бег (у FPS-рига — клип бега)
+  if (G.sprinting && !rigVm) {
     rx -= 0.25;
     ry += 0.6;
     px -= 0.05;
@@ -3246,12 +3329,24 @@ function updateWeapon(dt) {
     } else {
       const u = 1 - Math.max(0, W.inspectT) / 3.0; // 0 → 1
       const a = inspectAnim(w, u);
-      px = a.px;
-      py = a.py;
-      pz = a.pz;
-      rx = a.rx;
-      ry = a.ry;
-      rz = a.rz;
+      if (rigVm) {
+        // риг уже стоит «в глазах»: осмотр — смещение относительно обычной позы от бедра
+        const b = inspectAnim(w, 0);
+        px += a.px - b.px;
+        py += a.py - b.py;
+        pz += a.pz - b.pz;
+        // поворот вокруг глаз уводит руки из кадра — ослабляем
+        rx += (a.rx - b.rx) * 0.4;
+        ry += (a.ry - b.ry) * 0.4;
+        rz += (a.rz - b.rz) * 0.4;
+      } else {
+        px = a.px;
+        py = a.py;
+        pz = a.pz;
+        rx = a.rx;
+        ry = a.ry;
+        rz = a.rz;
+      }
     }
   }
   v.position.set(px, py, pz);

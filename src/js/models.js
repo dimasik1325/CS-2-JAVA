@@ -1387,7 +1387,8 @@ function prepareGltf(gltf, name) {
           )
         ) {
           o.visible = false;
-          return;
+          // у FPS-рига руки — часть вида от 1-го лица: материалы готовим, видимость вернёт cloneFpsRig
+          if (!modelCfg[name]?.fpsRig) return;
         }
       }
       // Скрыть служебные/коллизионные пустышки с нулевой непрозрачностью (например, rig-кольца и капсулы в zombie_armored)
@@ -2225,6 +2226,197 @@ export function setWeaponReloadAnim(anim, u) {
     const show = u > 0.03 && u < 0.97;
     for (const o of anim.loose) o.visible = show;
   }
+}
+
+// ======================= FPS-РИГ: руки и оружие из модели как вид от первого лица =======================
+// Модели вида «FPS Character Animation Pack» содержат свои руки и набор клипов (idle/aim/fire/walk/run/equip/reload).
+// В sketchfab.json: "fpsRig": { "eye": [x, y, z] (точка глаз в координатах модели), "forward": "+z" | "-z",
+//                               "reload": [начало, конец] (окно клипа перезарядки, сек) }.
+const RIG_CLIP_RE = {
+  idle: /(^|[_|\s])idle$/i,
+  aim: /idle[_ ]?aim$/i,
+  fire: /(^|[_|\s])fire$/i,
+  aimFire: /aim[_ ]?fire$/i,
+  walk: /(^|[_|\s])walk$/i,
+  walkAim: /walk[_ ]?aim$/i,
+  run: /(^|[_|\s])run$/i,
+  equip: /equip|draw/i,
+  reload: /reload/i,
+};
+export function findRigClips(animations) {
+  const out = {};
+  for (const [k, re] of Object.entries(RIG_CLIP_RE)) {
+    out[k] =
+      animations.find(
+        (a) =>
+          a.duration > 0.05 &&
+          re.test(a.name) &&
+          !(k === 'fire' && /aim[_ ]?fire$/i.test(a.name)) &&
+          !(k === 'idle' && /idle[_ ]?aim$/i.test(a.name)) &&
+          !(k === 'walk' && /walk[_ ]?aim$/i.test(a.name)),
+      ) || null;
+  }
+  out.aim ||= out.idle;
+  out.aimFire ||= out.fire;
+  out.walkAim ||= out.walk || out.aim;
+  out.walk ||= out.idle;
+  out.run ||= out.walk;
+  return out;
+}
+export function hasFpsRig(name) {
+  const gl = customModels[name];
+  return !!(modelCfg[name]?.fpsRig && gl && findRigClips(gl.animations || []).idle);
+}
+// Контроллер клипов рига: плавные переходы, выстрел перезапускает клип отдачи, перезарядка идёт синхронно с таймером игры
+export function createRigController(root, clips, cfg = {}) {
+  const mixer = new THREE.AnimationMixer(root);
+  const act = {};
+  for (const [k, c] of Object.entries(clips)) if (c) act[k] = mixer.clipAction(c);
+  for (const k of ['fire', 'aimFire', 'equip'])
+    if (act[k]) act[k].setLoop(THREE.LoopOnce).clampWhenFinished = true;
+  const rl = act.reload;
+  const rr = cfg.reload || (rl ? [0, rl.getClip().duration] : [0, 0]);
+  let cur = null,
+    curKey = '',
+    oneShot = 0,
+    oneKey = '';
+  const to = (key, fade = 0.18) => {
+    const a = act[key];
+    if (!a || key === curKey) return a;
+    a.reset();
+    a.enabled = true;
+    a.setEffectiveTimeScale(1);
+    a.setEffectiveWeight(1);
+    a.play();
+    if (cur && fade > 0) {
+      a.fadeIn(fade);
+      cur.fadeOut(fade);
+    } else if (cur) cur.stop();
+    cur = a;
+    curKey = key;
+    return a;
+  };
+  const ctl = {
+    mixer,
+    actions: act,
+    reloadRange: rr,
+    state: () => curKey,
+    // выстрел: клип отдачи с начала (при очереди — каждый раз заново)
+    fire(aiming) {
+      const key = aiming && act.aimFire ? 'aimFire' : 'fire';
+      if (!act[key]) return;
+      if (curKey === key) act[key].reset().play();
+      else to(key, 0.05);
+      oneKey = key;
+      oneShot = act[key].getClip().duration;
+    },
+    // доставание оружия
+    equip() {
+      if (!act.equip) return;
+      for (const a of Object.values(act)) a.stop();
+      cur = null;
+      curKey = '';
+      to('equip', 0);
+      act.equip.setEffectiveTimeScale(cfg.equipSpeed || 1.6);
+      oneKey = 'equip';
+      oneShot = act.equip.getClip().duration / (cfg.equipSpeed || 1.6);
+    },
+    // s: { reloadU (-1 — нет перезарядки), ads (0..1), moving, sprint }
+    update(dt, s) {
+      if (s.reloadU >= 0 && rl) {
+        if (curKey !== 'reload') {
+          to('reload', 0.12);
+          oneShot = 0;
+        }
+        rl.setEffectiveTimeScale(0);
+        rl.time = rr[0] + Math.min(1, Math.max(0, s.reloadU)) * (rr[1] - rr[0]);
+      } else {
+        if (oneShot > 0) oneShot -= dt;
+        const busy = oneShot > 0 && curKey === oneKey;
+        if (!busy) {
+          const aim = s.ads > 0.5;
+          const key = s.sprint && !aim ? 'run' : s.moving ? (aim ? 'walkAim' : 'walk') : aim ? 'aim' : 'idle';
+          to(key, curKey === 'reload' ? 0.25 : 0.18);
+        }
+      }
+      mixer.update(dt);
+    },
+  };
+  to('idle', 0);
+  mixer.update(0);
+  return ctl;
+}
+const _rigV = new THREE.Vector3();
+// Клон рига, поставленный так, что точка глаз — в начале координат, взгляд — вдоль -Z (как у камеры вида от 1-го лица)
+export function cloneFpsRig(gltf, name) {
+  const cfg = modelCfg[name]?.fpsRig || {};
+  const group = new THREE.Group();
+  const model = SkeletonUtils.clone(gltf.scene);
+  model.position.set(0, 0, 0);
+  model.rotation.set(0, 0, 0);
+  model.scale.set(1, 1, 1);
+  const holder = new THREE.Group();
+  holder.add(model);
+  group.add(holder);
+  // руки в риге — часть вида: вернуть видимость всем сеткам (при загрузке руки скрывались для обычного режима)
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const nm = (o.name || '') + ' ' + (o.parent?.name || '');
+    o.visible = !/viewer|camera|helper|gizmo|crosshair|reticle|muzzle_?flash|^flash/i.test(nm);
+    o.frustumCulled = false;
+  });
+  const clips = findRigClips(gltf.animations || []);
+  const ctl = createRigController(model, clips, cfg);
+  model.updateMatrixWorld(true);
+  // точка глаз: из конфига или над головной костью
+  let eye = null;
+  if (Array.isArray(cfg.eye)) eye = new THREE.Vector3(...cfg.eye);
+  else {
+    let headBone = null;
+    model.traverse((o) => {
+      if (!headBone && o.isBone && /(^|[-_])(head|spine\.?006)/i.test(o.name) && !/^CB/i.test(o.name))
+        headBone = o;
+    });
+    eye = headBone
+      ? headBone.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.03, 0.06))
+      : new THREE.Vector3(0, 1.6, 0);
+  }
+  const fwdPlusZ = (cfg.forward || '+z') === '+z';
+  holder.rotation.set(0, fwdPlusZ ? Math.PI : 0, 0);
+  holder.position.copy(eye).applyEuler(holder.rotation).multiplyScalar(-1);
+  group.updateMatrixWorld(true);
+  // корпус оружия (меши, скиннинг которых не на костях рук) и дульный срез: крайняя точка корпуса по направлению взгляда
+  const gunMeshes = [];
+  model.traverse((o) => {
+    if (!o.isMesh || !o.visible) return;
+    const bones = o.skeleton?.bones || [];
+    const armRig =
+      bones.length && bones.filter((b) => ARM_BONE_RE.test(b.name || '')).length > bones.length * 0.2;
+    if (!armRig) gunMeshes.push(o);
+  });
+  let muzzle = new THREE.Vector3(0.12, -0.12, -0.8),
+    best = Infinity;
+  const gunBox = new THREE.Box3();
+  for (const m of gunMeshes) {
+    const pa = m.geometry.attributes.position,
+      st = Math.max(1, Math.floor(pa.count / 3000));
+    for (let i = 0; i < pa.count; i += st) {
+      const p = m.getVertexPosition(i, _rigV).applyMatrix4(m.matrixWorld);
+      gunBox.expandByPoint(p);
+      if (p.z < best) {
+        best = p.z;
+        muzzle = p.clone();
+      }
+    }
+  }
+  // кость корпуса оружия — к ней крепим вспышку, чтобы она следовала за отдачей и движениями рук
+  let gunBone = null;
+  for (const m of gunMeshes) {
+    for (const b of m.skeleton?.bones || [])
+      if (!gunBone && /grip|body|weapon|gun|root/i.test(b.name) && !/^_?rootJoint$/i.test(b.name))
+        gunBone = b;
+  }
+  return { group, model, controller: ctl, muzzle, gunBone, gunBox, clips: Object.keys(ctl.actions) };
 }
 
 // ======================= 3D-ПЕРСОНАЖ ИГРОКА (3-е ЛИЦО И МАГАЗИН ОДЕЖДЫ) =======================
