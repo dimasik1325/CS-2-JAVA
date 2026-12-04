@@ -1565,6 +1565,16 @@ export const hud = {
     for (const z of zombies) {
       if (!z.dead) plot(z.pos.x, z.pos.z, z.def.boss ? '#ff3df0' : '#ff3838', z.def.boss ? 5.6 : 2.9, true);
     }
+    // метки новых систем (зоны операций, тайники, грузы) — см. features/minimap.js
+    const hook = window.ZS?.radarHook;
+    if (hook) {
+      try {
+        hook(ctx, { player, yaw, R, range, c, s });
+      } catch (e) {
+        window.ZS.radarHook = null;
+        console.warn('[radar] метки отключены', e);
+      }
+    }
     ctx.fillStyle = '#48ffa8';
     ctx.beginPath();
     ctx.moveTo(0, -7);

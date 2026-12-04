@@ -37,6 +37,7 @@ export const achievements = {
   list: ACHIEVEMENTS,
   map: ACH_MAP,
   codexTotal: 0,
+  eventTotal: 0,
   _careerDirty: true,
   _careerT: 0,
   _metaDirty: true,
@@ -98,7 +99,14 @@ export const achievements = {
 
   ctx(event) {
     const p = profile.data;
-    return { profile: p, run: stats.run, event, level: levelFromXp(p.xp).level, codexTotal: this.codexTotal };
+    return {
+      profile: p,
+      run: stats.run,
+      event,
+      level: levelFromXp(p.xp).level,
+      codexTotal: this.codexTotal,
+      eventTotal: this.eventTotal,
+    };
   },
 
   /** Проверка «забеговых» достижений, привязанных к событию. */
@@ -185,7 +193,30 @@ export const achievements = {
         o,
       );
     }
-    for (const ev of ['x:levelUp', 'x:prestige', 'x:perk', 'x:codex', 'x:attachment', 'x:challenge']) {
+    for (const ev of [
+      'x:levelUp',
+      'x:prestige',
+      'x:perk',
+      'x:codex',
+      'x:attachment',
+      'x:challenge',
+      'x:opComplete',
+      'x:waveEventDone',
+      'x:seasonTier',
+      'x:bounty',
+      'x:loginDay',
+      'x:mastery',
+      'x:cosmeticEquip',
+      'x:photo',
+      'x:radio',
+      'x:baseBuild',
+      'x:craft',
+      'x:salvage',
+      'x:mutatorRun',
+      'x:sortieDone',
+      'x:expeditionDone',
+      'x:expeditionHire',
+    ]) {
       bus.on(
         ev,
         () => {

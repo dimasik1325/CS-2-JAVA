@@ -40,6 +40,8 @@ import {
   MAP_NAMES,
 } from '../data/catalog.js';
 import { NOTES, WEAPON_LORE, MAP_LORE } from '../data/codex-data.js';
+import { PERSON_LORE, INTEL } from '../data/codex-intel.js';
+import { FIELD_REPORTS, FIELD_HINT } from '../data/codex-field.js';
 import { MODE_MAP } from '../data/modes-data.js';
 import { openPanel, refreshIfOpen } from './open.js';
 
@@ -537,6 +539,9 @@ function codexItems(section) {
   if (section === 'weapon') return Object.keys(WEAPON_LORE).map((id) => ({ id, name: weaponName(id) }));
   if (section === 'map')
     return Object.keys(MAP_NAMES).map((id) => ({ id, name: MAP_LORE[id]?.name || MAP_NAMES[id] }));
+  if (section === 'person') return Object.entries(PERSON_LORE).map(([id, l]) => ({ id, name: l.name }));
+  if (section === 'intel') return Object.entries(INTEL).map(([id, l]) => ({ id, name: l.title }));
+  if (section === 'field') return Object.entries(FIELD_REPORTS).map(([id, l]) => ({ id, name: l.title }));
   return NOTES.map((n, i) => ({ id: i, name: n.title }));
 }
 
@@ -591,7 +596,13 @@ function renderCodex(body) {
         ? 'Записки выживших изредка выпадают из заражённых. Ищите светящиеся листки на земле.'
         : view.codexSection === 'map'
           ? 'Сыграйте на карте, чтобы открыть её описание.'
-          : 'Уничтожьте заражённого или убейте врага этим оружием, чтобы открыть запись.'
+          : view.codexSection === 'person'
+            ? 'Позывной откроется, когда вы впервые услышите его в радиоэфире.'
+            : view.codexSection === 'intel'
+              ? 'Выполните операцию, чтобы получить разведданные.'
+              : view.codexSection === 'field'
+                ? FIELD_HINT
+                : 'Уничтожьте заражённого или убейте врага этим оружием, чтобы открыть запись.'
     }</span></div>`;
   }
   layout.appendChild(det);
@@ -638,6 +649,12 @@ function renderStats(body) {
       statCard('Гранат', fmt(c.grenades)),
       statCard('Аптечек', fmt(c.medkits)),
       statCard('Ближний бой', fmt(c.meleeKills), 'убийств'),
+      statCard('Операций', fmt(c.opsCompleted || 0), `звёзд: ${window.ZS?.operations?.totalStars?.() || 0}`),
+      statCard('События волн', fmt(c.eventsSurvived || 0), 'пережито'),
+      statCard('Контрактов', fmt(c.bountiesDone || 0), 'сдано'),
+      statCard('Тайников', fmt(c.cachesFound || 0), `зон удержано: ${fmt(c.zonesDefended || 0)}`),
+      statCard('Радиоэфир', fmt(c.radioHeard || 0), 'реплик услышано'),
+      statCard('Фотографий', fmt(c.photos || 0), 'в фоторежиме'),
       statCard('Взрывами', fmt(c.explosiveKills), 'убийств'),
       statCard('Огнём', fmt(c.fireKills), 'убийств'),
       statCard('Турелями', fmt(c.turretKills), 'убийств'),

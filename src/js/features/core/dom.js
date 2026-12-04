@@ -377,6 +377,7 @@ export function barChart(canvas, values, { color = '#c6f432', labels = [], max =
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   const g = canvas.getContext('2d');
+  if (!g) return; // контекст недоступен (WebGL-only/headless) — тихо пропускаем
   g.scale(dpr, dpr);
   g.clearRect(0, 0, w, h);
   const n = values.length;
@@ -420,6 +421,7 @@ export function lineChart(canvas, series, { colors = ['#c6f432', '#67c6ff'], lab
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   const g = canvas.getContext('2d');
+  if (!g) return; // контекст недоступен (WebGL-only/headless) — тихо пропускаем
   g.scale(dpr, dpr);
   g.clearRect(0, 0, w, h);
   const pad = 22;

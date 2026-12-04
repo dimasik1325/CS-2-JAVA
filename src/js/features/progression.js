@@ -183,6 +183,7 @@ export const progression = {
     p.level = after.level;
     profile.save();
     if (!opt.silent) this.popup(xp, reason);
+    bus.emit('x:xp', { xp, reason });
     return xp;
   },
 

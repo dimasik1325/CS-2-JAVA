@@ -9,6 +9,7 @@
 // =============================================================================
 
 import { WEAPONS } from '../../weapons.js';
+import { survivorLevel } from './expeditions-data.js';
 import { ZOMBIES, CATEGORY_NAMES, CATEGORY_ICONS, DIFFICULTY_NAMES } from './catalog.js';
 
 export const TIER_REWARD = {
@@ -699,6 +700,447 @@ meta({
   check: (p) => (p.career.weeklyDone || 0) >= 5,
 });
 
+// ------------------------------- обновление 1.4 -------------------------------
+const opsDone = (p) => Object.values(p.operations || {}).filter((o) => o.done).length;
+const opStars = (p) => Object.values(p.operations || {}).reduce((s, o) => s + (o.stars || 0), 0);
+const seasonTierOf = (p) => Math.min(50, Math.floor((p.season?.xp || 0) / 3000));
+const masteryGold = (p) => Object.values(p.mastery || {}).filter((m) => m.gold).length;
+const ops = (a) => meta({ category: 'campaign', ...a });
+ops({
+  id: 'op_first',
+  name: 'Боевое крещение',
+  desc: 'Выполнить первую операцию',
+  icon: 'map-pin',
+  tier: 'bronze',
+  check: (p) => opsDone(p) >= 1,
+});
+ops({
+  id: 'op_ch1',
+  name: 'Карантин удержан',
+  desc: 'Выполнить 4 операции',
+  icon: 'map-pin',
+  tier: 'silver',
+  check: (p) => opsDone(p) >= 4,
+});
+ops({
+  id: 'op_ch2',
+  name: 'Свет во тьме',
+  desc: 'Выполнить 8 операций',
+  icon: 'map-pin',
+  tier: 'gold',
+  check: (p) => opsDone(p) >= 8,
+});
+ops({
+  id: 'op_final',
+  name: 'Рассвет',
+  desc: 'Пройти финальную операцию кампании',
+  icon: 'crown',
+  tier: 'platinum',
+  check: (p) => !!p.operations?.op12?.done,
+});
+ops({
+  id: 'op_epilogue',
+  name: 'Наконец-то тихо',
+  desc: 'Пройти главу IV «Возвращение»',
+  icon: 'radio',
+  tier: 'platinum',
+  check: (p) => !!p.operations?.op16?.done,
+});
+ops({
+  id: 'op_stars_15',
+  name: 'Звёздный час',
+  desc: 'Собрать 15 звёзд в операциях',
+  icon: 'star',
+  tier: 'silver',
+  check: (p) => opStars(p) >= 15,
+});
+ops({
+  id: 'op_stars_30',
+  name: 'Созвездие',
+  desc: 'Собрать 30 звёзд в операциях',
+  icon: 'star',
+  tier: 'gold',
+  check: (p) => opStars(p) >= 30,
+});
+ops({
+  id: 'op_caches',
+  name: 'Кладоискатель',
+  desc: 'Найти 25 тайников в операциях',
+  icon: 'backpack',
+  tier: 'silver',
+  check: (p) => (p.career.cachesFound || 0) >= 25,
+});
+ops({
+  id: 'op_zones',
+  name: 'Ни шагу назад',
+  desc: 'Удержать 10 зон в операциях',
+  icon: 'shield',
+  tier: 'silver',
+  check: (p) => (p.career.zonesDefended || 0) >= 10,
+});
+ops({
+  id: 'event_10',
+  name: 'Аномалия',
+  desc: 'Пережить 10 волн с особым событием',
+  icon: 'biohazard',
+  tier: 'bronze',
+  check: (p) => (p.career.eventsSurvived || 0) >= 10,
+});
+ops({
+  id: 'event_50',
+  name: 'Ко всему готов',
+  desc: 'Пережить 50 волн с особым событием',
+  icon: 'biohazard',
+  tier: 'gold',
+  check: (p) => (p.career.eventsSurvived || 0) >= 50,
+});
+ops({
+  id: 'event_all',
+  name: 'Коллекционер аномалий',
+  desc: 'Пережить каждое событие волны хотя бы раз',
+  icon: 'biohazard',
+  tier: 'platinum',
+  check: (p, l, ctx) => Object.keys(p.career.byEvent || {}).length >= (ctx?.eventTotal || 999),
+});
+const sea = (a) => meta({ category: 'season', ...a });
+sea({
+  id: 'season_10',
+  name: 'Сезонный боец',
+  desc: 'Достичь 10 уровня сезонного пропуска',
+  icon: 'star',
+  tier: 'bronze',
+  check: (p) => seasonTierOf(p) >= 10,
+});
+sea({
+  id: 'season_25',
+  name: 'Сезонный ветеран',
+  desc: 'Достичь 25 уровня сезонного пропуска',
+  icon: 'star',
+  tier: 'silver',
+  check: (p) => seasonTierOf(p) >= 25,
+});
+sea({
+  id: 'season_50',
+  name: 'Хозяин сезона',
+  desc: 'Достичь 50 уровня сезонного пропуска',
+  icon: 'crown',
+  tier: 'platinum',
+  check: (p) => seasonTierOf(p) >= 50,
+});
+sea({
+  id: 'bounty_5',
+  name: 'Наёмник',
+  desc: 'Сдать 5 контрактов',
+  icon: 'target',
+  tier: 'bronze',
+  check: (p) => (p.bounties?.done || 0) >= 5,
+});
+sea({
+  id: 'bounty_25',
+  name: 'Охотник за головами',
+  desc: 'Сдать 25 контрактов',
+  icon: 'target',
+  tier: 'silver',
+  check: (p) => (p.bounties?.done || 0) >= 25,
+});
+sea({
+  id: 'bounty_100',
+  name: 'Легенда гильдии',
+  desc: 'Сдать 100 контрактов',
+  icon: 'target',
+  tier: 'gold',
+  check: (p) => (p.bounties?.done || 0) >= 100,
+});
+sea({
+  id: 'login_7',
+  name: 'Неделя в строю',
+  desc: 'Заходить в игру 7 дней подряд',
+  icon: 'clock',
+  tier: 'bronze',
+  check: (p) => (p.login?.streak || 0) >= 7,
+});
+sea({
+  id: 'login_30',
+  name: 'Верность присяге',
+  desc: 'Заходить в игру 30 дней подряд',
+  icon: 'clock',
+  tier: 'gold',
+  check: (p) => (p.login?.streak || 0) >= 30,
+});
+sea({
+  id: 'mastery_gold',
+  name: 'Золотой стандарт',
+  desc: 'Открыть камуфляж «Золото» на любом оружии',
+  icon: 'crown',
+  tier: 'silver',
+  check: (p) => masteryGold(p) >= 1,
+});
+sea({
+  id: 'mastery_gold10',
+  name: 'Золотой арсенал',
+  desc: 'Открыть «Золото» на 10 видах оружия',
+  icon: 'crown',
+  tier: 'gold',
+  check: (p) => masteryGold(p) >= 10,
+});
+sea({
+  id: 'mastery_dark',
+  name: 'Тёмная материя',
+  desc: 'Открыть камуфляж «Тёмная материя»',
+  icon: 'crown',
+  tier: 'platinum',
+  check: () => !!(typeof window !== 'undefined' && window.ZS?.mastery?.hasDark?.()),
+});
+sea({
+  id: 'cosmetic_title',
+  name: 'Как меня зовут',
+  desc: 'Выбрать подпись профиля',
+  icon: 'user',
+  tier: 'bronze',
+  check: (p) => !!p.cosmetics?.title,
+});
+sea({
+  id: 'photo_1',
+  name: 'Фронтовой фотограф',
+  desc: 'Сделать снимок в фоторежиме',
+  icon: 'camera',
+  tier: 'bronze',
+  check: (p) => (p.career.photos || 0) >= 1,
+});
+sea({
+  id: 'photo_25',
+  name: 'Военкор',
+  desc: 'Сделать 25 снимков в фоторежиме',
+  icon: 'camera',
+  tier: 'silver',
+  check: (p) => (p.career.photos || 0) >= 25,
+});
+sea({
+  id: 'radio_100',
+  name: 'На одной волне',
+  desc: 'Услышать 100 реплик в радиоэфире',
+  icon: 'radio',
+  tier: 'silver',
+  check: (p) => (p.career.radioHeard || 0) >= 100,
+});
+
+// ------------------------------- убежище, трофеи, мутаторы -------------------------------
+const baseLv = (p) => Object.values(p.base?.levels || {}).reduce((s, v) => s + (v || 0), 0);
+const bse = (a) => meta({ category: 'base', ...a });
+bse({
+  id: 'base_first',
+  name: 'Своя крыша',
+  desc: 'Построить первый объект убежища',
+  icon: 'house',
+  tier: 'bronze',
+  check: (p) => baseLv(p) >= 1,
+});
+bse({
+  id: 'base_10',
+  name: 'Обустройство',
+  desc: 'Набрать 10 уровней убежища',
+  icon: 'house',
+  tier: 'silver',
+  check: (p) => baseLv(p) >= 10,
+});
+bse({
+  id: 'base_25',
+  name: 'Крепость',
+  desc: 'Набрать 25 уровней убежища',
+  icon: 'house',
+  tier: 'gold',
+  check: (p) => baseLv(p) >= 25,
+});
+bse({
+  id: 'base_max',
+  name: 'Цитадель',
+  desc: 'Улучшить все объекты убежища до 5 уровня',
+  icon: 'crown',
+  tier: 'platinum',
+  check: (p) => baseLv(p) >= 45,
+});
+bse({
+  id: 'hq_5',
+  name: 'Командный пункт',
+  desc: 'Улучшить Штаб до 5 уровня',
+  icon: 'house',
+  tier: 'gold',
+  check: (p) => (p.base?.levels?.hq || 0) >= 5,
+});
+bse({
+  id: 'salvage_250',
+  name: 'Старьёвщик',
+  desc: 'Добыть 250 единиц трофеев',
+  icon: 'backpack',
+  tier: 'bronze',
+  check: (p) => (p.career.salvaged || 0) >= 250,
+});
+bse({
+  id: 'salvage_2500',
+  name: 'Король свалки',
+  desc: 'Добыть 2500 единиц трофеев',
+  icon: 'backpack',
+  tier: 'gold',
+  check: (p) => (p.career.salvaged || 0) >= 2500,
+});
+bse({
+  id: 'craft_10',
+  name: 'Золотые руки',
+  desc: 'Изготовить 10 предметов в мастерской',
+  icon: 'settings',
+  tier: 'bronze',
+  check: (p) => (p.career.crafted || 0) >= 10,
+});
+bse({
+  id: 'craft_100',
+  name: 'Конвейер',
+  desc: 'Изготовить 100 предметов в мастерской',
+  icon: 'settings',
+  tier: 'gold',
+  check: (p) => (p.career.crafted || 0) >= 100,
+});
+bse({
+  id: 'mut_run',
+  name: 'Экспериментатор',
+  desc: 'Завершить забег с мутаторами',
+  icon: 'skull',
+  tier: 'bronze',
+  check: (p) => (p.career.mutatorRuns || 0) >= 1,
+});
+bse({
+  id: 'mut_25',
+  name: 'Любитель острых ощущений',
+  desc: 'Завершить 25 забегов с мутаторами',
+  icon: 'skull',
+  tier: 'silver',
+  check: (p) => (p.career.mutatorRuns || 0) >= 25,
+});
+bse({
+  id: 'mut_extreme',
+  name: 'Безумец',
+  desc: 'Дойти до 10 волны с бонусом мутаторов от +100%',
+  icon: 'skull',
+  tier: 'platinum',
+  check: (p) => (p.mutators?.extreme || 0) >= 10,
+});
+
+// --- экспедиции ---
+bse({
+  id: 'exp_hire',
+  name: 'Не один',
+  desc: 'Нанять первого выжившего',
+  icon: 'users',
+  tier: 'bronze',
+  check: (p) => Object.keys(p.expeditions?.roster || {}).length >= 1,
+});
+bse({
+  id: 'exp_squad',
+  name: 'Своя команда',
+  desc: 'Собрать отряд из 6 выживших',
+  icon: 'users',
+  tier: 'gold',
+  check: (p) => Object.keys(p.expeditions?.roster || {}).length >= 6,
+});
+bse({
+  id: 'exp_1',
+  name: 'За горизонт',
+  desc: 'Успешно завершить экспедицию',
+  icon: 'map-pin',
+  tier: 'bronze',
+  check: (p) => (p.expeditions?.done || 0) >= 1,
+});
+bse({
+  id: 'exp_25',
+  name: 'Карта сектора',
+  desc: 'Успешно завершить 25 экспедиций',
+  icon: 'map',
+  tier: 'silver',
+  check: (p) => (p.expeditions?.done || 0) >= 25,
+});
+bse({
+  id: 'exp_100',
+  name: 'Хозяин города',
+  desc: 'Успешно завершить 100 экспедиций',
+  icon: 'map',
+  tier: 'gold',
+  check: (p) => (p.expeditions?.done || 0) >= 100,
+});
+bse({
+  id: 'exp_rare',
+  name: 'Счастливая находка',
+  desc: 'Найти бустер в экспедиции',
+  icon: 'star',
+  tier: 'silver',
+  check: (p) => (p.expeditions?.rare || 0) >= 1,
+});
+bse({
+  id: 'exp_deadly',
+  name: 'Туда и обратно',
+  desc: 'Успешно вернуться из смертельно опасного района',
+  icon: 'biohazard',
+  tier: 'gold',
+  check: (p) => (p.expeditions?.deadly || 0) >= 1,
+});
+bse({
+  id: 'exp_vet',
+  name: 'Старая гвардия',
+  desc: 'Поднять выжившего до 10 уровня',
+  icon: 'medal',
+  tier: 'platinum',
+  check: (p) => Object.values(p.expeditions?.roster || {}).some((r) => survivorLevel(r.xp).lv >= 10),
+});
+
+// --- вылазки дня и недели ---
+const srt = (a) => meta({ category: 'campaign', ...a });
+srt({
+  id: 'sortie_1',
+  name: 'Первая вылазка',
+  desc: 'Выполнить вылазку дня или нашествие недели',
+  icon: 'clock',
+  tier: 'bronze',
+  check: (p) => (p.sorties?.done || 0) >= 1,
+});
+srt({
+  id: 'sortie_10',
+  name: 'Дежурный',
+  desc: 'Выполнить 10 вылазок',
+  icon: 'clock',
+  tier: 'silver',
+  check: (p) => (p.sorties?.done || 0) >= 10,
+});
+srt({
+  id: 'sortie_50',
+  name: 'Ветеран вылазок',
+  desc: 'Выполнить 50 вылазок',
+  icon: 'clock',
+  tier: 'gold',
+  check: (p) => (p.sorties?.done || 0) >= 50,
+});
+srt({
+  id: 'sortie_week',
+  name: 'Нашествие отбито',
+  desc: 'Выполнить нашествие недели',
+  icon: 'skull',
+  tier: 'silver',
+  check: (p) => (p.sorties?.weeklyDone || 0) >= 1,
+});
+srt({
+  id: 'sortie_week5',
+  name: 'Неделя за неделей',
+  desc: 'Выполнить 5 нашествий недели',
+  icon: 'skull',
+  tier: 'gold',
+  check: (p) => (p.sorties?.weeklyDone || 0) >= 5,
+});
+srt({
+  id: 'sortie_streak',
+  name: 'Без выходных',
+  desc: 'Выполнять вылазку дня 7 дней подряд',
+  icon: 'flame',
+  tier: 'platinum',
+  check: (p) => (p.sorties?.bestStreak || 0) >= 7,
+});
+
 export const ACHIEVEMENTS = A;
 export const ACH_MAP = Object.fromEntries(A.map((a) => [a.id, a]));
 
@@ -712,4 +1154,7 @@ export const ACH_CATEGORIES = {
   modes: { name: 'Режимы', icon: 'gauge' },
   profile: { name: 'Профиль', icon: 'user' },
   lore: { name: 'Кодекс', icon: 'eye' },
+  campaign: { name: 'Операции', icon: 'map-pin' },
+  season: { name: 'Сезон', icon: 'star' },
+  base: { name: 'Убежище', icon: 'house' },
 };

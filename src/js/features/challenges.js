@@ -9,7 +9,7 @@
 
 import { bus, EVENTS } from './core/bus.js';
 import { profile } from './core/store.js';
-import { toast } from './core/dom.js';
+import { toast, plural } from './core/dom.js';
 import { Rng, dayKey, weekKey } from './core/rng.js';
 import { ZOMBIES, ZOMBIE_MAP, CATEGORY_NAMES, DIFFICULTY_NAMES } from './data/catalog.js';
 import { progression } from './progression.js';
@@ -178,6 +178,48 @@ export const TEMPLATES = [
     inc: (e, p, run) => (run.mode === p.mode ? 1 : 0),
     icon: 'gauge',
   },
+  // --- мета-испытания (1.4): засчитываются и вне забега ---
+  {
+    id: 'salvage',
+    w: 2,
+    meta: true,
+    gen: (r, s) => ({ params: {}, goal: Math.round((r.int(25, 50) * s) / 5) * 5 }),
+    text: (p, g) => `Добыть ${g} ${plural(g, ['единицу', 'единицы', 'единиц'])} трофеев`,
+    on: 'salvage',
+    inc: (e) => Object.values(e.bag || {}).reduce((a, b) => a + (Number(b) || 0), 0),
+    icon: 'backpack',
+  },
+  {
+    id: 'craft',
+    w: 2,
+    meta: true,
+    gen: (r, s) => ({ params: {}, goal: Math.round(r.int(2, 3) * s) }),
+    text: (p, g) => `Изготовить ${g} ${plural(g, ['предмет', 'предмета', 'предметов'])} в мастерской`,
+    on: 'craft',
+    inc: () => 1,
+    icon: 'settings',
+  },
+  {
+    id: 'mutator_runs',
+    w: 1,
+    meta: true,
+    gen: (r, s) => ({ params: {}, goal: Math.round(r.int(1, 2) * s) }),
+    text: (p, g) => `Завершить ${g} ${plural(g, ['забег', 'забега', 'забегов'])} с мутаторами`,
+    on: 'mutatorRun',
+    inc: () => 1,
+    icon: 'skull',
+  },
+  {
+    id: 'sortie',
+    w: 1,
+    meta: true,
+    // в неделе — 3 вылазки из 7 дневных + недельная: выполнимо без ежедневного захода
+    gen: (r, s) => ({ params: {}, goal: s > 1 ? 3 : 1 }),
+    text: (p, g) => (g > 1 ? `Выполнить ${g} вылазки` : 'Выполнить вылазку дня или нашествие недели'),
+    on: 'sortie',
+    inc: () => 1,
+    icon: 'clock',
+  },
 ];
 
 const MODE_LABELS = {
@@ -328,12 +370,13 @@ export const challenges = {
     this.refresh();
     const c = profile.data.challenges;
     const run = stats.run;
-    if (!run.active) return;
     for (const [kind, list] of [
       ['daily', c.daily],
       ['weekly', c.weekly],
     ]) {
       for (const ch of list) {
+        // боевые испытания — только в забеге, мета-испытания — всегда
+        if (!run.active && !TPL_MAP[ch.tpl]?.meta) continue;
         const wasDone = ch.done;
         if (applyEvent(ch, on, e, run)) {
           profile.save();
@@ -358,7 +401,28 @@ export const challenges = {
     bus.on(EVENTS.WAVE_END, (e) => this.handle('waveEnd', e), o);
     bus.on(EVENTS.MONEY, (e) => this.handle('money', e), o);
     bus.on(EVENTS.PICKUP, (e) => this.handle('pickup', e), o);
-    bus.on(EVENTS.MENU, () => this.refresh(), o);
+    // мета-события 1.4 (обработчики с телом в скобках — не вернуть false)
+    for (const [ev, on] of [
+      ['x:salvage', 'salvage'],
+      ['x:craft', 'craft'],
+      ['x:mutatorRun', 'mutatorRun'],
+      ['x:sortieDone', 'sortie'],
+    ])
+      bus.on(
+        ev,
+        (e) => {
+          this.handle(on, e);
+        },
+        o,
+      );
+    // в фигурных скобках: refresh() возвращает boolean, а `false` прервал бы цепочку MENU
+    bus.on(
+      EVENTS.MENU,
+      () => {
+        this.refresh();
+      },
+      o,
+    );
   },
 };
 

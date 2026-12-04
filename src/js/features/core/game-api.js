@@ -92,6 +92,22 @@ export function saveData() {
 }
 
 /** Нанести урон зомби от имени игрока (турели, авиаудары, мины). */
+/** Сохранить кошелёк/снаряжение ядра (zs_save_v1) после изменений вне забега. */
+export function persistSave() {
+  if (typeof window !== 'undefined' && typeof window.persistSave === 'function') window.persistSave();
+}
+
+/** Выдать снаряжение с учётом лимитов ядра (аптечки ≤5, гранаты ≤8, броня 0/1). */
+export function giveSupplies({ grenades = 0, medkits = 0, armor = 0 } = {}) {
+  const s = saveData()?.supplies;
+  if (!s) return false;
+  if (grenades) s.grenades = Math.min(8, (s.grenades || 0) + grenades);
+  if (medkits) s.medkits = Math.min(5, (s.medkits || 0) + medkits);
+  if (armor) s.armor = 1;
+  persistSave();
+  return true;
+}
+
 export function damageZombie(z, amount, opts = {}) {
   const g = G();
   if (!g || !z || z.dead) return false;

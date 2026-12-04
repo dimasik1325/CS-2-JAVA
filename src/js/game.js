@@ -75,6 +75,7 @@ window.WEAPON_MAP = WEAPON_MAP;
 window.ui = ui;
 window.terminal = terminal;
 window.save = save;
+window.persistSave = persist;
 window.customModels = customModels;
 window.modelInfo = modelInfo;
 const scene = G.scene;
@@ -572,6 +573,7 @@ const W = {
 G.W = W;
 // ---- публичный интерфейс ядра для систем features/ (через window.G) ----
 G.hud = hud;
+G.viewHolder = viewHolder;
 G.audio = audio;
 G.floorAt = (x, z) => floorAt(x, z);
 G.isBlocked = (x, y, z) => {
@@ -605,7 +607,7 @@ G.endRun = (reason) => {
 };
 // фильтр магазина в режимах с ограничением категорий оружия
 G.shopFilter = (w) => {
-  const r = modes.active?.rules;
+  const r = window.ZS?.operations?.activeRules?.() || modes.active?.rules;
   return !r?.onlyCats || r.onlyCats.includes(w.cat);
 };
 G.pad = { active: false, mx: 0, mz: 0, sprint: false, crouch: false, jump: false };
@@ -867,6 +869,7 @@ function buildViewmodel() {
   W.muzzleLocal = vmc.muzzleLocal;
   viewHolder.add(vmc.pivot);
   W.view = vmc.pivot;
+  bus.emit(EVENTS.WEAPON_SWITCH, { weapon: w, view: vmc.pivot });
 }
 // заранее собрать стартовый набор моделей оружия в руках; остальные догружаются фоном во время заставки/меню
 G.warmViewmodels = (allNow = false) => {
@@ -2419,10 +2422,12 @@ function killPlayer() {
   audio.stopAllLoops();
   audio.roar(player.pos);
   hud.center('ВЫ ПОГИБЛИ', `Волна ${G.wave}`);
+  bus.emit(EVENTS.PLAYER_DEATH, { wave: G.wave });
 }
 
 // ======================= ВОЛНЫ =======================
 const waveState = { toSpawn: 0, spawnT: 0, intermission: 0, active: false, bossPending: false, bossT: 0 };
+G.waveState = waveState;
 function startWave(n) {
   G.wave = n;
   const boss = n % 5 === 0;
@@ -2824,6 +2829,8 @@ function updatePlayer(dt) {
     !player.crouch &&
     W.ads < 0.3;
   const sprint = wantSprint && player.stamina > 1;
+  // регенерация здоровья (канал hpRegen) считается в features/perks.js:
+  // только после 5 с без урона, как обещают описания навыков и событий
   if (sprint && moving) player.stamina = Math.max(0, player.stamina - 22 * dt * mods.mul('staminaDrain'));
   else player.stamina = Math.min(100, player.stamina + (moving ? 12 : 20) * dt * mods.mul('staminaRegen'));
   let speed = 5.2;
@@ -4365,7 +4372,7 @@ G.resume = () => {
   lockPointer();
 };
 function openGameShop() {
-  if (!modes.shopAllowed()) {
+  if (!modes.shopAllowed() || window.ZS?.operations?.shopAllowed?.() === false) {
     hud.notify('Магазин недоступен в этом режиме', '#f66');
     audio.denied?.();
     return;
@@ -5707,6 +5714,7 @@ function loop(now) {
         renderer.render(viewScene, viewCamera);
       }
     }
+    bus.emit('x:frame', { dt, state: G.state });
   }
 }
 

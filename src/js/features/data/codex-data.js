@@ -14,6 +14,9 @@ export const CODEX_SECTIONS = [
   { id: 'weapon', name: 'Оружие', icon: 'crosshair' },
   { id: 'map', name: 'Районы', icon: 'map' },
   { id: 'note', name: 'Записки', icon: 'layers' },
+  { id: 'person', name: 'Позывные', icon: 'radio' },
+  { id: 'intel', name: 'Разведданные', icon: 'map-pin' },
+  { id: 'field', name: 'Полевые отчёты', icon: 'backpack' },
 ];
 
 export const ZOMBIE_LORE = {

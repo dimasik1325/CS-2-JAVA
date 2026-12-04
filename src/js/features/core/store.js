@@ -27,6 +27,31 @@ export function defaultProfile() {
     perks: {}, // id -> уровень
     attachments: { owned: {}, equipped: {} }, // owned: 'ak47:suppressor' -> true; equipped: ak47 -> { muzzle: 'suppressor' }
     codex: {}, // id -> время находки
+    operations: {}, // id -> { stars, done, bestTime, attempts }
+    season: { id: '', xp: 0, claimed: {}, premium: false }, // боевой пропуск
+    mastery: {}, // weaponId -> { camo: id|null }
+    login: { last: '', streak: 0, day: 0, total: 0, claimed: '' }, // ежедневные награды
+    records: [], // таблица рекордов: { t, mode, diff, map, wave, kills, score, time }
+    cosmetics: { title: '', banner: '', titles: {}, banners: {} },
+    bounties: { done: 0, credits: 0 },
+    base: { levels: {}, collected: 0, built: 0 }, // убежище: уровни объектов, время последнего сбора
+    materials: { scrap: 0, chem: 0, tech: 0, bio: 0 }, // склад материалов
+    boosters: { owned: {}, active: [] }, // бустеры мастерской
+    mutators: { selected: [], best: {}, runs: 0, extreme: 0 }, // мутаторы забега
+    // экспедиции: нанятые выжившие { id: { xp, missions, injuredUntil } }, отряды в пути, журнал
+    expeditions: {
+      roster: {},
+      active: [],
+      log: [],
+      nextUid: 1,
+      done: 0,
+      failed: 0,
+      sent: 0,
+      rare: 0,
+      deadly: 0,
+      hired: 0,
+    },
+    sorties: { history: {}, done: 0, weeklyDone: 0, bestStreak: 0 }, // вылазки дня и недели: id -> { best, done, attempts }
     career: {
       runs: 0,
       kills: 0,
@@ -64,6 +89,17 @@ export function defaultProfile() {
       byMode: {}, // mode -> { runs, bestWave, bestScore }
       byMap: {}, // map -> { runs, bestWave }
       history: [], // последние 30 забегов
+      eventsSurvived: 0,
+      byEvent: {}, // id события -> сколько раз пережито
+      opsCompleted: 0,
+      cachesFound: 0,
+      zonesDefended: 0,
+      bountiesDone: 0,
+      photos: 0,
+      radioHeard: 0,
+      salvaged: 0,
+      crafted: 0,
+      mutatorRuns: 0,
     },
     settings: {
       lang: 'ru',
@@ -81,6 +117,11 @@ export function defaultProfile() {
       keybinds: {},
       gamepad: { enabled: true, invertY: false, sens: 1, deadzone: 0.15, vibration: true },
       mode: 'survival',
+      waveEvents: true,
+      radio: true,
+      radioVolume: 0.6,
+      bountiesOn: true,
+      radarMarks: true,
     },
   };
 }

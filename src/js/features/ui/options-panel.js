@@ -89,6 +89,52 @@ function renderGeneral(body) {
       ),
     ]),
   );
+  const save = (k) => (v) => {
+    s[k] = v;
+    profile.save();
+  };
+  body.appendChild(
+    section('Игровые системы', 'layers', [
+      toggleRow(
+        'События волн',
+        s.waveEvents !== false,
+        save('waveEvents'),
+        'Туман, кровавая луна, охота за головами и другие мутаторы — объявляются в перерыве',
+      ),
+      toggleRow(
+        'Контракты',
+        s.bountiesOn !== false,
+        save('bountiesOn'),
+        'Задания с наградой в кредитах — раздел «Сезон → Контракты»',
+      ),
+      toggleRow(
+        'Метки на радаре',
+        s.radarMarks !== false,
+        save('radarMarks'),
+        'Зоны и тайники операций, грузовые контейнеры, турели и мины',
+      ),
+    ]),
+  );
+  body.appendChild(
+    section('Радиоэфир', 'radio', [
+      toggleRow(
+        'Реплики по рации',
+        s.radio !== false,
+        (v) => {
+          s.radio = v;
+          profile.save();
+          if (!v) window.ZS?.radio?.clear?.();
+        },
+        'Штаб, пилот, доктор и другие позывные комментируют бой',
+      ),
+      rangeRow(
+        'Громкость помех рации',
+        typeof s.radioVolume === 'number' ? s.radioVolume : 0.6,
+        { min: 0, max: 1, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
+        save('radioVolume'),
+      ),
+    ]),
+  );
   const tut = el('button', { class: 'btn ghost', html: `${icon('play')}<span>Пройти обучение снова</span>` });
   tut.addEventListener('click', () => {
     s.tutorialDone = false;

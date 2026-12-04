@@ -10,6 +10,9 @@ import { G, playerPos, floorAt, notify } from './core/game-api.js';
 import { ZOMBIES, MAP_NAMES } from './data/catalog.js';
 import { NOTES, ZOMBIE_LORE, WEAPON_LORE, MAP_LORE, CODEX_SECTIONS } from './data/codex-data.js';
 import { achievements } from './achievements.js';
+import { PERSON_LORE, INTEL } from './data/codex-intel.js';
+import { FIELD_REPORTS } from './data/codex-field.js';
+import { LOCATION_MAP } from './data/expeditions-data.js';
 
 export const NOTE_CHANCE = 0.015;
 const NOTE_LIFE = 60;
@@ -27,6 +30,9 @@ export function allCodexKeys(weaponIds) {
   for (const id of weaponIds) keys.push(codexKey('weapon', id));
   for (const id of Object.keys(MAP_NAMES)) keys.push(codexKey('map', id));
   for (let i = 0; i < NOTES.length; i++) keys.push(codexKey('note', i));
+  for (const id of Object.keys(PERSON_LORE)) keys.push(codexKey('person', id));
+  for (const id of Object.keys(INTEL)) keys.push(codexKey('intel', id));
+  for (const id of Object.keys(FIELD_REPORTS)) keys.push(codexKey('field', id));
   return keys;
 }
 
@@ -75,6 +81,9 @@ export const codex = {
     if (section === 'weapon') return (typeof window !== 'undefined' && window.WEAPON_MAP?.[id]?.name) || id;
     if (section === 'map') return MAP_LORE[id]?.name || MAP_NAMES[id] || id;
     if (section === 'note') return NOTES[id]?.title || `Записка ${+id + 1}`;
+    if (section === 'person') return PERSON_LORE[id]?.name || id;
+    if (section === 'intel') return INTEL[id]?.title || id;
+    if (section === 'field') return FIELD_REPORTS[id]?.title || id;
     return id;
   },
 
@@ -112,6 +121,34 @@ export const codex = {
         text: [m.text],
         tips: [],
         stat: `Забегов: ${s.runs || 0} · Лучшая волна: ${s.bestWave || 0}`,
+      };
+    }
+    if (section === 'person') {
+      const l = PERSON_LORE[id] || { name: id, role: '', text: [], quote: '' };
+      return { title: l.name, kicker: l.role, text: l.text, tips: l.quote ? [`«${l.quote}»`] : [], stat: '' };
+    }
+    if (section === 'field') {
+      const l = FIELD_REPORTS[id] || { title: id, text: [], found: '' };
+      const runs = (profile.data.expeditions?.log || []).filter((e) => e.loc === id && e.success).length;
+      return {
+        title: l.title,
+        kicker: LOCATION_MAP[id]?.name || 'Полевой отчёт',
+        text: l.text,
+        tips: l.found ? [l.found] : [],
+        stat: runs ? `Успешных экспедиций в журнале: ${runs}` : '',
+      };
+    }
+    if (section === 'intel') {
+      const l = INTEL[id] || { title: id, text: [] };
+      const r = profile.data.operations?.[id] || {};
+      return {
+        title: l.title,
+        kicker: 'Разведданные операции',
+        text: l.text,
+        tips: [],
+        stat: r.done
+          ? `Звёзд: ${r.stars || 0} · лучшее время: ${Math.floor((r.bestTime || 0) / 60)}:${String((r.bestTime || 0) % 60).padStart(2, '0')}`
+          : '',
       };
     }
     const n = NOTES[id] || { title: '?', text: '' };
@@ -225,6 +262,27 @@ export const codex = {
       { owner: 'codex', prio: -20 },
     );
     bus.on(EVENTS.MENU, () => this.clearNotes(), o);
+    bus.on(
+      'x:radio',
+      (e) => {
+        if (PERSON_LORE[e.speaker]) this.unlock('person', e.speaker);
+      },
+      o,
+    );
+    bus.on(
+      'x:opComplete',
+      (e) => {
+        if (INTEL[e.id]) this.unlock('intel', e.id);
+      },
+      o,
+    );
+    bus.on(
+      'x:expeditionDone',
+      (e) => {
+        if (e.success && FIELD_REPORTS[e.loc]) this.unlock('field', e.loc);
+      },
+      o,
+    );
     bus.on(
       EVENTS.TICK,
       (e) => {
