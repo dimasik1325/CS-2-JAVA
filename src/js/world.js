@@ -269,7 +269,7 @@ export function buildWorld(scene, opts) {
   const signDefs = [
     { text: 'АПТЕКА +', col: 0x22ff99, tex: makeSignTex('АПТЕКА +', '#3cffaa', '#062015') },
     { text: 'БАР · 24 Ч', col: 0xff2a55, tex: makeSignTex('БАР · 24 Ч', '#ff3b6b', '#220610') },
-    { text: '☣ КАРАНТИН', col: 0xffaa11, tex: makeSignTex('☣ КАРАНТИН', '#ffcc22', '#1f1604') },
+    { text: 'КАРАНТИН', col: 0xffaa11, tex: makeSignTex('КАРАНТИН', '#ffcc22', '#1f1604') },
     { text: 'ОТЕЛЬ', col: 0x44bbff, tex: makeSignTex('ОТЕЛЬ', '#66ccff', '#071826') },
     { text: 'МАГАЗИН 24', col: 0xff55dd, tex: makeSignTex('МАГАЗИН 24', '#ff6eee', '#200820') },
     { text: 'ОПАСНО!', col: 0xff3322, tex: makeSignTex('ОПАСНО!', '#ff4433', '#240606') },
@@ -419,27 +419,30 @@ export function buildWorld(scene, opts) {
   } // !MAP (дороги)
 
   // ---------- НЕБО И КРОВАВАЯ ЛУНА ----------
-  scene.background = new THREE.Color(0x12060b);
+  scene.background = new THREE.Color(0x0a0d13);
   const skyGroup = new THREE.Group();
   scene.add(skyGroup);
 
   // купол ночного неба с багровым горизонтом и грозовой дымкой
   const skyDomeTex = clampTex(512, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0.0, '#040308');
-    gr.addColorStop(0.24, '#0c0510');
-    gr.addColorStop(0.42, '#1c0711');
-    gr.addColorStop(0.54, '#330b14');
-    gr.addColorStop(0.62, '#18060c');
-    gr.addColorStop(1.0, '#0e0408');
+    // реалистичная городская ночь: глубокий сине-графитовый зенит и натриевое зарево светового загрязнения у горизонта
+    gr.addColorStop(0.0, '#03050a');
+    gr.addColorStop(0.24, '#070b13');
+    gr.addColorStop(0.40, '#111824');
+    gr.addColorStop(0.50, '#262a30');
+    gr.addColorStop(0.545, '#3a3530');
+    gr.addColorStop(0.62, '#15171b');
+    gr.addColorStop(1.0, '#0b0c0f');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     // багровые облачные полосы у горизонта
     for (let i = 0; i < 45; i++) {
       const cx = Math.random() * w, cy = h * (0.28 + Math.random() * 0.28);
       const rw = 35 + Math.random() * 95, rh = 6 + Math.random() * 18;
       const cg = g.createRadialGradient(cx, cy, 2, cx, cy, rw);
-      cg.addColorStop(0, `rgba(${95 + Math.floor(Math.random() * 70)},12,22,${0.08 + Math.random() * 0.1})`);
-      cg.addColorStop(1, 'rgba(20,4,10,0)');
+      const v = 40 + Math.floor(Math.random() * 30);
+      cg.addColorStop(0, `rgba(${v + 14},${v + 10},${v + 8},${0.08 + Math.random() * 0.1})`);
+      cg.addColorStop(1, 'rgba(14,16,20,0)');
       g.save(); g.translate(cx, cy); g.scale(1, rh / rw);
       g.fillStyle = cg; g.beginPath(); g.arc(0, 0, rw, 0, Math.PI * 2); g.fill();
       g.restore();
@@ -460,7 +463,7 @@ export function buildWorld(scene, opts) {
     const r = 282;
     sp.push(Math.cos(th) * Math.sin(ph) * r, Math.cos(ph) * r, Math.sin(th) * Math.sin(ph) * r);
     const pick = R();
-    if (pick < 0.18) scol.push(1.0, 0.55, 0.55);
+    if (pick < 0.12) scol.push(1.0, 0.86, 0.72);
     else if (pick < 0.35) scol.push(1.0, 0.85, 0.68);
     else scol.push(0.86, 0.9, 1.0);
   }
@@ -482,11 +485,12 @@ export function buildWorld(scene, opts) {
 
     // основной сферический градиент затмения (от раскалённо-алого ядра к тёмно-бордовому лимбу)
     const base = g.createRadialGradient(cx - 42, cy - 38, 18, cx, cy, rad);
-    base.addColorStop(0.0, '#ff6846');
-    base.addColorStop(0.32, '#ea2728');
-    base.addColorStop(0.68, '#b31019');
-    base.addColorStop(0.9, '#6e0710');
-    base.addColorStop(1.0, '#380208');
+    // настоящая луна: серебристо-серый реголит, лёгкое потемнение к краю
+    base.addColorStop(0.0, '#f4f2ec');
+    base.addColorStop(0.4, '#dcdad3');
+    base.addColorStop(0.75, '#bdbab2');
+    base.addColorStop(0.93, '#98958e');
+    base.addColorStop(1.0, '#6f6d68');
     g.fillStyle = base; g.fillRect(0, 0, w, h);
 
     // лунные «моря» (базальтовые низины)
@@ -500,9 +504,9 @@ export function buildWorld(scene, opts) {
     ];
     for (const [mx, my, rx, ry, rot, alpha] of maria) {
       const mg = g.createRadialGradient(cx + mx, cy + my, 6, cx + mx, cy + my, rx);
-      mg.addColorStop(0, `rgba(48,2,8,${alpha})`);
-      mg.addColorStop(0.7, `rgba(70,5,12,${alpha * 0.6})`);
-      mg.addColorStop(1, 'rgba(70,5,12,0)');
+      mg.addColorStop(0, `rgba(70,74,80,${alpha * 1.4})`);
+      mg.addColorStop(0.7, `rgba(95,98,102,${alpha * 0.8})`);
+      mg.addColorStop(1, 'rgba(110,112,115,0)');
       g.save(); g.translate(cx + mx, cy + my); g.rotate(rot); g.scale(1, ry / rx);
       g.fillStyle = mg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
       g.restore();
@@ -514,8 +518,8 @@ export function buildWorld(scene, opts) {
       const a = (i / 18) * Math.PI * 2 + (i % 3) * 0.11;
       const len = 85 + (i * 37) % 130;
       const lg = g.createLinearGradient(tx, ty, tx + Math.cos(a) * len, ty + Math.sin(a) * len);
-      lg.addColorStop(0, 'rgba(255,145,105,0.34)');
-      lg.addColorStop(1, 'rgba(255,90,60,0)');
+      lg.addColorStop(0, 'rgba(255,255,250,0.30)');
+      lg.addColorStop(1, 'rgba(255,255,250,0)');
       g.strokeStyle = lg; g.lineWidth = 2 + (i % 3);
       g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(a) * len, ty + Math.sin(a) * len); g.stroke();
     }
@@ -527,24 +531,24 @@ export function buildWorld(scene, opts) {
       const a = mr() * Math.PI * 2, d = Math.sqrt(mr()) * (rad - 18);
       const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
       const cr = 4 + mr() * (i < 10 ? 22 : 11);
-      g.fillStyle = 'rgba(42,2,7,0.36)';
+      g.fillStyle = 'rgba(60,62,66,0.30)';
       g.beginPath(); g.arc(x + cr * 0.14, y + cr * 0.14, cr, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(255,135,95,0.32)';
+      g.strokeStyle = 'rgba(255,255,248,0.28)';
       g.lineWidth = Math.max(1.2, cr * 0.14);
       g.beginPath(); g.arc(x, y, cr, -Math.PI * 0.85, Math.PI * 0.15); g.stroke();
     }
 
     // мягкий внутренний огненный ободок по краю диска
     const rim = g.createRadialGradient(cx, cy, rad * 0.82, cx, cy, rad);
-    rim.addColorStop(0, 'rgba(255,60,40,0)');
-    rim.addColorStop(0.82, 'rgba(120,8,18,0.28)');
-    rim.addColorStop(1, 'rgba(255,75,55,0.55)');
+    rim.addColorStop(0, 'rgba(40,42,46,0)');
+    rim.addColorStop(0.82, 'rgba(40,42,46,0.12)');
+    rim.addColorStop(1, 'rgba(30,32,36,0.45)');
     g.fillStyle = rim; g.fillRect(0, 0, w, h);
     g.restore();
   });
 
   const moon = new THREE.Mesh(
-    new THREE.CircleGeometry(28, 64),
+    new THREE.CircleGeometry(14, 64),
     new THREE.MeshBasicMaterial({ map: bloodMoonTex, transparent: true, fog: false, depthWrite: false }),
   );
   moon.position.copy(moonPos);
@@ -556,15 +560,15 @@ export function buildWorld(scene, opts) {
   const innerHalo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: clampTex(256, 256, (g) => {
       const gr = g.createRadialGradient(128, 128, 28, 128, 128, 128);
-      gr.addColorStop(0.0, 'rgba(255,75,48,0.85)');
-      gr.addColorStop(0.32, 'rgba(225,22,32,0.48)');
-      gr.addColorStop(0.7, 'rgba(145,8,20,0.16)');
-      gr.addColorStop(1.0, 'rgba(90,0,12,0)');
+      gr.addColorStop(0.0, 'rgba(225,232,245,0.55)');
+      gr.addColorStop(0.32, 'rgba(170,185,210,0.22)');
+      gr.addColorStop(0.7, 'rgba(110,125,150,0.06)');
+      gr.addColorStop(1.0, 'rgba(80,90,110,0)');
       g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     }),
     blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true,
   }));
-  innerHalo.scale.set(108, 108, 1);
+  innerHalo.scale.set(70, 70, 1);
   innerHalo.position.copy(moonPos);
   innerHalo.renderOrder = -17;
   skyGroup.add(innerHalo);
@@ -572,9 +576,9 @@ export function buildWorld(scene, opts) {
   const outerHalo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: clampTex(256, 256, (g) => {
       const gr = g.createRadialGradient(128, 128, 16, 128, 128, 128);
-      gr.addColorStop(0.0, 'rgba(195,18,32,0.42)');
-      gr.addColorStop(0.45, 'rgba(130,8,22,0.2)');
-      gr.addColorStop(1.0, 'rgba(60,0,12,0)');
+      gr.addColorStop(0.0, 'rgba(120,135,160,0.20)');
+      gr.addColorStop(0.45, 'rgba(70,82,104,0.08)');
+      gr.addColorStop(1.0, 'rgba(40,50,70,0)');
       g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     }),
     blending: THREE.AdditiveBlending, fog: false, depthWrite: false, transparent: true,
@@ -592,9 +596,9 @@ export function buildWorld(scene, opts) {
       const y = h * 0.54 + (Math.random() - 0.5) * 22;
       const r = 20 + Math.random() * 28;
       const cg = g.createRadialGradient(x, y - r * 0.25, 2, x, y, r);
-      cg.addColorStop(0, 'rgba(22,6,12,0.78)');
-      cg.addColorStop(0.72, 'rgba(65,10,18,0.42)');
-      cg.addColorStop(1, 'rgba(140,18,26,0)');
+      cg.addColorStop(0, 'rgba(10,12,16,0.78)');
+      cg.addColorStop(0.72, 'rgba(34,38,46,0.40)');
+      cg.addColorStop(1, 'rgba(80,88,100,0)');
       g.fillStyle = cg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     }
   });
@@ -612,8 +616,8 @@ export function buildWorld(scene, opts) {
 
   // силуэты далёких домов/небоскрёбов за картой рендерятся строго в фоновом небесном слое (skyGroup, renderOrder < 0, depthWrite: false),
   // поэтому они физически НЕ МОГУТ перекрыть ни фонари, ни дома на карте, ни оружие, ни персонажей
-  const skyMat = new THREE.MeshBasicMaterial({ color: 0x0b050a, fog: false, depthWrite: false, depthTest: false });
-  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff2028, fog: false, depthWrite: false, depthTest: false });
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0x07090c, fog: false, depthWrite: false, depthTest: false });
+  const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff3a30, fog: false, depthWrite: false, depthTest: false });
   const skyGeos = [];
   const beaconGeos = [];
   const pushSkyGeo = (list, geo, x, y, z, ry, sx, sy, sz) => {
@@ -651,11 +655,11 @@ export function buildWorld(scene, opts) {
   }
 
   // ---------- освещение Кровавой Луны ----------
-  const hemi = new THREE.HemisphereLight(0x9e4b5c, 0x261618, 0.96);
+  const hemi = new THREE.HemisphereLight(0x7f93b4, 0x1f1c1a, 0.92); // холодное небо / тёплый отражённый свет асфальта
   scene.add(hemi);
-  const ambient = new THREE.AmbientLight(0x473542, 0.78);
+  const ambient = new THREE.AmbientLight(0x3a404b, 0.7);
   scene.add(ambient);
-  const moonLight = new THREE.DirectionalLight(0xff7268, 1.65);
+  const moonLight = new THREE.DirectionalLight(0xb9c9ec, 1.7); // лунный свет: голубовато-серебристый
   moonLight.position.set(MOON_OFFSET.x, MOON_OFFSET.y, MOON_OFFSET.z);
   moonLight.castShadow = true;
   const sc = moonLight.shadow.camera;

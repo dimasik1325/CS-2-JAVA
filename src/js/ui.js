@@ -87,6 +87,9 @@ function resolutionOptions() {
   return opts;
 }
 
+export const icon = (n, cls = '') => `<svg class="ic ${cls}"><use href="#i-${n}"/></svg>`;
+const rangeFill = (input) => { const mn = +input.min || 0, mx = +input.max || 1; input.style.setProperty('--fill', `${((+input.value - mn) / (mx - mn || 1)) * 100}%`); };
+
 export const ui = {
   G: null,
   stack: [],
@@ -133,41 +136,41 @@ export const ui = {
     try { const r = await fetch('../models/credits.json'); if (r.ok) credits = await r.json(); } catch (e) { /* нет */ }
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const PROP_LABELS = {
-      house_1: '🏚️ Заброшенный дом',
-      house_2: '🏠 Городской кирпичный дом',
-      building_brick: '🏢 Кирпичная многоэтажка',
-      building_old: '🏢 Старый жилой квартал',
-      building_tower: '🏢 Высотный корпус',
-      ruin_building: '🏚️ Разрушенное здание',
-      warehouse: '🏭 Промышленный склад',
-      gas_station: '⛽ Заброшенная АЗС',
-      streetlight: '💡 Уличная мачта освещения',
-      lantern: '💡 Парковый фонарь',
-      barrel: '🛢️ Взрывная бочка',
-      barrel_bio: '☣️ Бочка биохазард',
-      grenade: '💣 Осколочная граната M67',
-      car_sedan: '🚗 Брошенный седан',
-      car_police: '🚓 Патрульный автомобиль',
-      car_van: '🚐 Санитарный фургон',
-      car_suv: '🚙 Внедорожник / пикап',
-      bus: '🚌 Городской автобус',
-      helicopter: '🚁 Сбитый вертолёт',
-      container: '📦 Морской контейнер',
-      dumpster: '🗑️ Уличный бак',
-      crate: '🧰 Армейский ящик',
-      barrier: '🚧 Бетонный блок «Джерси»',
-      sandbags: '🧱 Бруствер из мешков с песком',
-      tree: '🌳 Городское дерево',
-      tree_dead: '🌲 Сухое дерево карантина',
-      medkit: '✚ Тактическая аптечка',
-      ammo_box: '彈 Патронный цинк',
-      armor_vest: '🛡️ Бронежилет с плитами',
+      house_1: 'Заброшенный дом',
+      house_2: 'Городской кирпичный дом',
+      building_brick: 'Кирпичная многоэтажка',
+      building_old: 'Старый жилой квартал',
+      building_tower: 'Высотный корпус',
+      ruin_building: 'Разрушенное здание',
+      warehouse: 'Промышленный склад',
+      gas_station: 'Заброшенная АЗС',
+      streetlight: 'Уличная мачта освещения',
+      lantern: 'Парковый фонарь',
+      barrel: 'Взрывная бочка',
+      barrel_bio: 'Бочка биохазард',
+      grenade: 'Осколочная граната M67',
+      car_sedan: 'Брошенный седан',
+      car_police: 'Патрульный автомобиль',
+      car_van: 'Санитарный фургон',
+      car_suv: 'Внедорожник / пикап',
+      bus: 'Городской автобус',
+      helicopter: 'Сбитый вертолёт',
+      container: 'Морской контейнер',
+      dumpster: 'Уличный бак',
+      crate: 'Армейский ящик',
+      barrier: 'Бетонный блок «Джерси»',
+      sandbags: 'Бруствер из мешков с песком',
+      tree: 'Городское дерево',
+      tree_dead: 'Сухое дерево карантина',
+      medkit: 'Тактическая аптечка',
+      ammo_box: 'Патронный цинк',
+      armor_vest: 'Бронежилет с плитами',
     };
     const label = (k) => {
       const [kind, id] = k.split(/_(.+)/);
-      if (kind === 'prop') return PROP_LABELS[id] || ('🏗️ ' + id);
-      if (kind === 'player') return '👕 ' + (OUTFIT_MAP[id]?.name || id);
-      return kind === 'zombie' ? '🧟 ' + (ZOMBIE_TYPES[id]?.name || id) : '🔫 ' + (WEAPON_MAP[id]?.name || id);
+      if (kind === 'prop') return PROP_LABELS[id] || id;
+      if (kind === 'player') return 'Экипировка · ' + (OUTFIT_MAP[id]?.name || id);
+      return kind === 'zombie' ? 'Заражённый · ' + (ZOMBIE_TYPES[id]?.name || id) : 'Оружие · ' + (WEAPON_MAP[id]?.name || id);
     };
     const rows = Object.entries(credits).map(([k, c]) => `<tr><td>${esc(label(k))}</td><td>«${esc(c.name)}»</td><td>${esc(c.author)}</td><td>${esc(c.license)}</td></tr>`).join('');
     el.innerHTML = `
@@ -198,8 +201,9 @@ export const ui = {
 
   updateMenuStats() {
     const eq = OUTFIT_MAP[wardrobe.equipped]?.name || 'Оперативник KSK';
+    const mc = $('menuMoney'); if (mc) mc.innerHTML = `${icon('coins')}$${fmt(save.money)}`;
     $('menuStats').innerHTML = `
-      <div class="ms-head"><span class="ms-dot"></span>ДОСЬЕ ОПЕРАТИВНИКА · СЕКТОР 04</div>
+      <div class="ms-head"><span class="ms-dot"></span>Досье оперативника</div>
       <div class="ms-operator">${eq}</div>
       <div class="ms-grid">
         <div class="ms-item"><span class="ms-lbl">БЮДЖЕТ</span><b class="ms-gold">$${fmt(save.money)}</b></div>
@@ -224,7 +228,7 @@ export const ui = {
     if (item.type === 'range') {
       input = document.createElement('input'); input.type = 'range';
       input.min = item.min; input.max = item.max; input.step = item.step;
-      input.addEventListener('input', () => { this._set(item, parseFloat(input.value)); val.textContent = fmtv(settings[item.key]); });
+      input.addEventListener('input', () => { this._set(item, parseFloat(input.value)); val.textContent = fmtv(settings[item.key]); rangeFill(input); });
     } else if (item.type === 'check') {
       input = document.createElement('input'); input.type = 'checkbox';
       input.addEventListener('change', () => { this._set(item, input.checked); val.textContent = input.checked ? 'Вкл' : 'Выкл'; });
@@ -241,7 +245,7 @@ export const ui = {
     item.refresh = () => {
       const v = settings[item.key];
       if (item.type === 'check') { input.checked = !!v; val.textContent = v ? 'Вкл' : 'Выкл'; }
-      else { input.value = v; val.textContent = item.type === 'range' ? fmtv(v) : ''; }
+      else { input.value = v; val.textContent = item.type === 'range' ? fmtv(v) : ''; if (item.type === 'range') rangeFill(input); }
     };
     item.refresh();
   },
@@ -267,7 +271,7 @@ export const ui = {
       { key: 'invertY', label: 'Инвертировать ось Y', type: 'check' },
       { key: 'fov', label: 'Поле зрения (FOV)', type: 'range', min: 60, max: 110, step: 1, fmt: (v) => v + '°' },
       { section: 'Игра' },
-      { key: 'cameraMode', label: 'Вид камеры (или F5 / 🎥)', type: 'select', options: [['first', 'От первого лица'], ['third', 'От третьего лица']] },
+      { key: 'cameraMode', label: 'Вид камеры (или F5)', type: 'select', options: [['first', 'От первого лица'], ['third', 'От третьего лица']] },
       { key: 'crosshairColor', label: 'Цвет прицела', type: 'color' },
       { key: 'showHitmarkers', label: 'Маркеры попаданий', type: 'check' },
       { key: 'cameraShake', label: 'Тряска камеры', type: 'check' },
@@ -325,11 +329,11 @@ export const ui = {
   refreshGraphics() { for (const it of this.gfxItems) it.refresh?.(); this.refreshPresets(); },
 
   buildDifficulty() {
-    const icons = { easy: '☠', normal: '☠☠', hard: '☠☠☠', nightmare: '☠☠☠☠' };
+    const icons = { easy: 1, normal: 2, hard: 3, nightmare: 4 };
     const grid = $('diffGrid');
     for (const [k, d] of Object.entries(DIFFICULTY)) {
       const c = document.createElement('div'); c.className = 'diff-card';
-      c.innerHTML = `<div class="skull">${icons[k]}</div><div class="dn">${d.name}</div>
+      c.innerHTML = `<div class="skull">${icon('skull').repeat(icons[k] || 1)}</div><div class="dn">${d.name}</div>
         <div class="dd">Здоровье зомби: ${Math.round(d.zHp * 100)}%<br>Урон зомби: ${Math.round(d.zDmg * 100)}%<br>Кол-во: ${Math.round(d.count * 100)}%<br>Награда: ${Math.round(d.money * 100)}%</div>`;
       c.onclick = () => this.G.startGame(k);
       grid.appendChild(c);
@@ -426,7 +430,7 @@ export const shop = {
       const c = document.createElement('div');
       c.className = 'wcard' + (this.selected === w.id ? ' sel' : '') + (owned ? '' : ' locked');
       c.innerHTML = `<div class="wc">${CATEGORIES[w.cat]}</div><div class="wn">${w.name}</div>
-        ${owned ? `<span class="owned">✔ КУПЛЕНО${save.loadout.includes(w.id) ? ' · В СЛОТЕ ' + (save.loadout.indexOf(w.id) + 1) : ''}</span>` : `<span class="wp">$${fmt(w.price)}</span>`}
+        ${owned ? `<span class="owned">КУПЛЕНО${save.loadout.includes(w.id) ? ' · В СЛОТЕ ' + (save.loadout.indexOf(w.id) + 1) : ''}</span>` : `<span class="wp">$${fmt(w.price)}</span>`}
         ${lvl ? `<span class="lv">УР. ${lvl}</span>` : ''}`;
       c.onclick = () => { this.selected = w.id; this.render(); };
       list.appendChild(c);
@@ -464,7 +468,7 @@ export const shop = {
     } else {
       for (let i = 0; i < 4; i++) {
         const inSlot = save.loadout[i] === w.id;
-        html += `<button class="btn small ${inSlot ? 'primary' : ''}" data-slot="${i}">${inSlot ? '✔ ' : ''}Слот ${i + 1}</button>`;
+        html += `<button class="btn small ${inSlot ? 'primary' : ''}" data-slot="${i}">Слот ${i + 1}</button>`;
       }
       if (lvl < UPGRADE_MAX) {
         const cost = upgradeCost(w, lvl);
@@ -504,7 +508,7 @@ export const shop = {
     const gr = cloneGrenadeModel(0.95, true);
     gr.rotation.z = 0.22;
     this.holder.add(gr);
-    $('detailInfo').innerHTML = `<div class="cat">Снаряжение</div><h3>Осколочная граната M67 и расходники</h3><p>Расходники помогают пережить поздние волны. На витрине — 3D-модель осколочной гранаты M67 (клавиша <kbd>G</kbd> или кнопка 💣).</p>`;
+    $('detailInfo').innerHTML = `<div class="cat">Снаряжение</div><h3>Осколочная граната M67 и расходники</h3><p>Расходники помогают пережить поздние волны. На витрине — 3D-модель осколочной гранаты M67 (клавиша <kbd>G</kbd> или кнопка гранаты).</p>`;
     const G = this.G;
     for (const s of SUPPLIES) {
       const have = s.id === 'medkit' ? save.supplies.medkits : s.id === 'grenade' ? save.supplies.grenades : s.id === 'armor' ? (G.inGame ? Math.round(G.player.armor) : (save.supplies.armor ? 100 : 0)) : '';
@@ -958,7 +962,7 @@ export const hud = {
   },
   kill(weaponName, zombieName, head) {
     const d = document.createElement('div');
-    d.innerHTML = `${weaponName} ➜ ${zombieName}${head ? ' <span class="hs">✹ В ГОЛОВУ</span>' : ''}`;
+    d.innerHTML = `<span class="kf-w">${weaponName}</span> ${icon('crosshair', 'kf-ic')} <b>${zombieName}</b>${head ? ' <span class="hs">В ГОЛОВУ</span>' : ''}`;
     this.el.killfeed.appendChild(d);
     setTimeout(() => d.remove(), 4000);
     while (this.el.killfeed.children.length > 6) this.el.killfeed.firstChild.remove();
@@ -1150,7 +1154,7 @@ export const wardrobeShop = {
       this.camera.aspect = cw / ch;
       this.camera.updateProjectionMatrix();
     }
-    $('wardrobeHint').textContent = 'Купленные костюмы сохраняются навсегда. Переключение вида 1-е / 3-е лицо — кнопкой справа, F5 или 🎥!';
+    $('wardrobeHint').textContent = 'Купленные костюмы сохраняются навсегда. Переключение вида 1-е / 3-е лицо — кнопкой справа или F5.';
     this.avatarKey = ''; // пересобрать с актуальными .glb
     this.syncPoseButtons();
     this.render();
@@ -1218,9 +1222,9 @@ export const wardrobeShop = {
           <div class="odesc">${o.desc}</div>
         </div>
         ${isEq
-          ? '<span class="equipped-tag">★ НАДЕТО</span>'
+          ? '<span class="equipped-tag">НАДЕТО</span>'
           : owned
-            ? '<span class="owned">✔ ОТКРЫТО</span>'
+            ? '<span class="owned">ОТКРЫТО</span>'
             : `<span class="wp">$${fmt(o.price)}</span>`}`;
       card.onclick = () => { this.selected = o.id; this.render(); };
       list.appendChild(card);
@@ -1250,9 +1254,9 @@ export const wardrobeShop = {
     } else if (!isEq) {
       html += `<button class="btn primary" id="equipOutfitBtn">Надеть костюм</button>`;
     } else {
-      html += `<span style="color:#5dff8a;font-weight:700;font-size:13px;align-self:center">★ Этот костюм сейчас на вашем персонаже</span>`;
+      html += `<span style="color:#5dff8a;font-weight:700;font-size:13px;align-self:center">Этот костюм сейчас на вашем персонаже</span>`;
     }
-    html += `<button class="btn small ${camIsThird ? 'primary' : ''}" id="toggleTpFromWardrobe">${camIsThird ? '✔ Вид: От 3-го лица' : '🎥 Включить вид от 3-го лица'}</button>`;
+    html += `<button class="btn small ${camIsThird ? 'primary' : ''}" id="toggleTpFromWardrobe">${camIsThird ? 'Вид: от 3-го лица' : 'Включить вид от 3-го лица'}</button>`;
     html += `</div>`;
     $('wardrobeInfo').innerHTML = html;
 

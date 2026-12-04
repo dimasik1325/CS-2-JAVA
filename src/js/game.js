@@ -210,7 +210,7 @@ function buildLevel() {
   effects.builtParticles = settings.particles;
   G.effects = effects;
   applyShadowSettings();
-  scene.fog = new THREE.Fog(0x14070c, 10, settings.viewDist);
+  scene.fog = new THREE.Fog(0x161a21, 10, settings.viewDist); // нейтрально-холодная ночная дымка
   camera.near = 0.22;
   camera.far = Math.max(360, settings.viewDist + 150);
   camera.updateProjectionMatrix();
@@ -738,7 +738,7 @@ function toggleCameraMode() {
   syncPlayerAvatarVisibility();
   if (G.inGame) {
     hud.notify(
-      settings.cameraMode === 'third' ? '🎥 Вид от третьего лица' : '🎥 Вид от первого лица',
+      settings.cameraMode === 'third' ? 'Вид от третьего лица' : 'Вид от первого лица',
       '#66ccff',
     );
   }
@@ -1660,7 +1660,7 @@ function startWave(n) {
   waveState.bossT = 4;
   waveState.total = count + (boss ? 1 : 0);
   $('intermission').classList.add('hidden');
-  hud.center(`ВОЛНА ${n}`, overlord ? '☠ ИДЁТ ЦИКЛОП-ПОВЕЛИТЕЛЬ ☠' : boss ? '⚠ ПРИБЛИЖАЕТСЯ БОСС ⚠' : 'Они идут…');
+  hud.center(`ВОЛНА ${n}`, overlord ? 'Идёт Циклоп-Повелитель' : boss ? 'Приближается босс' : 'Они идут…');
   if (overlord) waveState.bossT = 6;
   audio.waveStart();
   audio.music?.play(boss ? 'boss' : 'game');
@@ -1683,7 +1683,7 @@ function showBossBar(b) {
   const bar = $('bossBar'); if (!bar) return;
   bar.classList.remove('hidden', 'enraged');
   bar.classList.toggle('overlord', !!b.def.overlord);
-  const nm = bar.querySelector('.boss-name'); if (nm) nm.textContent = (b.def.overlord ? '☠ ' : '☣ ') + b.def.name.toUpperCase();
+  const nm = bar.querySelector('.boss-name'); if (nm) nm.textContent = b.def.name.toUpperCase();
   const ph = $('bossPhase'); if (ph) ph.textContent = b.def.overlord ? 'ФАЗА I' : `ВОЛНА ${G.wave}`;
 }
 G.onBossEnrage = () => { $('bossBar')?.classList.add('enraged'); const ph = $('bossPhase'); if (ph) ph.textContent = 'ФАЗА II · ЯРОСТЬ'; };
@@ -1742,7 +1742,7 @@ function updateWaves(dt) {
         G.boss = b;
         audio.roar(b.pos);
         if (bt === 'overlord') { audio.roar(b.pos); G.shake(0.9); }
-        hud.notify(bt === 'overlord' ? '☠ ЦИКЛОП-ПОВЕЛИТЕЛЬ ПРОБУДИЛСЯ ☠' : '☠ МУТАНТ-ТИТАН ПОЯВИЛСЯ ☠', bt === 'overlord' ? '#c266ff' : '#ff3333');
+        hud.notify(bt === 'overlord' ? 'ЦИКЛОП-ПОВЕЛИТЕЛЬ ПРОБУДИЛСЯ' : 'МУТАНТ-ТИТАН ПОЯВИЛСЯ', bt === 'overlord' ? '#d9b8ff' : '#ff6a5c');
         showBossBar(b);
       }
     }
@@ -1753,7 +1753,7 @@ function updateWaves(dt) {
     el.classList.remove('hidden');
     if (isTouchMode()) {
       el.innerHTML = `<div class="t">Следующая волна (${G.wave + 1}) через ${Math.ceil(waveState.intermission)} с</div>
-        <div class="inter-actions"><button type="button" class="inter-btn" data-inter="shop">🛒 Оружие</button><button type="button" class="inter-btn" data-inter="wardrobe">👕 Одежда</button><button type="button" class="inter-btn alt" data-inter="skip">▶ В бой</button></div>`;
+        <div class="inter-actions"><button type="button" class="inter-btn" data-inter="shop">Оружие</button><button type="button" class="inter-btn" data-inter="wardrobe">Одежда</button><button type="button" class="inter-btn alt" data-inter="skip">В бой</button></div>`;
     } else {
       el.innerHTML = `<div class="t">Следующая волна (${G.wave + 1}) через ${Math.ceil(waveState.intermission)} с</div>
         <div class="k"><kbd>B</kbd> Оружейная &nbsp;&nbsp; <kbd>O</kbd> Магазин одежды &nbsp;&nbsp; <kbd>Enter</kbd> Начать сейчас</div>`;
@@ -2665,6 +2665,7 @@ function reloadStageName(kind, empty) {
 
 // ======================= HUD =======================
 let radarT = 0;
+const ICON_MED = '<svg class="ic"><use href="#i-plus"/></svg>', ICON_GREN = '<svg class="ic"><use href="#i-bomb"/></svg>';
 function updateHud(dt) {
   const e = hud.el;
   const w = W.def;
@@ -2680,7 +2681,7 @@ function updateHud(dt) {
     if (nb) {
       const w = Math.max(1, G.wave + (waveState.active ? 0 : 1));
       const toOver = (20 - (w % 20)) % 20, toBoss = (5 - (w % 5)) % 5;
-      const txt = toOver === 0 ? '☠ ВОЛНА ПОВЕЛИТЕЛЯ' : toBoss === 0 ? '⚠ ВОЛНА БОССА' : `Босс через ${toBoss} · Повелитель через ${toOver}`;
+      const txt = toOver === 0 ? 'Волна Повелителя' : toBoss === 0 ? 'Волна босса' : `Босс через ${toBoss} · Повелитель через ${toOver}`;
       if (nb._t !== txt) { nb._t = txt; nb.textContent = txt; nb.classList.toggle('alert', toBoss === 0); }
     }
     const tg = $('hudTag'); if (tg && !tg._set) { tg._set = 1; tg.textContent = `${(MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name} · ${world?.isMap ? 'КАРТА' : 'ГОРОД'}`; }
@@ -2693,8 +2694,8 @@ function updateHud(dt) {
   hud.set('ar', e.ar.style, `${player.armor}%`, 'width');
   hud.set('arT', e.arT, Math.ceil(player.armor));
   hud.set('st', e.st.style, `${player.stamina}%`, 'width');
-  hud.set('med', e.med, `✚ ${save.supplies.medkits} [H]`);
-  hud.set('gren', e.gren, `● ${save.supplies.grenades} [G]`);
+  hud.set('med', e.med, `${ICON_MED}${save.supplies.medkits}<kbd>H</kbd>`, 'innerHTML');
+  hud.set('gren', e.gren, `${ICON_GREN}${save.supplies.grenades}<kbd>G</kbd>`, 'innerHTML');
   if (touchState.enabled) {
     const gc = $('tGrenCnt'), mc = $('tMedCnt');
     if (gc) hud.set('tGren', gc, save.supplies.grenades);
@@ -2929,7 +2930,7 @@ function showGameOver() {
     <span>Время выживания</span><b>${m}:${String(s).padStart(2, '0')}</b>
     <span>Заработано денег</span><b>$${G.stats.money.toLocaleString('ru-RU')}</b>
     <span>Очки</span><b>${G.stats.score.toLocaleString('ru-RU')}</b>
-    ${rec ? '<div class="rec">★ НОВЫЙ РЕКОРД! ★</div>' : ''}`;
+    ${rec ? '<div class="rec">НОВЫЙ РЕКОРД</div>' : ''}`;
   $('hud').classList.add('hidden');
   ui.showBase('gameover');
 }
@@ -2950,22 +2951,74 @@ function enterMenu() {
   const bgCount = IS_MOBILE_DEVICE ? 6 : 10;
   for (let i = 0; i < bgCount; i++) {
     const types = ['walker', 'walker', 'runner', 'crawler', 'brute', 'spitter', 'bloater', 'armored'];
-    spawnZombie(types[i % types.length]).spawnT = 0;
+    const ty = types[i % types.length];
+    // в меню заражённые бредут прямо в кадре, вдоль выбранной «улицы»
+    const ms = (_menuShot && _menuShot.world === world) ? _menuShot : (world ? computeMenuShot() : null);
+    if (ms && world?.isMap) {
+      const d = 7 + (i / bgCount) * Math.max(6, Math.min(ms.fwd - 3, 34)), l = (Math.random() - 0.5) * 3.2;
+      const z = new Zombie(ty, new THREE.Vector3(ms.cx + ms.dx * d - ms.dz * l, ms.cy, ms.cz + ms.dz * d + ms.dx * l), G);
+      G.zombies.push(z); z.spawnT = 0; z.mesh.position.y = z.baseY;
+    } else spawnZombie(ty).spawnT = 0;
   }
-  for (const z of G.zombies) z.mesh.position.y = 0;
+  if (!world?.isMap) for (const z of G.zombies) z.mesh.position.y = 0;
 }
 const _v0Menu = new THREE.Vector3();
+// Кинематографичная камера меню: ищем самую длинную открытую «улицу» от точки старта
+// (лучами по коллайдерам карты) и снимаем вдоль неё с низкого ракурса — а не в упор в стену.
+let _menuShot = null;
+const _menuRay = new THREE.Raycaster(), _menuTargets = [], _menuDir = new THREE.Vector3(), _menuO = new THREE.Vector3();
+function menuFreeDist(o, ang, max) {
+  _menuDir.set(Math.cos(ang), 0, Math.sin(ang));
+  _menuRay.set(o, _menuDir); _menuRay.far = max;
+  _menuTargets.length = 0;
+  world.rayHits(_menuRay, _menuTargets);
+  const h = _menuRay.intersectObjects(_menuTargets, false).find((x) => !x.object.userData?.barrel);
+  return h ? h.distance : max;
+}
+function computeMenuShot() {
+  const mc = world?.playerStart || _v0Menu;
+  const my = mc.y || 0;
+  _menuO.set(mc.x, my + 1.8, mc.z);
+  let best = { ang: Math.PI * 0.39, score: -1, fwd: 14, back: 0 };
+  if (world?.rayHits) {
+    const N = 32;
+    for (let i = 0; i < N; i++) {
+      const ang = (i / N) * Math.PI * 2;
+      const fwd = menuFreeDist(_menuO, ang, 60);
+      const back = menuFreeDist(_menuO, ang + Math.PI, 12);
+      // ширина «коридора»: свободное место слева/справа от луча
+      const side = Math.min(menuFreeDist(_menuO, ang + Math.PI / 2, 10), menuFreeDist(_menuO, ang - Math.PI / 2, 10));
+      const score = Math.min(fwd, 45) + Math.min(back, 6) * 0.8 + Math.min(side, 6) * 1.5;
+      if (score > best.score) best = { ang, score, fwd, back, side };
+    }
+  }
+  const dx = Math.cos(best.ang), dz = Math.sin(best.ang);
+  const backOff = Math.max(0, Math.min(best.back - 1.2, 5));
+  _menuShot = {
+    world, ang: best.ang, fwd: best.fwd,
+    cx: mc.x - dx * backOff, cz: mc.z - dz * backOff, cy: my,
+    dx, dz,
+  };
+  return _menuShot;
+}
 function updateMenu(dt) {
   menuT += dt;
-  const a = Math.PI * 0.39 + menuT * 0.04;
+  const ms = (_menuShot && _menuShot.world === world) ? _menuShot : computeMenuShot();
   const mc = world?.playerStart || _v0Menu;
-  const mr = world?.isMap ? 7 : 14;
-  const my = mc.y || 0;
-  camera.position.set(mc.x + Math.cos(a) * mr, my + (world?.isMap ? 3.4 : 5.2) + Math.sin(menuT * 0.2) * 0.8, mc.z + Math.sin(a) * mr);
-  camera.fov = 60; camera.updateProjectionMatrix();
-  camera.lookAt(mc.x, my + 2.2, mc.z);
+  const my = ms.cy;
+  const mr = Math.max(6, Math.min(ms.fwd * 0.45, 16));
+  // медленный «дрон-долли» + лёгкое покачивание, как в меню современных шутеров
+  const sway = Math.sin(menuT * 0.07) * 0.16;
+  const ca = ms.ang + sway;
+  const push = (Math.sin(menuT * 0.05) * 0.5 + 0.5) * 1.6;
+  const px = -Math.sin(ms.ang) * 0.9, pz = Math.cos(ms.ang) * 0.9; // смещение вбок — объект «в трети кадра»
+  camera.position.set(ms.cx + ms.dx * push + px, my + 2.3 + Math.sin(menuT * 0.23) * 0.12, ms.cz + ms.dz * push + pz);
+  camera.fov = 52; camera.updateProjectionMatrix();
+  camera.lookAt(ms.cx + Math.cos(ca) * mr * 2, my + 1.9, ms.cz + Math.sin(ca) * mr * 2);
   // цель для зомби — бродячая точка
-  player.pos.set(mc.x + Math.cos(menuT * 0.1) * (mr - 2), my + 1.7, mc.z + Math.sin(menuT * 0.13) * (mr - 2));
+  // зомби бредут по улице к камере, оставаясь в кадре
+  { const d = mr * 0.9 + Math.sin(menuT * 0.11) * 2.5, l = Math.sin(menuT * 0.17) * 2.2;
+    player.pos.set(ms.cx + ms.dx * d - ms.dz * l, my + 1.7, ms.cz + ms.dz * d + ms.dx * l); }
   player.feet = my;
   audio.listener.x = camera.position.x; audio.listener.z = camera.position.z;
   audio.listener.yaw = Math.atan2(-(0 - camera.position.x), -(0 - camera.position.z));
@@ -3517,20 +3570,26 @@ const MAP_INFO = {
   map_postwar: { size: '≈150 × 160 м', area: '≈6400 м² проходимой площади', tag: 'БОЛЬШАЯ', desc: 'Разрушенный войной город: широкие улицы, кварталы, баррикады, брошенные машины и завалы. Цельный пол по всей карте.' },
   map_city: { size: '≈73 × 90 м', area: 'плоская', tag: 'КЛАССИКА', desc: 'Заброшенная городская улица: машины, мусор и тесные переулки для ближнего боя.' },
 };
+function updateMenuMapChip() {
+  const m = MAPS.find((x) => x.id === MAP_ID) || MAPS[0];
+  const el = $('menuMapName'); if (el) el.textContent = m.name;
+  const ico = document.querySelector('.map-chip-ico');
+  if (ico) { ico.style.backgroundImage = `url(img/maps/${m.id}.jpg)`; ico.classList.add('thumb'); }
+}
 function renderMapCards() {
   const box = $('mapCards'); if (!box) return;
   box.innerHTML = MAPS.map((m) => {
     const inf = MAP_INFO[m.id] || {};
     const cur = m.id === MAP_ID;
     return `<button class="map-card${cur ? ' current' : ''}" data-action="pickMap" data-map="${m.id}">
-      <div class="mc-art ${m.id}"><span class="mc-icon">${m.icon}</span><span class="mc-tag">${inf.tag || ''}</span></div>
+      <div class="mc-art ${m.id}"><span class="mc-icon"><svg class="ic"><use href="#i-map"/></svg></span><img src="img/maps/${m.id}.jpg" alt="" onerror="this.remove()" /><span class="mc-tag">${inf.tag || ''}</span></div>
       <div class="mc-body"><div class="mc-name">${m.name}</div><div class="mc-sub">${m.sub}</div>
       <div class="mc-desc">${inf.desc || ''}</div>
-      <div class="mc-meta"><span>📐 ${inf.size || '—'}</span><span>⛰ ${inf.area || '—'}</span></div>
-      <div class="mc-state">${cur ? '✔ ВЫБРАНА' : 'ВЫБРАТЬ ►'}</div></div></button>`;
+      <div class="mc-meta"><span><svg class="ic"><use href="#i-ruler"/></svg>${inf.size || '—'}</span><span><svg class="ic"><use href="#i-layers"/></svg>${inf.area || '—'}</span></div>
+      <div class="mc-state">${cur ? '<svg class="ic"><use href="#i-check"/></svg>ВЫБРАНА' : 'ВЫБРАТЬ<svg class="ic"><use href="#i-chevron-right"/></svg>'}</div></div></button>`;
   }).join('');
 }
-{ const el = $('menuMapName'); if (el) el.textContent = (MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name; }
+updateMenuMapChip();
 
 // кнопки меню
 document.addEventListener('click', (e) => {
@@ -3901,7 +3960,7 @@ function _installCompleteStep(idx, pct, nextStatus) {
     const fill = row.querySelector('.ir-fill');
     const st = row.querySelector('.ir-state');
     if (fill) fill.style.width = '100%';
-    if (st) { st.classList.remove('wait'); st.textContent = '✓ ГОТОВО'; }
+    if (st) { st.classList.remove('wait'); st.textContent = 'ГОТОВО'; }
   }
   _installSetPct(pct);
   if (idx + 1 < INSTALL_STEPS.length) _installBeginStep(idx + 1, nextStatus);
@@ -3923,7 +3982,7 @@ function finishInstall() {
       row.classList.add('done');
       const fill = row.querySelector('.ir-fill'); if (fill) fill.style.width = '100%';
       const state = row.querySelector('.ir-state');
-      if (state) { state.classList.remove('wait'); state.textContent = '✓ ГОТОВО'; }
+      if (state) { state.classList.remove('wait'); state.textContent = 'ГОТОВО'; }
     });
   }
   _installSetPct(100);
@@ -3998,7 +4057,7 @@ async function boot() {
         if (!customModels[MAP_ID] && MAP_ID !== 'map_city') {
           console.warn('[boot] карта', MAP_ID, 'не загрузилась — map_city');
           setActiveMap('map_city');
-          { const el = $('menuMapName'); if (el) el.textContent = (MAPS.find((m) => m.id === MAP_ID) || MAPS[0]).name; }
+          updateMenuMapChip();
           await Promise.race([loadCustomModels([MAP_ID], (d, t, n) => _installSetTelemetry(n, d, t)), new Promise((r) => setTimeout(r, 15000))]);
         }
       } catch (e) { console.warn('[boot] map:', e); }

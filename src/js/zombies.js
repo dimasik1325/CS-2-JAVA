@@ -303,7 +303,7 @@ export class Zombie {
         audio.roar(p); audio.roar(p);
         G.shake(1);
         G.effects.explosion(p.clone(), 7);
-        G.hud.notify('☠ ПОВЕЛИТЕЛЬ В ЯРОСТИ! ☠', '#c266ff');
+        G.hud.notify('ПОВЕЛИТЕЛЬ В ЯРОСТИ', '#d9b8ff');
         G.onBossEnrage?.(this);
       }
       const cdk = this.enraged ? 0.65 : 1;
