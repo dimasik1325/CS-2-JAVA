@@ -93,3 +93,23 @@ test('FPS-риг: доставание → покой → прицел/ходь�
   step(0.5, base);
   assert.equal(ctl.state(), 'idle');
 });
+
+test('FPS-риг: стоп-кадр (dt = 0) сразу показывает нужную позу — без зависания на доставании и переходах', () => {
+  const root = new THREE.Object3D();
+  root.dummy = 0;
+  const ctl = createRigController(root, findRigClips(makeClips()), { reload: [0.35, 3.8] });
+  const base = { reloadU: -1, ads: 0, moving: false, sprint: false };
+  ctl.equip();
+  ctl.update(0, { ...base, reloadU: 0.3 });
+  assert.equal(ctl.state(), 'reload');
+  const live = Object.entries(ctl.actions).filter(([, a]) => a.isScheduled() && a.getEffectiveWeight() > 0);
+  assert.deepEqual(
+    live.map(([k]) => k),
+    ['reload'],
+    'в стоп-кадре активен только клип перезарядки',
+  );
+  assert.equal(ctl.actions.reload.getEffectiveWeight(), 1);
+  ctl.equip();
+  ctl.update(0, base);
+  assert.equal(ctl.state(), 'idle', 'стоп-кадр после доставания — поза покоя');
+});

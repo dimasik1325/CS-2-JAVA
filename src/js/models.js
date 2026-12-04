@@ -2291,7 +2291,9 @@ export function createRigController(root, clips, cfg = {}) {
     if (cur && fade > 0) {
       a.fadeIn(fade);
       cur.fadeOut(fade);
-    } else if (cur) cur.stop();
+    } else {
+      for (const o of Object.values(act)) if (o !== a) o.stop();
+    }
     cur = a;
     curKey = key;
     return a;
@@ -2323,9 +2325,13 @@ export function createRigController(root, clips, cfg = {}) {
     },
     // s: { reloadU (-1 — нет перезарядки), ads (0..1), moving, sprint }
     update(dt, s) {
+      // dt = 0 (стоп-кадр: пауза, отладочные снимки CI) — плавные переходы не продвинутся, поэтому
+      // состояние меняем мгновенно, а разовые клипы (доставание, отдача) не ждём
+      const frozen = !(dt > 0);
+      if (frozen) oneShot = 0;
       if (s.reloadU >= 0 && rl) {
         if (curKey !== 'reload') {
-          to('reload', 0.12);
+          to('reload', frozen ? 0 : 0.12);
           oneShot = 0;
         }
         rl.setEffectiveTimeScale(0);
@@ -2336,7 +2342,7 @@ export function createRigController(root, clips, cfg = {}) {
         if (!busy) {
           const aim = s.ads > 0.5;
           const key = s.sprint && !aim ? 'run' : s.moving ? (aim ? 'walkAim' : 'walk') : aim ? 'aim' : 'idle';
-          to(key, curKey === 'reload' ? 0.25 : 0.18);
+          to(key, frozen ? 0 : curKey === 'reload' ? 0.25 : 0.18);
         }
       }
       mixer.update(dt);
