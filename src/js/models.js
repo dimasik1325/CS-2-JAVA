@@ -25,7 +25,8 @@ export function capGeo(r, len, seg = 10) {
   if (!geoCache.has(k)) geoCache.set(k, new THREE.CapsuleGeometry(r, Math.max(0.001, len), 6, seg));
   return geoCache.get(k);
 }
-const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, ...opts });
+const mat = (color, opts = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, ...opts });
 
 function part(geo, material, x, y, z, parent) {
   const m = new THREE.Mesh(geo, material);
@@ -49,24 +50,35 @@ export function buildZombie(def) {
   const mats = [skin, cloth, pants, blood];
   const parts = {};
   const hit = [];
-  const tag = (m, p) => { m.userData.part = p; hit.push(m); return m; };
+  const tag = (m, p) => {
+    m.userData.part = p;
+    hit.push(m);
+    return m;
+  };
   const s = def.build || {};
-  const W = s.w ?? 1, H = s.h ?? 1;
+  const W = s.w ?? 1,
+    H = s.h ?? 1;
 
   if (def.id === 'crawler') {
     // ползун — туловище горизонтально
     const torso = tag(part(boxGeo(0.46, 0.26, 0.7), cloth, 0, 0.32, 0.05, body), 'body');
     parts.torso = torso;
-    const headG = new THREE.Group(); headG.position.set(0, 0.42, 0.52); body.add(headG);
+    const headG = new THREE.Group();
+    headG.position.set(0, 0.42, 0.52);
+    body.add(headG);
     tag(part(boxGeo(0.3, 0.3, 0.3), skin, 0, 0, 0.05, headG), 'head');
     part(boxGeo(0.06, 0.04, 0.02), eye, -0.07, 0.03, 0.21, headG);
     part(boxGeo(0.06, 0.04, 0.02), eye, 0.07, 0.03, 0.21, headG);
     parts.head = headG;
     for (const sx of [-1, 1]) {
-      const arm = new THREE.Group(); arm.position.set(sx * 0.28, 0.4, 0.3); body.add(arm);
+      const arm = new THREE.Group();
+      arm.position.set(sx * 0.28, 0.4, 0.3);
+      body.add(arm);
       tag(part(boxGeo(0.12, 0.12, 0.6), skin, 0, -0.1, 0.25, arm), 'body');
       parts[sx < 0 ? 'armL' : 'armR'] = arm;
-      const leg = new THREE.Group(); leg.position.set(sx * 0.12, 0.3, -0.3); body.add(leg);
+      const leg = new THREE.Group();
+      leg.position.set(sx * 0.12, 0.3, -0.3);
+      body.add(leg);
       tag(part(boxGeo(0.15, 0.15, 0.55), pants, 0, -0.12, -0.25, leg), 'body');
       parts[sx < 0 ? 'legL' : 'legR'] = leg;
     }
@@ -74,58 +86,111 @@ export function buildZombie(def) {
     return { root, body, parts, hit, mats, height: 0.6 };
   }
 
-  const legH = 0.85 * H, torsoH = 0.7 * H, hipY = legH;
+  const legH = 0.85 * H,
+    torsoH = 0.7 * H,
+    hipY = legH;
   // ноги
   for (const sx of [-1, 1]) {
-    const leg = new THREE.Group(); leg.position.set(sx * 0.13 * W, hipY, 0); body.add(leg);
+    const leg = new THREE.Group();
+    leg.position.set(sx * 0.13 * W, hipY, 0);
+    body.add(leg);
     tag(part(boxGeo(0.19 * W, legH, 0.21 * W), pants, 0, -legH / 2, 0, leg), 'body');
     part(boxGeo(0.2 * W, 0.08, 0.3 * W), mat(0x1a1a1a), 0, -legH + 0.04, 0.04, leg);
     parts[sx < 0 ? 'legL' : 'legR'] = leg;
   }
   // торс
-  const torsoG = new THREE.Group(); torsoG.position.y = hipY; body.add(torsoG);
+  const torsoG = new THREE.Group();
+  torsoG.position.y = hipY;
+  body.add(torsoG);
   parts.torso = torsoG;
   const belly = def.id === 'bloater';
   if (belly) {
-    const b = tag(part(sphGeo(0.48 * W, 14), mat(0x7c8f3a, { emissive: 0x2a3a00, emissiveIntensity: 0.6 }), 0, torsoH * 0.45, 0.08, torsoG), 'body');
+    const b = tag(
+      part(
+        sphGeo(0.48 * W, 14),
+        mat(0x7c8f3a, { emissive: 0x2a3a00, emissiveIntensity: 0.6 }),
+        0,
+        torsoH * 0.45,
+        0.08,
+        torsoG,
+      ),
+      'body',
+    );
     b.scale.set(1, 1.05, 0.95);
     mats.push(b.material);
     for (let i = 0; i < 6; i++) {
-      const p = part(sphGeo(0.07, 8), mat(0xa8d040, { emissive: 0x88ff00, emissiveIntensity: 0.8 }), (Math.random() - 0.5) * 0.6, torsoH * 0.45 + (Math.random() - 0.5) * 0.5, 0.45, torsoG);
+      const p = part(
+        sphGeo(0.07, 8),
+        mat(0xa8d040, { emissive: 0x88ff00, emissiveIntensity: 0.8 }),
+        (Math.random() - 0.5) * 0.6,
+        torsoH * 0.45 + (Math.random() - 0.5) * 0.5,
+        0.45,
+        torsoG,
+      );
       mats.push(p.material);
     }
   } else {
     tag(part(boxGeo(0.52 * W, torsoH, 0.3 * W), cloth, 0, torsoH / 2, 0, torsoG), 'body');
     // кровавые пятна / рваная одежда
     for (let i = 0; i < 3; i++) {
-      part(boxGeo(0.12 + Math.random() * 0.12, 0.1 + Math.random() * 0.12, 0.02), blood,
-        (Math.random() - 0.5) * 0.35 * W, torsoH * (0.2 + Math.random() * 0.7), 0.16 * W, torsoG);
+      part(
+        boxGeo(0.12 + Math.random() * 0.12, 0.1 + Math.random() * 0.12, 0.02),
+        blood,
+        (Math.random() - 0.5) * 0.35 * W,
+        torsoH * (0.2 + Math.random() * 0.7),
+        0.16 * W,
+        torsoG,
+      );
     }
   }
   if (def.id === 'armored') {
     const vest = mat(0x2f3a2a, { roughness: 0.6, metalness: 0.3 });
     mats.push(vest);
     part(boxGeo(0.58 * W, torsoH * 0.75, 0.38 * W), vest, 0, torsoH * 0.55, 0, torsoG);
-    for (const sx of [-1, 1]) part(boxGeo(0.12, 0.1, 0.05), mat(0x3b4733), sx * 0.15, torsoH * 0.45, 0.2 * W, torsoG);
+    for (const sx of [-1, 1])
+      part(boxGeo(0.12, 0.1, 0.05), mat(0x3b4733), sx * 0.15, torsoH * 0.45, 0.2 * W, torsoG);
   }
   if (def.id === 'boss') {
     const spike = mat(0xd9d2c0, { roughness: 0.5 });
     mats.push(spike);
     for (let i = 0; i < 7; i++) {
-      const c = part(cylGeo(0, 0.06, 0.35, 6), spike, (i - 3) * 0.12, torsoH * (0.55 + Math.abs(i - 3) * -0.05), -0.18, torsoG);
+      const c = part(
+        cylGeo(0, 0.06, 0.35, 6),
+        spike,
+        (i - 3) * 0.12,
+        torsoH * (0.55 + Math.abs(i - 3) * -0.05),
+        -0.18,
+        torsoG,
+      );
       c.rotation.x = -0.9;
     }
-    const glow = part(sphGeo(0.12, 10), new THREE.MeshBasicMaterial({ color: 0xff2200 }), 0, torsoH * 0.6, 0.17, torsoG);
+    const glow = part(
+      sphGeo(0.12, 10),
+      new THREE.MeshBasicMaterial({ color: 0xff2200 }),
+      0,
+      torsoH * 0.6,
+      0.17,
+      torsoG,
+    );
     glow.scale.z = 0.4;
   }
   if (def.id === 'toxic') {
-    const tank = part(cylGeo(0.12, 0.12, 0.45, 10), mat(0x4caf50, { emissive: 0x1b5e20, emissiveIntensity: 1 }), 0, torsoH * 0.55, -0.24 * W, torsoG);
+    const tank = part(
+      cylGeo(0.12, 0.12, 0.45, 10),
+      mat(0x4caf50, { emissive: 0x1b5e20, emissiveIntensity: 1 }),
+      0,
+      torsoH * 0.55,
+      -0.24 * W,
+      torsoG,
+    );
     mats.push(tank.material);
   }
   // голова
-  const headG = new THREE.Group(); headG.position.y = torsoH; torsoG.add(headG);
+  const headG = new THREE.Group();
+  headG.position.y = torsoH;
+  torsoG.add(headG);
   parts.head = headG;
-  const hs = (def.headScale ?? 1);
+  const hs = def.headScale ?? 1;
   const head = tag(part(boxGeo(0.32 * hs, 0.34 * hs, 0.32 * hs), skin, 0, 0.2 * hs, 0, headG), 'head');
   part(boxGeo(0.07 * hs, 0.045 * hs, 0.02), eye, -0.075 * hs, 0.24 * hs, 0.165 * hs, headG);
   part(boxGeo(0.07 * hs, 0.045 * hs, 0.02), eye, 0.075 * hs, 0.24 * hs, 0.165 * hs, headG);
@@ -145,7 +210,9 @@ export function buildZombie(def) {
   // руки
   const armLen = (def.armLen ?? 0.72) * H;
   for (const sx of [-1, 1]) {
-    const arm = new THREE.Group(); arm.position.set(sx * (0.33 * W + (belly ? 0.12 : 0)), torsoH * 0.92, 0); torsoG.add(arm);
+    const arm = new THREE.Group();
+    arm.position.set(sx * (0.33 * W + (belly ? 0.12 : 0)), torsoH * 0.92, 0);
+    torsoG.add(arm);
     tag(part(boxGeo(0.14 * W, armLen, 0.14 * W), skin, 0, -armLen / 2, 0, arm), 'body');
     part(boxGeo(0.16 * W, armLen * 0.4, 0.16 * W), cloth, 0, -armLen * 0.18, 0, arm);
     if (def.id === 'boss' || def.id === 'brute') {
@@ -167,8 +234,10 @@ export function buildWeapon(w) {
   g.add(muzzle);
   const P = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => {
     const mesh = new THREE.Mesh(geo, m);
-    mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz);
-    g.add(mesh); return mesh;
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, rz);
+    g.add(mesh);
+    return mesh;
   };
   const barrel = (r, len, z, y = 0, m = dark, x = 0) => P(cylGeo(r, r, len, 10), m, x, y, z, Math.PI / 2);
   let spinner = null;
@@ -184,8 +253,18 @@ export function buildWeapon(w) {
       P(cylGeo(0.055, 0.025, 0.6, 10), wood, 0, 0, -0.3, Math.PI / 2);
       const nail = mat(0x999999, { metalness: 0.8, roughness: 0.3 });
       for (let i = 0; i < 10; i++) {
-        const a = Math.random() * Math.PI * 2, z = -0.35 - Math.random() * 0.22;
-        P(cylGeo(0.004, 0.004, 0.14, 4), nail, Math.cos(a) * 0.05, Math.sin(a) * 0.05, z, 0, 0, a + Math.PI / 2);
+        const a = Math.random() * Math.PI * 2,
+          z = -0.35 - Math.random() * 0.22;
+        P(
+          cylGeo(0.004, 0.004, 0.14, 4),
+          nail,
+          Math.cos(a) * 0.05,
+          Math.sin(a) * 0.05,
+          z,
+          0,
+          0,
+          a + Math.PI / 2,
+        );
       }
       break;
     }
@@ -200,7 +279,14 @@ export function buildWeapon(w) {
       break;
     case 'katana':
       P(boxGeo(0.032, 0.032, 0.22), mat(0x220c0c), 0, 0, 0.08);
-      P(cylGeo(0.05, 0.05, 0.012, 12), mat(0xb08d3c, { metalness: 0.8, roughness: 0.3 }), 0, 0, -0.04, Math.PI / 2);
+      P(
+        cylGeo(0.05, 0.05, 0.012, 12),
+        mat(0xb08d3c, { metalness: 0.8, roughness: 0.3 }),
+        0,
+        0,
+        -0.04,
+        Math.PI / 2,
+      );
       P(boxGeo(0.01, 0.035, 0.75), metal, 0, 0.005, -0.42);
       break;
     case 'glock':
@@ -243,11 +329,15 @@ export function buildWeapon(w) {
     case 'dbarrel':
     case 'aa12': {
       const dbl = w.id === 'dbarrel';
-      if (dbl) { barrel(0.02, 0.62, -0.32, 0.03, dark, -0.021); barrel(0.02, 0.62, -0.32, 0.03, dark, 0.021); }
-      else barrel(0.022, 0.6, -0.3, 0.04);
+      if (dbl) {
+        barrel(0.02, 0.62, -0.32, 0.03, dark, -0.021);
+        barrel(0.02, 0.62, -0.32, 0.03, dark, 0.021);
+      } else barrel(0.022, 0.6, -0.3, 0.04);
       if (w.id === 'pump') P(cylGeo(0.03, 0.03, 0.18, 10), wood, 0, 0.0, -0.32, Math.PI / 2);
-      if (w.id === 'aa12') { P(boxGeo(0.07, 0.12, 0.42), metal, 0, 0.01, -0.12); P(boxGeo(0.06, 0.16, 0.12), dark, 0, -0.12, -0.08); }
-      else P(boxGeo(0.06, 0.07, 0.18), dbl ? wood : metal, 0, 0.02, 0.02);
+      if (w.id === 'aa12') {
+        P(boxGeo(0.07, 0.12, 0.42), metal, 0, 0.01, -0.12);
+        P(boxGeo(0.06, 0.16, 0.12), dark, 0, -0.12, -0.08);
+      } else P(boxGeo(0.06, 0.07, 0.18), dbl ? wood : metal, 0, 0.02, 0.02);
       P(boxGeo(0.05, 0.09, 0.3), w.id === 'aa12' ? dark : wood, 0, -0.03, 0.22, 0.12);
       muzzle.position.set(0, 0.04, -0.62);
       break;
@@ -262,7 +352,10 @@ export function buildWeapon(w) {
       m.position.z = -0.1;
       P(boxGeo(0.04, 0.12, 0.05), grip, 0, -0.08, 0.08, 0.3);
       P(boxGeo(0.05, 0.08, 0.26), ak ? wood : dark, 0, -0.01, 0.28);
-      if (!ak) { P(boxGeo(0.04, 0.05, 0.08), dark, 0, 0.09, -0.04); P(boxGeo(0.03, 0.03, 0.005), new THREE.MeshBasicMaterial({ color: 0xff3333 }), 0, 0.1, -0.08); }
+      if (!ak) {
+        P(boxGeo(0.04, 0.05, 0.08), dark, 0, 0.09, -0.04);
+        P(boxGeo(0.03, 0.03, 0.005), new THREE.MeshBasicMaterial({ color: 0xff3333 }), 0, 0.1, -0.08);
+      }
       muzzle.position.set(0, 0.04, -0.6);
       break;
     }
@@ -277,14 +370,20 @@ export function buildWeapon(w) {
     case 'minigun': {
       P(boxGeo(0.16, 0.16, 0.3), metal, 0, -0.02, 0.05);
       P(boxGeo(0.04, 0.12, 0.05), grip, 0, 0.14, 0.02);
-      spinner = new THREE.Group(); spinner.position.z = -0.25; g.add(spinner);
+      spinner = new THREE.Group();
+      spinner.position.z = -0.25;
+      g.add(spinner);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         const b = new THREE.Mesh(cylGeo(0.014, 0.014, 0.6, 8), dark);
-        b.rotation.x = Math.PI / 2; b.position.set(Math.cos(a) * 0.045, Math.sin(a) * 0.045, -0.2);
+        b.rotation.x = Math.PI / 2;
+        b.position.set(Math.cos(a) * 0.045, Math.sin(a) * 0.045, -0.2);
         spinner.add(b);
       }
-      const ring = new THREE.Mesh(cylGeo(0.07, 0.07, 0.03, 12), metal); ring.rotation.x = Math.PI / 2; ring.position.z = -0.4; spinner.add(ring);
+      const ring = new THREE.Mesh(cylGeo(0.07, 0.07, 0.03, 12), metal);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.z = -0.4;
+      spinner.add(ring);
       P(cylGeo(0.06, 0.06, 0.2, 12), dark, 0.1, -0.1, 0.1, Math.PI / 2);
       muzzle.position.set(0, 0, -0.78);
       break;
@@ -299,14 +398,27 @@ export function buildWeapon(w) {
       muzzle.position.set(0, 0.04, -0.6);
       break;
     case 'flamethrower':
-      P(cylGeo(0.07, 0.07, 0.35, 14), mat(0xb03a1f, { metalness: 0.4, roughness: 0.4 }), 0, -0.04, 0.05, Math.PI / 2);
+      P(
+        cylGeo(0.07, 0.07, 0.35, 14),
+        mat(0xb03a1f, { metalness: 0.4, roughness: 0.4 }),
+        0,
+        -0.04,
+        0.05,
+        Math.PI / 2,
+      );
       P(cylGeo(0.02, 0.025, 0.45, 10), dark, 0, 0.05, -0.3, Math.PI / 2);
       P(boxGeo(0.04, 0.12, 0.05), grip, 0, -0.03, -0.18, 0.2);
       P(sphGeo(0.012, 6), new THREE.MeshBasicMaterial({ color: 0x66aaff }), 0, 0.03, -0.53);
       muzzle.position.set(0, 0.05, -0.55);
       break;
     case 'snowball':
-      P(sphGeo(0.07, 12), mat(0xf4f8ff, { roughness: 0.9, metalness: 0, emissive: 0x223344, emissiveIntensity: 0.15 }), 0, 0, -0.05);
+      P(
+        sphGeo(0.07, 12),
+        mat(0xf4f8ff, { roughness: 0.9, metalness: 0, emissive: 0x223344, emissiveIntensity: 0.15 }),
+        0,
+        0,
+        -0.05,
+      );
       P(sphGeo(0.072, 6), mat(0xe8f0ff, { roughness: 1, metalness: 0 }), 0, 0, -0.05);
       muzzle.position.set(0, 0, -0.18);
       break;
@@ -361,7 +473,12 @@ export function buildWeapon(w) {
       }
     }
   }
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  g.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = false;
+      o.receiveShadow = false;
+    }
+  });
   return { group: g, muzzle, spinner };
 }
 
@@ -416,9 +533,11 @@ export function buildPickup(kind) {
       bag.rotation.z = Math.PI / 2;
       bag.scale.set(1, 1, 0.72);
       const s1 = part(cylGeo(0.125, 0.125, 0.026, 14), darkStrap, -0.075, 0.15, 0, g);
-      s1.rotation.z = Math.PI / 2; s1.scale.set(1, 1, 0.73);
+      s1.rotation.z = Math.PI / 2;
+      s1.scale.set(1, 1, 0.73);
       const s2 = part(cylGeo(0.125, 0.125, 0.026, 14), darkStrap, 0.075, 0.15, 0, g);
-      s2.rotation.z = Math.PI / 2; s2.scale.set(1, 1, 0.73);
+      s2.rotation.z = Math.PI / 2;
+      s2.scale.set(1, 1, 0.73);
       const cr1 = part(capGeo(0.02, 0.09, 10), red, 0, 0.15, 0.088, g);
       const cr2 = part(capGeo(0.02, 0.09, 10), red, 0, 0.15, 0.088, g);
       cr2.rotation.z = Math.PI / 2;
@@ -466,10 +585,31 @@ export function cloneGrenadeModel(targetHeight = 0.22, centerPivot = false) {
   const r = targetHeight * 0.38;
   const body = part(sphGeo(r, 14), mat(0x3f4d2b, { roughness: 0.55, metalness: 0.25 }), 0, r, 0, holder);
   body.scale.set(1, 1.08, 1);
-  part(cylGeo(r * 0.34, r * 0.42, r * 0.42, 12), mat(0x6e7378, { metalness: 0.75, roughness: 0.32 }), 0, r * 2.08, 0, holder);
-  const lever = part(capGeo(r * 0.12, r * 1.0, 8), mat(0x565c49, { metalness: 0.6, roughness: 0.4 }), 0, r * 1.48, r * 0.62, holder);
+  part(
+    cylGeo(r * 0.34, r * 0.42, r * 0.42, 12),
+    mat(0x6e7378, { metalness: 0.75, roughness: 0.32 }),
+    0,
+    r * 2.08,
+    0,
+    holder,
+  );
+  const lever = part(
+    capGeo(r * 0.12, r * 1.0, 8),
+    mat(0x565c49, { metalness: 0.6, roughness: 0.4 }),
+    0,
+    r * 1.48,
+    r * 0.62,
+    holder,
+  );
   void lever;
-  const ring = part(cylGeo(r * 0.28, r * 0.28, r * 0.06, 12), mat(0xc8b464, { metalness: 0.85, roughness: 0.25 }), -r * 0.38, r * 2.05, 0, holder);
+  const ring = part(
+    cylGeo(r * 0.28, r * 0.28, r * 0.06, 12),
+    mat(0xc8b464, { metalness: 0.85, roughness: 0.25 }),
+    -r * 0.38,
+    r * 2.05,
+    0,
+    holder,
+  );
   ring.rotation.x = Math.PI / 2;
   if (centerPivot) holder.position.y = -targetHeight * 0.5;
   wrap.add(holder);
@@ -483,27 +623,52 @@ export const customModels = {};
 export const modelCfg = {};
 export const modelInfo = {}; // диагностика (для CI smoke-теста)
 export const PROP_IDS = [
-  'prop_house_1', 'prop_house_2',
-  'prop_building_brick', 'prop_building_old', 'prop_building_tower',
-  'prop_ruin_building', 'prop_warehouse', 'prop_gas_station',
-  'prop_streetlight', 'prop_lantern',
-  'prop_barrel', 'prop_barrel_bio', 'prop_grenade',
-  'prop_car_sedan', 'prop_car_police', 'prop_car_van', 'prop_car_suv',
-  'prop_bus', 'prop_helicopter',
-  'prop_container', 'prop_dumpster', 'prop_crate',
-  'prop_barrier', 'prop_sandbags',
-  'prop_tree', 'prop_tree_dead',
-  'prop_medkit', 'prop_ammo_box', 'prop_armor_vest',
+  'prop_house_1',
+  'prop_house_2',
+  'prop_building_brick',
+  'prop_building_old',
+  'prop_building_tower',
+  'prop_ruin_building',
+  'prop_warehouse',
+  'prop_gas_station',
+  'prop_streetlight',
+  'prop_lantern',
+  'prop_barrel',
+  'prop_barrel_bio',
+  'prop_grenade',
+  'prop_car_sedan',
+  'prop_car_police',
+  'prop_car_van',
+  'prop_car_suv',
+  'prop_bus',
+  'prop_helicopter',
+  'prop_container',
+  'prop_dumpster',
+  'prop_crate',
+  'prop_barrier',
+  'prop_sandbags',
+  'prop_tree',
+  'prop_tree_dead',
+  'prop_medkit',
+  'prop_ammo_box',
+  'prop_armor_vest',
 ];
 export function getPropTemplate(name) {
   return customModels[name]?.userData?.propTemplate || null;
 }
 let envMap = null; // карта окружения для PBR-материалов моделей (иначе металл выглядит чёрным)
-export function setModelEnvMap(tex) { envMap = tex; }
+export function setModelEnvMap(tex) {
+  envMap = tex;
+}
 // отдельное окружение для мира (ночной город) и анизотропная фильтрация текстур (чёткий асфальт и фасады под углом)
-let worldEnvMap = null, maxAniso = 1;
-export function setWorldEnvMap(tex) { worldEnvMap = tex; }
-export function setModelAnisotropy(n) { maxAniso = Math.max(1, n | 0); }
+let worldEnvMap = null,
+  maxAniso = 1;
+export function setWorldEnvMap(tex) {
+  worldEnvMap = tex;
+}
+export function setModelAnisotropy(n) {
+  maxAniso = Math.max(1, n | 0);
+}
 const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'];
 const _bv = new THREE.Vector3();
 let _sourcesPromise = null;
@@ -514,21 +679,40 @@ async function getModelSources() {
     const sources = [];
     try {
       const r = await fetch('../models/sketchfab.json');
-      if (r.ok) { const cfg = await r.json(); Object.assign(modelCfg, cfg.zombies || {}, cfg.weapons || {}, cfg.props || {}, cfg.players || {}, cfg.maps || {}); }
-    } catch (e) { /* нет конфига */ }
+      if (r.ok) {
+        const cfg = await r.json();
+        Object.assign(
+          modelCfg,
+          cfg.zombies || {},
+          cfg.weapons || {},
+          cfg.props || {},
+          cfg.players || {},
+          cfg.maps || {},
+        );
+      }
+    } catch (e) {
+      /* нет конфига */
+    }
     try {
       if (window.native?.externalModels) {
         const ext = await window.native.externalModels();
-        if (ext?.dir) for (const f of ext.files) sources.push({ name: f.replace(/\.glb$/i, ''), url: ext.dir + '/' + f });
+        if (ext?.dir)
+          for (const f of ext.files) sources.push({ name: f.replace(/\.glb$/i, ''), url: ext.dir + '/' + f });
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */
+    }
     try {
       const r = await fetch('../models/manifest.json');
       if (r.ok) {
         const list = await r.json();
-        for (const f of list) if (!sources.find((s) => s.name === f.replace(/\.glb$/i, ''))) sources.push({ name: f.replace(/\.glb$/i, ''), url: '../models/' + f });
+        for (const f of list)
+          if (!sources.find((s) => s.name === f.replace(/\.glb$/i, '')))
+            sources.push({ name: f.replace(/\.glb$/i, ''), url: '../models/' + f });
       }
-    } catch (e) { /* нет манифеста */ }
+    } catch (e) {
+      /* нет манифеста */
+    }
     return sources;
   })();
   return _sourcesPromise;
@@ -540,43 +724,74 @@ export async function loadCustomModels(ids, onProgress) {
   const queue = sources.filter((s) => ids.includes(s.name) && !customModels[s.name]);
   const total = queue.length;
   if (!total) return Object.keys(customModels);
-  const isMobile = typeof window !== 'undefined' && (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
+  const isMobile =
+    typeof window !== 'undefined' &&
+    (!!window.androidNative || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''));
   const concurrency = isMobile ? 4 : 8;
-  let cursor = 0, done = 0, aborted = false;
+  let cursor = 0,
+    done = 0,
+    aborted = false;
   // фоновая догрузка: игра уже идёт, поэтому общий лимит щедрый (большие анимированные модели на слабых ПК/CI грузятся дольше)
-  const overallTimer = setTimeout(() => { aborted = true; }, isMobile ? 90000 : 140000);
-  const loadOne = (s) => new Promise((res) => {
-    if (aborted) { res(); return; }
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      done++;
-      try { onProgress?.(done, total, s.name); } catch (e) { /* ignore */ }
-      res();
-    };
-    const timer = setTimeout(() => { console.warn('GLB таймаут', s.name); finish(); }, 40000);
-    try {
-      loader.load(s.url, (gltf) => {
-        clearTimeout(timer);
-        if (!aborted) {
-          try {
-            prepareGltf(gltf, s.name);
-            customModels[s.name] = gltf;
-          } catch (e) { console.warn('GLB не подготовлен', s.name, e); }
+  const overallTimer = setTimeout(
+    () => {
+      aborted = true;
+    },
+    isMobile ? 90000 : 140000,
+  );
+  const loadOne = (s) =>
+    new Promise((res) => {
+      if (aborted) {
+        res();
+        return;
+      }
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        done++;
+        try {
+          onProgress?.(done, total, s.name);
+        } catch (e) {
+          /* ignore */
         }
+        res();
+      };
+      const timer = setTimeout(() => {
+        console.warn('GLB таймаут', s.name);
         finish();
-      }, undefined, (err) => { clearTimeout(timer); console.warn('GLB ошибка', s.name, err); finish(); });
-    } catch (e) {
-      clearTimeout(timer);
-      finish();
-    }
-  });
+      }, 40000);
+      try {
+        loader.load(
+          s.url,
+          (gltf) => {
+            clearTimeout(timer);
+            if (!aborted) {
+              try {
+                prepareGltf(gltf, s.name);
+                customModels[s.name] = gltf;
+              } catch (e) {
+                console.warn('GLB не подготовлен', s.name, e);
+              }
+            }
+            finish();
+          },
+          undefined,
+          (err) => {
+            clearTimeout(timer);
+            console.warn('GLB ошибка', s.name, err);
+            finish();
+          },
+        );
+      } catch (e) {
+        clearTimeout(timer);
+        finish();
+      }
+    });
   const workers = Array.from({ length: Math.min(concurrency, total) }, async () => {
     while (cursor < total && !aborted) {
       const item = queue[cursor++];
       await loadOne(item);
-      if (isMobile && (done % 4 === 0)) await new Promise((r) => setTimeout(r, 0));
+      if (isMobile && done % 4 === 0) await new Promise((r) => setTimeout(r, 0));
     }
   });
   await Promise.all(workers);
@@ -588,9 +803,12 @@ export async function loadCustomModels(ids, onProgress) {
 function inPlace(clip, info) {
   for (const tr of clip.tracks) {
     if (!tr.name.endsWith('.position')) continue;
-    const t = tr.times, v = tr.values, n = t.length;
+    const t = tr.times,
+      v = tr.values,
+      n = t.length;
     if (n < 2) continue;
-    const T0 = t[0], T = t[n - 1] - T0 || 1;
+    const T0 = t[0],
+      T = t[n - 1] - T0 || 1;
     for (let a = 0; a < 3; a++) {
       const d = v[(n - 1) * 3 + a] - v[a];
       if (Math.abs(d) < 1e-4) continue;
@@ -605,109 +823,213 @@ function inPlace(clip, info) {
 function isolateMainObject(scene) {
   scene.updateMatrixWorld(true);
   const meshes = [];
-  scene.traverse((o) => { if (o.isMesh && o.geometry?.attributes?.position) meshes.push(o); });
+  scene.traverse((o) => {
+    if (o.isMesh && o.geometry?.attributes?.position) meshes.push(o);
+  });
   let total = 0;
   for (const m of meshes) total += m.geometry.attributes.position.count;
   if (!meshes.length || total > 400000) return 0;
   const world = meshes.map((m) => {
     if (m.isSkinnedMesh) m.skeleton.update();
-    const n = m.geometry.attributes.position.count, arr = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { m.getVertexPosition(i, _bv).applyMatrix4(m.matrixWorld); arr[i * 3] = _bv.x; arr[i * 3 + 1] = _bv.y; arr[i * 3 + 2] = _bv.z; }
+    const n = m.geometry.attributes.position.count,
+      arr = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      m.getVertexPosition(i, _bv).applyMatrix4(m.matrixWorld);
+      arr[i * 3] = _bv.x;
+      arr[i * 3 + 1] = _bv.y;
+      arr[i * 3 + 2] = _bv.z;
+    }
     return arr;
   });
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (const arr of world) for (let i = 0; i < arr.length; i += 3) for (let a = 0; a < 3; a++) { const v = arr[i + a]; if (v < min[a]) min[a] = v; if (v > max[a]) max[a] = v; }
+  const min = [Infinity, Infinity, Infinity],
+    max = [-Infinity, -Infinity, -Infinity];
+  for (const arr of world)
+    for (let i = 0; i < arr.length; i += 3)
+      for (let a = 0; a < 3; a++) {
+        const v = arr[i + a];
+        if (v < min[a]) min[a] = v;
+        if (v > max[a]) max[a] = v;
+      }
   const cell = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 100 || 1;
-  const keyOf = (x, y, z) => (Math.floor((x - min[0]) / cell) * 128 + Math.floor((y - min[1]) / cell)) * 128 + Math.floor((z - min[2]) / cell);
+  const keyOf = (x, y, z) =>
+    (Math.floor((x - min[0]) / cell) * 128 + Math.floor((y - min[1]) / cell)) * 128 +
+    Math.floor((z - min[2]) / cell);
   const parent = new Map();
-  const find = (k) => { let r = k; while (parent.get(r) !== r) r = parent.get(r); while (parent.get(k) !== r) { const n = parent.get(k); parent.set(k, r); k = n; } return r; };
-  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent.set(ra, rb); };
-  const vkeys = world.map((arr) => { const k = new Int32Array(arr.length / 3); for (let i = 0; i < k.length; i++) { k[i] = keyOf(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]); if (!parent.has(k[i])) parent.set(k[i], k[i]); } return k; });
-  const tri = (m) => { const g = m.geometry; return g.index ? g.index.array : null; };
+  const find = (k) => {
+    let r = k;
+    while (parent.get(r) !== r) r = parent.get(r);
+    while (parent.get(k) !== r) {
+      const n = parent.get(k);
+      parent.set(k, r);
+      k = n;
+    }
+    return r;
+  };
+  const union = (a, b) => {
+    const ra = find(a),
+      rb = find(b);
+    if (ra !== rb) parent.set(ra, rb);
+  };
+  const vkeys = world.map((arr) => {
+    const k = new Int32Array(arr.length / 3);
+    for (let i = 0; i < k.length; i++) {
+      k[i] = keyOf(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]);
+      if (!parent.has(k[i])) parent.set(k[i], k[i]);
+    }
+    return k;
+  });
+  const tri = (m) => {
+    const g = m.geometry;
+    return g.index ? g.index.array : null;
+  };
   meshes.forEach((m, mi) => {
-    const idx = tri(m), keys = vkeys[mi], n = idx ? idx.length : keys.length;
+    const idx = tri(m),
+      keys = vkeys[mi],
+      n = idx ? idx.length : keys.length;
     for (let t = 0; t + 2 < n; t += 3) {
-      const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
-      union(keys[a], keys[b]); union(keys[a], keys[c]);
+      const a = idx ? idx[t] : t,
+        b = idx ? idx[t + 1] : t + 1,
+        c = idx ? idx[t + 2] : t + 2;
+      union(keys[a], keys[b]);
+      union(keys[a], keys[c]);
     }
   });
   // соседние занятые воксели (26-соседство) — детали, которые касаются друг друга
   for (const k of [...parent.keys()]) {
-    const z = k % 128, y = Math.floor(k / 128) % 128, x = Math.floor(k / 16384);
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
-      if (!dx && !dy && !dz) continue;
-      const nx = x + dx, ny = y + dy, nz = z + dz;
-      if (nx < 0 || ny < 0 || nz < 0) continue;
-      const nk = (nx * 128 + ny) * 128 + nz;
-      if (parent.has(nk)) union(k, nk);
-    }
+    const z = k % 128,
+      y = Math.floor(k / 128) % 128,
+      x = Math.floor(k / 16384);
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++) {
+          if (!dx && !dy && !dz) continue;
+          const nx = x + dx,
+            ny = y + dy,
+            nz = z + dz;
+          if (nx < 0 || ny < 0 || nz < 0) continue;
+          const nk = (nx * 128 + ny) * 128 + nz;
+          if (parent.has(nk)) union(k, nk);
+        }
   }
   // размер компонент
   const comp = new Map();
   for (const k of parent.keys()) {
-    const r = find(k), z = k % 128, y = Math.floor(k / 128) % 128, x = Math.floor(k / 16384);
-    let c = comp.get(r); if (!c) comp.set(r, c = { lo: [x, y, z], hi: [x, y, z], n: 0 });
-    c.n++; c.lo = [Math.min(c.lo[0], x), Math.min(c.lo[1], y), Math.min(c.lo[2], z)]; c.hi = [Math.max(c.hi[0], x), Math.max(c.hi[1], y), Math.max(c.hi[2], z)];
+    const r = find(k),
+      z = k % 128,
+      y = Math.floor(k / 128) % 128,
+      x = Math.floor(k / 16384);
+    let c = comp.get(r);
+    if (!c) comp.set(r, (c = { lo: [x, y, z], hi: [x, y, z], n: 0 }));
+    c.n++;
+    c.lo = [Math.min(c.lo[0], x), Math.min(c.lo[1], y), Math.min(c.lo[2], z)];
+    c.hi = [Math.max(c.hi[0], x), Math.max(c.hi[1], y), Math.max(c.hi[2], z)];
   }
   if (comp.size < 2) return 0;
-  let best = null, bestScore = -1;
-  for (const [r, c] of comp) { const d = Math.hypot(c.hi[0] - c.lo[0], c.hi[1] - c.lo[1], c.hi[2] - c.lo[2]); const sc = d * 1000 + c.n * 0.001; if (sc > bestScore) { bestScore = sc; best = r; } }
+  let best = null,
+    bestScore = -1;
+  for (const [r, c] of comp) {
+    const d = Math.hypot(c.hi[0] - c.lo[0], c.hi[1] - c.lo[1], c.hi[2] - c.lo[2]);
+    const sc = d * 1000 + c.n * 0.001;
+    if (sc > bestScore) {
+      bestScore = sc;
+      best = r;
+    }
+  }
   let removed = 0;
   const done = new Set();
   meshes.forEach((m, mi) => {
-    const g = m.geometry; if (done.has(g)) return; done.add(g);
-    const idx = tri(m), keys = vkeys[mi], n = idx ? idx.length : keys.length, out = [];
+    const g = m.geometry;
+    if (done.has(g)) return;
+    done.add(g);
+    const idx = tri(m),
+      keys = vkeys[mi],
+      n = idx ? idx.length : keys.length,
+      out = [];
     for (let t = 0; t + 2 < n; t += 3) {
-      const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
-      if (find(keys[a]) === best) out.push(a, b, c); else removed++;
+      const a = idx ? idx[t] : t,
+        b = idx ? idx[t + 1] : t + 1,
+        c = idx ? idx[t + 2] : t + 2;
+      if (find(keys[a]) === best) out.push(a, b, c);
+      else removed++;
     }
     if (out.length === n) return;
-    if (!out.length) { m.visible = false; return; }
-    g.setIndex(out); g.computeBoundingBox(); g.computeBoundingSphere();
-    if (m.isSkinnedMesh) { m.boundingBox = null; m.boundingSphere = null; }
+    if (!out.length) {
+      m.visible = false;
+      return;
+    }
+    g.setIndex(out);
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    if (m.isSkinnedMesh) {
+      m.boundingBox = null;
+      m.boundingSphere = null;
+    }
   });
   return removed;
 }
 
 // ======================= АНИМАЦИЯ ПЕРЕЗАРЯДКИ ИЗ GLB =======================
 // Узлы, которые двигаются при перезарядке (магазин, патроны, гильзы)
-const RELOAD_PART_RE = /mag|clip|bullet|shell|round|slug|cartridge|ammo|drum|rocket|missile|grenade|canister/i;
-const ARM_BONE_RE = /hand|arm|finger|thumb|index|middle|ring|pinky|wrist|elbow|shoulder|clavicle|palm|knuckle/i;
-function trackNode(tr) { const n = tr.name; const i = n.lastIndexOf('.'); return n.slice(0, i).split(/[/]/).pop(); }
+const RELOAD_PART_RE =
+  /mag|clip|bullet|shell|round|slug|cartridge|ammo|drum|rocket|missile|grenade|canister/i;
+const ARM_BONE_RE =
+  /hand|arm|finger|thumb|index|middle|ring|pinky|wrist|elbow|shoulder|clavicle|palm|knuckle/i;
+function trackNode(tr) {
+  const n = tr.name;
+  const i = n.lastIndexOf('.');
+  return n.slice(0, i).split(/[/]/).pop();
+}
 // Окно перезарядки внутри одной общей дорожки ("allanims", "Scene"): самый длинный отрезок, где двигаются магазин/патроны
 function reloadWindow(clip) {
   const times = new Set();
-  const parts = clip.tracks.filter((t) => RELOAD_PART_RE.test(trackNode(t)) && !/cylinder|empty/i.test(trackNode(t)) && t.times.length > 1);
+  const parts = clip.tracks.filter(
+    (t) => RELOAD_PART_RE.test(trackNode(t)) && !/cylinder|empty/i.test(trackNode(t)) && t.times.length > 1,
+  );
   if (!parts.length) return null;
   const segs = [];
   for (const tr of parts) {
-    const sz = tr.getValueSize(), v = tr.values, isQ = tr.name.endsWith('.quaternion');
+    const sz = tr.getValueSize(),
+      v = tr.values,
+      isQ = tr.name.endsWith('.quaternion');
     let span = 0;
-    if (!isQ) { for (let i = sz; i < v.length; i += sz) for (let a = 0; a < sz; a++) span = Math.max(span, Math.abs(v[i + a] - v[a])); }
+    if (!isQ) {
+      for (let i = sz; i < v.length; i += sz)
+        for (let a = 0; a < sz; a++) span = Math.max(span, Math.abs(v[i + a] - v[a]));
+    }
     const thr = isQ ? 0.12 : Math.max(1e-4, span * 0.25);
     for (let k = 1; k < tr.times.length; k++) {
       let d = 0;
-      if (isQ) { const dot = Math.abs(v[0] * v[k * 4] + v[1] * v[k * 4 + 1] + v[2] * v[k * 4 + 2] + v[3] * v[k * 4 + 3]); d = 2 * Math.acos(Math.min(1, dot)); }
-      else for (let a = 0; a < sz; a++) d = Math.max(d, Math.abs(v[k * sz + a] - v[a]));
+      if (isQ) {
+        const dot = Math.abs(
+          v[0] * v[k * 4] + v[1] * v[k * 4 + 1] + v[2] * v[k * 4 + 2] + v[3] * v[k * 4 + 3],
+        );
+        d = 2 * Math.acos(Math.min(1, dot));
+      } else for (let a = 0; a < sz; a++) d = Math.max(d, Math.abs(v[k * sz + a] - v[a]));
       if (d > thr) times.add(+tr.times[k].toFixed(3));
     }
   }
   const ts = [...times].sort((a, b) => a - b);
   if (!ts.length) return null;
-  let best = null, cur = [ts[0], ts[0]];
+  let best = null,
+    cur = [ts[0], ts[0]];
   for (let i = 1; i <= ts.length; i++) {
-    if (i < ts.length && ts[i] - cur[1] < 0.45) { cur[1] = ts[i]; continue; }
+    if (i < ts.length && ts[i] - cur[1] < 0.45) {
+      cur[1] = ts[i];
+      continue;
+    }
     if (!best || cur[1] - cur[0] > best[1] - best[0]) best = cur;
     if (i < ts.length) cur = [ts[i], ts[i]];
   }
-  const a = Math.max(0, best[0] - 0.35), b = Math.min(clip.duration, best[1] + 0.35);
+  const a = Math.max(0, best[0] - 0.35),
+    b = Math.min(clip.duration, best[1] + 0.35);
   return b - a > 0.6 ? [a, b] : null;
 }
 function findReloadAnim(gltf, name) {
   const cfg = modelCfg[name] || {};
   const anims = (gltf.animations || []).filter((a) => a.duration > 0.3 && a.tracks.length);
   if (!anims.length || cfg.reloadAnim === false) return null;
-  let clip = null, range = null;
+  let clip = null,
+    range = null;
   if (cfg.reloadClip) clip = anims.find((a) => a.name === cfg.reloadClip) || null;
   if (!clip) {
     const c = anims.filter((a) => /reload/i.test(a.name) && !/crouch|sh_|third|3p|tp_|empty/i.test(a.name));
@@ -719,7 +1041,10 @@ function findReloadAnim(gltf, name) {
   else if (anims.length <= 2) {
     const big = anims.reduce((a, b) => (b.duration > a.duration ? b : a));
     const win = cfg.reloadRange || reloadWindow(big);
-    if (win) { clip = big; range = win; }
+    if (win) {
+      clip = big;
+      range = win;
+    }
   }
   if (!clip || !(range[1] - range[0] > 0.3)) return null;
   return { clip, start: range[0], end: range[1] };
@@ -728,7 +1053,9 @@ function findReloadAnim(gltf, name) {
 function poseAt(root, clip, t) {
   const mx = new THREE.AnimationMixer(root);
   const a = mx.clipAction(clip);
-  a.play(); a.paused = true; a.time = t;
+  a.play();
+  a.paused = true;
+  a.time = t;
   mx.update(0);
   root.updateMatrixWorld(true);
   return { mixer: mx, action: a };
@@ -740,20 +1067,46 @@ function hideAnimJunk(scene) {
   scene.traverse((o) => {
     if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
     const nm = (o.name || '') + ' ' + (o.parent?.name || '');
-    if (/viewer|camera|helper|gizmo|crosshair|reticle|parallax|muzzle_?flash|^flash|^aim/i.test(nm)) { o.visible = false; hidden++; return; }
-    const g = o.geometry; g.computeBoundingBox();
-    const sz = g.boundingBox.getSize(new THREE.Vector3()); const mx = Math.max(sz.x, sz.y, sz.z), mn = Math.min(sz.x, sz.y, sz.z);
-    if (g.attributes.position.count < 300 && mn < mx * 0.01) { o.visible = false; hidden++; return; }
+    if (/viewer|camera|helper|gizmo|crosshair|reticle|parallax|muzzle_?flash|^flash|^aim/i.test(nm)) {
+      o.visible = false;
+      hidden++;
+      return;
+    }
+    const g = o.geometry;
+    g.computeBoundingBox();
+    const sz = g.boundingBox.getSize(new THREE.Vector3());
+    const mx = Math.max(sz.x, sz.y, sz.z),
+      mn = Math.min(sz.x, sz.y, sz.z);
+    if (g.attributes.position.count < 300 && mn < mx * 0.01) {
+      o.visible = false;
+      hidden++;
+      return;
+    }
     if (o.isSkinnedMesh && g.attributes.skinIndex && g.attributes.skinWeight) {
-      const bones = o.skeleton.bones, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-      const n = si.count, step = Math.max(1, Math.floor(n / 2000));
-      let arm = 0, tot = 0;
+      const bones = o.skeleton.bones,
+        si = g.attributes.skinIndex,
+        sw = g.attributes.skinWeight;
+      const n = si.count,
+        step = Math.max(1, Math.floor(n / 2000));
+      let arm = 0,
+        tot = 0;
       for (let i = 0; i < n; i += step) {
-        let bi = 0, bw = -1;
-        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
-        tot++; if (ARM_BONE_RE.test(bones[bi]?.name || '') && !/weapon|gun|mag/i.test(bones[bi]?.name || '')) arm++;
+        let bi = 0,
+          bw = -1;
+        for (let k = 0; k < 4; k++) {
+          const w = sw.getComponent(i, k);
+          if (w > bw) {
+            bw = w;
+            bi = si.getComponent(i, k);
+          }
+        }
+        tot++;
+        if (ARM_BONE_RE.test(bones[bi]?.name || '') && !/weapon|gun|mag/i.test(bones[bi]?.name || '')) arm++;
       }
-      if (tot && arm / tot > 0.5) { o.visible = false; hidden++; }
+      if (tot && arm / tot > 0.5) {
+        o.visible = false;
+        hidden++;
+      }
     }
   });
   return hidden;
@@ -776,11 +1129,13 @@ function cleanPropScene(scene) {
   const sceneSz = sceneBox.getSize(new THREE.Vector3());
   const sceneArea = Math.max(0.0001, sceneSz.x * sceneSz.z);
   let hidden = 0;
-  const bgRe = /^(ground|floor_plane|shadow_plane|shadowcatcher|backdrop|background|sky|dome|hdri|stage|pedestal|plane(\.\d+)?)$/i;
+  const bgRe =
+    /^(ground|floor_plane|shadow_plane|shadowcatcher|backdrop|background|sky|dome|hdri|stage|pedestal|plane(\.\d+)?)$/i;
   for (const it of items) {
     const nearBottom = it.bb.min.y <= sceneBox.min.y + sceneSz.y * 0.08;
     const flatBackdrop = nearBottom && it.sz.y < sceneSz.y * 0.028 && it.area > sceneArea * 0.65;
-    const namedPlane = bgRe.test(it.mesh.name || '') && it.sz.y < sceneSz.y * 0.04 && it.area > sceneArea * 0.45;
+    const namedPlane =
+      bgRe.test(it.mesh.name || '') && it.sz.y < sceneSz.y * 0.04 && it.area > sceneArea * 0.45;
     if (flatBackdrop || namedPlane) {
       it.mesh.visible = false;
       hidden++;
@@ -795,7 +1150,9 @@ function buildPropTemplate(scene, name) {
   let yaw = ((modelCfg[name]?.yaw || 0) * Math.PI) / 180;
   let rotY = new THREE.Matrix4().makeRotationY(yaw);
   const meshes = [];
-  scene.traverse((o) => { if (o.isMesh && o.visible && o.geometry?.attributes?.position) meshes.push(o); });
+  scene.traverse((o) => {
+    if (o.isMesh && o.visible && o.geometry?.attributes?.position) meshes.push(o);
+  });
   if (!meshes.length) return null;
 
   const computeBounds = (ryMat) => {
@@ -843,7 +1200,9 @@ function buildPropTemplate(scene, name) {
     .multiply(rotY);
 
   const rawParts = [];
-  let baseX = 0, baseZ = 0, baseN = 0;
+  let baseX = 0,
+    baseZ = 0,
+    baseN = 0;
   const topPts = [];
   const isLamp = name === 'prop_streetlight' || name === 'prop_lantern';
 
@@ -858,8 +1217,11 @@ function buildPropTemplate(scene, name) {
       const step = Math.max(1, Math.floor(pos.count / 1500));
       for (let i = 0; i < pos.count; i += step) {
         _bv.fromBufferAttribute(pos, i).applyMatrix4(partMat);
-        if (_bv.y < h * 0.22) { baseX += _bv.x; baseZ += _bv.z; baseN++; }
-        else if (_bv.y > h * 0.72) topPts.push(_bv.x, _bv.y, _bv.z);
+        if (_bv.y < h * 0.22) {
+          baseX += _bv.x;
+          baseZ += _bv.z;
+          baseN++;
+        } else if (_bv.y > h * 0.72) topPts.push(_bv.x, _bv.y, _bv.z);
       }
     }
   }
@@ -888,9 +1250,11 @@ function buildPropTemplate(scene, name) {
     try {
       const hasIdx = list.every((p) => !!p.geometry.index);
       const noIdx = list.every((p) => !p.geometry.index);
-      const keepAttrs = ['position', 'normal', 'uv'].filter((k) => list.every((p) => !!p.geometry.attributes[k]));
+      const keepAttrs = ['position', 'normal', 'uv'].filter((k) =>
+        list.every((p) => !!p.geometry.attributes[k]),
+      );
       const geos = list.map((p) => {
-        const g = (hasIdx || noIdx) ? p.geometry.clone() : p.geometry.toNonIndexed();
+        const g = hasIdx || noIdx ? p.geometry.clone() : p.geometry.toNonIndexed();
         g.applyMatrix4(p.matrix);
         for (const k of Object.keys(g.attributes)) {
           if (!keepAttrs.includes(k)) g.deleteAttribute(k);
@@ -923,11 +1287,20 @@ function buildPropTemplate(scene, name) {
   if (isLamp) {
     const bx = baseN ? baseX / baseN : 0;
     const bz = baseN ? baseZ / baseN : 0;
-    let bestR = 0, bestX = bx, bestY = h * 0.9, bestZ = bz;
+    let bestR = 0,
+      bestX = bx,
+      bestY = h * 0.9,
+      bestZ = bz;
     for (let i = 0; i < topPts.length; i += 3) {
-      const dx = topPts[i] - bx, dz = topPts[i + 2] - bz;
+      const dx = topPts[i] - bx,
+        dz = topPts[i + 2] - bz;
       const r = Math.hypot(dx, dz);
-      if (r > bestR) { bestR = r; bestX = topPts[i]; bestY = topPts[i + 1]; bestZ = topPts[i + 2]; }
+      if (r > bestR) {
+        bestR = r;
+        bestX = topPts[i];
+        bestY = topPts[i + 1];
+        bestZ = topPts[i + 2];
+      }
     }
     const reach = bestR > h * 0.06 ? bestR * 0.85 : 0;
     const angle = reach > 0 ? Math.atan2(bestX - bx, bestZ - bz) : 0;
@@ -942,9 +1315,12 @@ function sanitizeModelMaterial(m, o, name) {
   const isProp = name.startsWith('prop_');
   const label = ((m.name || '') + ' ' + (o?.name || '')).toLowerCase();
   // Единственное допустимое полупрозрачное стекло — крошечная линза коллиматорного прицела оружия
-  const isOpticLens = name.startsWith('weapon_')
-    && /(rds.*glass|optic.*glass|scope.*glass|lens)/i.test(label)
-    && m.transparent && m.opacity > 0.02 && m.opacity < 0.4;
+  const isOpticLens =
+    name.startsWith('weapon_') &&
+    /(rds.*glass|optic.*glass|scope.*glass|lens)/i.test(label) &&
+    m.transparent &&
+    m.opacity > 0.02 &&
+    m.opacity < 0.4;
   if (isOpticLens) {
     m.transparent = true;
     m.opacity = Math.min(m.opacity, 0.14);
@@ -966,7 +1342,11 @@ function sanitizeModelMaterial(m, o, name) {
     m.polygonOffset = true;
     m.polygonOffsetFactor = -1;
     m.polygonOffsetUnits = -1;
-  } else if (wasBlend && m.map && (/^prop_tree/.test(name) || /(leaf|leaves|foliage|branch|canopy|pine|needles|bush|fern|ivy)/i.test(label))) {
+  } else if (
+    wasBlend &&
+    m.map &&
+    (/^prop_tree/.test(name) || /(leaf|leaves|foliage|branch|canopy|pine|needles|bush|fern|ivy)/i.test(label))
+  ) {
     m.alphaTest = Math.max(m.alphaTest || 0, 0.35);
   } else if (wasBlend && m.map && !isProp) {
     if (/esta_hair/i.test(label)) m.alphaTest = 0;
@@ -1001,7 +1381,11 @@ function prepareGltf(gltf, name) {
       // Скрыть случайно попавшие меши рук/рукавов во внешних моделях оружия
       if (name.startsWith('weapon_')) {
         const wLabel = ((o.name || '') + ' ' + ms.map((m) => m?.name || '').join(' ')).toLowerCase();
-        if (/(?:^|[^a-z])(arms?|sleeves?|gloves?|fingers?|wrist|forearm|upperarm|skin_hand)(?:$|[^a-z])/i.test(wLabel)) {
+        if (
+          /(?:^|[^a-z])(arms?|sleeves?|gloves?|fingers?|wrist|forearm|upperarm|skin_hand)(?:$|[^a-z])/i.test(
+            wLabel,
+          )
+        ) {
           o.visible = false;
           return;
         }
@@ -1015,13 +1399,33 @@ function prepareGltf(gltf, name) {
         if (!m) continue;
         sanitizeModelMaterial(m, o, name);
         const isWeapon = name.startsWith('weapon_');
-        const env = isWeapon ? envMap : (worldEnvMap || envMap);
+        const env = isWeapon ? envMap : worldEnvMap || envMap;
         if (env && 'envMap' in m && !m.envMap) {
           m.envMap = env;
-          m.envMapIntensity = isWeapon ? 1.0 : worldEnvMap ? (isProp ? 0.6 : isMap ? 0.5 : 0.4) : (isProp ? 0.55 : isMap ? 0.4 : 0.35);
+          m.envMapIntensity = isWeapon
+            ? 1.0
+            : worldEnvMap
+              ? isProp
+                ? 0.6
+                : isMap
+                  ? 0.5
+                  : 0.4
+              : isProp
+                ? 0.55
+                : isMap
+                  ? 0.4
+                  : 0.35;
         }
-        if (maxAniso > 1 && (isMap || isProp || isWeapon)) for (const k of TEX_KEYS) if (m[k] && m[k].anisotropy < maxAniso) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
-        if (isLamp && /glass|bulb|light|emis|glow|lantern_glass|lamp_head/i.test((m.name || '') + ' ' + (o.name || ''))) {
+        if (maxAniso > 1 && (isMap || isProp || isWeapon))
+          for (const k of TEX_KEYS)
+            if (m[k] && m[k].anisotropy < maxAniso) {
+              m[k].anisotropy = maxAniso;
+              m[k].needsUpdate = true;
+            }
+        if (
+          isLamp &&
+          /glass|bulb|light|emis|glow|lantern_glass|lamp_head/i.test((m.name || '') + ' ' + (o.name || ''))
+        ) {
           if ('emissive' in m) {
             m.emissive = new THREE.Color(name === 'prop_lantern' ? 0xff8248 : 0xffd48e);
             m.emissiveIntensity = Math.max(m.emissiveIntensity || 0, 2.0);
@@ -1030,11 +1434,19 @@ function prepareGltf(gltf, name) {
       }
     }
   });
-  const info = modelInfo[name] = {};
+  const info = (modelInfo[name] = {});
   if (isProp || name.startsWith('player_')) {
-    try { info.hiddenBackdrops = cleanPropScene(gltf.scene); } catch (e) { /* ignore */ }
+    try {
+      info.hiddenBackdrops = cleanPropScene(gltf.scene);
+    } catch (e) {
+      /* ignore */
+    }
     if (isProp && modelCfg[name]?.isolate) {
-      try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
+      try {
+        info.removedTris = isolateMainObject(gltf.scene);
+      } catch (e) {
+        info.isolateError = e.message;
+      }
     }
   }
   if (name.startsWith('player_')) {
@@ -1050,9 +1462,16 @@ function prepareGltf(gltf, name) {
     });
     let hiddenProps = 0;
     for (const { o, tc } of meshList) {
-      const mNames = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => m?.name || '').join(' ');
+      const mNames = (Array.isArray(o.material) ? o.material : [o.material])
+        .map((m) => m?.name || '')
+        .join(' ');
       const label = (o.name || '') + ' ' + mNames;
-      if (tc < allTris * 0.35 && /(?:^|[^a-z])(gun|rifle|pistol|weapon|carbine|smg|shotgun|ak47|m4a1|knife_blade)(?:$|[^a-z])/i.test(label)) {
+      if (
+        tc < allTris * 0.35 &&
+        /(?:^|[^a-z])(gun|rifle|pistol|weapon|carbine|smg|shotgun|ak47|m4a1|knife_blade)(?:$|[^a-z])/i.test(
+          label,
+        )
+      ) {
         o.visible = false;
         hiddenProps++;
       }
@@ -1060,23 +1479,52 @@ function prepareGltf(gltf, name) {
     if (hiddenProps) info.hiddenHeldProps = hiddenProps;
   }
   const bb = new THREE.Box3().setFromObject(gltf.scene);
-  info.size = bb.getSize(new THREE.Vector3()).toArray().map((v) => +v.toPrecision(3));
-  let meshes = 0, tris = 0;
-  gltf.scene.traverse((o) => { if (o.isMesh && o.visible) { meshes++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
-  info.meshes = meshes; info.tris = Math.round(tris);
+  info.size = bb
+    .getSize(new THREE.Vector3())
+    .toArray()
+    .map((v) => +v.toPrecision(3));
+  let meshes = 0,
+    tris = 0;
+  gltf.scene.traverse((o) => {
+    if (o.isMesh && o.visible) {
+      meshes++;
+      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    }
+  });
+  info.meshes = meshes;
+  info.tris = Math.round(tris);
   info.anims = gltf.animations.map((a) => a.name + '(' + a.duration.toFixed(1) + 's)');
   // оружие с анимацией перезарядки: поза первого кадра, без isolate (магазин/патроны — отдельные детали)
   const reloadAnim = name.startsWith('weapon_') ? findReloadAnim(gltf, name) : null;
   if (reloadAnim) {
     try {
-      poseAt(gltf.scene, reloadAnim.clip, modelCfg[name]?.restAt === 'end' ? reloadAnim.end : reloadAnim.start);
+      poseAt(
+        gltf.scene,
+        reloadAnim.clip,
+        modelCfg[name]?.restAt === 'end' ? reloadAnim.end : reloadAnim.start,
+      );
       gltf.userData.reloadAnim = reloadAnim;
-      info.reloadAnim = { clip: reloadAnim.clip.name, start: +reloadAnim.start.toFixed(2), end: +reloadAnim.end.toFixed(2) };
+      info.reloadAnim = {
+        clip: reloadAnim.clip.name,
+        start: +reloadAnim.start.toFixed(2),
+        end: +reloadAnim.end.toFixed(2),
+      };
       info.hiddenJunk = hideAnimJunk(gltf.scene);
-    } catch (e) { info.reloadAnimError = e.message; gltf.userData.reloadAnim = null; }
+    } catch (e) {
+      info.reloadAnimError = e.message;
+      gltf.userData.reloadAnim = null;
+    }
   }
-  if (name.startsWith('weapon_') && modelCfg[name]?.isolate !== false && (!gltf.userData.reloadAnim || modelCfg[name]?.isolate === true)) {
-    try { info.removedTris = isolateMainObject(gltf.scene); } catch (e) { info.isolateError = e.message; }
+  if (
+    name.startsWith('weapon_') &&
+    modelCfg[name]?.isolate !== false &&
+    (!gltf.userData.reloadAnim || modelCfg[name]?.isolate === true)
+  ) {
+    try {
+      info.removedTris = isolateMainObject(gltf.scene);
+    } catch (e) {
+      info.isolateError = e.message;
+    }
   }
   if (isProp) {
     gltf.userData.propTemplate = buildPropTemplate(gltf.scene, name);
@@ -1092,33 +1540,71 @@ function prepareGltf(gltf, name) {
     const find = (re) => gltf.animations.find((a) => re.test(a.name));
     gltf.userData.clips = {
       idle: find(/idle|stand|breath|wait/i) || null,
-      walk: find(/walk/i) || find(/run|move|crawl/i) || gltf.animations.find((a) => !/idle|stand|breath|wait|death|die|attack|punch|bite|hit|slash|swing|claw|strike|scream|skill|spotted|pose/i.test(a.name)) || null,
+      walk:
+        find(/walk/i) ||
+        find(/run|move|crawl/i) ||
+        gltf.animations.find(
+          (a) =>
+            !/idle|stand|breath|wait|death|die|attack|punch|bite|hit|slash|swing|claw|strike|scream|skill|spotted|pose/i.test(
+              a.name,
+            ),
+        ) ||
+        null,
       run: find(/run|sprint|jog/i) || null,
       attack: find(/attack|punch|bite|hit|slash|swing|claw|strike/i) || null,
       death: find(/death|die|dying|dead/i) || null,
     };
     gltf.userData.limbs = findLimbs(gltf.scene);
     info.limbs = gltf.userData.limbs ? Object.keys(gltf.userData.limbs).join(',') : null;
-    info.clips = Object.fromEntries(Object.entries(gltf.userData.clips).map(([k, c]) => [k, c?.name ?? null]));
+    info.clips = Object.fromEntries(
+      Object.entries(gltf.userData.clips).map(([k, c]) => [k, c?.name ?? null]),
+    );
   }
 }
 
 // ---------- процедурная ходьба по скелету (для моделей без анимации ходьбы) ----------
-const tokens = (n) => n.replace(/mixamorig:?/i, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter(Boolean);
-function sideOf(n) { const t = tokens(n); if (t.includes('left') || t.includes('l')) return 'L'; if (t.includes('right') || t.includes('r')) return 'R'; return null; }
+const tokens = (n) =>
+  n
+    .replace(/mixamorig:?/i, '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean);
+function sideOf(n) {
+  const t = tokens(n);
+  if (t.includes('left') || t.includes('l')) return 'L';
+  if (t.includes('right') || t.includes('r')) return 'R';
+  return null;
+}
 function findLimbs(scene) {
-  const depth = (o) => { let d = 0; while (o.parent) { d++; o = o.parent; } return d; };
+  const depth = (o) => {
+    let d = 0;
+    while (o.parent) {
+      d++;
+      o = o.parent;
+    }
+    return d;
+  };
   const best = {};
   scene.traverse((o) => {
     if (!o.isBone) return;
-    const n = o.name, t = tokens(n);
+    const n = o.name,
+      t = tokens(n);
     if (/ik|pole|ctrl|control|roll|target|end|finger|thumb|index|toe|twist/i.test(n)) return;
-    const kind = t.some((x) => x === 'foot' || x === 'ankle') ? 'leg' : t.some((x) => x === 'hand' || x === 'wrist') ? 'arm' : null;
+    const kind = t.some((x) => x === 'foot' || x === 'ankle')
+      ? 'leg'
+      : t.some((x) => x === 'hand' || x === 'wrist')
+        ? 'arm'
+        : null;
     if (!kind) return;
-    const side = sideOf(n); if (!side) return;
-    const lower = o.parent, upper = lower?.parent;
-    if (!lower?.isBone || !upper?.isBone || /ik|pole|ctrl|control|roll|target/i.test(lower.name + upper.name)) return;
-    const key = kind + side, d = depth(o);
+    const side = sideOf(n);
+    if (!side) return;
+    const lower = o.parent,
+      upper = lower?.parent;
+    if (!lower?.isBone || !upper?.isBone || /ik|pole|ctrl|control|roll|target/i.test(lower.name + upper.name))
+      return;
+    const key = kind + side,
+      d = depth(o);
     if (!best[key] || d < best[key].d) best[key] = { d, names: [upper.name, lower.name] };
   });
   if (!best.legL || !best.legR) return null;
@@ -1128,7 +1614,8 @@ function findLimbs(scene) {
       if (!o.isBone) return;
       const t = tokens(o.name);
       if (!t.some((x) => x === 'shoulder' || x === 'clavicle' || x === 'collar')) return;
-      const side = sideOf(o.name); if (!side || best['arm' + side]) return;
+      const side = sideOf(o.name);
+      if (!side || best['arm' + side]) return;
       const upper = o.children.find((c) => c.isBone && !/ik|pole|ctrl|target|end|twist/i.test(c.name));
       const lower = upper?.children.find((c) => c.isBone && !/ik|pole|ctrl|target|end|twist/i.test(c.name));
       if (upper && lower) best['arm' + side] = { d: depth(lower), names: [upper.name, lower.name] };
@@ -1136,7 +1623,10 @@ function findLimbs(scene) {
   }
   return Object.fromEntries(Object.entries(best).map(([k, v]) => [k, v.names]));
 }
-const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _ax = new THREE.Vector3();
+const _q1 = new THREE.Quaternion(),
+  _q2 = new THREE.Quaternion(),
+  _q3 = new THREE.Quaternion(),
+  _ax = new THREE.Vector3();
 function swing(bone, base, axis, angle) {
   bone.parent.getWorldQuaternion(_q1);
   _q2.setFromAxisAngle(axis, angle);
@@ -1146,16 +1636,20 @@ function swing(bone, base, axis, angle) {
 function setupProcWalk(model, limbs, root) {
   const P = {};
   for (const k of ['legL', 'legR', 'armL', 'armR']) {
-    const l = limbs[k]; if (!l) continue;
-    const a = model.getObjectByName(l[0]), b = model.getObjectByName(l[1]);
+    const l = limbs[k];
+    if (!l) continue;
+    const a = model.getObjectByName(l[0]),
+      b = model.getObjectByName(l[1]);
     if (a && b) P[k] = { a, b, a0: a.quaternion.clone(), b0: b.quaternion.clone() };
   }
   if (!P.legL || !P.legR) return null;
   root.updateMatrixWorld(true);
   // руки вытянуты вперёд — классическая поза зомби (из любой исходной позы: T, A, опущенные)
   for (const k of ['armL', 'armR']) {
-    const L = P[k]; if (!L) continue;
-    const pa = L.a.getWorldPosition(new THREE.Vector3()), pb = L.b.getWorldPosition(new THREE.Vector3());
+    const L = P[k];
+    if (!L) continue;
+    const pa = L.a.getWorldPosition(new THREE.Vector3()),
+      pb = L.b.getWorldPosition(new THREE.Vector3());
     const cur = pb.sub(pa).normalize();
     const target = new THREE.Vector3(k === 'armL' ? 0.15 : -0.15, -0.2, 1).normalize();
     const qw = new THREE.Quaternion().setFromUnitVectors(cur, target);
@@ -1164,7 +1658,8 @@ function setupProcWalk(model, limbs, root) {
     L.a0.copy(L.a.quaternion);
     root.updateMatrixWorld(true);
     // предплечье — продолжает плечо
-    const pc = L.b.getWorldPosition(new THREE.Vector3()), hand = L.b.children.find((c) => c.isBone);
+    const pc = L.b.getWorldPosition(new THREE.Vector3()),
+      hand = L.b.children.find((c) => c.isBone);
     if (hand) {
       const ph = hand.getWorldPosition(new THREE.Vector3());
       const cur2 = ph.sub(pc).normalize();
@@ -1178,8 +1673,10 @@ function setupProcWalk(model, limbs, root) {
     phase: Math.random() * 6,
     update(dt, k) {
       proc.phase += dt * 5.5 * k;
-      const s = Math.sin(proc.phase), c = Math.cos(proc.phase);
-      root.getWorldQuaternion(_q1); _ax.set(1, 0, 0).applyQuaternion(_q1);
+      const s = Math.sin(proc.phase),
+        c = Math.cos(proc.phase);
+      root.getWorldQuaternion(_q1);
+      _ax.set(1, 0, 0).applyQuaternion(_q1);
       const ax = _ax.clone();
       swing(P.legL.a, P.legL.a0, ax, -s * 0.45);
       swing(P.legR.a, P.legR.a0, ax, s * 0.45);
@@ -1197,18 +1694,27 @@ const hitMat = new THREE.MeshBasicMaterial({ visible: false });
 export function cloneCustomZombie(gltf, height, name, def) {
   const cfg = modelCfg[name] || {};
   const root = new THREE.Group();
-  const body = new THREE.Group(); root.add(body);
-  const holder = new THREE.Group(); body.add(holder);
+  const body = new THREE.Group();
+  root.add(body);
+  const holder = new THREE.Group();
+  body.add(holder);
   const model = SkeletonUtils.clone(gltf.scene);
   holder.add(model);
   holder.rotation.set(cfg.rotX || 0, cfg.rotY || 0, cfg.rotZ || 0);
-  model.traverse((o) => { if (o.isSkinnedMesh) { o.boundingBox = null; o.boundingSphere = null; } });
+  model.traverse((o) => {
+    if (o.isSkinnedMesh) {
+      o.boundingBox = null;
+      o.boundingSphere = null;
+    }
+  });
   // анимации
   const clips = gltf.userData.clips || {};
-  let mixer = null, proc = null; const actions = {};
+  let mixer = null,
+    proc = null;
+  const actions = {};
   const limbs = gltf.userData.limbs;
   if (limbs && (cfg.procedural || !clips.walk)) proc = setupProcWalk(model, limbs, root);
-  const walkClip = proc ? null : (clips.walk || clips.attack || gltf.animations[0] || null);
+  const walkClip = proc ? null : clips.walk || clips.attack || gltf.animations[0] || null;
   if (walkClip) {
     mixer = new THREE.AnimationMixer(model);
     actions.walk = mixer.clipAction(walkClip);
@@ -1216,8 +1722,14 @@ export function cloneCustomZombie(gltf, height, name, def) {
     if (clips.death) actions.death = mixer.clipAction(clips.death);
     actions.walk.play();
     mixer.update(0);
-    if (actions.attack) { actions.attack.setLoop(THREE.LoopOnce, 1); actions.attack.clampWhenFinished = false; }
-    if (actions.death) { actions.death.setLoop(THREE.LoopOnce, 1); actions.death.clampWhenFinished = true; }
+    if (actions.attack) {
+      actions.attack.setLoop(THREE.LoopOnce, 1);
+      actions.attack.clampWhenFinished = false;
+    }
+    if (actions.death) {
+      actions.death.setLoop(THREE.LoopOnce, 1);
+      actions.death.clampWhenFinished = true;
+    }
   }
   if (proc) proc.update(0, 0);
   // габариты — по позе первого кадра анимации. Считаются один раз на тип (дорогой обход скелета),
@@ -1231,15 +1743,24 @@ export function cloneCustomZombie(gltf, height, name, def) {
     const spheres = [];
     model.traverse((o) => {
       if (o.isSkinnedMesh) {
-        o.boundingBox = null; o.boundingSphere = null;
+        o.boundingBox = null;
+        o.boundingSphere = null;
         o.computeBoundingSphere();
-        const sph = o.boundingSphere.clone(); sph.radius *= 1.6; spheres.push(sph);
+        const sph = o.boundingSphere.clone();
+        sph.radius *= 1.6;
+        spheres.push(sph);
       }
     });
     cached = cache[cacheKey] = { box: bx, spheres };
   }
   let si = 0;
-  model.traverse((o) => { if (o.isSkinnedMesh) { o.boundingBox = null; const sph = cached.spheres[si++]; o.boundingSphere = sph ? sph.clone() : null; } });
+  model.traverse((o) => {
+    if (o.isSkinnedMesh) {
+      o.boundingBox = null;
+      const sph = cached.spheres[si++];
+      o.boundingSphere = sph ? sph.clone() : null;
+    }
+  });
   const box = cached.box;
   const size = box.getSize(new THREE.Vector3());
   const k = (height / Math.max(0.01, size.y)) * (cfg.scale || 1);
@@ -1267,34 +1788,44 @@ export function cloneCustomZombie(gltf, height, name, def) {
   // хитбоксы с запасом: у игрока камера на высоте ~1.7 м, а выстрел по горизонту
   // должен бить в тело зомби на расстоянии, а не пролетать над ним
   const bodyBox = new THREE.Mesh(boxGeo(1, 1, 1), hitMat);
-  bodyBox.scale.set(w * 1.2, H * 0.98, w * 0.9); bodyBox.position.y = H * 0.49;
+  bodyBox.scale.set(w * 1.2, H * 0.98, w * 0.9);
+  bodyBox.position.y = H * 0.49;
   const headBox = new THREE.Mesh(boxGeo(1, 1, 1), hitMat);
   const hs = Math.max(0.32, H * 0.2);
-  headBox.scale.set(hs, hs * 1.15, hs); headBox.position.y = H * 0.93;
-  if (crawl) { bodyBox.scale.set(w, H * 0.8, Math.max(0.8, size.z * k * 0.8)); headBox.position.set(0, H * 0.7, size.z * k * 0.4); }
-  bodyBox.userData.part = 'body'; headBox.userData.part = 'head';
-  body.add(bodyBox, headBox); hit.push(headBox, bodyBox);
+  headBox.scale.set(hs, hs * 1.15, hs);
+  headBox.position.y = H * 0.93;
+  if (crawl) {
+    bodyBox.scale.set(w, H * 0.8, Math.max(0.8, size.z * k * 0.8));
+    headBox.position.set(0, H * 0.7, size.z * k * 0.4);
+  }
+  bodyBox.userData.part = 'body';
+  headBox.userData.part = 'head';
+  body.add(bodyBox, headBox);
+  hit.push(headBox, bodyBox);
   return { root, body, parts: {}, hit, mats, height: H, mixer, actions, proc, custom: true };
 }
 
 function visibleBox(root) {
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3(), b = new THREE.Box3();
+  const box = new THREE.Box3(),
+    b = new THREE.Box3();
   const v = new THREE.Vector3();
   root.traverse((o) => {
     if (!o.isMesh || !o.visible) return;
     if (o.isSkinnedMesh && o.geometry?.attributes?.position) {
       // у скиннинговых мешей кэшированный boundingBox относится к другой позе/масштабу — считаем по вершинам с костями
       o.skeleton.update();
-      const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 3000));
-      for (let i = 0; i < pa.count; i += st) box.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld));
+      const pa = o.geometry.attributes.position,
+        st = Math.max(1, Math.floor(pa.count / 3000));
+      for (let i = 0; i < pa.count; i += st)
+        box.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld));
       return;
     }
-    b.setFromObject(o); box.union(b);
+    b.setFromObject(o);
+    box.union(b);
   });
   return box;
 }
-
 
 // Выравнивание оружия по линии прицеливания: ствол строго вдоль -Z по центру (x=0), без крена.
 // yaw — по смещению ствола (передний срез) относительно ствольной коробки; roll — главная ось поперечного сечения средней части.
@@ -1305,11 +1836,14 @@ export function weaponAlignInfo(root) {
   root.traverse((o) => {
     if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
     if (o.isSkinnedMesh) o.skeleton.update();
-    const pa = o.geometry.attributes.position, st = Math.max(1, Math.floor(pa.count / 2500));
-    for (let i = 0; i < pa.count; i += st) pts.push(o.getVertexPosition(i, _alP).applyMatrix4(o.matrixWorld).clone());
+    const pa = o.geometry.attributes.position,
+      st = Math.max(1, Math.floor(pa.count / 2500));
+    for (let i = 0; i < pa.count; i += st)
+      pts.push(o.getVertexPosition(i, _alP).applyMatrix4(o.matrixWorld).clone());
   });
   if (pts.length < 50) return null;
-  const bb = new THREE.Box3().setFromPoints(pts); const sz = bb.getSize(new THREE.Vector3());
+  const bb = new THREE.Box3().setFromPoints(pts);
+  const sz = bb.getSize(new THREE.Vector3());
   const slice = (a, b) => pts.filter((p) => p.z >= bb.min.z + sz.z * a && p.z <= bb.min.z + sz.z * b);
   const mean = (arr, k) => arr.reduce((s, p) => s + p[k], 0) / Math.max(1, arr.length);
   const front = slice(0, 0.08);
@@ -1317,40 +1851,64 @@ export function weaponAlignInfo(root) {
   const ysM = midAll.map((p) => p.y).sort((x, y) => x - y);
   const yHalf = ysM[Math.floor(ysM.length * 0.5)] ?? 0;
   const midTop = midAll.filter((p) => p.y >= yHalf);
-  const fx = mean(front, 'x'), fz = mean(front, 'z');
-  const mx = mean(midTop, 'x'), mz = mean(midTop, 'z');
+  const fx = mean(front, 'x'),
+    fz = mean(front, 'z');
+  const mx = mean(midTop, 'x'),
+    mz = mean(midTop, 'z');
   const yaw = Math.atan2(fx - mx, -(fz - mz)); // >0: ствол уходит вправо
   // крен: главная ось сечения средней части (x,y)
-  const cx = mean(midAll, 'x'), cy = mean(midAll, 'y');
-  let sxx = 0, syy = 0, sxy = 0;
-  for (const p of midAll) { const dx = p.x - cx, dy = p.y - cy; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+  const cx = mean(midAll, 'x'),
+    cy = mean(midAll, 'y');
+  let sxx = 0,
+    syy = 0,
+    sxy = 0;
+  for (const p of midAll) {
+    const dx = p.x - cx,
+      dy = p.y - cy;
+    sxx += dx * dx;
+    syy += dy * dy;
+    sxy += dx * dy;
+  }
   const roll = 0.5 * Math.atan2(2 * sxy, syy - sxx); // угол главной оси от вертикали
   return { yaw, roll, frontX: fx, width: sz.x, height: sz.y, elong: syy / Math.max(1e-9, sxx) };
 }
 // угол наклона верхнего профиля передней части оружия (после ориентации q): ствол → горизонталь
 const _lvP = new THREE.Vector3();
 export function levelAngle(pts, q) {
-  let zmin = Infinity, zmax = -Infinity;
+  let zmin = Infinity,
+    zmax = -Infinity;
   const tp = new Float32Array(pts.length * 2);
   for (let i = 0; i < pts.length; i++) {
     _lvP.copy(pts[i]).applyQuaternion(q);
-    tp[i * 2] = _lvP.z; tp[i * 2 + 1] = _lvP.y;
-    if (_lvP.z < zmin) zmin = _lvP.z; if (_lvP.z > zmax) zmax = _lvP.z;
+    tp[i * 2] = _lvP.z;
+    tp[i * 2 + 1] = _lvP.y;
+    if (_lvP.z < zmin) zmin = _lvP.z;
+    if (_lvP.z > zmax) zmax = _lvP.z;
   }
   const len = zmax - zmin;
   if (!(len > 0)) return 0;
-  const S = 12, top = new Array(S).fill(-Infinity);
+  const S = 12,
+    top = new Array(S).fill(-Infinity);
   for (let i = 0; i < pts.length; i++) {
     const t = (tp[i * 2] - zmin) / len; // перед — минимальный z
     if (t > 0.4) continue;
     const k = Math.min(S - 1, Math.floor((t / 0.4) * S));
     if (tp[i * 2 + 1] > top[k]) top[k] = tp[i * 2 + 1];
   }
-  let n = 0, sz = 0, sy = 0, szz = 0, szy = 0;
+  let n = 0,
+    sz = 0,
+    sy = 0,
+    szz = 0,
+    szy = 0;
   for (let k = 0; k < S; k++) {
     if (!isFinite(top[k])) continue;
-    const z = zmin + ((k + 0.5) / S) * 0.4 * len, y = top[k];
-    n++; sz += z; sy += y; szz += z * z; szy += z * y;
+    const z = zmin + ((k + 0.5) / S) * 0.4 * len,
+      y = top[k];
+    n++;
+    sz += z;
+    sy += y;
+    szz += z * z;
+    szy += z * y;
   }
   if (n < 5) return 0;
   const den = n * szz - sz * sz;
@@ -1363,7 +1921,8 @@ export function levelAngle(pts, q) {
 export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const cfg = modelCfg[name] || {};
   const g = new THREE.Group();
-  const holder = new THREE.Group(); g.add(holder);
+  const holder = new THREE.Group();
+  g.add(holder);
   const model = SkeletonUtils.clone(gltf.scene);
   holder.add(model);
   // анимация перезарядки из модели (магазин выходит/входит, затвор, патроны)
@@ -1378,47 +1937,75 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
       const poseT = lock ? (cfg.poseT ?? (cfg.restAt === 'end' ? rest : 0)) : rest;
       const pa = poseAt(model, ra.clip, poseT);
       // поза покоя (без перезарядки) = чистая поза начала дорожки: в начале окна перезарядки у некоторых моделей барабан/затвор уже открыт
-      anim = { mixer: pa.mixer, action: pa.action, start: ra.start, end: ra.end, rest: lock && cfg.restAt !== 'end' ? poseT : rest, t: poseT };
-    } catch (e) { anim = null; }
+      anim = {
+        mixer: pa.mixer,
+        action: pa.action,
+        start: ra.start,
+        end: ra.end,
+        rest: lock && cfg.restAt !== 'end' ? poseT : rest,
+        t: poseT,
+      };
+    } catch (e) {
+      anim = null;
+    }
   }
   model.updateMatrixWorld(true);
-  model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+  model.traverse((o) => {
+    if (o.isSkinnedMesh) o.skeleton.update();
+  });
   // корпус оружия держим неподвижно относительно руки: анимации из FPS-ригов (MP5, SCAR, CS2) таскают
   // всё оружие за кистью аниматора, а у нас своя рука — двигаться должны только магазин/затвор/патроны
   if (anim && cfg.lockBody !== false) {
     const body = findBodyNode(model);
     if (body) {
-      anim.model = model; anim.model0 = model.matrix.clone(); anim.body = body;
+      anim.model = model;
+      anim.model0 = model.matrix.clone();
+      anim.body = body;
       anim.bodyRest = model.matrixWorld.clone().invert().multiply(body.matrixWorld);
     }
   }
   // скрыть лишние части (сложенный приклад, сошки и т.п.) по regex из конфига
   if (cfg.hide) {
     const re = new RegExp(cfg.hide, 'i');
-    model.traverse((o) => { if (o.isMesh && re.test(o.name || '')) o.visible = false; });
+    model.traverse((o) => {
+      if (o.isMesh && re.test(o.name || '')) o.visible = false;
+    });
   }
   // кости лишних деталей (запасной магазин рядом с оружием) — схлопнуть в точку
   if (cfg.hideBones) {
-    const re = new RegExp(cfg.hideBones, 'i'), hb = [];
-    model.traverse((o) => { if (o.isBone && re.test(o.name || '')) hb.push(o); });
+    const re = new RegExp(cfg.hideBones, 'i'),
+      hb = [];
+    model.traverse((o) => {
+      if (o.isBone && re.test(o.name || '')) hb.push(o);
+    });
     for (const b of hb) b.scale.setScalar(1e-4);
     if (anim) anim.hideBones = hb;
     model.updateMatrixWorld(true);
-    model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.update(); });
+    model.traverse((o) => {
+      if (o.isSkinnedMesh) o.skeleton.update();
+    });
   }
   // запасные патроны/магазины, которые в позе покоя лежат в стороне от оружия, — показывать только во время перезарядки
   if (anim) {
-    const main = new THREE.Box3(), parts = [];
+    const main = new THREE.Box3(),
+      parts = [];
     model.traverse((o) => {
       if (!o.isMesh || !o.visible) return;
       const nm = (o.name || '') + ' ' + (o.parent?.name || '');
-      if (RELOAD_PART_RE.test(nm) && !o.isSkinnedMesh) parts.push(o); else main.union(new THREE.Box3().setFromObject(o));
+      if (RELOAD_PART_RE.test(nm) && !o.isSkinnedMesh) parts.push(o);
+      else main.union(new THREE.Box3().setFromObject(o));
     });
     if (!main.isEmpty()) {
       const ms = main.getSize(new THREE.Vector3());
       main.expandByScalar(Math.max(ms.x, ms.y, ms.z) * 0.03);
       anim.loose = [];
-      for (const o of parts) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); if (!main.containsPoint(c)) { o.visible = false; anim.loose.push(o); } }
+      for (const o of parts) {
+        const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+        if (!main.containsPoint(c)) {
+          o.visible = false;
+          anim.loose.push(o);
+        }
+      }
     }
   }
   // собрать вершины
@@ -1429,11 +2016,21 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
     const pa = o.geometry.attributes.position;
     const cnt = ix ? ix.count : pa.count;
     const step = Math.max(1, Math.floor(cnt / 4000));
-    for (let j = 0; j < cnt; j += step) pts.push(o.getVertexPosition(ix ? ix.getX(j) : j, _bv).applyMatrix4(o.matrixWorld).clone());
+    for (let j = 0; j < cnt; j += step)
+      pts.push(
+        o
+          .getVertexPosition(ix ? ix.getX(j) : j, _bv)
+          .applyMatrix4(o.matrixWorld)
+          .clone(),
+      );
   });
   if (!pts.length) return { group: g, muzzle: new THREE.Object3D(), spinner: null, anim: null };
-  const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-  for (const p of pts) { min.min(p); max.max(p); }
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity),
+    max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  for (const p of pts) {
+    min.min(p);
+    max.max(p);
+  }
   const size = new THREE.Vector3().subVectors(max, min);
   const ax = ['x', 'y', 'z'];
   const L = cfg.axis || ax.reduce((a, b) => (size[b] > size[a] ? b : a));
@@ -1445,17 +2042,28 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
     for (const p of pts) {
       const t = (p[L] - min[L]) / len;
       if (lo ? t > 0.12 : t < 0.88) continue;
-      for (const o of others) { ext[o][0] = Math.min(ext[o][0], p[o]); ext[o][1] = Math.max(ext[o][1], p[o]); }
+      for (const o of others) {
+        ext[o][0] = Math.min(ext[o][0], p[o]);
+        ext[o][1] = Math.max(ext[o][1], p[o]);
+      }
     }
     const area = others.reduce((s, o) => s * Math.max(1e-6, ext[o][1] - ext[o][0]), 1);
     return { area, ext };
   };
-  const sLo = slice(true), sHi = slice(false);
+  const sLo = slice(true),
+    sHi = slice(false);
   // огнестрел и клинки: вперёд — узкий конец (ствол / острие); бита, топор: вперёд — широкий конец (front: "wide")
   let frontIsHigh = cfg.front === 'wide' ? sHi.area > sLo.area : sHi.area < sLo.area;
   if (cfg.flip) frontIsHigh = !frontIsHigh;
-  const V = cfg.up && cfg.up !== L ? cfg.up : (size[others[0]] >= size[others[1]] ? others[0] : others[1]);
-  if (modelInfo[name]) modelInfo[name].orient = { L, V, lo: +sLo.area.toPrecision(2), hi: +sHi.area.toPrecision(2), frontIsHigh };
+  const V = cfg.up && cfg.up !== L ? cfg.up : size[others[0]] >= size[others[1]] ? others[0] : others[1];
+  if (modelInfo[name])
+    modelInfo[name].orient = {
+      L,
+      V,
+      lo: +sLo.area.toPrecision(2),
+      hi: +sHi.area.toPrecision(2),
+      frontIsHigh,
+    };
   const front = frontIsHigh ? sHi : sLo;
   const frontV = (front.ext[V][0] + front.ext[V][1]) / 2;
   let upSign = frontV >= (min[V] + max[V]) / 2 ? 1 : -1;
@@ -1467,7 +2075,11 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const r = new THREE.Vector3().crossVectors(f, u);
   // R * f = -Z, R * u = +Y, R * r = +X
   const Mm = new THREE.Matrix4().makeBasis(r, u, f);
-  const Mt = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
+  const Mt = new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(0, 0, -1),
+  );
   const R = Mt.multiply(Mm.transpose());
   holder.quaternion.setFromRotationMatrix(R);
   if (cfg.roll) holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), cfg.roll);
@@ -1484,11 +2096,15 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
     try {
       const a0 = weaponAlignInfo(holder);
       if (a0) {
-        if (Math.abs(a0.yaw) > 0.008 && Math.abs(a0.yaw) < 0.12) holder.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), a0.yaw);
-        if (a0.elong >= 5 && Math.abs(a0.roll) > 0.025 && Math.abs(a0.roll) < 0.15) holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), a0.roll);
+        if (Math.abs(a0.yaw) > 0.008 && Math.abs(a0.yaw) < 0.12)
+          holder.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), a0.yaw);
+        if (a0.elong >= 5 && Math.abs(a0.roll) > 0.025 && Math.abs(a0.roll) < 0.15)
+          holder.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), a0.roll);
         align = { yaw: +a0.yaw.toFixed(3), roll: +a0.roll.toFixed(3) };
       }
-    } catch (e) { align = null; }
+    } catch (e) {
+      align = null;
+    }
   }
   const k = (length / len) * (cfg.scale || 1);
   holder.scale.setScalar(k);
@@ -1497,31 +2113,55 @@ export function cloneCustomWeapon(gltf, length, name, melee = false) {
   const c = box.getCenter(new THREE.Vector3());
   // хват — примерно на 30% от задней части, верх оружия чуть выше руки
   const off = cfg.offset || [0, 0, 0];
-  holder.position.set(-c.x + off[0], -box.max.y + (melee ? 0.03 : 0.06) + off[1], -c.z - (melee ? length * 0.35 : length * 0.18) + off[2]);
+  holder.position.set(
+    -c.x + off[0],
+    -box.max.y + (melee ? 0.03 : 0.06) + off[1],
+    -c.z - (melee ? length * 0.35 : length * 0.18) + off[2],
+  );
   if (melee) holder.position.y = -c.y + off[1];
   // ствол — строго по центру (x = 0): центр габаритов смещают рукоятки затвора, прицелы, магазины сбоку
   let barrelShift = 0;
   if (align) {
     const a1 = weaponAlignInfo(g);
-    if (a1 && Math.abs(a1.frontX) < a1.width * 0.45) { barrelShift = a1.frontX; holder.position.x -= barrelShift; }
+    if (a1 && Math.abs(a1.frontX) < a1.width * 0.45) {
+      barrelShift = a1.frontX;
+      holder.position.x -= barrelShift;
+    }
     align.frontX = +barrelShift.toFixed(4);
     if (modelInfo[name]) modelInfo[name].align = align;
   }
   g.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = false; o.frustumCulled = false;
+    o.castShadow = false;
+    o.frustumCulled = false;
     // оружие без текстуры (белое) — окрасить цветом из sketchfab.json
-    if (cfg.color) for (const m of [].concat(o.material)) if (m && !m.map && m.color && !m.userData.recolored) { m.color.lerp(new THREE.Color(cfg.color), cfg.colorMix ?? 0.85); m.userData.recolored = true; }
+    if (cfg.color)
+      for (const m of [].concat(o.material))
+        if (m && !m.map && m.color && !m.userData.recolored) {
+          m.color.lerp(new THREE.Color(cfg.color), cfg.colorMix ?? 0.85);
+          m.userData.recolored = true;
+        }
   });
   const muzzle = new THREE.Object3D();
-  muzzle.position.set(align ? 0 : holder.position.x + c.x, holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25), holder.position.z + box.min.z);
+  muzzle.position.set(
+    align ? 0 : holder.position.x + c.x,
+    holder.position.y + (box.max.y - (box.max.y - box.min.y) * 0.25),
+    holder.position.z + box.min.z,
+  );
   g.add(muzzle);
   // показать позу покоя (начало перезарядки) с зафиксированным корпусом
-  if (anim && anim.t !== anim.rest) { const t0 = anim.t; anim.t = -1; setWeaponReloadAnim(anim, 0); if (!anim.body) anim.t = anim.rest; void t0; }
+  if (anim && anim.t !== anim.rest) {
+    const t0 = anim.t;
+    anim.t = -1;
+    setWeaponReloadAnim(anim, 0);
+    if (!anim.body) anim.t = anim.rest;
+    void t0;
+  }
   return { group: g, muzzle, spinner: null, anim };
 }
 // Кадр перезарядки: u = 0..1 (0 и 1 — оружие в обычной позе)
-const _bm1 = new THREE.Matrix4(), _bm2 = new THREE.Matrix4();
+const _bm1 = new THREE.Matrix4(),
+  _bm2 = new THREE.Matrix4();
 // узел, от которого зависит больше всего вершин корпуса (кость скиннинга или сам меш)
 function findBodyNode(model) {
   const score = new Map();
@@ -1532,26 +2172,44 @@ function findBodyNode(model) {
     if (RELOAD_PART_RE.test(nm) && !o.isSkinnedMesh) return;
     const g = o.geometry;
     if (o.isSkinnedMesh && g.attributes.skinIndex && g.attributes.skinWeight) {
-      const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, bones = o.skeleton.bones;
-      const n = si.count, step = Math.max(1, Math.floor(n / 4000));
+      const si = g.attributes.skinIndex,
+        sw = g.attributes.skinWeight,
+        bones = o.skeleton.bones;
+      const n = si.count,
+        step = Math.max(1, Math.floor(n / 4000));
       for (let i = 0; i < n; i += step) {
-        let bi = 0, bw = -1;
-        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
-        const b = bones[bi]; if (!b || (ARM_BONE_RE.test(b.name || '') && !/weapon|gun/i.test(b.name || ''))) continue;
+        let bi = 0,
+          bw = -1;
+        for (let k = 0; k < 4; k++) {
+          const w = sw.getComponent(i, k);
+          if (w > bw) {
+            bw = w;
+            bi = si.getComponent(i, k);
+          }
+        }
+        const b = bones[bi];
+        if (!b || (ARM_BONE_RE.test(b.name || '') && !/weapon|gun/i.test(b.name || ''))) continue;
         if (RELOAD_PART_RE.test(b.name || '')) continue;
         add(b, step);
       }
     } else add(o, g.attributes.position.count);
   });
-  let best = null, bs = 0;
-  for (const [n, k] of score) if (k > bs) { bs = k; best = n; }
+  let best = null,
+    bs = 0;
+  for (const [n, k] of score)
+    if (k > bs) {
+      bs = k;
+      best = n;
+    }
   return best;
 }
 export function setWeaponReloadAnim(anim, u) {
   if (!anim) return;
   const t = u <= 0 || u >= 1 ? anim.rest : anim.start + u * (anim.end - anim.start);
   if (Math.abs(t - anim.t) < 1e-4) return;
-  anim.t = t; anim.action.time = t; anim.mixer.update(0);
+  anim.t = t;
+  anim.action.time = t;
+  anim.mixer.update(0);
   if (anim.body) {
     // компенсировать движение корпуса: X = model0 · B_rest · B_cur⁻¹
     const m = anim.model;
@@ -1563,7 +2221,10 @@ export function setWeaponReloadAnim(anim, u) {
   }
   // запасной магазин скрыт только в позе покоя; во время перезарядки он участвует в анимации
   if (anim.hideBones && (u <= 0 || u >= 1)) for (const b of anim.hideBones) b.scale.setScalar(1e-4);
-  if (anim.loose?.length) { const show = u > 0.03 && u < 0.97; for (const o of anim.loose) o.visible = show; }
+  if (anim.loose?.length) {
+    const show = u > 0.03 && u < 0.97;
+    for (const o of anim.loose) o.visible = show;
+  }
 }
 
 // ======================= 3D-ПЕРСОНАЖ ИГРОКА (3-е ЛИЦО И МАГАЗИН ОДЕЖДЫ) =======================
@@ -1592,13 +2253,20 @@ function clipHasLegStride(clip, limbs) {
 function detectHumanoidYaw(model, limbs) {
   if (!limbs) return 0;
   model.updateMatrixWorld(true);
-  const pair = (limbs.armL && limbs.armR) ? [limbs.armL[0], limbs.armR[0]] : (limbs.legL && limbs.legR ? [limbs.legL[0], limbs.legR[0]] : null);
+  const pair =
+    limbs.armL && limbs.armR
+      ? [limbs.armL[0], limbs.armR[0]]
+      : limbs.legL && limbs.legR
+        ? [limbs.legL[0], limbs.legR[0]]
+        : null;
   if (!pair) return 0;
-  const bL = model.getObjectByName(pair[0]), bR = model.getObjectByName(pair[1]);
+  const bL = model.getObjectByName(pair[0]),
+    bR = model.getObjectByName(pair[1]);
   if (!bL || !bR) return 0;
   const pL = bL.getWorldPosition(new THREE.Vector3());
   const pR = bR.getWorldPosition(new THREE.Vector3());
-  const left = pL.sub(pR); left.y = 0;
+  const left = pL.sub(pR);
+  left.y = 0;
   if (left.lengthSq() < 1e-6) return 0;
   left.normalize();
   // В правой системе координат: LEFT × UP = направление ВПЕРЁД (грудь/лицо персонажа)
@@ -1614,18 +2282,40 @@ function isTwoHandedWeaponDef(wDef) {
 }
 
 function findPlayerHandNodes(model, limbs) {
-  let handR = null, handL = null, armRUpper = null, armRLower = null, armLUpper = null, armLLower = null;
-  let ikHandR = null, ikHandL = null, tipR = null, tipL = null;
-  let wristR = null, wristL = null, rMid = null, rIndex = null, rPinky = null, rThumb = null, lMid = null;
+  let handR = null,
+    handL = null,
+    armRUpper = null,
+    armRLower = null,
+    armLUpper = null,
+    armLLower = null;
+  let ikHandR = null,
+    ikHandL = null,
+    tipR = null,
+    tipL = null;
+  let wristR = null,
+    wristL = null,
+    rMid = null,
+    rIndex = null,
+    rPinky = null,
+    rThumb = null,
+    lMid = null;
 
   if (limbs?.armR) {
     armRUpper = model.getObjectByName(limbs.armR[0]) || null;
     armRLower = model.getObjectByName(limbs.armR[1]) || null;
     if (armRLower) {
-      handR = armRLower.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)) || armRLower.children.find((c) => c.isBone) || null;
+      handR =
+        armRLower.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)) ||
+        armRLower.children.find((c) => c.isBone) ||
+        null;
       let cur = handR || armRLower;
       for (let i = 0; i < 4 && cur; i++) {
-        const next = cur.children.find((c) => c.isBone && /fix|wrist|hand/i.test(c.name) && !/thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name));
+        const next = cur.children.find(
+          (c) =>
+            c.isBone &&
+            /fix|wrist|hand/i.test(c.name) &&
+            !/thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name),
+        );
         if (!next) break;
         cur = next;
       }
@@ -1636,10 +2326,18 @@ function findPlayerHandNodes(model, limbs) {
     armLUpper = model.getObjectByName(limbs.armL[0]) || null;
     armLLower = model.getObjectByName(limbs.armL[1]) || null;
     if (armLLower) {
-      handL = armLLower.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)) || armLLower.children.find((c) => c.isBone) || null;
+      handL =
+        armLLower.children.find((c) => c.isBone && !/twist|roll/i.test(c.name)) ||
+        armLLower.children.find((c) => c.isBone) ||
+        null;
       let cur = handL || armLLower;
       for (let i = 0; i < 4 && cur; i++) {
-        const next = cur.children.find((c) => c.isBone && /fix|wrist|hand/i.test(c.name) && !/thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name));
+        const next = cur.children.find(
+          (c) =>
+            c.isBone &&
+            /fix|wrist|hand/i.test(c.name) &&
+            !/thumb|index|middle|ring|pinky|f_|metacarp/i.test(c.name),
+        );
         if (!next) break;
         cur = next;
       }
@@ -1652,8 +2350,10 @@ function findPlayerHandNodes(model, limbs) {
     const n = b.name;
     if (/^ikarmr/i.test(n)) ikHandR = b;
     if (/^ikarml/i.test(n)) ikHandL = b;
-    if (!wristR && /(righthand|r_wrist|^handr)/i.test(n) && !/thumb|index|middle|ring|pinky|end/i.test(n)) wristR = b;
-    if (!wristL && /(lefthand|l_wrist|^handl)/i.test(n) && !/thumb|index|middle|ring|pinky|end/i.test(n)) wristL = b;
+    if (!wristR && /(righthand|r_wrist|^handr)/i.test(n) && !/thumb|index|middle|ring|pinky|end/i.test(n))
+      wristR = b;
+    if (!wristL && /(lefthand|l_wrist|^handl)/i.test(n) && !/thumb|index|middle|ring|pinky|end/i.test(n))
+      wristL = b;
     if (!rMid && /(righthandmiddle1|^r_middle1|^f_middle01r)/i.test(n)) rMid = b;
     if (!rIndex && /(righthandindex1|^r_index1|^f_index01r)/i.test(n)) rIndex = b;
     if (!rPinky && /(righthandpinky1|^r_pinky1|^f_pinky01r)/i.test(n)) rPinky = b;
@@ -1662,7 +2362,8 @@ function findPlayerHandNodes(model, limbs) {
   });
   if (!rThumb) {
     model.traverse((b) => {
-      if (b.isBone && !rThumb && /(righthandthumb1|^r_thumb1|^thumb01r|^metacarpals0r)/i.test(b.name)) rThumb = b;
+      if (b.isBone && !rThumb && /(righthandthumb1|^r_thumb1|^thumb01r|^metacarpals0r)/i.test(b.name))
+        rThumb = b;
     });
   }
   if (!wristR) wristR = handR || tipR || armRLower;
@@ -1706,9 +2407,19 @@ function findPlayerHandNodes(model, limbs) {
 function setupPlayerProcRig(model, limbs, root, handNodes) {
   const P = {};
   for (const k of ['legL', 'legR', 'armL', 'armR']) {
-    const l = limbs?.[k]; if (!l) continue;
-    const a = model.getObjectByName(l[0]), b = model.getObjectByName(l[1]);
-    if (a && b) P[k] = { a, b, bindA: a.quaternion.clone(), bindB: b.quaternion.clone(), a0: a.quaternion.clone(), b0: b.quaternion.clone() };
+    const l = limbs?.[k];
+    if (!l) continue;
+    const a = model.getObjectByName(l[0]),
+      b = model.getObjectByName(l[1]);
+    if (a && b)
+      P[k] = {
+        a,
+        b,
+        bindA: a.quaternion.clone(),
+        bindB: b.quaternion.clone(),
+        a0: a.quaternion.clone(),
+        b0: b.quaternion.clone(),
+      };
   }
   if (!P.legL || !P.legR) return null;
 
@@ -1720,7 +2431,8 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
     const rootQ = root.getWorldQuaternion(new THREE.Quaternion());
     const upperDir = localUpperDir.clone().normalize().applyQuaternion(rootQ);
     const foreDir = localForeDir.clone().normalize().applyQuaternion(rootQ);
-    const pa = L.a.getWorldPosition(new THREE.Vector3()), pb = L.b.getWorldPosition(new THREE.Vector3());
+    const pa = L.a.getWorldPosition(new THREE.Vector3()),
+      pb = L.b.getWorldPosition(new THREE.Vector3());
     const cur = pb.sub(pa);
     if (cur.lengthSq() > 1e-6) {
       cur.normalize();
@@ -1730,7 +2442,8 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
       L.a0.copy(L.a.quaternion);
       root.updateMatrixWorld(true);
     }
-    let hand = (handNodes && (L === P.armR ? handNodes.tipR : handNodes.tipL)) || L.b.children.find((c) => c.isBone);
+    let hand =
+      (handNodes && (L === P.armR ? handNodes.tipR : handNodes.tipL)) || L.b.children.find((c) => c.isBone);
     if (hand) {
       const pc = L.b.getWorldPosition(new THREE.Vector3());
       let ph = hand.getWorldPosition(new THREE.Vector3());
@@ -1752,21 +2465,21 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
 
   let curStanceMode = '';
   const setStance = (mode) => {
-    const m = typeof mode === 'string' ? mode : (mode ? 'two' : 'pistol');
+    const m = typeof mode === 'string' ? mode : mode ? 'two' : 'pistol';
     if (curStanceMode === m) return;
     curStanceMode = m;
     if (m === 'two') {
       // Двуручный хват автомата/винтовки: правая рука чуть правее корпуса, левая поддерживает цевьё
       poseArm(P.armR, new THREE.Vector3(-0.22, -0.46, 0.78), new THREE.Vector3(0.05, 0.14, 0.99));
-      poseArm(P.armL, new THREE.Vector3(-0.40, -0.48, 0.76), new THREE.Vector3(-0.46, 0.14, 0.88));
+      poseArm(P.armL, new THREE.Vector3(-0.4, -0.48, 0.76), new THREE.Vector3(-0.46, 0.14, 0.88));
     } else if (m === 'melee') {
       // Боевая стойка ближнего боя: правая рука вынесена вправо наготове, левая в защитной стойке
       poseArm(P.armR, new THREE.Vector3(-0.28, -0.46, 0.74), new THREE.Vector3(0.04, 0.22, 0.97));
-      poseArm(P.armL, new THREE.Vector3(0.18, -0.78, 0.42), new THREE.Vector3(-0.18, -0.10, 0.98));
+      poseArm(P.armL, new THREE.Vector3(0.18, -0.78, 0.42), new THREE.Vector3(-0.18, -0.1, 0.98));
     } else {
       // Одноручный хват пистолета: правая рука вынесена вперёд-вправо
       poseArm(P.armR, new THREE.Vector3(-0.24, -0.38, 0.85), new THREE.Vector3(-0.02, 0.12, 0.99));
-      poseArm(P.armL, new THREE.Vector3(0.16, -0.84, 0.34), new THREE.Vector3(-0.12, -0.30, 0.92));
+      poseArm(P.armL, new THREE.Vector3(0.16, -0.84, 0.34), new THREE.Vector3(-0.12, -0.3, 0.92));
     }
   };
   setStance('two');
@@ -1809,8 +2522,22 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
   };
 
   const syncIkHands = () => {
-    syncSingleIkHand(handNodes?.ikHandR, ikBindR, P.armR?.b, handNodes?.tipR, handNodes?.wristR, handNodes?.rMid);
-    syncSingleIkHand(handNodes?.ikHandL, ikBindL, P.armL?.b, handNodes?.tipL, handNodes?.wristL, handNodes?.lMid);
+    syncSingleIkHand(
+      handNodes?.ikHandR,
+      ikBindR,
+      P.armR?.b,
+      handNodes?.tipR,
+      handNodes?.wristR,
+      handNodes?.rMid,
+    );
+    syncSingleIkHand(
+      handNodes?.ikHandL,
+      ikBindL,
+      P.armL?.b,
+      handNodes?.tipL,
+      handNodes?.wristL,
+      handNodes?.lMid,
+    );
   };
   syncIkHands();
 
@@ -1846,8 +2573,13 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
       }
       if (P.armL) {
         P.armL.b.quaternion.copy(P.armL.b0);
-        const lMul = twoHanded ? 0.85 : 0.20;
-        swing(P.armL.a, P.armL.a0, ax, aimPitch * lMul - actionKick * (twoHanded ? 0.18 : 0.04) - s * (twoHanded ? 0.08 : 0.26) - idleSway);
+        const lMul = twoHanded ? 0.85 : 0.2;
+        swing(
+          P.armL.a,
+          P.armL.a0,
+          ax,
+          aimPitch * lMul - actionKick * (twoHanded ? 0.18 : 0.04) - s * (twoHanded ? 0.08 : 0.26) - idleSway,
+        );
       }
       syncIkHands();
     },
@@ -1857,57 +2589,85 @@ function setupPlayerProcRig(model, limbs, root, handNodes) {
 
 function buildProceduralPlayer(palette = {}, height = 1.78) {
   const root = new THREE.Group();
-  const body = new THREE.Group(); root.add(body);
+  const body = new THREE.Group();
+  root.add(body);
   const s = height / 1.78;
   const mCloth = mat(palette.cloth ?? 0x4b5838, { roughness: 0.78 });
   const mVest = mat(palette.vest ?? 0x2a3122, { roughness: 0.65, metalness: 0.2 });
   const mPants = mat(palette.pants ?? 0x343d29, { roughness: 0.82 });
   const mHelmet = mat(palette.helmet ?? 0x3b462e, { roughness: 0.5, metalness: 0.3 });
-  const mVisor = mat(palette.visor ?? 0x24343f, { roughness: 0.2, metalness: 0.75, emissive: palette.visor ?? 0x112233, emissiveIntensity: 0.25 });
+  const mVisor = mat(palette.visor ?? 0x24343f, {
+    roughness: 0.2,
+    metalness: 0.75,
+    emissive: palette.visor ?? 0x112233,
+    emissiveIntensity: 0.25,
+  });
   const mSkin = mat(palette.skin ?? 0xd2a684, { roughness: 0.75 });
   const mBoot = mat(0x181a1d, { roughness: 0.7 });
 
-  const hip = new THREE.Group(); hip.position.y = 0.92 * s; body.add(hip);
+  const hip = new THREE.Group();
+  hip.position.y = 0.92 * s;
+  body.add(hip);
   part(boxGeo(0.36 * s, 0.16 * s, 0.22 * s), mPants, 0, 0, 0, hip);
-  const torso = new THREE.Group(); torso.position.y = 0.08 * s; hip.add(torso);
-  part(boxGeo(0.40 * s, 0.48 * s, 0.24 * s), mCloth, 0, 0.24 * s, 0, torso);
+  const torso = new THREE.Group();
+  torso.position.y = 0.08 * s;
+  hip.add(torso);
+  part(boxGeo(0.4 * s, 0.48 * s, 0.24 * s), mCloth, 0, 0.24 * s, 0, torso);
   part(boxGeo(0.43 * s, 0.36 * s, 0.27 * s), mVest, 0, 0.25 * s, 0.01 * s, torso);
   // тактический рюкзак / баллон на спине (-Z, так как лицо в +Z)
   part(boxGeo(0.28 * s, 0.34 * s, 0.13 * s), mVest, 0, 0.26 * s, -0.18 * s, torso);
 
-  const head = new THREE.Group(); head.position.y = 0.52 * s; torso.add(head);
+  const head = new THREE.Group();
+  head.position.y = 0.52 * s;
+  torso.add(head);
   part(boxGeo(0.22 * s, 0.24 * s, 0.22 * s), mSkin, 0, 0.12 * s, 0, head);
   part(boxGeo(0.25 * s, 0.15 * s, 0.25 * s), mHelmet, 0, 0.19 * s, -0.01 * s, head);
   part(boxGeo(0.21 * s, 0.08 * s, 0.04 * s), mVisor, 0, 0.14 * s, 0.115 * s, head);
 
   const makeLeg = (x) => {
-    const u = new THREE.Group(); u.position.set(x * s, -0.04 * s, 0); hip.add(u);
+    const u = new THREE.Group();
+    u.position.set(x * s, -0.04 * s, 0);
+    hip.add(u);
     part(boxGeo(0.15 * s, 0.44 * s, 0.16 * s), mPants, 0, -0.22 * s, 0, u);
-    const l = new THREE.Group(); l.position.y = -0.44 * s; u.add(l);
-    part(boxGeo(0.13 * s, 0.40 * s, 0.14 * s), mPants, 0, -0.20 * s, 0, l);
-    part(boxGeo(0.14 * s, 0.10 * s, 0.22 * s), mBoot, 0, -0.41 * s, 0.03 * s, l);
+    const l = new THREE.Group();
+    l.position.y = -0.44 * s;
+    u.add(l);
+    part(boxGeo(0.13 * s, 0.4 * s, 0.14 * s), mPants, 0, -0.2 * s, 0, l);
+    part(boxGeo(0.14 * s, 0.1 * s, 0.22 * s), mBoot, 0, -0.41 * s, 0.03 * s, l);
     return { u, l };
   };
-  const legL = makeLeg(0.10), legR = makeLeg(-0.10);
+  const legL = makeLeg(0.1),
+    legR = makeLeg(-0.1);
 
   const makeArm = (x) => {
-    const u = new THREE.Group(); u.position.set(x * s, 0.44 * s, 0); torso.add(u);
-    part(boxGeo(0.12 * s, 0.30 * s, 0.12 * s), mCloth, 0, -0.15 * s, 0, u);
-    const l = new THREE.Group(); l.position.y = -0.28 * s; u.add(l);
-    part(boxGeo(0.10 * s, 0.28 * s, 0.10 * s), mCloth, 0, -0.14 * s, 0, l);
-    const hand = new THREE.Object3D(); hand.position.set(0, -0.27 * s, 0.02 * s); l.add(hand);
+    const u = new THREE.Group();
+    u.position.set(x * s, 0.44 * s, 0);
+    torso.add(u);
+    part(boxGeo(0.12 * s, 0.3 * s, 0.12 * s), mCloth, 0, -0.15 * s, 0, u);
+    const l = new THREE.Group();
+    l.position.y = -0.28 * s;
+    u.add(l);
+    part(boxGeo(0.1 * s, 0.28 * s, 0.1 * s), mCloth, 0, -0.14 * s, 0, l);
+    const hand = new THREE.Object3D();
+    hand.position.set(0, -0.27 * s, 0.02 * s);
+    l.add(hand);
     part(boxGeo(0.085 * s, 0.09 * s, 0.09 * s), mBoot, 0, -0.27 * s, 0.01 * s, l);
     return { u, l, hand };
   };
-  const armL = makeArm(0.26), armR = makeArm(-0.26);
+  const armL = makeArm(0.26),
+    armR = makeArm(-0.26);
 
-  let phase = 0, blend = 0, breath = 0, stanceMode = 'two';
+  let phase = 0,
+    blend = 0,
+    breath = 0,
+    stanceMode = 'two';
   const updateProc = (dt, moveK, pitch = 0, crouchK = 0, airK = 0, actionKick = 0, meleePose = null) => {
     breath += dt * 2.2;
     blend += (Math.min(1.35, Math.max(0, moveK)) - blend) * Math.min(1, dt * 10);
     if (blend > 0.02) phase += dt * (4.8 + blend * 3.4);
     const amp = blend * (1 - airK * 0.5);
-    const sw = Math.sin(phase) * amp, cw = Math.cos(phase) * amp;
+    const sw = Math.sin(phase) * amp,
+      cw = Math.cos(phase) * amp;
     const twoHanded = stanceMode === 'two';
     hip.position.y = (0.92 - crouchK * 0.28) * s + Math.abs(sw) * 0.025 * s;
     torso.rotation.x = crouchK * 0.25 + blend * 0.08 + (meleePose ? meleePose.torsoLean : 0);
@@ -1917,11 +2677,13 @@ function buildProceduralPlayer(palette = {}, height = 1.78) {
     legL.l.rotation.x = Math.max(0, cw) * 0.8 + crouchK * 0.95;
     legR.l.rotation.x = Math.max(0, -cw) * 0.8 + crouchK * 0.95;
     const aim = -Math.max(-0.75, Math.min(0.75, pitch)) * (stanceMode === 'melee' ? 0.35 : 0.65);
-    const basePitch = twoHanded ? -1.05 : (stanceMode === 'melee' ? -0.92 : -1.16);
-    armR.u.rotation.x = basePitch + aim - actionKick * 0.32 + (meleePose ? meleePose.armPitch : 0) + Math.sin(breath) * 0.02;
+    const basePitch = twoHanded ? -1.05 : stanceMode === 'melee' ? -0.92 : -1.16;
+    armR.u.rotation.x =
+      basePitch + aim - actionKick * 0.32 + (meleePose ? meleePose.armPitch : 0) + Math.sin(breath) * 0.02;
     armR.u.rotation.y = (stanceMode === 'melee' ? -0.18 : 0) + (meleePose ? meleePose.armYaw : 0);
     armR.u.rotation.z = twoHanded ? 0.04 : -0.06;
-    armR.l.rotation.x = (twoHanded ? -0.38 : (stanceMode === 'melee' ? -0.46 : -0.26)) + (meleePose ? meleePose.lunge * 0.38 : 0);
+    armR.l.rotation.x =
+      (twoHanded ? -0.38 : stanceMode === 'melee' ? -0.46 : -0.26) + (meleePose ? meleePose.lunge * 0.38 : 0);
     if (twoHanded) {
       armL.u.rotation.x = -1.0 + aim * 0.85 - actionKick * 0.2;
       armL.u.rotation.y = -0.46;
@@ -1933,7 +2695,12 @@ function buildProceduralPlayer(palette = {}, height = 1.78) {
     }
   };
   updateProc(0, 0, 0, 0, 0, 0, null);
-  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = false;
+    }
+  });
   return {
     root,
     body,
@@ -1941,7 +2708,9 @@ function buildProceduralPlayer(palette = {}, height = 1.78) {
     handL: armL.hand,
     armRUpper: armR.u,
     armRLower: armR.l,
-    setStance: (m) => { stanceMode = typeof m === 'string' ? m : (m ? 'two' : 'pistol'); },
+    setStance: (m) => {
+      stanceMode = typeof m === 'string' ? m : m ? 'two' : 'pistol';
+    },
     updateProc,
   };
 }
@@ -1970,12 +2739,12 @@ const _rootFwd = new THREE.Vector3();
 function computeMeleeStrikePose(u, wDef, combo) {
   let swing = 0;
   let lunge = 0;
-  if (u < 0.20) {
-    const kW = Math.sin((u / 0.20) * (Math.PI * 0.5));
+  if (u < 0.2) {
+    const kW = Math.sin((u / 0.2) * (Math.PI * 0.5));
     swing = -0.48 * kW;
     lunge = -0.18 * kW;
   } else if (u < 0.58) {
-    const tS = (u - 0.20) / 0.38;
+    const tS = (u - 0.2) / 0.38;
     const kS = tS * tS * (3 - 2 * tS);
     swing = -0.48 + 1.48 * kS;
     lunge = -0.18 * (1 - kS) + Math.sin(tS * Math.PI) * 0.82;
@@ -1994,7 +2763,7 @@ function computeMeleeStrikePose(u, wDef, combo) {
       lunge,
       armPitch: swing < 0 ? swing * 1.45 : swing * 0.72,
       armYaw: swing * 0.48,
-      torsoYaw: swing * 0.30,
+      torsoYaw: swing * 0.3,
       torsoLean: Math.max(0, swing) * 0.18 - (swing < 0 ? -swing * 0.08 : 0),
       wristPitch: swing * 1.24,
       wristYaw: swing * 0.34,
@@ -2044,24 +2813,36 @@ function computeMeleeStrikePose(u, wDef, combo) {
 }
 
 export function clonePlayerModel(outfit, height = 1.78) {
-  const id = typeof outfit === 'string' ? outfit : (outfit?.id || 'ksk');
+  const id = typeof outfit === 'string' ? outfit : outfit?.id || 'ksk';
   const name = 'player_' + id;
   const gltf = customModels[name];
   const cfg = modelCfg[name] || {};
 
-  let root, body, mixer = null, procRig = null, fallbackProc = null, fallbackStance = null, isCustom = false;
+  let root,
+    body,
+    mixer = null,
+    procRig = null,
+    fallbackProc = null,
+    fallbackStance = null,
+    isCustom = false;
   let handNodes = null;
   const actions = {};
 
   if (gltf) {
     isCustom = true;
     root = new THREE.Group();
-    body = new THREE.Group(); root.add(body);
-    const holder = new THREE.Group(); body.add(holder);
+    body = new THREE.Group();
+    root.add(body);
+    const holder = new THREE.Group();
+    body.add(holder);
     const model = SkeletonUtils.clone(gltf.scene);
     holder.add(model);
     model.traverse((o) => {
-      if (o.isSkinnedMesh) { o.boundingBox = null; o.boundingSphere = null; o.frustumCulled = false; }
+      if (o.isSkinnedMesh) {
+        o.boundingBox = null;
+        o.boundingSphere = null;
+        o.frustumCulled = false;
+      }
       if (o.isMesh) {
         const matName = (Array.isArray(o.material) ? o.material[0]?.name : o.material?.name) || '';
         const meshTag = ((o.name || '') + ' ' + matName).toLowerCase();
@@ -2086,12 +2867,19 @@ export function clonePlayerModel(outfit, height = 1.78) {
       mixer = new THREE.AnimationMixer(model);
       const walkClip = clipHasLegStride(clips.walk, limbs) ? clips.walk : clips.run;
       if (walkClip) actions.walk = mixer.clipAction(walkClip);
-      if (clips.run && clips.run !== walkClip && clipHasLegStride(clips.run, limbs)) actions.run = mixer.clipAction(clips.run);
+      if (clips.run && clips.run !== walkClip && clipHasLegStride(clips.run, limbs))
+        actions.run = mixer.clipAction(clips.run);
       if (clips.idle && clips.idle !== walkClip) actions.idle = mixer.clipAction(clips.idle);
       if (actions.idle) {
         actions.idle.play();
-        if (actions.walk) { actions.walk.play(); actions.walk.setEffectiveWeight(0); }
-        if (actions.run) { actions.run.play(); actions.run.setEffectiveWeight(0); }
+        if (actions.walk) {
+          actions.walk.play();
+          actions.walk.setEffectiveWeight(0);
+        }
+        if (actions.run) {
+          actions.run.play();
+          actions.run.setEffectiveWeight(0);
+        }
       } else if (actions.walk) {
         actions.walk.play();
       }
@@ -2118,7 +2906,10 @@ export function clonePlayerModel(outfit, height = 1.78) {
       }
     });
     if (meshBoxes.length > 2) {
-      const sortedTops = meshBoxes.filter((m) => m.verts >= 80).map((m) => m.mb.max.y).sort((a, b) => a - b);
+      const sortedTops = meshBoxes
+        .filter((m) => m.verts >= 80)
+        .map((m) => m.mb.max.y)
+        .sort((a, b) => a - b);
       const bodyTop = sortedTops.length ? sortedTops[sortedTops.length - 1] : Infinity;
       for (const m of meshBoxes) {
         if (m.verts < 160 && m.mb.min.y > bodyTop + 0.25) {
@@ -2182,7 +2973,7 @@ export function clonePlayerModel(outfit, height = 1.78) {
   fp2.rotation.y = Math.PI / 2;
   const fp3 = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.32), tpFlashMat);
   fp3.rotation.x = Math.PI / 2;
-  fp3.position.z = -0.10;
+  fp3.position.z = -0.1;
   tpFlash.add(fp1, fp2, fp3);
   tpFlash.visible = false;
 
@@ -2201,7 +2992,7 @@ export function clonePlayerModel(outfit, height = 1.78) {
 
   function applyStanceForWeapon(wDef) {
     curTwoHanded = isTwoHandedWeaponDef(wDef);
-    const mode = !wDef ? 'pistol' : (curTwoHanded ? 'two' : (wDef.cat === 'melee' ? 'melee' : 'pistol'));
+    const mode = !wDef ? 'pistol' : curTwoHanded ? 'two' : wDef.cat === 'melee' ? 'melee' : 'pistol';
     if (procRig?.setStance) procRig.setStance(mode);
     if (fallbackStance) fallbackStance(mode);
   }
@@ -2226,13 +3017,22 @@ export function clonePlayerModel(outfit, height = 1.78) {
     const cm = customModels[wName];
     const minLen = activeWeaponDef.cat === 'pistol' ? 0.27 : 0.34;
     const tpLen = Math.min(1.08, Math.max(minLen, (activeWeaponDef.vmLen || 0.65) * 0.94));
-    const wm = cm ? cloneCustomWeapon(cm, tpLen, wName, activeWeaponDef.cat === 'melee') : buildWeapon(activeWeaponDef);
-    wm.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    const wm = cm
+      ? cloneCustomWeapon(cm, tpLen, wName, activeWeaponDef.cat === 'melee')
+      : buildWeapon(activeWeaponDef);
+    wm.group.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.frustumCulled = false;
+      }
+    });
 
     // Смещаем локальный центр (0,0,0) модели точно в рукоять, чтобы ствол/клинок лежал СНАРУЖИ ладони, а не внутри текстуры руки
     wm.group.updateMatrixWorld(true);
     const wb = visibleBox(wm.group);
-    let shiftX = 0, shiftY = 0, shiftZ = 0;
+    let shiftX = 0,
+      shiftY = 0,
+      shiftZ = 0;
     if (!wb.isEmpty()) {
       const wLen = Math.max(0.12, wb.max.z - wb.min.z);
       const wH = Math.max(0.06, wb.max.y - wb.min.y);
@@ -2277,7 +3077,7 @@ export function clonePlayerModel(outfit, height = 1.78) {
 
   function setWeapon(wDef) {
     equippedWeaponDef = wDef || null;
-    const shown = (meleeSwingT > 0 && quickMeleeDef) ? quickMeleeDef : equippedWeaponDef;
+    const shown = meleeSwingT > 0 && quickMeleeDef ? quickMeleeDef : equippedWeaponDef;
     rebuildMountedWeapon(shown);
   }
 
@@ -2330,9 +3130,10 @@ export function clonePlayerModel(outfit, height = 1.78) {
     if (_hingeAxis.lengthSq() < 1e-6) return;
     _hingeAxis.normalize();
     const curBend = Math.acos(Math.max(-1, Math.min(1, _upperVec.dot(_foreVec))));
-    const deltaAngle = lungeAmount > 0
-      ? Math.min(curBend * 0.78, curBend * lungeAmount * 0.75)
-      : Math.max(-0.55, lungeAmount * 0.65);
+    const deltaAngle =
+      lungeAmount > 0
+        ? Math.min(curBend * 0.78, curBend * lungeAmount * 0.75)
+        : Math.max(-0.55, lungeAmount * 0.65);
     rotateBoneWorldAxis(elbowBone, _hingeAxis, deltaAngle);
     elbowBone.updateMatrixWorld(true);
   };
@@ -2357,11 +3158,12 @@ export function clonePlayerModel(outfit, height = 1.78) {
     chainsawRevT = Math.max(0, chainsawRevT - dt);
     flashTimer = Math.max(0, flashTimer - dt);
 
-    const shownDef = (meleeSwingT > 0 && quickMeleeDef) ? quickMeleeDef : equippedWeaponDef;
+    const shownDef = meleeSwingT > 0 && quickMeleeDef ? quickMeleeDef : equippedWeaponDef;
     if (shownDef !== activeWeaponDef) rebuildMountedWeapon(shownDef);
 
     const isMelee = activeWeaponDef?.cat === 'melee';
-    const meleePose = meleeSwingT > 0 ? computeMeleeStrikePose(1 - meleeSwingT, activeWeaponDef, meleeCombo) : null;
+    const meleePose =
+      meleeSwingT > 0 ? computeMeleeStrikePose(1 - meleeSwingT, activeWeaponDef, meleeCombo) : null;
 
     if (tpFlash.parent) {
       const showFlash = flashTimer > 0 && !!activeWeaponDef && !isMelee;
@@ -2414,7 +3216,8 @@ export function clonePlayerModel(outfit, height = 1.78) {
       // Плавное приседание, наклон корпуса и разворот плеч при ударе ближним оружием
       const targetScaleY = state.crouch ? 0.76 : 1.0;
       body.scale.y += (targetScaleY - body.scale.y) * Math.min(1, dt * 10);
-      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + (state.crouch ? 0.12 : 0) + (meleePose ? meleePose.torsoLean : 0);
+      body.rotation.x =
+        (sprint && speed > 4 ? 0.1 : 0) + (state.crouch ? 0.12 : 0) + (meleePose ? meleePose.torsoLean : 0);
       body.rotation.y = meleePose ? meleePose.torsoYaw : 0;
       body.position.y = 0;
 
@@ -2423,13 +3226,26 @@ export function clonePlayerModel(outfit, height = 1.78) {
         body.getWorldQuaternion(_q1);
         _worldAxisX.set(1, 0, 0).applyQuaternion(_q1);
         _worldAxisY.set(0, 1, 0).applyQuaternion(_q1);
-        const meleeGuardPitch = (isMelee && !curTwoHanded) ? 0.16 : 0;
-        const aimAngle = -clampedPitch * (isMelee ? 0.35 : 0.55) - actionKick * 0.26 + meleeGuardPitch + (meleePose ? meleePose.armPitch : 0);
-        const outboardYaw = curTwoHanded ? -0.18 : (isMelee ? -0.34 : -0.30);
-        rotateBoneWorldAxis(handNodes.armRUpper, _worldAxisY, outboardYaw + (meleePose ? meleePose.armYaw : 0));
+        const meleeGuardPitch = isMelee && !curTwoHanded ? 0.16 : 0;
+        const aimAngle =
+          -clampedPitch * (isMelee ? 0.35 : 0.55) -
+          actionKick * 0.26 +
+          meleeGuardPitch +
+          (meleePose ? meleePose.armPitch : 0);
+        const outboardYaw = curTwoHanded ? -0.18 : isMelee ? -0.34 : -0.3;
+        rotateBoneWorldAxis(
+          handNodes.armRUpper,
+          _worldAxisY,
+          outboardYaw + (meleePose ? meleePose.armYaw : 0),
+        );
         rotateBoneWorldAxis(handNodes.armRUpper, _worldAxisX, aimAngle);
         if (meleePose && handNodes.armRLower && (handNodes.tipR || handNodes.wristR)) {
-          adjustElbowExtension(handNodes.armRUpper, handNodes.armRLower, handNodes.tipR || handNodes.wristR, meleePose.lunge);
+          adjustElbowExtension(
+            handNodes.armRUpper,
+            handNodes.armRLower,
+            handNodes.tipR || handNodes.wristR,
+            meleePose.lunge,
+          );
         }
         if (!curTwoHanded && handNodes.armLUpper) {
           rotateBoneWorldAxis(handNodes.armLUpper, _worldAxisY, 0.38);
@@ -2440,7 +3256,8 @@ export function clonePlayerModel(outfit, height = 1.78) {
       procRig.update(dt, moveK, pitch, crouchK, airK, actionKick);
       const targetY = -crouchK * 0.24 * height;
       body.position.y += (targetY - body.position.y) * Math.min(1, dt * 10);
-      body.rotation.x = (sprint && speed > 4 ? 0.10 : 0) + crouchK * 0.14 + (meleePose ? meleePose.torsoLean : 0);
+      body.rotation.x =
+        (sprint && speed > 4 ? 0.1 : 0) + crouchK * 0.14 + (meleePose ? meleePose.torsoLean : 0);
       body.rotation.y = meleePose ? meleePose.torsoYaw : 0;
       body.scale.y = 1;
       if (meleePose && procRig.P?.armR) {
@@ -2450,7 +3267,12 @@ export function clonePlayerModel(outfit, height = 1.78) {
         _worldAxisY.set(0, 1, 0).applyQuaternion(_q1);
         rotateBoneWorldAxis(procRig.P.armR.a, _worldAxisY, meleePose.armYaw);
         rotateBoneWorldAxis(procRig.P.armR.a, _worldAxisX, meleePose.armPitch);
-        adjustElbowExtension(procRig.P.armR.a, procRig.P.armR.b, handNodes?.tipR || handNodes?.wristR, meleePose.lunge);
+        adjustElbowExtension(
+          procRig.P.armR.a,
+          procRig.P.armR.b,
+          handNodes?.tipR || handNodes?.wristR,
+          meleePose.lunge,
+        );
         procRig.syncIkHands?.();
       }
     } else if (fallbackProc) {
@@ -2470,7 +3292,9 @@ export function clonePlayerModel(outfit, height = 1.78) {
     _rootUp.set(0, 1, 0).applyQuaternion(_q1);
     _rootFwd.set(0, 0, 1).applyQuaternion(_q1);
 
-    let gripLocalX = -0.22, gripLocalY = height * (state.crouch ? 0.56 : 0.71), gripLocalZ = 0.42;
+    let gripLocalX = -0.22,
+      gripLocalY = height * (state.crouch ? 0.56 : 0.71),
+      gripLocalZ = 0.42;
     const wristBone = handNodes?.wristR || handNodes?.handR;
 
     if (wristBone) {
@@ -2487,7 +3311,9 @@ export function clonePlayerModel(outfit, height = 1.78) {
       } else if (handNodes?.armRLower) {
         handNodes.armRLower.getWorldPosition(_elbowWorld);
         _handFwd.subVectors(_handWorld, _elbowWorld);
-        _knuckleWorld.copy(_handWorld).addScaledVector(_handFwd.lengthSq() > 1e-6 ? _handFwd.normalize() : _rootFwd, 0.09);
+        _knuckleWorld
+          .copy(_handWorld)
+          .addScaledVector(_handFwd.lengthSq() > 1e-6 ? _handFwd.normalize() : _rootFwd, 0.09);
       } else {
         _handFwd.copy(_rootFwd);
         _knuckleWorld.copy(_handWorld).addScaledVector(_rootFwd, 0.09);
@@ -2569,7 +3395,7 @@ export function clonePlayerModel(outfit, height = 1.78) {
       weaponMount.rotation.set(
         guardTilt + forePitch * 0.85 - clampedPitch * 0.32 + (meleePose ? meleePose.wristPitch : 0),
         foreYaw * 0.85 + 0.08 + (meleePose ? meleePose.wristYaw : 0),
-        -0.10 + (meleePose ? meleePose.wristRoll : 0),
+        -0.1 + (meleePose ? meleePose.wristRoll : 0),
       );
     } else {
       let yawInward = curTwoHanded ? 0.06 * (1 - ads * 0.7) : 0.02 * (1 - ads);
@@ -2583,7 +3409,7 @@ export function clonePlayerModel(outfit, height = 1.78) {
         }
       }
       weaponMount.rotation.set(
-        -clampedPitch * 0.68 - actionKick * 0.20 + (chainsawRevT > 0 ? 0.08 : 0),
+        -clampedPitch * 0.68 - actionKick * 0.2 + (chainsawRevT > 0 ? 0.08 : 0),
         yawInward,
         0,
       );
@@ -2592,4 +3418,3 @@ export function clonePlayerModel(outfit, height = 1.78) {
 
   return { root, body, weaponMount, weaponPivot, muzzle, setWeapon, triggerAction, update, isCustom, id };
 }
-

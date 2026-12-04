@@ -49,14 +49,19 @@ function serializeGlb(json, bin) {
   const out = new Uint8Array(total);
   const dv = new DataView(out.buffer);
   dv.setUint32(0, 0x46546c67, true); // 'glTF'
-  dv.setUint32(4, 2, true);          // version
-  dv.setUint32(8, total, true);      // length
+  dv.setUint32(4, 2, true); // version
+  dv.setUint32(8, total, true); // length
   let p = 12;
-  dv.setUint32(p, jb.length + jp, true); dv.setUint32(p + 4, 0x4e4f534a, true); p += 8;
-  out.set(jb, p); p += jb.length;
+  dv.setUint32(p, jb.length + jp, true);
+  dv.setUint32(p + 4, 0x4e4f534a, true);
+  p += 8;
+  out.set(jb, p);
+  p += jb.length;
   for (let i = 0; i < jp; i++) out[p++] = 0x20;
   if (bin.length) {
-    dv.setUint32(p, binChunkLen, true); dv.setUint32(p + 4, 0x004e4942, true); p += 8;
+    dv.setUint32(p, binChunkLen, true);
+    dv.setUint32(p + 4, 0x004e4942, true);
+    p += 8;
     out.set(bin, p);
   }
   return out;
@@ -129,10 +134,14 @@ async function convertViaTransform(file) {
           dst.setMinFilter(src.getMinFilter());
         }
       }
-      try { mat.setBaseColorFactor(sg.getDiffuseFactor()); } catch (_) {}
+      try {
+        mat.setBaseColorFactor(sg.getDiffuseFactor());
+      } catch (_) {}
       mat.setMetallicFactor(0);
       mat.setRoughnessFactor(Math.min(1, Math.max(0.35, 1 - (sg.getGlossinessFactor() ?? 1) * 0.6)));
-      try { mat.setMetallicRoughnessTexture(null); } catch (_) {}
+      try {
+        mat.setMetallicRoughnessTexture(null);
+      } catch (_) {}
     } catch (_) {
       mat.setMetallicFactor(0);
       mat.setRoughnessFactor(0.6);
@@ -141,11 +150,18 @@ async function convertViaTransform(file) {
     n++;
   }
   const extUsed = root.listExtensionsUsed().find((e) => e.extensionName === SPEC_GLOSS);
-  if (extUsed) { try { extUsed.dispose(); } catch (_) {} }
+  if (extUsed) {
+    try {
+      extUsed.dispose();
+    } catch (_) {}
+  }
   for (const t of root.listTextures()) if (t.listParents().length === 0) t.dispose();
   // без компрессии — убираем переменную
-  try { await io.write(file, doc, { compress: false }); }
-  catch (_) { await io.write(file, doc, { compress: false, draco: false, meshopt: false }); }
+  try {
+    await io.write(file, doc, { compress: false });
+  } catch (_) {
+    await io.write(file, doc, { compress: false, draco: false, meshopt: false });
+  }
   return n;
 }
 
@@ -189,7 +205,9 @@ async function convertFile(file) {
   // Проверка: если после raw spec/gloss остался (или raw упал), пробуем gltf-transform
   let clean = false;
   if (rawErr === null) {
-    try { clean = verifyClean(file); } catch (e) {
+    try {
+      clean = verifyClean(file);
+    } catch (e) {
       console.warn(`  ! verify упал для ${path.basename(file)}: ${e.message}; фолбэк gltf-transform`);
     }
   }
@@ -215,7 +233,9 @@ async function main() {
   const argv = process.argv.slice(2);
   const files = argv.length
     ? argv
-    : fs.readdirSync(path.join(ROOT, 'models')).filter((f) => f.endsWith('.glb'))
+    : fs
+        .readdirSync(path.join(ROOT, 'models'))
+        .filter((f) => f.endsWith('.glb'))
         .map((f) => path.join(ROOT, 'models', f));
   let fail = 0;
   for (const file of files) {

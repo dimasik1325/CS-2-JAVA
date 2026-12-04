@@ -21,8 +21,10 @@ export function installHeightFog() {
   const C = THREE.ShaderChunk;
   C.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float vFogWorldY;\n#endif';
   // мировая высота из view-space: world = Rᵀ·(v − t) (у камеры нет масштаба) — работает для любых мешей, спрайтов и инстансов
-  C.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorldY = ( transpose( mat3( viewMatrix ) ) * ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) ).y;\n#endif';
-  C.fog_pars_fragment = '#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\tvarying float vFogWorldY;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n#endif';
+  C.fog_vertex =
+    '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorldY = ( transpose( mat3( viewMatrix ) ) * ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) ).y;\n#endif';
+  C.fog_pars_fragment =
+    '#ifdef USE_FOG\n\tuniform vec3 fogColor;\n\tvarying float vFogDepth;\n\tvarying float vFogWorldY;\n\t#ifdef FOG_EXP2\n\t\tuniform float fogDensity;\n\t#else\n\t\tuniform float fogNear;\n\t\tuniform float fogFar;\n\t#endif\n#endif';
   C.fog_fragment = [
     '#ifdef USE_FOG',
     '\t#ifdef FOG_EXP2',
@@ -55,10 +57,10 @@ const GradeShader = {
     uHighTint: { value: new THREE.Vector3(1.035, 1.0, 0.965) }, // тёплые света
     uHurt: { value: 0 },
   },
-  vertexShader: /* glsl */`
+  vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
-  fragmentShader: /* glsl */`
+  fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
     uniform vec2 uRes;
     uniform float uTime, uSharp, uCA, uVignette, uGrain, uSat, uContrast, uHurt;
@@ -97,7 +99,6 @@ const GradeShader = {
     }`,
 };
 
-
 // ---------------- motion blur (поворот камеры) ----------------
 // Скорость пикселя восстанавливается из разницы ориентаций камеры между кадрами (без буфера глубины — дёшево):
 // луч пикселя текущего кадра поворачивается в систему прошлого кадра и проецируется обратно → вектор смазывания.
@@ -110,10 +111,10 @@ const MotionBlurShader = {
     uTan: { value: new THREE.Vector2(1, 1) },
     uScale: { value: 0 },
   },
-  vertexShader: /* glsl */`
+  vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
-  fragmentShader: /* glsl */`
+  fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
     uniform mat3 uRel;
     uniform vec2 uTan;
@@ -144,7 +145,9 @@ const MotionBlurShader = {
 // пятна уличных фонарей и диск луны. Даёт правдоподобные отражения на мокром асфальте, машинах и стёклах.
 export function buildCityEnvironment(renderer) {
   const scene = new THREE.Scene();
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const cv = document.createElement('canvas');
+  cv.width = 512;
+  cv.height = 256;
   const g = cv.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 256);
   // почти нейтральные тона: окружение даёт отражения, а не перекрашивает город
@@ -155,27 +158,40 @@ export function buildCityEnvironment(renderer) {
   gr.addColorStop(0.54, '#7a7470');
   gr.addColorStop(0.62, '#4a4846');
   gr.addColorStop(1.0, '#2a2928');
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 512, 256);
   // огни города (окна, фонари, вывески) полосой по горизонту
   for (let i = 0; i < 260; i++) {
-    const x = Math.random() * 512, y = 112 + Math.random() * 20;
+    const x = Math.random() * 512,
+      y = 112 + Math.random() * 20;
     const warm = Math.random() < 0.75;
-    g.fillStyle = warm ? `rgba(255,${170 + Math.random() * 60 | 0},${90 + Math.random() * 60 | 0},${0.35 + Math.random() * 0.5})` : `rgba(140,190,255,${0.3 + Math.random() * 0.4})`;
+    g.fillStyle = warm
+      ? `rgba(255,${(170 + Math.random() * 60) | 0},${(90 + Math.random() * 60) | 0},${0.35 + Math.random() * 0.5})`
+      : `rgba(140,190,255,${0.3 + Math.random() * 0.4})`;
     g.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 4);
   }
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide }));
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(50, 48, 24),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide }),
+  );
   scene.add(dome);
   // луна (яркое HDR-пятно → блик на глянце)
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 1.5) }));
+  const moon = new THREE.Mesh(
+    new THREE.SphereGeometry(2.4, 16, 12),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 1.5) }),
+  );
   moon.position.set(-22, 26, -30);
   scene.add(moon);
   // несколько «фонарей» над улицей — светлые пятна в верхней полусфере
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.3;
-    const l = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.35), side: THREE.DoubleSide }));
+    const l = new THREE.Mesh(
+      new THREE.PlaneGeometry(5, 1.6),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 1.6, 1.35), side: THREE.DoubleSide }),
+    );
     l.position.set(Math.cos(a) * 30, 14 + (i % 3) * 4, Math.sin(a) * 30);
     l.lookAt(0, 0, 0);
     scene.add(l);
@@ -184,7 +200,10 @@ export function buildCityEnvironment(renderer) {
   const rt = pm.fromScene(scene, 0.02);
   pm.dispose();
   tex.dispose();
-  scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+  scene.traverse((o) => {
+    o.geometry?.dispose();
+    o.material?.dispose();
+  });
   return rt.texture;
 }
 
@@ -194,7 +213,10 @@ export class PostFX {
     this.renderer = renderer;
     this.opts = opts;
     const gl = renderer.getContext();
-    const hdr = !!(gl.getExtension && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')));
+    const hdr = !!(
+      gl.getExtension &&
+      (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
+    );
     const size = renderer.getSize(new THREE.Vector2());
     const pr = renderer.getPixelRatio();
     const rt = new THREE.WebGLRenderTarget(Math.max(1, size.x * pr), Math.max(1, size.y * pr), {
@@ -202,7 +224,7 @@ export class PostFX {
       samples: opts.msaa ? 4 : 0,
     });
     this.hdr = hdr;
-    const composer = this.composer = new EffectComposer(renderer, rt);
+    const composer = (this.composer = new EffectComposer(renderer, rt));
     composer.setPixelRatio(pr);
     composer.setSize(size.x, size.y);
 
@@ -253,11 +275,21 @@ export class PostFX {
       const ao = new GTAOPass(this._aoArgs[0], this._aoArgs[1], size.x * pr, size.y * pr);
       ao.output = GTAOPass.OUTPUT.Default;
       ao.blendIntensity = 0.85;
-      ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 12, distanceFallOff: 1.0, screenSpaceRadius: false });
+      ao.updateGtaoMaterial({
+        radius: 0.6,
+        distanceExponent: 1.4,
+        thickness: 1.2,
+        scale: 1.0,
+        samples: 12,
+        distanceFallOff: 1.0,
+        screenSpaceRadius: false,
+      });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
       this.composer.insertPass(ao, 1);
       this.aoPass = ao;
-    } catch (e) { console.warn('[postfx] GTAO:', e); }
+    } catch (e) {
+      console.warn('[postfx] GTAO:', e);
+    }
   }
 
   _syncRes() {
@@ -267,8 +299,14 @@ export class PostFX {
     // чем ниже внутреннее разрешение (динамическое/масштаб), тем сильнее резкость
     this.grade.uniforms.uSharp.value = THREE.MathUtils.clamp(0.25 + (1 - Math.min(1, pr)) * 0.9, 0.25, 0.75);
   }
-  setSize(w, h) { this.composer.setSize(w, h); this._syncRes(); }
-  setPixelRatio(pr) { this.composer.setPixelRatio(pr); this._syncRes(); }
+  setSize(w, h) {
+    this.composer.setSize(w, h);
+    this._syncRes();
+  }
+  setPixelRatio(pr) {
+    this.composer.setPixelRatio(pr);
+    this._syncRes();
+  }
 
   _updateBlur(dt, amount) {
     const bp = this.blurPass;
@@ -282,7 +320,7 @@ export class PostFX {
       u.uRel.value.copy(this._prevRot).multiply(cur.clone().transpose());
       const tanY = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
       u.uTan.value.set(tanY * cam.aspect, tanY);
-      u.uScale.value = amount * THREE.MathUtils.clamp((1 / 60) / dt, 0.4, 2.5);
+      u.uScale.value = amount * THREE.MathUtils.clamp(1 / 60 / dt, 0.4, 2.5);
     } else u.uScale.value = 0;
     this._prevRot = cur;
   }

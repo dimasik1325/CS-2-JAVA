@@ -27,31 +27,40 @@ function parseGlbJson(buf) {
 }
 
 const result = {};
-for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith('.glb')).sort()) {
+for (const f of fs
+  .readdirSync(DIR)
+  .filter((f) => f.endsWith('.glb'))
+  .sort()) {
   const file = path.join(DIR, f);
   const buf = fs.readFileSync(file);
   let entry;
   try {
     const json = parseGlbJson(buf);
-    if (!json) { entry = { error: 'нет JSON-чанка' }; }
-    else {
+    if (!json) {
+      entry = { error: 'нет JSON-чанка' };
+    } else {
       const mats = (json.materials || []).map((m) => {
         const exts = Object.keys(m.extensions || {});
         return {
           name: m.name || null,
           hasSpecGloss: !!(m.extensions && m.extensions[SPEC]),
           extensions: exts,
-          specGloss: m.extensions && m.extensions[SPEC] ? {
-            diffuseFactor: m.extensions[SPEC].diffuseFactor,
-            glossinessFactor: m.extensions[SPEC].glossinessFactor,
-            hasDiffuseTexture: !!m.extensions[SPEC].diffuseTexture,
-            hasSpecularTexture: !!m.extensions[SPEC].specularTexture,
-          } : null,
-          pbr: m.pbrMetallicRoughness ? {
-            baseColorTexture: !!m.pbrMetallicRoughness.baseColorTexture,
-            metallicFactor: m.pbrMetallicRoughness.metallicFactor,
-            roughnessFactor: m.pbrMetallicRoughness.roughnessFactor,
-          } : null,
+          specGloss:
+            m.extensions && m.extensions[SPEC]
+              ? {
+                  diffuseFactor: m.extensions[SPEC].diffuseFactor,
+                  glossinessFactor: m.extensions[SPEC].glossinessFactor,
+                  hasDiffuseTexture: !!m.extensions[SPEC].diffuseTexture,
+                  hasSpecularTexture: !!m.extensions[SPEC].specularTexture,
+                }
+              : null,
+          pbr: m.pbrMetallicRoughness
+            ? {
+                baseColorTexture: !!m.pbrMetallicRoughness.baseColorTexture,
+                metallicFactor: m.pbrMetallicRoughness.metallicFactor,
+                roughnessFactor: m.pbrMetallicRoughness.roughnessFactor,
+              }
+            : null,
         };
       });
       entry = {
@@ -73,9 +82,13 @@ fs.writeFileSync(path.join(DIR, '_diag.json'), JSON.stringify(result, null, 2));
 // Краткая сводка в stdout
 let bad = 0;
 for (const [f, e] of Object.entries(result)) {
-  if (e.error) { console.log(`✗ ${f}: ${e.error}`); bad++; continue; }
+  if (e.error) {
+    console.log(`✗ ${f}: ${e.error}`);
+    bad++;
+    continue;
+  }
   const sg = e.materials.filter((m) => m.hasSpecGloss).length;
-  const flag = (sg || e.hasSpecGlossInUsed) ? '⚠ spec/gloss' : '✓';
+  const flag = sg || e.hasSpecGlossInUsed ? '⚠ spec/gloss' : '✓';
   if (sg || e.hasSpecGlossInUsed) bad++;
   console.log(`${flag} ${f} — материалов ${e.materialCount}, spec/gloss ${sg}, sizeKB ${e.sizeKB}`);
 }

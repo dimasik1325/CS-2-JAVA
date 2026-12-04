@@ -1,0 +1,7 @@
+src/lib/
+models/
+ci-shots/
+node_modules/
+dist/
+android/app/build/
+*.min.js

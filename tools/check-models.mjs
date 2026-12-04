@@ -21,7 +21,8 @@ function parseGlbJson(buf) {
     const len = dv.getUint32(off, true);
     const type = dv.getUint32(off + 4, true);
     const data = buf.subarray(off + 8, off + 8 + len);
-    if (type === 0x4e4f534a) { // JSON chunk
+    if (type === 0x4e4f534a) {
+      // JSON chunk
       json = JSON.parse(new TextDecoder().decode(data));
     }
     off += 8 + len;
@@ -32,7 +33,10 @@ function parseGlbJson(buf) {
 
 const bad = [];
 let n = 0;
-for (const f of fs.readdirSync(DIR).filter((f) => f.endsWith('.glb')).sort()) {
+for (const f of fs
+  .readdirSync(DIR)
+  .filter((f) => f.endsWith('.glb'))
+  .sort()) {
   const file = path.join(DIR, f);
   const buf = fs.readFileSync(file);
   let cnt = 0;

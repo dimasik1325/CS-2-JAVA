@@ -38,7 +38,9 @@ class TrackPlayer {
     el.preload = 'auto';
     el.addEventListener('ended', () => this._advance());
     el.addEventListener('error', () => this._onError());
-    el.addEventListener('playing', () => { this._errCount = 0; }); // треки грузятся — сбрасываем счётчик
+    el.addEventListener('playing', () => {
+      this._errCount = 0;
+    }); // треки грузятся — сбрасываем счётчик
     this.el = el;
     this.el.volume = this._vol();
     return el;
@@ -81,7 +83,9 @@ class TrackPlayer {
     el.src = url;
     if (this.e._appPaused) {
       this._resumeOnFg = true;
-      try { el.pause(); } catch (e) {}
+      try {
+        el.pause();
+      } catch (e) {}
       return;
     }
     const p = el.play();
@@ -119,10 +123,15 @@ class TrackPlayer {
       return;
     }
     if (!this.el.paused || this.list.length) this._resumeOnFg = true;
-    try { this.el.pause(); } catch (e) {}
+    try {
+      this.el.pause();
+    } catch (e) {}
   }
   resumeFromBackground() {
-    if (!this.el || !this.list.length) { this._resumeOnFg = false; return; }
+    if (!this.el || !this.list.length) {
+      this._resumeOnFg = false;
+      return;
+    }
     if (this._resumeOnFg || this.el.paused) {
       this._resumeOnFg = false;
       this.el.volume = this._vol();
@@ -138,7 +147,9 @@ class TrackPlayer {
       return;
     }
     const fid = ++this._fadeId;
-    const from = el.volume, t0 = performance.now(), dur = 450;
+    const from = el.volume,
+      t0 = performance.now(),
+      dur = 450;
     const step = () => {
       if (fid !== this._fadeId) return;
       const k = Math.min(1, (performance.now() - t0) / dur);
@@ -151,11 +162,19 @@ class TrackPlayer {
   fadeIn() {
     const el = this.el;
     if (!el) return;
-    const to = this._vol(), from = el.volume;
-    if (this.e._appPaused) { el.volume = to; return; }
-    if (from >= to - 0.001) { el.volume = to; return; }
+    const to = this._vol(),
+      from = el.volume;
+    if (this.e._appPaused) {
+      el.volume = to;
+      return;
+    }
+    if (from >= to - 0.001) {
+      el.volume = to;
+      return;
+    }
     const fid = ++this._fadeId;
-    const t0 = performance.now(), dur = 600;
+    const t0 = performance.now(),
+      dur = 600;
     const step = () => {
       if (fid !== this._fadeId || this.e._appPaused) return;
       const k = Math.min(1, (performance.now() - t0) / dur);
@@ -168,7 +187,9 @@ class TrackPlayer {
     this._fadeId++;
     this._resumeOnFg = false;
     if (!this.el) return;
-    try { this.el.pause(); } catch (e) {}
+    try {
+      this.el.pause();
+    } catch (e) {}
     this.list = [];
     this.idx = 0;
   }
@@ -185,22 +206,31 @@ class AudioEngine {
   }
 
   init() {
-    if (this.ctx) { if (!this._appPaused && this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    if (this.ctx) {
+      if (!this._appPaused && this.ctx.state === 'suspended') this.ctx.resume();
+      return;
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
     const c = this.ctx;
     this.master = c.createGain();
     this.comp = c.createDynamicsCompressor();
-    this.comp.threshold.value = -14; this.comp.ratio.value = 4;
-    this.master.connect(this.comp); this.comp.connect(c.destination);
-    this.sfx = c.createGain(); this.sfx.connect(this.master);
-    this.mus = c.createGain(); this.mus.connect(this.master);
+    this.comp.threshold.value = -14;
+    this.comp.ratio.value = 4;
+    this.master.connect(this.comp);
+    this.comp.connect(c.destination);
+    this.sfx = c.createGain();
+    this.sfx.connect(this.master);
+    this.mus = c.createGain();
+    this.mus.connect(this.master);
     // реверб для атмосферы
     this.reverb = c.createConvolver();
     this.reverb.buffer = this._impulse(2.2, 2.5);
-    this.revGain = c.createGain(); this.revGain.gain.value = 0.25;
-    this.reverb.connect(this.revGain); this.revGain.connect(this.master);
+    this.revGain = c.createGain();
+    this.revGain.gain.value = 0.25;
+    this.reverb.connect(this.revGain);
+    this.revGain.connect(this.master);
     // шумовой буфер
     const len = c.sampleRate * 2;
     this.noise = c.createBuffer(1, len, c.sampleRate);
@@ -219,11 +249,15 @@ class AudioEngine {
       this.stopAllLoops();
       if (this.music?.real) this.music.real.pauseForBackground();
       if (this.ctx && this.ctx.state === 'running') {
-        try { this.ctx.suspend(); } catch (e) {}
+        try {
+          this.ctx.suspend();
+        } catch (e) {}
       }
     } else {
       if (this.ctx && this.ctx.state === 'suspended') {
-        try { this.ctx.resume(); } catch (e) {}
+        try {
+          this.ctx.resume();
+        } catch (e) {}
       }
       if (this.music?.track && this.ctx) {
         this.music.nextTime = this.ctx.currentTime + 0.05;
@@ -243,7 +277,8 @@ class AudioEngine {
   }
 
   _impulse(dur, decay) {
-    const c = this.ctx, len = Math.floor(c.sampleRate * dur);
+    const c = this.ctx,
+      len = Math.floor(c.sampleRate * dur);
     const buf = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = buf.getChannelData(ch);
@@ -255,7 +290,8 @@ class AudioEngine {
   // громкость/панорама источника относительно слушателя
   spatial(pos) {
     if (!pos) return { vol: 1, pan: 0 };
-    const dx = pos.x - this.listener.x, dz = pos.z - this.listener.z;
+    const dx = pos.x - this.listener.x,
+      dz = pos.z - this.listener.z;
     const dist = Math.hypot(dx, dz);
     const vol = Math.max(0, 1 / (1 + dist * 0.09)) * (dist > 70 ? 0 : 1);
     // угол относительно направления взгляда
@@ -273,38 +309,56 @@ class AudioEngine {
     g.gain.value = gain * s.vol;
     let node = g;
     if (c.createStereoPanner) {
-      const p = c.createStereoPanner(); p.pan.value = s.pan; g.connect(p); node = p;
+      const p = c.createStereoPanner();
+      p.pan.value = s.pan;
+      g.connect(p);
+      node = p;
     }
     node.connect(this.sfx);
-    if (rev > 0) { const r = c.createGain(); r.gain.value = rev; node.connect(r); r.connect(this.reverb); }
+    if (rev > 0) {
+      const r = c.createGain();
+      r.gain.value = rev;
+      node.connect(r);
+      r.connect(this.reverb);
+    }
     return { g, vol: s.vol };
   }
 
   _noise(dest, t, dur, type, freq, q = 1, vol = 1, freqEnd = null) {
     const c = this.ctx;
-    const src = c.createBufferSource(); src.buffer = this.noise;
+    const src = c.createBufferSource();
+    src.buffer = this.noise;
     src.playbackRate.value = 0.8 + Math.random() * 0.4;
-    const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
+    const f = c.createBiquadFilter();
+    f.type = type;
+    f.frequency.setValueAtTime(freq, t);
+    f.Q.value = q;
     if (freqEnd) f.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
     const g = c.createGain();
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(f); f.connect(g); g.connect(dest);
-    src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
+    src.connect(f);
+    f.connect(g);
+    g.connect(dest);
+    src.start(t, Math.random() * 1.5);
+    src.stop(t + dur + 0.05);
     return src;
   }
 
   _tone(dest, t, dur, type, f0, f1, vol = 1, attack = 0.002) {
     const c = this.ctx;
-    const o = c.createOscillator(); o.type = type;
+    const o = c.createOscillator();
+    o.type = type;
     o.frequency.setValueAtTime(f0, t);
     if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(dest);
-    o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g);
+    g.connect(dest);
+    o.start(t);
+    o.stop(t + dur + 0.05);
     return o;
   }
 
@@ -460,12 +514,26 @@ class AudioEngine {
   startLoop(name, kind) {
     if (!this.ready || this.loops[name]) return;
     const c = this.ctx;
-    const src = c.createBufferSource(); src.buffer = this.noise; src.loop = true;
+    const src = c.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
     const f = c.createBiquadFilter();
-    const g = c.createGain(); g.gain.value = 0;
-    if (kind === 'flame') { f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.6; g.gain.linearRampToValueAtTime(0.8, c.currentTime + 0.1); }
-    else if (kind === 'spin') { f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 6; g.gain.linearRampToValueAtTime(0.25, c.currentTime + 0.2); }
-    src.connect(f); f.connect(g); g.connect(this.sfx);
+    const g = c.createGain();
+    g.gain.value = 0;
+    if (kind === 'flame') {
+      f.type = 'bandpass';
+      f.frequency.value = 500;
+      f.Q.value = 0.6;
+      g.gain.linearRampToValueAtTime(0.8, c.currentTime + 0.1);
+    } else if (kind === 'spin') {
+      f.type = 'bandpass';
+      f.frequency.value = 1200;
+      f.Q.value = 6;
+      g.gain.linearRampToValueAtTime(0.25, c.currentTime + 0.2);
+    }
+    src.connect(f);
+    f.connect(g);
+    g.connect(this.sfx);
     src.start();
     this.loops[name] = { src, g, f };
   }
@@ -479,33 +547,56 @@ class AudioEngine {
     l.src.stop(t + 0.2);
     delete this.loops[name];
   }
-  stopAllLoops() { for (const k of Object.keys(this.loops)) this.stopLoop(k); }
+  stopAllLoops() {
+    for (const k of Object.keys(this.loops)) this.stopLoop(k);
+  }
 
   // ---------- зомби ----------
   groan(pos, pitch = 1, len = 1) {
     if (!this.ready) return;
-    const c = this.ctx, t = c.currentTime;
+    const c = this.ctx,
+      t = c.currentTime;
     const { g, vol } = this._out(pos, 0.55, 0.4);
     if (vol < 0.02) return;
     const dur = (0.6 + Math.random() * 0.8) * len;
     const base = (70 + Math.random() * 40) * pitch;
-    const o = c.createOscillator(); o.type = 'sawtooth';
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
     o.frequency.setValueAtTime(base, t);
     o.frequency.linearRampToValueAtTime(base * (0.7 + Math.random() * 0.5), t + dur);
-    const lfo = c.createOscillator(); lfo.frequency.value = 5 + Math.random() * 6;
-    const lg = c.createGain(); lg.gain.value = base * 0.08; lfo.connect(lg); lg.connect(o.frequency);
-    const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 500 + Math.random() * 300; f1.Q.value = 4;
-    const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1100 + Math.random() * 500; f2.Q.value = 6;
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 5 + Math.random() * 6;
+    const lg = c.createGain();
+    lg.gain.value = base * 0.08;
+    lfo.connect(lg);
+    lg.connect(o.frequency);
+    const f1 = c.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.value = 500 + Math.random() * 300;
+    f1.Q.value = 4;
+    const f2 = c.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.frequency.value = 1100 + Math.random() * 500;
+    f2.Q.value = 6;
     const eg = c.createGain();
     eg.gain.setValueAtTime(0.0001, t);
     eg.gain.exponentialRampToValueAtTime(0.9, t + 0.12);
     eg.gain.setValueAtTime(0.9, t + dur * 0.6);
     eg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f1); o.connect(f2); f1.connect(eg); f2.connect(eg); eg.connect(g);
+    o.connect(f1);
+    o.connect(f2);
+    f1.connect(eg);
+    f2.connect(eg);
+    eg.connect(g);
     this._noise(g, t, dur, 'bandpass', 800, 1, 0.15);
-    o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    o.start(t);
+    lfo.start(t);
+    o.stop(t + dur + 0.05);
+    lfo.stop(t + dur + 0.05);
   }
-  zombieHurt(pos, pitch = 1) { this.groan(pos, pitch * 1.4, 0.4); }
+  zombieHurt(pos, pitch = 1) {
+    this.groan(pos, pitch * 1.4, 0.4);
+  }
   zombieDie(pos, pitch = 1) {
     if (!this.ready) return;
     this.groan(pos, pitch * 0.8, 1.4);
@@ -513,19 +604,40 @@ class AudioEngine {
   }
   scream(pos) {
     if (!this.ready) return;
-    const c = this.ctx, t = c.currentTime;
+    const c = this.ctx,
+      t = c.currentTime;
     const { g } = this._out(pos, 0.8, 0.6);
-    const o = c.createOscillator(); o.type = 'sawtooth';
-    o.frequency.setValueAtTime(500, t); o.frequency.linearRampToValueAtTime(900, t + 0.4); o.frequency.linearRampToValueAtTime(400, t + 1.4);
-    const lfo = c.createOscillator(); lfo.frequency.value = 18; const lg = c.createGain(); lg.gain.value = 60; lfo.connect(lg); lg.connect(o.frequency);
-    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 2;
-    const eg = c.createGain(); eg.gain.setValueAtTime(0.0001, t); eg.gain.exponentialRampToValueAtTime(0.7, t + 0.05); eg.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
-    o.connect(f); f.connect(eg); eg.connect(g);
-    o.start(t); lfo.start(t); o.stop(t + 1.6); lfo.stop(t + 1.6);
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(500, t);
+    o.frequency.linearRampToValueAtTime(900, t + 0.4);
+    o.frequency.linearRampToValueAtTime(400, t + 1.4);
+    const lfo = c.createOscillator();
+    lfo.frequency.value = 18;
+    const lg = c.createGain();
+    lg.gain.value = 60;
+    lfo.connect(lg);
+    lg.connect(o.frequency);
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 1500;
+    f.Q.value = 2;
+    const eg = c.createGain();
+    eg.gain.setValueAtTime(0.0001, t);
+    eg.gain.exponentialRampToValueAtTime(0.7, t + 0.05);
+    eg.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    o.connect(f);
+    f.connect(eg);
+    eg.connect(g);
+    o.start(t);
+    lfo.start(t);
+    o.stop(t + 1.6);
+    lfo.stop(t + 1.6);
   }
   roar(pos) {
     if (!this.ready) return;
-    const c = this.ctx, t = c.currentTime;
+    const c = this.ctx,
+      t = c.currentTime;
     const { g } = this._out(pos, 1.2, 0.7);
     this._tone(g, t, 2.0, 'sawtooth', 70, 40, 0.8, 0.2);
     this._tone(g, t, 2.0, 'sawtooth', 73, 38, 0.6, 0.2);
@@ -622,28 +734,53 @@ const N = (n) => 440 * Math.pow(2, (n - 69) / 12); // midi -> Hz
 
 const TRACKS = {
   menu: {
-    bpm: 66, steps: 64,
-    chords: [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 56]],
+    bpm: 66,
+    steps: 64,
+    chords: [
+      [45, 52, 57, 60],
+      [41, 48, 53, 57],
+      [43, 50, 55, 59],
+      [40, 47, 52, 56],
+    ],
     arp: [69, 72, 76, 72, 71, 72, 69, 64],
     drums: false,
   },
   game: {
-    bpm: 112, steps: 32,
-    chords: [[45, 52, 57], [45, 52, 57], [41, 48, 53], [43, 50, 55]],
+    bpm: 112,
+    steps: 32,
+    chords: [
+      [45, 52, 57],
+      [45, 52, 57],
+      [41, 48, 53],
+      [43, 50, 55],
+    ],
     bass: [33, 0, 33, 33, 0, 33, 36, 0, 33, 0, 33, 33, 0, 31, 32, 0],
     lead: [69, 0, 0, 72, 0, 0, 71, 0, 69, 0, 0, 0, 64, 0, 65, 0],
     drums: true,
   },
   boss: {
-    bpm: 140, steps: 32,
-    chords: [[40, 47, 52], [41, 48, 53], [40, 47, 52], [46, 53, 58]],
+    bpm: 140,
+    steps: 32,
+    chords: [
+      [40, 47, 52],
+      [41, 48, 53],
+      [40, 47, 52],
+      [46, 53, 58],
+    ],
     bass: [28, 28, 0, 28, 29, 0, 28, 28, 0, 28, 31, 0, 29, 28, 0, 34],
     lead: [64, 0, 65, 0, 64, 0, 70, 0, 69, 0, 65, 0, 64, 0, 0, 0],
-    drums: true, heavy: true,
+    drums: true,
+    heavy: true,
   },
   gameover: {
-    bpm: 50, steps: 32,
-    chords: [[45, 48, 52], [44, 47, 52], [41, 45, 48], [40, 44, 47]],
+    bpm: 50,
+    steps: 32,
+    chords: [
+      [45, 48, 52],
+      [44, 47, 52],
+      [41, 45, 48],
+      [40, 44, 47],
+    ],
     arp: [76, 0, 72, 0, 71, 0, 68, 0],
     drums: false,
   },
@@ -685,7 +822,12 @@ class Music {
       return;
     }
     const tr = TRACKS[name];
-    if (!tr) { this.track = null; this.bus = null; this.mode = null; return; }
+    if (!tr) {
+      this.track = null;
+      this.bus = null;
+      this.mode = null;
+      return;
+    }
     this._switchProcedural(name);
   }
   // новый заход — всегда перезапускаем плейлист с первой песни
@@ -695,7 +837,8 @@ class Music {
   _switchReal(playlist, urls) {
     this._killProceduralBus();
     this.mode = playlist ? 'game' : 'menu';
-    this.track = null; this.bus = null;
+    this.track = null;
+    this.bus = null;
     this.trackName = playlist ? 'game' : 'menu';
     // если MP3 не грузятся — отступить на процедурную музыку, чтобы
     // музыка никогда не «пропадала»
@@ -720,7 +863,9 @@ class Music {
   }
   _switchProcedural(name) {
     const token = ++this._token;
-    this.real.fadeOut(() => { if (token === this._token) this.real.stop(); });
+    this.real.fadeOut(() => {
+      if (token === this._token) this.real.stop();
+    });
     this.mode = name;
     this.trackName = name;
     this._procStart(name);
@@ -728,14 +873,21 @@ class Music {
   _procStart(name) {
     const c = this.e.ctx;
     const tr = TRACKS[name];
-    if (!tr) { this.track = null; this.bus = null; return; }
+    if (!tr) {
+      this.track = null;
+      this.bus = null;
+      return;
+    }
     this.track = tr;
     const t = c.currentTime;
     this.bus = c.createGain();
     this.bus.gain.setValueAtTime(0, t);
     this.bus.gain.linearRampToValueAtTime(1, t + 1.5);
     this.bus.connect(this.e.mus);
-    const r = c.createGain(); r.gain.value = 0.35; this.bus.connect(r); r.connect(this.e.reverb);
+    const r = c.createGain();
+    r.gain.value = 0.35;
+    this.bus.connect(r);
+    r.connect(this.e.reverb);
     this.step = 0;
     this.nextTime = t + 0.1;
   }
@@ -754,7 +906,8 @@ class Music {
     this._token++;
     this._killProceduralBus();
     this.mode = null;
-    this.track = null; this.bus = null;
+    this.track = null;
+    this.bus = null;
     this.trackName = null;
     this.real.fadeOut(() => this.real.stop());
   }
@@ -771,7 +924,9 @@ class Music {
     }
   }
   _schedule(s, t, spb) {
-    const tr = this.track, b = this.bus, e = this.e;
+    const tr = this.track,
+      b = this.bus,
+      e = this.e;
     const bar = Math.floor(s / 16);
     const chord = tr.chords[bar % tr.chords.length];
     const inBar = s % 16;
@@ -803,47 +958,87 @@ class Music {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(0.07, t + dur * 0.3);
     g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.05);
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = 1;
-    g.connect(f); f.connect(this.bus);
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = 900;
+    f.Q.value = 1;
+    g.connect(f);
+    f.connect(this.bus);
     for (const n of chord) {
       for (const det of [-7, 7]) {
-        const o = c.createOscillator(); o.type = 'sawtooth';
-        o.frequency.value = N(n); o.detune.value = det;
-        o.connect(g); o.start(t); o.stop(t + dur * 1.1);
+        const o = c.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = N(n);
+        o.detune.value = det;
+        o.connect(g);
+        o.start(t);
+        o.stop(t + dur * 1.1);
       }
     }
   }
   _bell(freq, t, dur, vol) {
     const c = this.e.ctx;
-    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = freq;
-    const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = freq * 2.01;
+    const o = c.createOscillator();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    const o2 = c.createOscillator();
+    o2.type = 'sine';
+    o2.frequency.value = freq * 2.01;
     const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const g2 = c.createGain(); g2.gain.value = 0.3;
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.bus);
-    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const g2 = c.createGain();
+    g2.gain.value = 0.3;
+    o.connect(g);
+    o2.connect(g2);
+    g2.connect(g);
+    g.connect(this.bus);
+    o.start(t);
+    o2.start(t);
+    o.stop(t + dur + 0.05);
+    o2.stop(t + dur + 0.05);
   }
   _bass(freq, t, dur) {
     const c = this.e.ctx;
-    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq;
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6;
-    f.frequency.setValueAtTime(1200, t); f.frequency.exponentialRampToValueAtTime(150, t + dur);
-    const g = c.createGain(); g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(f); f.connect(g); g.connect(this.bus);
-    o.start(t); o.stop(t + dur + 0.05);
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = freq;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.Q.value = 6;
+    f.frequency.setValueAtTime(1200, t);
+    f.frequency.exponentialRampToValueAtTime(150, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.22, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f);
+    f.connect(g);
+    g.connect(this.bus);
+    o.start(t);
+    o.stop(t + dur + 0.05);
   }
   _kick(t) {
     const c = this.e.ctx;
-    const o = c.createOscillator(); o.type = 'sine';
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
-    const g = c.createGain(); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + 0.35);
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.6, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g);
+    g.connect(this.bus);
+    o.start(t);
+    o.stop(t + 0.35);
   }
   _snare(t) {
     this.e._noise(this.bus, t, 0.18, 'bandpass', 1800, 0.8, 0.35);
     this.e._tone(this.bus, t, 0.1, 'triangle', 220, 160, 0.2);
   }
-  _hat(t, v) { this.e._noise(this.bus, t, 0.04, 'highpass', 7000, 1, v); }
+  _hat(t, v) {
+    this.e._noise(this.bus, t, 0.04, 'highpass', 7000, 1, v);
+  }
 }
 
 export const audio = new AudioEngine();

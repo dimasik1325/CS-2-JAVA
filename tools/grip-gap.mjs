@@ -20,7 +20,15 @@ const handY = process.argv[3] !== undefined ? parseFloat(process.argv[3]) : -0.0
 // конфиг ориентации из sketchfab.json
 const SK = JSON.parse(fs.readFileSync(path.join(ROOT, 'models', 'sketchfab.json'), 'utf8'));
 const entry = (SK.weapons || {})[name] || {};
-const cfg = { axis: entry.axis, up: entry.up, front: entry.front, flip: entry.flip, flipUp: entry.flipUp, roll: entry.roll, scale: entry.scale };
+const cfg = {
+  axis: entry.axis,
+  up: entry.up,
+  front: entry.front,
+  flip: entry.flip,
+  flipUp: entry.flipUp,
+  roll: entry.roll,
+  scale: entry.scale,
+};
 
 // vmLen из weapons.js (распарсенный вручную — минимум зависимостей)
 let vmLen = 0.6;
@@ -36,26 +44,41 @@ try {
     }
     vmLen = map[id] || 0.6;
   }
-} catch (e) { /* default */ }
+} catch (e) {
+  /* default */
+}
 const length = vmLen;
 
 const loader = new GLTFLoader();
 const file = path.join(DIR, name + '.glb');
 const buf = fs.readFileSync(file);
-const gltf = await new Promise((res, rej) => loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '', res, rej));
+const gltf = await new Promise((res, rej) =>
+  loader.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), '', res, rej),
+);
 const model = gltf.scene;
 model.updateMatrixWorld(true);
 const _bv = new THREE.Vector3();
 const pts = [];
 model.traverse((o) => {
   if (!o.isMesh || !o.visible || !o.geometry?.attributes?.position) return;
-  const ix = o.geometry.index, pa = o.geometry.attributes.position;
+  const ix = o.geometry.index,
+    pa = o.geometry.attributes.position;
   const cnt = ix ? ix.count : pa.count;
   const step = Math.max(1, Math.floor(cnt / 4000));
-  for (let j = 0; j < cnt; j += step) pts.push(o.getVertexPosition(ix ? ix.getX(j) : j, _bv).applyMatrix4(o.matrixWorld).clone());
+  for (let j = 0; j < cnt; j += step)
+    pts.push(
+      o
+        .getVertexPosition(ix ? ix.getX(j) : j, _bv)
+        .applyMatrix4(o.matrixWorld)
+        .clone(),
+    );
 });
-const min = new THREE.Vector3(Infinity, Infinity, Infinity), max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-for (const p of pts) { min.min(p); max.max(p); }
+const min = new THREE.Vector3(Infinity, Infinity, Infinity),
+  max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+for (const p of pts) {
+  min.min(p);
+  max.max(p);
+}
 const size = new THREE.Vector3().subVectors(max, min);
 const ax = ['x', 'y', 'z'];
 const L = cfg.axis || ax.reduce((a, b) => (size[b] > size[a] ? b : a));
@@ -66,14 +89,18 @@ const slice = (lo) => {
   for (const p of pts) {
     const t = (p[L] - min[L]) / len;
     if (lo ? t > 0.12 : t < 0.88) continue;
-    for (const o of others) { ext[o][0] = Math.min(ext[o][0], p[o]); ext[o][1] = Math.max(ext[o][1], p[o]); }
+    for (const o of others) {
+      ext[o][0] = Math.min(ext[o][0], p[o]);
+      ext[o][1] = Math.max(ext[o][1], p[o]);
+    }
   }
   return { area: others.reduce((s, o) => s * Math.max(1e-6, ext[o][1] - ext[o][0]), 1), ext };
 };
-const sLo = slice(true), sHi = slice(false);
+const sLo = slice(true),
+  sHi = slice(false);
 let frontIsHigh = cfg.front === 'wide' ? sHi.area > sLo.area : sHi.area < sLo.area;
 if (cfg.flip) frontIsHigh = !frontIsHigh;
-const V = cfg.up && cfg.up !== L ? cfg.up : (size[others[0]] >= size[others[1]] ? others[0] : others[1]);
+const V = cfg.up && cfg.up !== L ? cfg.up : size[others[0]] >= size[others[1]] ? others[0] : others[1];
 const front = frontIsHigh ? sHi : sLo;
 const frontV = (front.ext[V][0] + front.ext[V][1]) / 2;
 let upSign = frontV >= (min[V] + max[V]) / 2 ? 1 : -1;
@@ -82,7 +109,11 @@ const f = unit(L, frontIsHigh ? 1 : -1);
 const u = unit(V, upSign);
 const r = new THREE.Vector3().crossVectors(f, u);
 const Mm = new THREE.Matrix4().makeBasis(r, u, f);
-const Mt = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
+const Mt = new THREE.Matrix4().makeBasis(
+  new THREE.Vector3(1, 0, 0),
+  new THREE.Vector3(0, 1, 0),
+  new THREE.Vector3(0, 0, -1),
+);
 const R = Mt.multiply(Mm.transpose());
 
 const holder = new THREE.Object3D();
@@ -93,7 +124,10 @@ holder.scale.setScalar(k);
 holder.updateMatrixWorld(true);
 
 const box = new THREE.Box3();
-for (const p of pts) { const wp = p.clone().applyQuaternion(holder.quaternion).multiplyScalar(k); box.expandByPoint(wp); }
+for (const p of pts) {
+  const wp = p.clone().applyQuaternion(holder.quaternion).multiplyScalar(k);
+  box.expandByPoint(wp);
+}
 const c = box.getCenter(new THREE.Vector3());
 const off = [0, 0, 0];
 holder.position.set(-c.x + off[0], -box.max.y + 0.06 + off[1], -c.z - length * 0.18 + off[2]);

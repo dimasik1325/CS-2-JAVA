@@ -30,7 +30,12 @@ function isBaseColorTexture(root, tex) {
 }
 
 const files = process.argv.slice(2);
-const list = files.length ? files : fs.readdirSync(path.join(ROOT, 'models')).filter((f) => f.endsWith('.glb')).map((f) => path.join(ROOT, 'models', f));
+const list = files.length
+  ? files
+  : fs
+      .readdirSync(path.join(ROOT, 'models'))
+      .filter((f) => f.endsWith('.glb'))
+      .map((f) => path.join(ROOT, 'models', f));
 
 for (const file of list) {
   const c = conf[path.basename(file).replace(/\.(glb|gltf)$/i, '')] || {};
@@ -45,13 +50,20 @@ for (const file of list) {
     const mime = tex.getMimeType();
     const img = tex.getImage();
     if (!img) continue;
-    const pipe = saturation != null ? sharp(img, { failOn: 'none' }).modulate({ brightness, saturation })
-                                   : sharp(img, { failOn: 'none' }).modulate({ brightness });
+    const pipe =
+      saturation != null
+        ? sharp(img, { failOn: 'none' }).modulate({ brightness, saturation })
+        : sharp(img, { failOn: 'none' }).modulate({ brightness });
     const enc = mime === 'image/jpeg' ? 'jpeg' : mime === 'image/webp' ? 'webp' : 'png';
     tex.setImage(await pipe[enc]().toBuffer(), mime);
     changed++;
   }
-  if (!changed) { console.log(`${path.basename(file)}: нет base-color текстур — пропущено`); continue; }
+  if (!changed) {
+    console.log(`${path.basename(file)}: нет base-color текстур — пропущено`);
+    continue;
+  }
   fs.writeFileSync(file, await io.writeBinary(doc));
-  console.log(`${path.basename(file)}: brightness ${brightness}, saturation ${saturation ?? '—'}, base-color текстур ${changed}`);
+  console.log(
+    `${path.basename(file)}: brightness ${brightness}, saturation ${saturation ?? '—'}, base-color текстур ${changed}`,
+  );
 }

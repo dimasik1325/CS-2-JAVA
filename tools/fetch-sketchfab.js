@@ -22,25 +22,42 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function api(url, auth = false) {
   for (let i = 0; i < 4; i++) {
     const r = await fetch(url, { headers: auth ? { Authorization: `Token ${TOKEN}` } : {} });
-    if (r.status === 429) { await sleep(5000 * (i + 1)); continue; }
+    if (r.status === 429) {
+      await sleep(5000 * (i + 1));
+      continue;
+    }
     if (!r.ok) throw new Error(`${r.status} ${r.statusText} — ${url}\n${(await r.text()).slice(0, 300)}`);
     return r.json();
   }
   throw new Error('Слишком много запросов к Sketchfab: ' + url);
 }
 
-const BAD_COMMON = /\b(pack|set|collection|bundle|kit|diorama|voxel|minecraft|roblox|lego|cube|blocky|pixel|chibi|cartoon|toon|stylized|keychain|charm|earring|pendant|printable|stl)\b/i;
-const BAD_WEAPON = /\b(hands?|arms?|fps[-_ ]?rig|viewmodel|bayonet|scabbard|sheath|holster|ammo[-_ ]?only|bullet[-_ ]?only|casing|attachment[-_ ]?only|scope[-_ ]?only|toy|nerf|water[-_ ]?gun)\b/i;
+const BAD_COMMON =
+  /\b(pack|set|collection|bundle|kit|diorama|voxel|minecraft|roblox|lego|cube|blocky|pixel|chibi|cartoon|toon|stylized|keychain|charm|earring|pendant|printable|stl)\b/i;
+const BAD_WEAPON =
+  /\b(hands?|arms?|fps[-_ ]?rig|viewmodel|bayonet|scabbard|sheath|holster|ammo[-_ ]?only|bullet[-_ ]?only|casing|attachment[-_ ]?only|scope[-_ ]?only|toy|nerf|water[-_ ]?gun)\b/i;
 const BAD_PROP = /\b(miniature|toy|dollhouse|isometric[-_ ]?room)\b/i;
-const WEAPON_ARM_BONES = /\b(upperarm|forearm|clavicle|bicep|shoulder[._ -]?[lr]|hand[._ -]?[lr]|wrist[._ -]?[lr])\b/i;
+const WEAPON_ARM_BONES =
+  /\b(upperarm|forearm|clavicle|bicep|shoulder[._ -]?[lr]|hand[._ -]?[lr]|wrist[._ -]?[lr])\b/i;
 
 // анимированное оружие (перезарядка): подвижные детали — магазин, затвор, барабан, патроны и т.п.
-const MAG_RE = /(^|[^a-z])(mag(?!num)|magazine|clip|drum|cylinder|shell|round|bullet|belt|rocket|grenade|ammo|cartridge|cassette|stripper)/i;
-const PART_RE = /(^|[^a-z])(mag(?!num)|magazine|clip|drum|cylinder|shell|round|bullet|belt|rocket|grenade|ammo|cartridge|bolt|slide|charg|cocking|handle|lever|pump|forend|fore_end|hammer|chamber|breech|cover|lid|latch|release|catch|trigger|safety|selector|cassette|stripper)/i;
+const MAG_RE =
+  /(^|[^a-z])(mag(?!num)|magazine|clip|drum|cylinder|shell|round|bullet|belt|rocket|grenade|ammo|cartridge|cassette|stripper)/i;
+const PART_RE =
+  /(^|[^a-z])(mag(?!num)|magazine|clip|drum|cylinder|shell|round|bullet|belt|rocket|grenade|ammo|cartridge|bolt|slide|charg|cocking|handle|lever|pump|forend|fore_end|hammer|chamber|breech|cover|lid|latch|release|catch|trigger|safety|selector|cassette|stripper)/i;
 const isAnimEntry = (kind, entry) => kind === 'weapons' && entry.anim === true;
-function animSig(entry) { return JSON.stringify({ q: entry.animQuery || null, m: entry.match || null, r: entry.reject || null, x: (entry.exclude || []).length, v: 2 }); }
+function animSig(entry) {
+  return JSON.stringify({
+    q: entry.animQuery || null,
+    m: entry.match || null,
+    r: entry.reject || null,
+    x: (entry.exclude || []).length,
+    v: 2,
+  });
+}
 
-const BAD_WEAPON_STYLE = /\b(low[-_ ]?poly|lowpoly|stylized|stylised|fortnite|blaster|sci[-_ ]?fi|fantasy|cyberpunk|futuristic|skin|sticker|airsoft|prop[-_ ]?gun|wip|concept|sketch)\b/i;
+const BAD_WEAPON_STYLE =
+  /\b(low[-_ ]?poly|lowpoly|stylized|stylised|fortnite|blaster|sci[-_ ]?fi|fantasy|cyberpunk|futuristic|skin|sticker|airsoft|prop[-_ ]?gun|wip|concept|sketch)\b/i;
 
 function isNameAllowed(title, kind, name, entry = {}) {
   if (!title) return false;
@@ -52,10 +69,18 @@ function isNameAllowed(title, kind, name, entry = {}) {
     if (entry._animMode && /\b(toy|nerf|water[-_ ]?gun|bayonet|holster)\b/i.test(title)) return false;
     if (BAD_WEAPON_STYLE.test(title)) return false;
     // Не брать отдельные магазины, если ищем само оружие
-    if (/\bmagazine\b/i.test(title) && !/\b(with|and|\+|rifle|pistol|smg|shotgun|gun|ak|m4|scar|glock|mp5)\b/i.test(title)) return false;
+    if (
+      /\bmagazine\b/i.test(title) &&
+      !/\b(with|and|\+|rifle|pistol|smg|shotgun|gun|ak|m4|scar|glock|mp5)\b/i.test(title)
+    )
+      return false;
   } else if (kind === 'props') {
     if (BAD_PROP.test(title)) return false;
-    if (!/^prop_(ruin|building|house|warehouse|gas)/.test(name) && /\b(full[-_ ]?scene|entire[-_ ]?city|city[-_ ]?map)\b/i.test(title)) return false;
+    if (
+      !/^prop_(ruin|building|house|warehouse|gas)/.test(name) &&
+      /\b(full[-_ ]?scene|entire[-_ ]?city|city[-_ ]?map)\b/i.test(title)
+    )
+      return false;
   }
   return true;
 }
@@ -64,12 +89,13 @@ function isNameAllowed(title, kind, name, entry = {}) {
 function inspectRawGlb(rawPath, kind, entry) {
   try {
     const buf = fs.readFileSync(rawPath);
-    if (buf.length < 28 || buf.readUInt32LE(0) !== 0x46546c67) return { ok: false, reason: 'некорректный заголовок GLB' };
+    if (buf.length < 28 || buf.readUInt32LE(0) !== 0x46546c67)
+      return { ok: false, reason: 'некорректный заголовок GLB' };
     const jsonLen = buf.readUInt32LE(12);
     const g = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
     let verts = 0;
-    for (const m of (g.meshes || [])) {
-      for (const p of (m.primitives || [])) {
+    for (const m of g.meshes || []) {
+      for (const p of m.primitives || []) {
         const acc = g.accessors?.[p.attributes?.POSITION];
         if (acc) verts += acc.count || 0;
       }
@@ -77,19 +103,24 @@ function inspectRawGlb(rawPath, kind, entry) {
     const imgs = (g.images || []).length;
     const tex = (g.textures || []).length;
     const skins = (g.skins || []).length;
-    const minVerts = entry.minVerts ?? (kind === 'weapons' ? 3500 : kind === 'props' ? 180 : kind === 'maps' ? 1000 : 400);
+    const minVerts =
+      entry.minVerts ?? (kind === 'weapons' ? 3500 : kind === 'props' ? 180 : kind === 'maps' ? 1000 : 400);
     if (verts < minVerts) return { ok: false, reason: `слишком мало вершин (${verts} < ${minVerts})` };
     if (imgs < 1 || tex < 1) return { ok: false, reason: `нет текстур (tex=${tex}, img=${imgs})` };
     let anim = null;
     if (entry._animMode) {
       const nodes = g.nodes || [];
-      const parts = new Set(), mags = new Set();
+      const parts = new Set(),
+        mags = new Set();
       const clips = [];
-      for (const an of (g.animations || [])) {
+      for (const an of g.animations || []) {
         let dur = 0;
-        for (const smp of (an.samplers || [])) { const acc = g.accessors?.[smp.input]; if (acc?.max?.[0] > dur) dur = acc.max[0]; }
+        for (const smp of an.samplers || []) {
+          const acc = g.accessors?.[smp.input];
+          if (acc?.max?.[0] > dur) dur = acc.max[0];
+        }
         clips.push({ name: an.name || '', dur: +dur.toFixed(2) });
-        for (const ch of (an.channels || [])) {
+        for (const ch of an.channels || []) {
           const nn = nodes[ch.target?.node]?.name || '';
           if (ch.target?.path === 'weights' || !nn) continue;
           if (PART_RE.test(nn)) parts.add(nn);
@@ -97,19 +128,37 @@ function inspectRawGlb(rawPath, kind, entry) {
         }
       }
       if (!clips.length) return { ok: false, reason: 'нет анимаций' };
-      if (!mags.size && !(entry.animAnyPart && parts.size)) return { ok: false, reason: `нет анимированного магазина/патрона (детали: ${[...parts].slice(0, 6).join(', ') || '—'})` };
+      if (!mags.size && !(entry.animAnyPart && parts.size))
+        return {
+          ok: false,
+          reason: `нет анимированного магазина/патрона (детали: ${[...parts].slice(0, 6).join(', ') || '—'})`,
+        };
       if (clips.every((c) => c.dur < 0.6)) return { ok: false, reason: 'анимация слишком короткая' };
-      anim = { clips: clips.slice(0, 12), parts: [...parts].slice(0, 24), mags: [...mags].slice(0, 8), armRig: WEAPON_ARM_BONES.test(nodes.map((n) => n.name || '').join(' ')) };
+      anim = {
+        clips: clips.slice(0, 12),
+        parts: [...parts].slice(0, 24),
+        mags: [...mags].slice(0, 8),
+        armRig: WEAPON_ARM_BONES.test(nodes.map((n) => n.name || '').join(' ')),
+      };
     }
     if (kind === 'weapons' && entry.requireNormal !== false && !entry._animMode) {
       const mats = g.materials || [];
-      const hasColor = mats.some((m) => m.pbrMetallicRoughness?.baseColorTexture || m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture);
+      const hasColor = mats.some(
+        (m) =>
+          m.pbrMetallicRoughness?.baseColorTexture ||
+          m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture,
+      );
       const hasNormal = mats.some((m) => m.normalTexture);
-      if (!hasColor || !hasNormal) return { ok: false, reason: `нет полного PBR-набора (color=${hasColor}, normal=${hasNormal})` };
+      if (!hasColor || !hasNormal)
+        return { ok: false, reason: `нет полного PBR-набора (color=${hasColor}, normal=${hasNormal})` };
     }
     if (kind === 'weapons' && entry._animMode) {
       const mats = g.materials || [];
-      const hasColor = mats.some((m) => m.pbrMetallicRoughness?.baseColorTexture || m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture);
+      const hasColor = mats.some(
+        (m) =>
+          m.pbrMetallicRoughness?.baseColorTexture ||
+          m.extensions?.KHR_materials_pbrSpecularGlossiness?.diffuseTexture,
+      );
       if (!hasColor) return { ok: false, reason: 'нет цветовой текстуры' };
     }
     if (kind === 'weapons' && !entry._animMode) {
@@ -154,11 +203,22 @@ async function gatherCandidates(entry, kind, name) {
 
   const isChar = kind === 'zombies' || kind === 'players';
   const animMode = !!entry._animMode;
-  const maxFaces = entry.maxFaces || (animMode ? 260000 : isChar ? 50000 : kind === 'props' ? 75000 : kind === 'weapons' ? 120000 : 200000);
-  const maxSize = (animMode ? (entry.animMaxMB || 130) : (entry.maxMB || (isChar ? 45 : kind === 'props' ? 55 : kind === 'maps' ? 80 : 60))) * 1e6;
+  const maxFaces =
+    entry.maxFaces ||
+    (animMode ? 260000 : isChar ? 50000 : kind === 'props' ? 75000 : kind === 'weapons' ? 120000 : 200000);
+  const maxSize =
+    (animMode
+      ? entry.animMaxMB || 130
+      : entry.maxMB || (isChar ? 45 : kind === 'props' ? 55 : kind === 'maps' ? 80 : 60)) * 1e6;
   const bases = [entry.query, ...(entry.fallback || []).slice(0, 2)].filter(Boolean);
   const queries = animMode
-    ? (entry.animQuery || [`${bases[0]} reload`, `${bases[0]} reload animation`, `${bases[0]} fps animation`, ...bases.slice(1).map((b) => `${b} reload`), `${bases[0]} animated`])
+    ? entry.animQuery || [
+        `${bases[0]} reload`,
+        `${bases[0]} reload animation`,
+        `${bases[0]} fps animation`,
+        ...bases.slice(1).map((b) => `${b} reload`),
+        `${bases[0]} animated`,
+      ]
     : [entry.query, ...(entry.fallback || []), kind === 'zombies' ? 'zombie' : null].filter(Boolean);
 
   const searched = [];
@@ -171,13 +231,13 @@ async function gatherCandidates(entry, kind, name) {
         downloadable: 'true',
         sort_by: '-likeCount',
         count: '24',
-        min_face_count: String(kind === 'weapons' ? (entry.minFaces || 3000) : 120),
+        min_face_count: String(kind === 'weapons' ? entry.minFaces || 3000 : 120),
         max_face_count: String(maxFaces),
       });
       if (isChar || animMode) p.set('animated', 'true');
       const res = await api(`${API}/search?${p}`);
       const before = out.length;
-      for (const m of (res.results || [])) {
+      for (const m of res.results || []) {
         const glb = m.archives?.glb || m.archives?.gltf;
         if (!glb || glb.size > maxSize) continue;
         pushInfo(m, false);
@@ -220,16 +280,27 @@ function optimize(src, dst, texSize, rawStats, noSimplify = false) {
   const targetRatio = canSimplify ? Math.max(0.18, Math.min(0.75, 26000 / rawStats.verts)).toFixed(3) : null;
   const cli = path.join(ROOT, 'node_modules', '@gltf-transform', 'cli', 'bin', 'cli.js');
   const args = [
-    cli, 'optimize', src, dst,
-    '--compress', 'false',
-    '--simplify', canSimplify ? 'true' : 'false',
+    cli,
+    'optimize',
+    src,
+    dst,
+    '--compress',
+    'false',
+    '--simplify',
+    canSimplify ? 'true' : 'false',
     ...(canSimplify ? ['--simplify-ratio', targetRatio, '--simplify-error', '0.02'] : []),
-    '--flatten', 'false',
-    '--join', 'false',
-    '--instance', 'false',
-    '--palette', 'false',
-    '--texture-compress', 'webp',
-    '--texture-size', String(texSize),
+    '--flatten',
+    'false',
+    '--join',
+    'false',
+    '--instance',
+    'false',
+    '--palette',
+    'false',
+    '--texture-compress',
+    'webp',
+    '--texture-size',
+    String(texSize),
   ];
   try {
     execFileSync(process.execPath, args, { stdio: 'inherit' });
@@ -237,12 +308,32 @@ function optimize(src, dst, texSize, rawStats, noSimplify = false) {
   } catch (e) {
     if (canSimplify) {
       try {
-        execFileSync(process.execPath, [
-          cli, 'optimize', src, dst,
-          '--compress', 'false', '--simplify', 'false', '--flatten', 'false',
-          '--join', 'false', '--instance', 'false', '--palette', 'false',
-          '--texture-compress', 'webp', '--texture-size', String(texSize),
-        ], { stdio: 'inherit' });
+        execFileSync(
+          process.execPath,
+          [
+            cli,
+            'optimize',
+            src,
+            dst,
+            '--compress',
+            'false',
+            '--simplify',
+            'false',
+            '--flatten',
+            'false',
+            '--join',
+            'false',
+            '--instance',
+            'false',
+            '--palette',
+            'false',
+            '--texture-compress',
+            'webp',
+            '--texture-size',
+            String(texSize),
+          ],
+          { stdio: 'inherit' },
+        );
         return true;
       } catch {}
     }
@@ -254,19 +345,35 @@ function optimize(src, dst, texSize, rawStats, noSimplify = false) {
 
 // сигнатура пост-обработки: если изменилась — нужно повторить fix-specgloss/darken
 function ppSig(entry) {
-  return JSON.stringify({ c: entry.color ?? null, m: entry.colorMix ?? null, d: entry.darken ?? null, s: entry.darkenSat ?? null });
+  return JSON.stringify({
+    c: entry.color ?? null,
+    m: entry.colorMix ?? null,
+    d: entry.darken ?? null,
+    s: entry.darkenSat ?? null,
+  });
 }
 function postProcess(out, entry) {
-  try { execFileSync(process.execPath, [path.join(__dirname, 'fix-specgloss.mjs'), out], { stdio: 'inherit' }); } catch (e) { console.warn('  fix-specgloss:', e.message); }
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, 'fix-specgloss.mjs'), out], { stdio: 'inherit' });
+  } catch (e) {
+    console.warn('  fix-specgloss:', e.message);
+  }
   if (entry.darken != null) {
-    try { execFileSync(process.execPath, [path.join(__dirname, 'darken-textures.mjs'), out], { stdio: 'inherit' }); } catch (e) { console.warn('  darken-textures:', e.message); }
+    try {
+      execFileSync(process.execPath, [path.join(__dirname, 'darken-textures.mjs'), out], {
+        stdio: 'inherit',
+      });
+    } catch (e) {
+      console.warn('  darken-textures:', e.message);
+    }
   }
 }
 
 async function main() {
   const tmp = path.join(ROOT, '.sketchfab-tmp');
   fs.mkdirSync(tmp, { recursive: true });
-  let ok = 0, fail = 0;
+  let ok = 0,
+    fail = 0;
   for (const kind of ['maps', 'weapons', 'zombies', 'props', 'players']) {
     if (!CFG[kind]) continue;
     for (const [name, entry] of Object.entries(CFG[kind])) {
@@ -275,15 +382,34 @@ async function main() {
       const prev = credits[name];
       const prevExcluded = !!(prev && entry.exclude?.includes(prev.uid));
       // анимированная версия оружия (с перезарядкой): ищем, пока не найдена; неудачная попытка запоминается по сигнатуре
-      const wantAnim = isAnimEntry(kind, entry) && fs.existsSync(out) && prev && !prev.anim && prev.animTried !== animSig(entry) && !prevExcluded;
-      entry._animMode = isAnimEntry(kind, entry) && (wantAnim || !prev || prevExcluded || !fs.existsSync(out) || !!prev?.anim);
-      if (!FORCE && !prevExcluded && !wantAnim && fs.existsSync(out) && prev && (!entry.uid || entry.uid === prev.uid)) {
-        if (prev.pp === ppSig(entry)) { console.log(`✓ ${name} уже есть (${prev.name})`); continue; }
+      const wantAnim =
+        isAnimEntry(kind, entry) &&
+        fs.existsSync(out) &&
+        prev &&
+        !prev.anim &&
+        prev.animTried !== animSig(entry) &&
+        !prevExcluded;
+      entry._animMode =
+        isAnimEntry(kind, entry) &&
+        (wantAnim || !prev || prevExcluded || !fs.existsSync(out) || !!prev?.anim);
+      if (
+        !FORCE &&
+        !prevExcluded &&
+        !wantAnim &&
+        fs.existsSync(out) &&
+        prev &&
+        (!entry.uid || entry.uid === prev.uid)
+      ) {
+        if (prev.pp === ppSig(entry)) {
+          console.log(`✓ ${name} уже есть (${prev.name})`);
+          continue;
+        }
         console.log(`↻ ${name}: новые настройки пост-обработки, перерабатываю`);
         postProcess(out, entry);
         credits[name].pp = ppSig(entry);
         fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
-        ok++; continue;
+        ok++;
+        continue;
       }
       try {
         let candidates = await gatherCandidates(entry, kind, name);
@@ -293,7 +419,10 @@ async function main() {
           fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
           continue;
         }
-        if (entry._animMode && !candidates.length && !wantAnim) { entry._animMode = false; candidates = await gatherCandidates(entry, kind, name); }
+        if (entry._animMode && !candidates.length && !wantAnim) {
+          entry._animMode = false;
+          candidates = await gatherCandidates(entry, kind, name);
+        }
         if (!candidates.length) {
           console.warn(`✗ ${name}: подходящая реалистичная модель не найдена по запросу "${entry.query}"`);
           fail++;
@@ -302,13 +431,21 @@ async function main() {
         let downloaded = false;
         let tries = 0;
         for (const { info } of candidates) {
-          if (++tries > (entry._animMode ? (entry.animTries || 4) : (entry.maxTries || 6))) break;
+          if (++tries > (entry._animMode ? entry.animTries || 4 : entry.maxTries || 6)) break;
           try {
-            console.log(`↓ ${name}: пробую "${info.name}" от ${info.user?.displayName} [${info.license?.label}] ${info.uid}`);
+            console.log(
+              `↓ ${name}: пробую "${info.name}" от ${info.user?.displayName} [${info.license?.label}] ${info.uid}`,
+            );
             const dl = await api(`${API}/models/${info.uid}/download`, true);
-            if (!dl.glb?.url) { console.warn(`  пропуск ${info.uid}: нет GLB-архива`); continue; }
+            if (!dl.glb?.url) {
+              console.warn(`  пропуск ${info.uid}: нет GLB-архива`);
+              continue;
+            }
             const r = await fetch(dl.glb.url);
-            if (!r.ok) { console.warn(`  пропуск ${info.uid}: HTTP ${r.status}`); continue; }
+            if (!r.ok) {
+              console.warn(`  пропуск ${info.uid}: HTTP ${r.status}`);
+              continue;
+            }
             const raw = path.join(tmp, name + '.raw.glb');
             fs.writeFileSync(raw, Buffer.from(await r.arrayBuffer()));
             const check = inspectRawGlb(raw, kind, entry);
@@ -318,7 +455,11 @@ async function main() {
               await sleep(400);
               continue;
             }
-            const isHeroTex = kind === 'zombies' || kind === 'players' || kind === 'weapons' || /^prop_(house|building|ruin|warehouse|gas|helicopter|bus|car_)/.test(name);
+            const isHeroTex =
+              kind === 'zombies' ||
+              kind === 'players' ||
+              kind === 'weapons' ||
+              /^prop_(house|building|ruin|warehouse|gas|helicopter|bus|car_)/.test(name);
             const texSize = entry.texSize || (kind === 'maps' ? 2048 : isHeroTex ? 1024 : 512);
             optimize(raw, out, texSize, check, kind === 'maps' || !!entry.noSimplify);
             postProcess(out, entry);
@@ -330,7 +471,10 @@ async function main() {
               name: info.name,
               author: info.user?.displayName,
               authorUrl: info.user?.profileUrl,
-              url: `https://sketchfab.com/3d-models/${info.slug || 'model'}-${info.uid}`.replace('/3d-models/model-', '/models/'),
+              url: `https://sketchfab.com/3d-models/${info.slug || 'model'}-${info.uid}`.replace(
+                '/3d-models/model-',
+                '/models/',
+              ),
               license: info.license?.label,
               sizeKB: Math.round(fs.statSync(out).size / 1024),
               pp: ppSig(entry),
@@ -352,7 +496,9 @@ async function main() {
           continue;
         }
         if (!downloaded) {
-          console.warn(`✗ ${name}: ни один из ${candidates.length} кандидатов не прошёл проверку PBR-текстур`);
+          console.warn(
+            `✗ ${name}: ни один из ${candidates.length} кандидатов не прошёл проверку PBR-текстур`,
+          );
           fail++;
         }
       } catch (e) {
@@ -368,18 +514,29 @@ async function main() {
 function finalize() {
   for (const k of Object.keys(credits)) if (!fs.existsSync(path.join(MODELS, k + '.glb'))) delete credits[k];
   fs.writeFileSync(CREDITS_JSON, JSON.stringify(credits, null, 2));
-  const files = fs.readdirSync(MODELS).filter((f) => f.endsWith('.glb')).sort();
+  const files = fs
+    .readdirSync(MODELS)
+    .filter((f) => f.endsWith('.glb'))
+    .sort();
   fs.writeFileSync(path.join(MODELS, 'manifest.json'), JSON.stringify(files, null, 2));
   if (Object.keys(credits).length) {
-    let md = '## Авторы 3D-моделей (Sketchfab)\n\n| Объект в игре | Модель | Автор | Лицензия |\n|---|---|---|---|\n';
-    for (const [k, c] of Object.entries(credits)) md += `| ${k} | [${c.name}](${c.url}) | [${c.author}](${c.authorUrl}) | ${c.license} |\n`;
+    let md =
+      '## Авторы 3D-моделей (Sketchfab)\n\n| Объект в игре | Модель | Автор | Лицензия |\n|---|---|---|---|\n';
+    for (const [k, c] of Object.entries(credits))
+      md += `| ${k} | [${c.name}](${c.url}) | [${c.author}](${c.authorUrl}) | ${c.license} |\n`;
     fs.writeFileSync(path.join(MODELS, 'CREDITS.md'), md);
   }
   console.log(`Моделей в игре: ${files.length}`);
 }
 
 (async () => {
-  if (!TOKEN) console.log('SKETCHFAB_API_TOKEN не задан — загрузка пропущена (используются уже имеющиеся модели / встроенные).');
+  if (!TOKEN)
+    console.log(
+      'SKETCHFAB_API_TOKEN не задан — загрузка пропущена (используются уже имеющиеся модели / встроенные).',
+    );
   else await main();
   finalize();
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
