@@ -1,0 +1,20 @@
+{
+  "name": "arena-strike",
+  "version": "1.0.0",
+  "description": "ARENA STRIKE — 3D FPS шутер",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "python3 -m http.server 8080 -d dist"
+  },
+  "author": "dimasik1325",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^133.0.0",
+    "esbuild": "^0.24.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}
